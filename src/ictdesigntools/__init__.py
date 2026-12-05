@@ -13,4 +13,4 @@ The package has no runtime dependencies. File formats (PDF, SVG, DXF) are left t
 the ICT Design Tools website.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.0.1"
