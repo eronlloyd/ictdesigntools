@@ -263,10 +263,6 @@ def calculate(
         raise FillError("Add at least one cable.")
     if len(subducts) > MAX_SUBDUCTS:
         raise FillError(f"Use at most {MAX_SUBDUCTS} subducts.")
-    if lines and subducts:
-        raise FillError(
-            "When subducts are used, cables go inside a subduct, not loose in the conduit."
-        )
 
     conduit_area = conduit.areas_mm2[size]
     loose_count = sum(line.count for line in lines)

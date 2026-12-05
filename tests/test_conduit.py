@@ -73,8 +73,6 @@ class TestCalculate:
         for args in (("steel", 27, cat6), ("emt", 1, cat6), ("emt", 129, cat6), ("emt", 27, [])):
             with pytest.raises(FillError):
                 calculate(*args)
-        with pytest.raises(FillError, match="inside a subduct"):
-            calculate("emt", 53, cat6, [Subduct(SubductSpec.preset("hdpe-1"), cat6)])
 
 
 class TestSubducts:
