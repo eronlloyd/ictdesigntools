@@ -34,6 +34,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from .. import data
 from ..cabling.cables import CableLine, Compartment, FillError, merge_lines
 from ..units import ft_to_m, in_to_mm, lb_per_ft_to_kg_per_m
 from . import pull as pulling
@@ -77,12 +78,12 @@ class LoadClass:
     load_kg_per_m: float
 
 
-# NEMA VE 1, Metal Cable Tray Systems: span 8, 12, 16 or 20 ft; A, B or C for 50, 75 or
-# 100 lb/ft working load.
+# NEMA VE 1 load/span classes, from data/nema_ve1.toml: 12B is 75 lb/ft at a 12 ft span.
+_VE1 = data.load("nema_ve1")
 LOAD_CLASSES = {
     f"{span}{letter}": LoadClass(f"{span}{letter}", ft_to_m(span), lb_per_ft_to_kg_per_m(load))
-    for span in (8, 12, 16, 20)
-    for letter, load in (("A", 50.0), ("B", 75.0), ("C", 100.0))
+    for span in _VE1["spans_ft"]
+    for letter, load in _VE1["loads_lb_per_ft"].items()
 }
 DEFAULT_SPAN_M = ft_to_m(12.0)
 MIN_SPAN_M, MAX_SPAN_M = ft_to_m(1.0), ft_to_m(30.0)

@@ -1,0 +1,75 @@
+# Typical cable types for fill and pulling calculations. Read by ictdesigntools.cabling.cables.
+#
+# Values as published: od_in or od_mm, weight_lb_per_ft or weight_kg_per_m,
+# max_tension_lbf or max_tension_n (one cable), and optionally min_bend_radius_in/_mm (while
+# pulled) and max_swbp_lbf_per_ft/_n_per_m (sidewall bearing pressure). Leave a limit out when
+# no maker publishes it: it is then not checked, rather than guessed.
+#
+# Diameters and weights are typical nominal values from manufacturers' data sheets, rounded;
+# real cables vary by maker and jacket. Twisted-pair pulling limits are 25 lbf (110 N) per
+# ANSI/TIA-568; coax limits are at the low end of makers' ratings, which vary widely.
+
+[[cable]]
+slug = "cat5e"
+label = "Cat 5e UTP"
+od_in = 0.20
+weight_lb_per_ft = 0.022
+max_tension_lbf = 25
+source = "Typical of manufacturers' data sheets; pulling limit ANSI/TIA-568"
+
+[[cable]]
+slug = "cat6"
+label = "Cat 6 UTP"
+od_in = 0.23
+weight_lb_per_ft = 0.026
+max_tension_lbf = 25
+source = "Typical of manufacturers' data sheets; pulling limit ANSI/TIA-568"
+
+[[cable]]
+slug = "cat6a"
+label = "Cat 6A UTP"
+od_in = 0.30
+weight_lb_per_ft = 0.040
+max_tension_lbf = 25
+source = "Typical of manufacturers' data sheets; pulling limit ANSI/TIA-568"
+
+[[cable]]
+slug = "cat6a-s"
+label = "Cat 6A shielded"
+od_in = 0.33
+weight_lb_per_ft = 0.045
+max_tension_lbf = 25
+source = "Typical of manufacturers' data sheets; pulling limit ANSI/TIA-568"
+
+[[cable]]
+slug = "rg59"
+label = "RG-59 coax"
+od_in = 0.24
+weight_lb_per_ft = 0.022
+max_tension_lbf = 50
+source = "Typical of manufacturers' data sheets (low end of published pulling ratings)"
+
+[[cable]]
+slug = "rg6"
+label = "RG-6 coax"
+od_in = 0.27
+weight_lb_per_ft = 0.030
+max_tension_lbf = 65
+source = "Typical of manufacturers' data sheets (low end of published pulling ratings)"
+
+[[cable]]
+slug = "rg11"
+label = "RG-11 coax"
+od_in = 0.41
+weight_lb_per_ft = 0.062
+max_tension_lbf = 140
+source = "Typical of manufacturers' data sheets (low end of published pulling ratings)"
+
+[[cable]]
+slug = "fiber-osp"
+label = "Fiber, loose tube OSP 6–72F"
+od_mm = 10.5
+weight_kg_per_m = 0.073
+max_tension_n = 2700
+min_bend_radius_mm = 158  # 316 mm bend diameter during installation
+source = "Corning ALTOS loose tube, gel-free cable, product family specification (6-72 fibers)"

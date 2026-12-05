@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## Unreleased
 
 ### Added
+- `ictdesigntools.data`: product and reference data as TOML files in the package, one per
+  family (`cables`, `nema_ve1`, `depth`, `duraline`), written as published with the unit in
+  each key and a `source` on every row; `data.load`, `data.rows` and `data.value`. The cable
+  types, NEMA load classes, burial depths and Dura-Line products now load from them (values
+  unchanged). No new dependency: `tomllib` is in the standard library.
 - `pathways.pull`: bends take an optional radius (`Section.bend(90, radius_m=0.6)`) and are
   checked for sidewall bearing pressure (one cable, two, three cradled, or a group) and the
   cables' least bend radius while pulled; `PullResult.bend_checks()`, `.utilisation`,

@@ -1,0 +1,61 @@
+"""Product and reference data, kept as TOML files in this package.
+
+One file per product family or published table. Each row cites its ``source``, and values are
+written as published, with the unit in the key (``od_in``, ``weight_lb_per_ft``, ``od_mm``);
+the modules that use a file convert them to metric when they load. Edit a file like code: the
+change is reviewed in a pull request and the tests check every row.
+
+Files: ``cables.toml`` (typical cable types), ``nema_ve1.toml`` (cable tray load/span classes),
+``depth.toml`` (burial depth requirements) and ``duraline.toml`` (MicroDucts and FuturePath).
+"""
+
+import tomllib
+from functools import cache
+from importlib import resources
+from typing import Any
+
+from ..units import ft_to_m, in_to_mm, lb_per_ft_to_kg_per_m, lbf_to_n
+
+# Key suffix -> factor to the metric unit, for value().
+LENGTH_MM = {"mm": 1.0, "in": in_to_mm(1.0)}
+WEIGHT_KG_PER_M = {"kg_per_m": 1.0, "lb_per_ft": lb_per_ft_to_kg_per_m(1.0)}
+FORCE_N = {"n": 1.0, "lbf": lbf_to_n(1.0), "lb": lbf_to_n(1.0)}
+PRESSURE_N_PER_M = {"n_per_m": 1.0, "lbf_per_ft": lbf_to_n(1.0) / ft_to_m(1.0)}
+
+
+class DataError(ValueError):
+    """A data file is missing a field or has a value of the wrong kind."""
+
+
+@cache
+def load(name: str) -> dict[str, Any]:
+    """The parsed contents of ``<name>.toml``; read once per process."""
+    text = resources.files(__package__).joinpath(f"{name}.toml").read_text(encoding="utf-8")
+    return tomllib.loads(text)
+
+
+def rows(name: str, table: str) -> list[dict[str, Any]]:
+    """The rows of an array of tables (``[[table]]``) in ``<name>.toml``, each with a source."""
+    found = load(name).get(table)
+    if not isinstance(found, list) or not found:
+        raise DataError(f"{name}.toml has no [[{table}]] rows.")
+    for i, row in enumerate(found, 1):
+        if not str(row.get("source", "")).strip():
+            raise DataError(f"{name}.toml: [[{table}]] row {i} has no source.")
+    return found
+
+
+def value(row: dict[str, Any], quantity: str, units: dict[str, float]) -> float | None:
+    """A quantity given in any one of ``units`` (key suffix -> factor to the metric unit), e.g.
+    ``value(row, "od", {"mm": 1, "in": 25.4})``; None when the row has none of them."""
+    found = [
+        (suffix, row[f"{quantity}_{suffix}"]) for suffix in units if f"{quantity}_{suffix}" in row
+    ]
+    if len(found) > 1:
+        raise DataError(f"{row.get('slug', row)}: give {quantity} in one unit only.")
+    if not found:
+        return None
+    suffix, raw = found[0]
+    if not isinstance(raw, int | float) or isinstance(raw, bool):
+        raise DataError(f"{row.get('slug', row)}: {quantity}_{suffix} must be a number.")
+    return raw * units[suffix]
