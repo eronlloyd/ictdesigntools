@@ -3,7 +3,7 @@ import math
 import pytest
 
 from ictdesigntools.cabling.cables import CableLine, FillError
-from ictdesigntools.pathways import conduit
+from ictdesigntools.pathways import conduit, tray
 from ictdesigntools.pathways.pull import (
     Run,
     Section,
@@ -173,3 +173,49 @@ class TestSidewallPressure:
 
     def test_reversing_keeps_the_radius(self):
         assert Section.bend(90, 0.6).reversed().radius_m == 0.6
+
+
+class TestTrayPull:
+    ROUTE = Run((Section.rollers(30), Section.sheave(90, 0.3, add_n=20), Section.rollers(15),
+                 Section.up(3)))  # fmt: skip
+
+    def test_rollers_use_their_own_friction_and_sheaves_add_a_fixed_tension(self):
+        steps = tensions(self.ROUTE.sections, 1.0, 0.35, 1.0)
+        assert steps[0].tension_n == pytest.approx(0.15 * 30 * G)
+        assert steps[1].tension_n == pytest.approx(0.15 * 30 * G + 20)  # not multiplied
+        assert steps[2].tension_n == pytest.approx(0.15 * 45 * G + 20)
+        assert self.ROUTE.length_m == 48 and self.ROUTE.bends_deg == 0  # sheaves aren't conduit
+
+    def test_sheave_radius_is_checked_for_sidewall_pressure(self):
+        p = pull("x", [CableLine.of("fiber-osp", 2)], None, self.ROUTE)
+        (bend,) = p.bend_checks()
+        assert bend.section.kind == "sheave"
+        assert bend.swbp_n_per_m == pytest.approx(0.5 * bend.tension_n / 0.3)
+        assert p.jam_ratio is None and p.correction == 1.0
+
+    def test_open_tray_has_no_weight_correction_for_three_cables(self):
+        p = pull("x", cat6(3), None, self.ROUTE)
+        assert p.correction == 1.0 and p.jam_ratio is None and not p.jam_risk
+
+    def test_tray_pulls_each_lane(self):
+        lanes = [tray.LaneInput(150, cat6(40), "Data"),
+                 tray.LaneInput(100, [CableLine.of("fiber-osp", 2)], "Fiber"),
+                 tray.LaneInput(None, [], "Spare")]  # fmt: skip
+        result = tray.calculate_lanes("tia", "ladder", 457.2, 101.6, lanes, run=self.ROUTE)
+        assert [p.label for p in result.pull.pulls] == ["Data", "Fiber"]
+        assert result.pull.passes
+        assert tray.calculate("tia", "ladder", 457.2, 101.6, cat6(4)).pull is None
+
+    @pytest.mark.parametrize("make", [
+        lambda: Section.rollers(10, 0), lambda: Section.rollers(10, 2),
+        lambda: Section.sheave(90, add_n=-1), lambda: Section.sheave(90, add_n=1e6),
+        lambda: Section("bend", angle_deg=90, add_n=5), lambda: Section("up", 3, friction=0.1),
+    ])  # fmt: skip
+    def test_invalid(self, make):
+        with pytest.raises(FillError):
+            make()
+
+    def test_reversing_keeps_friction_and_add_on(self):
+        r = Section.sheave(45, 0.2, 10).reversed()
+        assert (r.kind, r.radius_m, r.add_n) == ("sheave", 0.2, 10)
+        assert Section.rollers(5, 0.2).reversed().friction == 0.2

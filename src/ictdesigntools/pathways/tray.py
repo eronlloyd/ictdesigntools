@@ -30,6 +30,7 @@ from dataclasses import dataclass
 
 from ..cabling.cables import CableLine, Compartment, FillError, merge_lines
 from ..units import in_to_mm, lb_per_ft_to_kg_per_m
+from . import pull as pulling
 
 # Nominal inside widths and usable depths, published in inches.
 TRAY_WIDTHS_IN = (6, 9, 12, 18, 24, 30, 36)
@@ -157,6 +158,7 @@ class TrayFillResult:
     unweighted_count: int  # cables with no weight (custom cables without one)
     load_rating_kg_per_m: float
     load_basis: str  # "" when the user gave the rating, else what the typical one assumes
+    pull: pulling.PullSummary | None = None  # pulling tension per lane, when a route was given
 
     @property
     def load_pct(self) -> float:
@@ -207,7 +209,10 @@ def calculate_lanes(
     depth_mm: float,
     lanes: Sequence[LaneInput],
     load_kg_per_m: float | None = None,
+    run: pulling.Run | None = None,
 ) -> TrayFillResult:
+    """Fill, cable load and, when ``run`` (the tray route) is given, the pull of each lane's
+    cables along it."""
     standard = STANDARDS.get(standard_slug)
     if standard is None:
         raise FillError(f"“{standard_slug}” is not a supported standard (use nec or tia).")
@@ -260,6 +265,11 @@ def calculate_lanes(
                 min_width = candidate
                 break
 
+    pulls = None
+    if run is not None:
+        groups = [(c.label, c.lines) for c in compartments if c.lines]
+        pulls = pulling.PullSummary(run, [pulling.pull(label, ls, None, run)
+                                          for label, ls in groups])  # fmt: skip
     return TrayFillResult(
         standard_slug=standard_slug,
         standard_label=standard.label,
@@ -288,6 +298,7 @@ def calculate_lanes(
         unweighted_count=sum(line.count for line in merged if line.weight_kg_per_m is None),
         load_rating_kg_per_m=tray.load_kg_per_m if load_kg_per_m is None else load_kg_per_m,
         load_basis=tray.load_basis if load_kg_per_m is None else "",
+        pull=pulls,
     )
 
 
@@ -298,7 +309,8 @@ def calculate(
     depth_mm: float,
     lines: Sequence[CableLine],
     load_kg_per_m: float | None = None,
+    run: pulling.Run | None = None,
 ) -> TrayFillResult:
     """Fill for the whole tray as a single lane."""
     return calculate_lanes(standard_slug, tray_slug, width_mm, depth_mm,
-                           [LaneInput(None, list(lines))], load_kg_per_m)  # fmt: skip
+                           [LaneInput(None, list(lines))], load_kg_per_m, run)  # fmt: skip
