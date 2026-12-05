@@ -5,6 +5,7 @@ import pytest
 from ictdesigntools.cabling.cables import CableLine, FillError
 from ictdesigntools.pathways.ductbank import (
     BARS,
+    DEPTH_REQUIREMENTS,
     DuctBankInput,
     Rebar,
     calculate,
@@ -103,3 +104,30 @@ class TestChecks:
         r = bank(((FOUR, FOUR),), cables=cables)
         a1, a2 = r.fills
         assert a1.passes and not a2.passes and r.overfilled == ["A2"]
+
+
+class TestM1Checks:
+    def test_every_occupied_conduit_has_fill_and_the_rest_are_spares(self):
+        cables = (("A1", (CableLine.of("cat6", 40),)), ("B3", (CableLine.of("fiber-osp", 2),)))
+        r = bank(cables=cables)
+        assert [(f.duct.name, f.passes) for f in r.fills] == [("A1", True), ("B3", True)]
+        assert all(0 < f.fill_pct < f.limit_pct for f in r.fills)
+        assert r.spares == ["A2", "A3", "B1", "B2"]
+
+    @pytest.mark.parametrize(("key", "inches"), [
+        ("nec-rmc", 6), ("nec-nonmetallic", 18), ("nec-roadway", 24), ("owner", 24),
+    ])  # fmt: skip
+    def test_depth_against_a_named_requirement(self, key, inches):
+        just = bank(depth_mm=in_to_mm(inches), depth_requirement=key, min_depth_mm=0)
+        short = bank(depth_mm=in_to_mm(inches) - 1, depth_requirement=key)
+        assert just.depth_passes and not short.depth_passes
+        assert just.inp.depth_source == DEPTH_REQUIREMENTS[key].source
+        assert "Table 300.5" in just.inp.depth_source or key == "owner"
+
+    def test_custom_depth_says_so(self):
+        r = bank(depth_mm=in_to_mm(30), min_depth_mm=in_to_mm(36))
+        assert not r.depth_passes and r.inp.depth_source == "As entered"
+
+    def test_unknown_requirement(self):
+        with pytest.raises(FillError):
+            bank(depth_requirement="nec-moon")

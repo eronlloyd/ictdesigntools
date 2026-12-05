@@ -24,6 +24,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   shorter; at a longer span it is reduced by the square of the spans and
   `result.load_extrapolated` is set. `result.support_load_kg` adds the tray's weight.
   `rating_at_span()`. Refs eronlloyd/ictdesigntoolsweb#9.
+- Duct bank: `DEPTH_REQUIREMENTS` (NEC Table 300.5 rigid metal 6 in, nonmetallic 18 in,
+  under roadways 24 in, and a typical owner's standard) chosen with
+  `DuctBankInput.depth_requirement`; `inp.required_depth_mm` and `inp.depth_source` name the
+  basis. `result.spares` lists conduits with no cables. Refs eronlloyd/ictdesigntoolsweb#12.
 - Cable type `fiber-osp`: loose tube outside plant fiber, 6–72 fibers (Corning ALTOS data).
 
 ## 0.1.0 (unreleased)
