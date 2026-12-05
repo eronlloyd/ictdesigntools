@@ -3,6 +3,20 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/). Before 1.0, any minor version may change the API.
 
+## Unreleased
+
+### Added
+- `ictdesigntools.draw`, a drawing engine shared by the tools (#25): shapes (`Rect`, `Circle`,
+  `Ring`, `Polygon`, `Polyline`, `Arc`, `Line` with arrowheads, `Text`, `Dim`, `Earth`) in
+  millimetres by default with y down; `Group` with affine `Transform`s; `Component` drawn once
+  and placed with `Use`; named `Style`s with `theme` overrides and CAD `Hatch`es; `Meta` (id,
+  kind, data) for interactive pages; `Drawing.bounds()` and `.fit()`. Outputs: `to_svg` and
+  `svg_file` with the standard library (components as `<defs>`/`<use>`, meta as `data-`
+  attributes, no inline styles); `draw.pdf` (reportlab) and `draw.dxf` (ezdxf, components as
+  blocks, native dimensions and hatches) as the optional extras `[pdf]` and `[dxf]`.
+  `draw.text` estimates Helvetica widths to fit, truncate and wrap labels; `draw.layout` has
+  grids, stacks, rack units (EIA/ECA-310) and convex outlines around circles.
+
 ## 0.2.0 (2026-12-05)
 
 ### Added

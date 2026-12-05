@@ -11,7 +11,8 @@ Now published on PyPI.
 
 `pip install ictdesigntools`
 
-Python 3.14 or later. No runtime dependencies.
+Python 3.14 or later. No runtime dependencies. Drawings can also be written as PDF or DXF with
+the optional extras: `pip install ictdesigntools[pdf,dxf]` (reportlab and ezdxf).
 
 ## Use
 
@@ -43,6 +44,29 @@ the source.
 | `units` | Exact metric and imperial conversions | |
 | `network.subnet` | IPv4 and IPv6 subnets | Python `ipaddress` |
 | `geometry.packing` | Circle packing for cable cross-sections | |
+| `draw` | Drawings described once and written as SVG, PDF (extra) or DXF (extra) | EIA/ECA-310 rack units |
+
+### Drawings
+
+`draw` describes a drawing once, in millimetres with y down as in SVG, and writes it out as SVG
+(standard library only), PDF or DXF. Groups move, turn or scale shapes together; a component is
+drawn once and placed many times (SVG `<use>`, DXF blocks); named styles and themes keep
+colours and line weights in one place; `Meta` marks parts with an id, a kind and data, which the
+SVG carries as `data-` attributes for interactive pages.
+
+```python
+from ictdesigntools.draw import Component, Drawing, Meta, Rect, Circle, Use, to_svg, translate
+from ictdesigntools.draw.dxf import to_dxf  # needs ictdesigntools[dxf]
+
+jack = Component("jack", (Rect(0, 0, 10, 8, stroke="#000", rx=1.5), Circle(5, 4, 2, fill="#333")))
+panel = Drawing(title="6-port panel").add(
+    Rect(0, 0, 80, 18, stroke="#000"),
+    *[Use(jack, translate(4 + 12.5 * i, 5), meta=Meta.of(id=f"P{i + 1}", kind="port"))
+      for i in range(6)],
+).fit(2)
+svg = to_svg(panel)  # <use href="#c-jack" … data-id="P1" data-kind="port"/>
+dxf = to_dxf(panel)  # a "jack" block inserted six times
+```
 
 The notebooks in `notebooks/` derive the formulas with SymPy and are the start of the reference
 material for each tool.
