@@ -4,12 +4,14 @@ from ictdesigntools.cabling.cables import FillError
 from ictdesigntools.pathways.microtrench import (
     COVER_REQUIREMENTS,
     FLAT,
+    FLEX,
     ROUND,
     MicroCable,
     Product,
     TrenchInput,
     calculate,
     catalogue,
+    options_for,
 )
 from ictdesigntools.units import in_to_mm, lbf_to_n
 
@@ -31,7 +33,7 @@ class TestProducts:
 
     def test_catalogue(self):
         cat = catalogue()
-        assert cat["fp"]["24"] == ["5-3.5", "8.5-6"] and cat["flex"] == {"2": ["12.7-10"]}
+        assert cat["fp"]["24"] == ["5-3.5", "8.5-6"] and cat["flex"]["8"] == ["12.7-10"]
 
     @pytest.mark.parametrize(
         "args",
@@ -41,6 +43,26 @@ class TestProducts:
     def test_invalid(self, args):
         with pytest.raises(FillError):
             Product.make(*args)
+
+    def test_flex_comes_in_two_to_eight_ways(self):
+        assert options_for("flex") == {
+            2: ["12.7-10", "18-14"],
+            4: ["12.7-10", "18-14"],
+            6: ["12.7-10", "18-14"],
+            8: ["12.7-10"],
+        }
+        assert FLEX[(6, "18-14")].od_mm == pytest.approx(5.37 * IN)  # width
+        assert FLEX[(6, "18-14")].height_mm == pytest.approx(0.78 * IN)
+        assert FLEX[(8, "12.7-10")].swps_n == pytest.approx(lbf_to_n(2563))
+
+    @pytest.mark.parametrize("key", sorted(FLEX))
+    def test_every_flex_size_lays_flat_and_on_edge(self, key):
+        flat = Product.make("flex", *key)
+        edge = Product.make("flex", *key, on_edge=True)
+        assert flat.microducts == key[0] and flat.weight_kg_per_m > 0
+        assert edge.size_mm == flat.size_mm[::-1]
+        r = trench(2, 18, edge)  # stood on edge, every size fits a 2 in trench
+        assert r.pathways == key[0] and r.passes
 
     def test_hybrid_is_ten_way(self):
         assert Product.make("hybrid").ways == 10
