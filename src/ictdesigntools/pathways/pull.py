@@ -15,6 +15,17 @@ coefficient of friction and ``w`` the weight correction factor (1 except for thr
 cables, which are taken in the cradled position, the more conservative case). The pull is
 worked out both ways, because the same run gives a lower tension when the bends are near the
 end the cables are fed in from.
+
+A bend given its radius ``R`` is also checked for sidewall bearing pressure, the force per
+unit of bend radius the cables press against the inside of the bend with, from the tension
+leaving it (IEEE 1185; Polywater and cable makers' guides):
+
+* one cable: ``SWBP = T_out / R``; two cables: ``w/2 · T_out / R``
+* three equal cables, cradled: ``(3w − 2)/3 · T_out / R``
+* any other group: ``T_out / R``, as if one cable bore it all (conservative)
+
+and against the least bend radius the cables may be pulled around. The result names the limit
+that governs: the pulling tension, the sidewall pressure or the bend radius.
 """
 
 import math
@@ -29,6 +40,7 @@ MIN_FRICTION, MAX_FRICTION = 0.05, 1.0
 MAX_SECTIONS = 20
 MAX_LENGTH_M = ft_to_m(5000.0)  # one section
 MAX_BEND_DEG = 180.0  # one bend
+MIN_RADIUS_M, MAX_RADIUS_M = 0.01, 50.0  # a bend's radius
 NEC_MAX_BENDS_DEG = 360.0  # between pull points (NEC 358.26 and the like)
 BICSI_MAX_BENDS_DEG = 180.0  # between pull points (BICSI, for communications conduit)
 BICSI_MAX_LENGTH_M = ft_to_m(100.0)  # between pull points (BICSI publishes 100 ft)
@@ -40,15 +52,25 @@ KINDS = {STRAIGHT: "Straight", BEND: "Bend", UP: "Vertical up", DOWN: "Vertical 
 
 @dataclass(frozen=True, slots=True)
 class Section:
-    """A straight, up or down section of ``length_m``, or a bend of ``angle_deg``."""
+    """A straight, up or down section of ``length_m``, or a bend of ``angle_deg``, with its
+    centreline radius ``radius_m`` when known (for the sidewall pressure check)."""
 
     kind: str  # a key of KINDS
     length_m: float = 0.0
     angle_deg: float = 0.0
+    radius_m: float | None = None  # bends only
 
     def __post_init__(self):
         if self.kind not in KINDS:
             raise FillError(f"“{self.kind}” is not a run section; use {', '.join(KINDS)}.")
+        if self.radius_m is not None:
+            r = self.radius_m
+            if self.kind != BEND:
+                raise FillError("Only a bend has a radius.")
+            if not (math.isfinite(r) and MIN_RADIUS_M <= r <= MAX_RADIUS_M):
+                raise FillError(
+                    f"A bend radius must be between {MIN_RADIUS_M:g} and {MAX_RADIUS_M:g} m."
+                )
         if self.kind == BEND:
             if not (math.isfinite(self.angle_deg) and 0 < self.angle_deg <= MAX_BEND_DEG):
                 raise FillError(f"A bend must be more than 0 and at most {MAX_BEND_DEG:g} degrees.")
@@ -62,8 +84,8 @@ class Section:
         return cls(STRAIGHT, length_m=length_m)
 
     @classmethod
-    def bend(cls, angle_deg: float) -> Section:
-        return cls(BEND, angle_deg=angle_deg)
+    def bend(cls, angle_deg: float, radius_m: float | None = None) -> Section:
+        return cls(BEND, angle_deg=angle_deg, radius_m=radius_m)
 
     @classmethod
     def up(cls, length_m: float) -> Section:
@@ -75,7 +97,7 @@ class Section:
 
     def reversed(self) -> Section:
         return Section({UP: DOWN, DOWN: UP}.get(self.kind, self.kind), self.length_m,
-                       self.angle_deg)  # fmt: skip
+                       self.angle_deg, self.radius_m)  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,6 +132,55 @@ class Step:
 
 
 @dataclass(frozen=True, slots=True)
+class BendCheck:
+    """A bend with a radius, in one pulling direction."""
+
+    section: Section
+    tension_n: float  # leaving the bend
+    swbp_n_per_m: float  # sidewall bearing pressure
+    swbp_limit_n_per_m: float | None
+    min_radius_mm: float | None  # least the cables may be pulled around
+
+    @property
+    def swbp_pct(self) -> float | None:
+        if not self.swbp_limit_n_per_m:
+            return None
+        return self.swbp_n_per_m / self.swbp_limit_n_per_m * 100
+
+    @property
+    def radius_pct(self) -> float | None:
+        """Least radius as a percentage of the bend's radius: over 100 is too tight."""
+        if self.min_radius_mm is None:
+            return None
+        return self.min_radius_mm / (self.section.radius_m * 1000) * 100  # type: ignore[operator]
+
+    @property
+    def passes(self) -> bool | None:
+        checks = [p for p in (self.swbp_pct, self.radius_pct) if p is not None]
+        return None if not checks else all(p <= 100 + 1e-7 for p in checks)
+
+
+def swbp_factor(lines: Sequence[CableLine], w: float) -> float:
+    """Multiplier on ``T_out / R`` for the cables' arrangement in the bend."""
+    count = sum(line.count for line in lines)
+    if count == 2:
+        return w / 2
+    if count == 3 and len({line.od_mm for line in lines}) == 1:
+        return (3 * w - 2) / 3
+    return 1.0
+
+
+def sidewall_pressure(tension_n: float, radius_m: float, factor: float = 1.0) -> float:
+    """Sidewall bearing pressure, N per metre of bend radius."""
+    return factor * tension_n / radius_m
+
+
+PULLING_TENSION = "pulling tension"
+SIDEWALL_PRESSURE = "sidewall pressure"
+BEND_RADIUS = "bend radius"
+
+
+@dataclass(frozen=True, slots=True)
 class PullResult:
     """One pull: the cables that go through the run together (loose, or one subduct)."""
 
@@ -122,6 +193,9 @@ class PullResult:
     backward: list[Step]  # fed in at B, pulled out at A
     allowable_n: float | None  # None when a cable has no pulling limit
     derated: bool
+    swbp_factor: float = 1.0
+    swbp_limit_n_per_m: float | None = None  # the lowest of the cables' limits, if any
+    min_radius_mm: float | None = None  # the largest of the cables' least radii, if any
 
     @property
     def computed(self) -> bool:
@@ -166,6 +240,48 @@ class PullResult:
     @property
     def jam_risk(self) -> bool:
         return self.jam_ratio is not None and 2.8 <= self.jam_ratio <= 3.2
+
+    def bend_checks(self, forward: bool | None = None) -> list[BendCheck]:
+        """The bends with a radius, in the better direction (or the one asked for)."""
+        steps = self.steps if forward is None else (self.forward if forward else self.backward)
+        return [
+            BendCheck(
+                st.section,
+                st.tension_n,
+                sidewall_pressure(st.tension_n, st.section.radius_m, self.swbp_factor),
+                self.swbp_limit_n_per_m,
+                self.min_radius_mm,
+            )  # fmt: skip
+            for st in steps
+            if st.section.kind == BEND and st.section.radius_m is not None
+        ]
+
+    @property
+    def utilisation(self) -> dict[str, float]:
+        """Each checked limit, as a percentage of what it allows, in the better direction."""
+        out = {}
+        if self.pct is not None:
+            out[PULLING_TENSION] = self.pct
+        bends = self.bend_checks()
+        swbp = [b.swbp_pct for b in bends if b.swbp_pct is not None]
+        if swbp:
+            out[SIDEWALL_PRESSURE] = max(swbp)
+        radius = [b.radius_pct for b in bends if b.radius_pct is not None]
+        if radius:
+            out[BEND_RADIUS] = max(radius)
+        return out
+
+    @property
+    def governing(self) -> str | None:
+        """The limit closest to (or furthest past) its maximum, or None when none is checked."""
+        u = self.utilisation
+        return max(u, key=u.get) if u else None  # type: ignore[arg-type]
+
+    @property
+    def passes_all(self) -> bool | None:
+        """Tension, sidewall pressure and bend radius all within their limits."""
+        u = self.utilisation
+        return None if not u else all(p <= 100 + 1e-7 for p in u.values())
 
 
 def correction_factor(lines: Sequence[CableLine], inner_mm: float) -> tuple[float, float | None]:
@@ -215,7 +331,11 @@ def pull(label: str, lines: Sequence[CableLine], inner_mm: float, run: Run) -> P
         forward = tensions(run.sections, weight, run.friction, w)
         backward = tensions([s.reversed() for s in reversed(run.sections)], weight,
                             run.friction, w)  # fmt: skip
-    return PullResult(label, count, weight, w, jam, forward, backward, allowable, derated)
+    limits = [line.max_swbp_n_per_m for line in lines if line.max_swbp_n_per_m is not None]
+    radii = [line.min_bend_radius_mm for line in lines if line.min_bend_radius_mm is not None]
+    return PullResult(label, count, weight, w, jam, forward, backward, allowable, derated,
+                      swbp_factor(lines, w), min(limits) if limits else None,
+                      max(radii) if radii else None)  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)
@@ -225,12 +345,13 @@ class PullSummary:
 
     @property
     def passes(self) -> bool:
-        return all(p.passes is not False for p in self.pulls)
+        """Every pull within its tension, sidewall pressure and bend radius limits."""
+        return all(p.passes_all is not False for p in self.pulls)
 
     @property
     def checked(self) -> bool:
         """At least one pull has a limit to compare with."""
-        return any(p.passes is not None for p in self.pulls)
+        return any(p.passes_all is not None for p in self.pulls)
 
     @property
     def within_nec_bends(self) -> bool:
