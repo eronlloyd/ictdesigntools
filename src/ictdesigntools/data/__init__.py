@@ -6,7 +6,8 @@ the modules that use a file convert them to metric when they load. Edit a file l
 change is reviewed in a pull request and the tests check every row.
 
 Files: ``cables.toml`` (typical cable types), ``nema_ve1.toml`` (cable tray load/span classes),
-``depth.toml`` (burial depth requirements) and ``duraline.toml`` (MicroDucts and FuturePath).
+``depth.toml`` (burial depth requirements), ``duraline.toml`` (MicroDucts, FuturePath and the
+jetting fill ratio) and ``microtrench_cover.toml`` (cover examples from published standards).
 """
 
 import tomllib

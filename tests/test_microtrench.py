@@ -2,8 +2,10 @@ import pytest
 
 from ictdesigntools.cabling.cables import FillError
 from ictdesigntools.pathways.microtrench import (
+    COVER_REQUIREMENTS,
     FLAT,
     ROUND,
+    MicroCable,
     Product,
     TrenchInput,
     calculate,
@@ -75,3 +77,56 @@ class TestTrench:
     def test_invalid(self, kwargs):
         with pytest.raises(FillError):
             TrenchInput(**{"width_mm": 50, "depth_mm": 300, "products": (FP7,), **kwargs})
+
+
+class TestCoverRequirement:
+    def test_presets_cite_their_source(self):
+        r = trench(2, 18, FP7, cover_requirement="roadway-12in")
+        assert r.inp.required_cover_mm == pytest.approx(12 * IN)
+        assert "1050-0" in r.inp.cover_source and "SDG-165" in r.inp.cover_source
+        assert r.bottom_of_trench_mm == pytest.approx(18 * IN)
+        assert COVER_REQUIREMENTS["toronto-55mm"].min_cover_mm == 55
+
+    def test_roadway_cover_fails_a_shallow_trench(self):
+        r = trench(2, 12, FP7, cover_requirement="roadway-12in")
+        assert r.cover_short and not r.passes and "304.8 mm minimum cover" in r.issues[0]
+        assert trench(2, 12, FP7, cover_requirement="toronto-55mm").passes
+
+    def test_custom_is_as_entered(self):
+        r = trench(2, 12, FP7, cover_mm=in_to_mm(4))
+        assert r.inp.cover_source == "As entered" and r.passes
+
+    def test_unknown_preset(self):
+        with pytest.raises(FillError):
+            trench(2, 12, FP7, cover_requirement="sidewalk")
+
+
+class TestJetting:
+    def test_ratio_by_diameter_and_status(self):
+        cables = (MicroCable(1, 1, 6.0, "48F"), MicroCable(1, 2, 8.0), MicroCable(1, 7, 4.0))
+        r = trench(2, 12, FP7, cables=cables)
+        assert [(j.ratio, j.status) for j in r.jetting] == [
+            (pytest.approx(0.6), "ok"), (pytest.approx(0.8), "high"), (pytest.approx(0.4), "low"),
+        ]  # fmt: skip
+        assert not r.passes and len(r.issues) == 2
+        assert "fills 80% of its 10 mm MicroDuct" in r.issues[0] and "larger" in r.issues[0]
+        assert "smaller" in r.issues[1]
+
+    def test_ways_count_across_stacked_copies_and_skip_the_hybrids_conduits(self):
+        two = Product.make("fp", 2, "12.7-10", count=3)
+        hybrid = Product.make("hybrid")
+        assert (two.microducts, hybrid.microducts) == (6, 8)
+        r = trench(2, 16, two, hybrid, cables=(MicroCable(1, 6, 6), MicroCable(2, 8, 9)))
+        assert [j.microduct for j in r.jetting] == ["12.7-10", "18-14"]
+
+    @pytest.mark.parametrize("cables", [
+        (MicroCable(2, 1, 6),), (MicroCable(1, 8, 6),), (MicroCable(1, 1, 6), MicroCable(1, 1, 5)),
+    ])  # fmt: skip
+    def test_invalid_positions(self, cables):
+        with pytest.raises(FillError):
+            trench(2, 12, FP7, cables=cables)
+
+    @pytest.mark.parametrize("kwargs", [{"od_mm": 0.5}, {"od_mm": 40}, {"fibers": 0}])
+    def test_invalid_cable(self, kwargs):
+        with pytest.raises(FillError):
+            MicroCable(1, 1, **{"od_mm": 6, **kwargs})

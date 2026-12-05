@@ -692,3 +692,10 @@ swps_lb = 8783
 conduit_od_in = 1.89
 conduit_min_id_in = 1.48
 source = "DL.FP-HY-10WAY.6.22"
+
+# Jetting (blowing) fill ratio: cable OD divided by MicroDuct ID, by diameter, not area.
+# Too high limits airflow and jetting distance; too low lets the cable buckle or kink.
+[jetting]
+min_ratio = 0.50
+max_ratio = 0.75
+source = "Dura-Line, Fill Ratio for Jetting Installations (Conduit Minutes): 50 to 75%"
