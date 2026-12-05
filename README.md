@@ -5,13 +5,11 @@ It is the engine behind the [ICT Design Tools](https://github.com/eronlloyd/ictd
 website, and it is meant to be used directly in scripts, notebooks and computational design
 tools.
 
-> Not yet published on PyPI. Until then, install from Git.
+Now published on PyPI.
 
 ## Install
 
-```sh
-uv add "ictdesigntools @ git+https://github.com/eronlloyd/ictdesigntools"
-```
+`pip install ictdesigntools`
 
 Python 3.14 or later. No runtime dependencies.
 
