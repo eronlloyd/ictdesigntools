@@ -2,70 +2,76 @@ import pytest
 
 from ictdesigntools.cabling.cables import FillError
 from ictdesigntools.pathways.microtrench import (
-    DEFAULT_INPUT,
     FLAT,
     ROUND,
+    Product,
+    TrenchInput,
     calculate,
     catalogue,
-    form_values,
-    parse_input,
 )
+from ictdesigntools.units import in_to_mm, lbf_to_n
+
+IN = 25.4
 
 
-class TestCatalogue:
-    def test_published_figures(self):
-        assert ROUND[(7, "12.7-10")].od == 1.64 and ROUND[(7, "12.7-10")].swps == 1926
-        assert FLAT[(3, "16-12")].od == 1.98
-        assert FLAT[(3, "16-12")].height == pytest.approx(16 / 25.4 + 0.1)
+def trench(width_in, depth_in, *products, **kwargs):
+    return calculate(TrenchInput(in_to_mm(width_in), in_to_mm(depth_in), products, **kwargs))
 
-    def test_catalogue_for_the_form(self):
+
+FP7 = Product.make("fp", 7, "12.7-10")
+
+
+class TestProducts:
+    def test_published_figures_are_converted(self):
+        assert ROUND[(7, "12.7-10")].od_mm == pytest.approx(1.64 * IN)
+        assert ROUND[(7, "12.7-10")].swps_n == pytest.approx(lbf_to_n(1926))
+        assert FLAT[(3, "16-12")].height_mm == pytest.approx(16 + 0.1 * IN)
+
+    def test_catalogue(self):
         cat = catalogue()
         assert cat["fp"]["24"] == ["5-3.5", "8.5-6"] and cat["flex"] == {"2": ["12.7-10"]}
 
-
-class TestParse:
-    def test_round_trip(self):
-        inp = parse_input(
-            "2x12", "fp:7:12.7-10/flat:3:10-8:edge:x2/md:10-8/hybrid:10/bed:1/fill:grout"
-        )
-        assert inp.spec == "fp:7:12.7-10/flat:3:10-8:edge:x2/md:10-8/hybrid:10/bed:1/fill:grout"
-        assert inp.size == "2x12"
-
     @pytest.mark.parametrize(
-        "size,spec",
-        [("2", "md:10-8"), ("0x12", "md:10-8"), ("2x99", "md:10-8"), ("2x12", ""),
-         ("2x12", "md:9-9"), ("2x12", "fp:5:10-8"), ("2x12", "fp:24:12.7-10"),
-         ("2x12", "md:10-8:edge"), ("2x12", "md:10-8:x9"), ("2x12", "fill:mud/md:10-8"),
-         ("2x12", "cover:0/md:10-8"), ("2x12", "bogus:1")],
+        "args",
+        [("pipe",), ("md", 1, "9-9"), ("fp", 24, "12.7-10"), ("fp", 7, "12.7-10", 7),
+         ("fp", 7, "12.7-10", 1, True)],
     )  # fmt: skip
-    def test_invalid(self, size, spec):
+    def test_invalid(self, args):
         with pytest.raises(FillError):
-            parse_input(size, spec)
+            Product.make(*args)
+
+    def test_hybrid_is_ten_way(self):
+        assert Product.make("hybrid").ways == 10
 
 
-class TestFit:
+class TestTrench:
     def test_stack_cover_and_quantities(self):
-        r = calculate(parse_input("2x12", "fp:7:12.7-10/md:12.7-10:x2"))
+        md = Product.make("md", microduct="12.7-10", count=2)
+        r = trench(2, 12, FP7, md)
         assert r.pathways == 9 and r.passes
-        assert r.stack_height == pytest.approx(1.64 + 2 * 0.5)
-        assert r.top_of_ducts == pytest.approx(12 - 0.5 - r.stack_height)
-        assert r.spoil_cy == pytest.approx(2 * 12 / 144 * 1000 / 27)
-        assert r.cap_gal == pytest.approx(2 * 2 * 12000 / 231)
+        assert r.stack_height_mm == pytest.approx(1.64 * IN + 2 * 12.7)
+        assert r.top_of_ducts_mm == pytest.approx(12 * IN - 0.5 * IN - r.stack_height_mm)
+        assert r.spoil_m3(1) == pytest.approx(2 * 12 * IN**2 / 1e6)
+        assert r.cap_l(1) == pytest.approx(2 * 2 * IN**2 / 1e3)
 
     def test_too_wide_suggests_standing_on_edge(self):
-        r = calculate(parse_input("1x12", "flat:3:10-8"))
+        r = trench(1, 12, Product.make("flat", 3, "10-8"))
         assert not r.passes and "on edge" in r.issues[0]
-        assert calculate(parse_input("1x12", "flat:3:10-8:edge")).passes
+        assert trench(1, 12, Product.make("flat", 3, "10-8", on_edge=True)).passes
 
     def test_cover(self):
-        r = calculate(parse_input("2x8", "fp:7:12.7-10:x2/cover:6"))
-        assert not r.passes and "minimum cover" in r.issues[0]
+        r = trench(2, 8, Product.make("fp", 7, "12.7-10", 2))
+        assert r.cover_short and "minimum cover" in r.issues[0]
 
-    def test_typical_range_notes(self):
-        assert calculate(parse_input("3x20", "md:10-8")).notes
+    def test_typical_ranges(self):
+        r = trench(3, 20, Product.make("md", microduct="10-8"))
+        assert not r.width_typical and not r.depth_typical
 
-
-class TestForm:
-    def test_defaults_fit(self):
-        assert calculate(DEFAULT_INPUT).passes
-        assert form_values(DEFAULT_INPUT)["rows"][0]["ways"] == "7"
+    @pytest.mark.parametrize(
+        "kwargs",
+        [{"width_mm": 1}, {"depth_mm": 2000}, {"products": ()}, {"products": (FP7,) * 9},
+         {"fill": "gravel"}, {"cover_mm": 0}],
+    )  # fmt: skip
+    def test_invalid(self, kwargs):
+        with pytest.raises(FillError):
+            TrenchInput(**{"width_mm": 50, "depth_mm": 300, "products": (FP7,), **kwargs})

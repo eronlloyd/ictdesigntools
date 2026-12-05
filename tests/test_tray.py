@@ -2,133 +2,141 @@ import math
 
 import pytest
 
-from ictdesigntools.cabling.cables import FillError, parse_cables
+from ictdesigntools.cabling.cables import CableLine, FillError
 from ictdesigntools.pathways.tray import (
-    DEPTH_CAP,
+    DEPTH_CAP_MM,
     STANDARDS,
-    TRAY_WIDTHS,
+    TRAY_WIDTHS_MM,
+    LaneInput,
     calculate,
-    parse_input,
-    parse_size,
+    calculate_lanes,
 )
+from ictdesigntools.units import in_to_mm, lb_per_ft_to_kg_per_m
+
+IN, IN2 = 25.4, 25.4**2
 
 
-def area(od, count):
-    return count * math.pi / 4 * od**2
+def cables(**counts):
+    return [CableLine.of(slug.replace("_", "-"), n) for slug, n in counts.items()]
 
 
-class TestRules:
-    def test_nec_limits_by_tray_type(self):
-        nec = STANDARDS["nec"]
-        assert nec.max_fraction("ladder") == 0.50
-        assert nec.max_fraction("basket") == 0.50
-        assert nec.max_fraction("solid") == 0.40
+def area(od_in, n):
+    return n * math.pi / 4 * (od_in * IN) ** 2
+
+
+def tray(standard, kind, w_in, d_in, lines, **kwargs):
+    return calculate(standard, kind, in_to_mm(w_in), in_to_mm(d_in), lines, **kwargs)
+
+
+class TestStandards:
+    def test_limits(self):
+        nec, tia = STANDARDS["nec"], STANDARDS["tia"]
+        assert [nec.max_fraction(t) for t in ("ladder", "basket", "solid")] == [0.5, 0.5, 0.4]
         assert nec.target is None
-
-    def test_tia_is_50_percent_with_25_percent_target_for_every_tray(self):
-        tia = STANDARDS["tia"]
-        assert {tia.max_fraction(t) for t in ("ladder", "basket", "solid")} == {0.50}
+        assert {tia.max_fraction(t) for t in ("ladder", "basket", "solid")} == {0.5}
         assert tia.target == 0.25
 
 
-class TestCalculate:
+class TestFill:
     def test_ladder_fill(self):
-        r = calculate("nec", "ladder", "12x4", parse_cables("cat6:40/cat6a:10"))
-        assert r.tray_area == 48.0
+        r = tray("nec", "ladder", 12, 4, cables(cat6=40, cat6a=10))
+        assert r.tray_area_mm2 == pytest.approx(48 * IN2)
         assert r.total_count == 50
-        assert r.total_area == pytest.approx(area(0.23, 40) + area(0.30, 10))
-        assert r.fill_pct == pytest.approx(r.total_area / 48 * 100)
+        assert r.total_area_mm2 == pytest.approx(area(0.23, 40) + area(0.30, 10))
+        assert r.fill_pct == pytest.approx(r.total_area_mm2 / (48 * IN2) * 100)
         assert r.limit_pct == 50 and r.passes
         assert r.target_pct is None and r.within_target is None
-        assert r.max_area == pytest.approx(24.0)
-        assert r.remaining_area == pytest.approx(24.0 - r.total_area)
+        assert r.remaining_area_mm2 == pytest.approx(24 * IN2 - r.total_area_mm2)
 
     def test_solid_bottom_limit_is_40_percent(self):
-        assert calculate("nec", "solid", "12x4", parse_cables("cat6:1")).limit_pct == 40
-        # ~45% fill: fine for a ladder tray, over the limit for solid bottom.
-        lines = parse_cables("cat6a:300")  # 21.2 sq in in 48 sq in
-        assert calculate("nec", "ladder", "12x4", lines).passes
-        assert not calculate("nec", "solid", "12x4", lines).passes
+        lines = cables(cat6a=300)  # 44% of a 12 x 4
+        assert tray("nec", "ladder", 12, 4, lines).passes
+        assert not tray("nec", "solid", 12, 4, lines).passes
+        assert tray("tia", "solid", 12, 4, lines).passes
 
     def test_depth_is_capped_at_six_inches(self):
-        deep = calculate("nec", "ladder", "12x8", parse_cables("cat6:10"))
-        assert DEPTH_CAP == 6
-        assert deep.tray_area == 72.0  # 12 x 6, not 12 x 8
-        assert deep.depth_capped and deep.calc_depth == 6
-        six = calculate("nec", "ladder", "12x6", parse_cables("cat6:10"))
-        assert six.tray_area == 72.0 and not six.depth_capped
+        deep = tray("nec", "ladder", 12, 8, cables(cat6=10))
+        assert DEPTH_CAP_MM == pytest.approx(152.4)
+        assert deep.tray_area_mm2 == pytest.approx(72 * IN2)
+        assert deep.depth_capped and deep.calc_depth_mm == pytest.approx(152.4)
+        assert not tray("nec", "ladder", 12, 6, cables(cat6=10)).depth_capped
 
     def test_tia_initial_target(self):
-        lines = parse_cables("cat6a:150")  # 10.6 sq in
-        low = calculate("tia", "ladder", "12x4", lines)  # 22% of 48 sq in
+        lines = cables(cat6a=150)
+        low = tray("tia", "ladder", 12, 4, lines)
         assert low.passes and low.within_target and low.target_pct == 25
-        high = calculate("tia", "ladder", "9x4", lines)  # 29% of 36 sq in
+        high = tray("tia", "ladder", 9, 4, lines)
         assert high.passes and not high.within_target
-        over = calculate("tia", "ladder", "6x3", lines)  # 59% of 18 sq in
-        assert not over.passes and not over.within_target
-
-    def test_tia_ignores_the_solid_bottom_reduction(self):
-        lines = parse_cables("cat6a:300")  # 44% of a 12 x 4
-        assert calculate("tia", "solid", "12x4", lines).passes
+        assert not tray("tia", "ladder", 6, 3, lines).passes
 
     def test_narrowest_passing_width(self):
-        r = calculate("nec", "ladder", "6x4", parse_cables("cat6a:300"))
-        assert not r.passes
-        assert r.min_width == "12"  # 9 in gives 36 sq in x 50% = 18 < 21.2; 12 in gives 24
-        assert r.smallest_value == '12" wide'
+        assert tray("nec", "ladder", 6, 4, cables(cat6a=300)).min_width_mm == pytest.approx(304.8)
+        assert tray("nec", "ladder", 6, 3, cables(cat6a=1000)).min_width_mm is None
+        assert TRAY_WIDTHS_MM[-1] == pytest.approx(36 * IN)
 
-    def test_no_width_is_enough(self):
-        r = calculate("nec", "ladder", "6x3", parse_cables("cat6a:1000"))
-        assert r.min_width is None
-        assert str(TRAY_WIDTHS[-1]) in r.smallest_value
+    def test_metric_sizes_work_too(self):
+        r = calculate("nec", "ladder", 300, 100, cables(cat6=10))
+        assert r.tray_area_mm2 == 30000
 
-    @pytest.mark.parametrize("size", ["12", "12x", "x4", "99x4", "12x9", "12x4x1", ""])
-    def test_bad_size(self, size):
+    @pytest.mark.parametrize(
+        "args",
+        [("ul", "ladder", 300, 100), ("nec", "ventilated", 300, 100), ("nec", "ladder", 0, 100),
+         ("nec", "ladder", 300, 400), ("nec", "ladder", 2000, 100)],
+    )  # fmt: skip
+    def test_invalid(self, args):
         with pytest.raises(FillError):
-            parse_size(size)
-
-    def test_bad_inputs(self):
-        lines = parse_cables("cat6:1")
+            calculate(*args, cables(cat6=1))
         with pytest.raises(FillError):
-            calculate("ul", "ladder", "12x4", lines)
-        with pytest.raises(FillError):
-            calculate("nec", "ventilated", "12x4", lines)
-        with pytest.raises(FillError):
-            calculate("nec", "ladder", "12x4", [])
-
-    def test_size_parsing_is_case_insensitive(self):
-        assert parse_size("12X4") == ("12", "4")
+            calculate("nec", "ladder", 300, 100, [])
 
 
 class TestLoad:
-    def test_cable_load_against_default_rating(self):
-        r = calculate("nec", "ladder", "12x4", parse_cables("cat6:100/cat6a:50"))
-        assert r.cable_weight == pytest.approx(100 * 0.026 + 50 * 0.04)
-        assert r.load_rating == 50 and r.load_default and ("12A" in r.load_basis)
-        assert r.load_passes and r.load_pct == pytest.approx(r.cable_weight / 50 * 100)
+    def test_against_default_rating(self):
+        r = tray("nec", "ladder", 12, 4, cables(cat6=100, cat6a=50))
+        expected = lb_per_ft_to_kg_per_m(100 * 0.026 + 50 * 0.04)
+        assert r.cable_weight_kg_per_m == pytest.approx(expected)
+        assert r.load_rating_kg_per_m == pytest.approx(lb_per_ft_to_kg_per_m(50))
+        assert r.load_default and "12A" in r.load_basis and r.load_passes
 
     def test_default_rating_follows_tray_type(self):
-        lines = parse_cables("cat6:1")
-        assert calculate("nec", "basket", "12x4", lines).load_rating == 30
-        assert calculate("nec", "solid", "12x4", lines).load_rating == 50
+        r = tray("nec", "basket", 12, 4, cables(cat6=1))
+        assert r.load_rating_kg_per_m == pytest.approx(lb_per_ft_to_kg_per_m(30))
 
-    def test_given_rating_and_weights_override_defaults(self):
-        r = calculate("nec", "ladder", "12x4", parse_cables("cat6:100:w=0.1"), load=8)
-        assert r.cable_weight == pytest.approx(10)
-        assert (r.load_rating, r.load_default, r.load_passes) == (8, False, False)
+    def test_given_rating_and_weights(self):
+        lines = [CableLine.of("cat6", 100, weight_kg_per_m=0.15)]
+        r = tray("nec", "ladder", 12, 4, lines, load_kg_per_m=12)
+        assert r.cable_weight_kg_per_m == pytest.approx(15)
+        assert (r.load_rating_kg_per_m, r.load_default, r.load_passes) == (12, False, False)
 
     def test_custom_cables_without_weight_are_counted_out(self):
-        r = calculate("nec", "ladder", "12x4", parse_cables("0.3:4/0.3:2:w=0.05/cat6:10"))
+        lines = [CableLine.custom(7.6, 4), CableLine.custom(7.6, 2, weight_kg_per_m=0.07)]
+        r = tray("nec", "ladder", 12, 4, lines + cables(cat6=10))
         assert r.unweighted_count == 4
-        assert r.cable_weight == pytest.approx(0.1 + 0.26)
+        assert r.cable_weight_kg_per_m == pytest.approx(0.14 + lb_per_ft_to_kg_per_m(0.26))
 
-    def test_load_segment_round_trips(self):
-        inp = parse_input("load:75/lane:4/cat6:10/lane:rest/cat6a:5:w=0.05")
-        assert inp.load == 75
-        assert inp.spec == "load:75/lane:4/cat6:10/lane:rest/cat6a:5:w=0.05"
-        assert parse_input("cat6:3").load is None
-
-    @pytest.mark.parametrize("spec", ["load:0/cat6:1", "load:x/cat6:1", "load:5000/cat6:1"])
-    def test_bad_load_rejected(self, spec):
+    def test_bad_load(self):
         with pytest.raises(FillError):
-            parse_input(spec)
+            tray("nec", "ladder", 12, 4, cables(cat6=1), load_kg_per_m=0)
+
+
+class TestLanes:
+    def test_fixed_and_remaining_widths(self):
+        lanes = [LaneInput(in_to_mm(4), cables(cat6=10), "Data"),
+                 LaneInput(None, cables(cat6a=5))]  # fmt: skip
+        r = calculate_lanes("nec", "ladder", in_to_mm(12), in_to_mm(4), lanes)
+        assert r.lane_widths_mm == pytest.approx([4 * IN, 8 * IN])
+        assert [c.label for c in r.lanes] == ["Data", "Lane 2"]
+        assert [c.remaining_width for c in r.lanes] == [False, True]
+        assert r.subdivided and r.min_width_mm is None
+
+    def test_unused_width(self):
+        r = calculate_lanes("nec", "ladder", 300, 100, [LaneInput(200, cables(cat6=1))])
+        assert r.unused_width_mm == 100 and r.subdivided
+
+    @pytest.mark.parametrize(
+        "widths", [[None, None], [200, 200], [290, None], [10]],
+    )  # fmt: skip
+    def test_invalid(self, widths):
+        lanes = [LaneInput(w, cables(cat6=1)) for w in widths]
+        with pytest.raises(FillError):
+            calculate_lanes("nec", "ladder", 300, 100, lanes)

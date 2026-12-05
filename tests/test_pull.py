@@ -2,110 +2,104 @@ import math
 
 import pytest
 
-from ictdesigntools.cabling.cables import FillError, parse_cables
+from ictdesigntools.cabling.cables import CableLine, FillError
 from ictdesigntools.pathways import conduit
 from ictdesigntools.pathways.pull import (
     Run,
     Section,
     correction_factor,
-    parse_run,
     pull,
-    run_segment,
     tensions,
 )
+from ictdesigntools.units import ft_to_m, lbf_to_n
 
-RUN = "run:s100:b90:s50:b90:s20"
+G = 9.80665
+FT = ft_to_m(1)
 
 
-class TestParse:
-    def test_round_trip(self):
-        run = parse_run(["f0.5", "s100", "b90", "u10", "d5"])
-        assert run.friction == 0.5 and run.friction_set
-        assert [s.token for s in run.sections] == ["s100", "b90", "u10", "d5"]
-        assert run.segment == "run:f0.5:s100:b90:u10:d5"
-        assert (run.length, run.bends) == (115, 90)
+def cat6(count, **kwargs):
+    return [CableLine.of("cat6", count, **kwargs)]
 
-    def test_default_friction_is_left_out_of_the_url(self):
-        run = parse_run(["s100"])
-        assert run.friction == 0.35 and run.segment == "run:s100"
+
+class TestRun:
+    def test_totals(self):
+        run = Run((Section.straight(30), Section.bend(90), Section.up(3), Section.down(1.5)), 0.5)
+        assert (run.length_m, run.bends_deg, run.friction) == (34.5, 90, 0.5)
+        assert Run((Section.straight(1),)).friction == 0.35
 
     @pytest.mark.parametrize(
-        "parts",
-        [[], ["x10"], ["s0"], ["s-5"], ["s9999"], ["b181"], ["bnan"], ["f2", "s1"], ["f0", "s1"],
-         ["s1"] * 21],
+        "make",
+        [lambda: Section("sideways", 1), lambda: Section.straight(0), lambda: Section.up(-5),
+         lambda: Section.straight(2000), lambda: Section.bend(181), lambda: Section.bend(math.nan),
+         lambda: Run(()), lambda: Run((Section.straight(1),), 2),
+         lambda: Run((Section.straight(1),), 0), lambda: Run((Section.straight(1),) * 21)],
     )  # fmt: skip
-    def test_invalid(self, parts):
+    def test_invalid(self, make):
         with pytest.raises(FillError):
-            parse_run(parts)
-
-    def test_form_segment_skips_blank_rows(self):
-        assert run_segment("", ["s", "b", "s"], ["100", "", "20"]) == "run:s100:s20"
-        assert run_segment("0.5", ["s"], ["10"]) == "run:f0.5:s10"
-        assert run_segment("0.5", ["s"], [""]) == ""
+            make()
 
 
 class TestTension:
     def test_straight_bend_and_vertical(self):
-        steps = tensions([Section("s", 100), Section("b", 90), Section("u", 10), Section("d", 200)],
-                         weight=1.0, friction=0.5, w=1.0)  # fmt: skip
-        assert steps[0].tension == pytest.approx(50)
-        assert steps[1].tension == pytest.approx(50 * math.exp(0.5 * math.pi / 2))
-        assert steps[2].tension == pytest.approx(steps[1].tension + 10)
-        assert steps[3].tension == 0  # never below zero
+        sections = [Section.straight(100), Section.bend(90), Section.up(10), Section.down(200)]
+        steps = tensions(sections, weight_kg_per_m=1.0, friction=0.5, w=1.0)
+        assert steps[0].tension_n == pytest.approx(50 * G)
+        assert steps[1].tension_n == pytest.approx(50 * G * math.exp(0.5 * math.pi / 2))
+        assert steps[2].tension_n == pytest.approx(steps[1].tension_n + 10 * G)
+        assert steps[3].tension_n == 0  # never below zero
 
     def test_pulling_toward_the_bends_is_worse(self):
-        run = parse_run(["s100", "b90", "b90"])  # bends at end B
-        p = pull("x", parse_cables("cat6:10"), 2.0, run)
-        assert p.forward_tension > p.backward_tension
+        run = Run((Section.straight(30), Section.bend(90), Section.bend(90)))  # bends at end B
+        p = pull("x", cat6(10), 50, run)
+        assert p.forward_tension_n > p.backward_tension_n
         assert not p.best_is_forward and p.direction.startswith("feed at B")
-        assert p.tension == p.backward_tension
+        assert p.tension_n == p.backward_tension_n
 
     def test_up_becomes_down_in_reverse(self):
-        run = parse_run(["u100"])
-        p = pull("x", parse_cables("cat6:1"), 1.0, run)
-        assert p.forward_tension == pytest.approx(2.6) and p.backward_tension == 0
+        p = pull("x", cat6(1), 25, Run((Section.up(100 * FT),)))
+        assert p.forward_tension_n == pytest.approx(lbf_to_n(2.6))
+        assert p.backward_tension_n == 0
 
     def test_allowable_derated_for_more_than_three(self):
-        run = parse_run(["s10"])
-        three = pull("x", parse_cables("cat6:3"), 1.0, run)
-        many = pull("x", parse_cables("cat6:4"), 1.0, run)
-        assert (three.allowable, three.derated) == (75, False)
-        assert (many.allowable, many.derated) == (80, True)
+        run = Run((Section.straight(3),))
+        three, many = pull("x", cat6(3), 25, run), pull("x", cat6(4), 25, run)
+        assert (three.allowable_n, three.derated) == (pytest.approx(lbf_to_n(75)), False)
+        assert (many.allowable_n, many.derated) == (pytest.approx(lbf_to_n(80)), True)
 
     def test_custom_cables_need_weight_and_limit(self):
-        run = parse_run(["s10"])
-        p = pull("x", parse_cables("cat6:2/0.4:1"), 1.0, run)
+        run = Run((Section.straight(3),))
+        p = pull("x", cat6(2) + [CableLine.custom(10, 1)], 25, run)
         assert not p.computed and p.pct is None and p.passes is None
-        p = pull("x", parse_cables("cat6:2/0.4:1:w=0.1"), 1.0, run)
-        assert p.computed and p.allowable is None and p.passes is None
-        p = pull("x", parse_cables("cat6:2/0.4:1:w=0.1:t=100"), 1.0, run)
+        p = pull("x", cat6(2) + [CableLine.custom(10, 1, weight_kg_per_m=0.15)], 25, run)
+        assert p.computed and p.allowable_n is None and p.passes is None
+        p = pull("x", cat6(2) + [CableLine.custom(10, 1, weight_kg_per_m=0.15,
+                                                  max_tension_n=450)], 25, run)  # fmt: skip
         assert p.passes is True
 
     def test_three_equal_cables_cradled_and_jam(self):
-        w, jam = correction_factor(parse_cables("0.5:3"), 1.5)
-        assert w == pytest.approx(1 + 4 / 3 * (0.5 / 1.0) ** 2) and jam == 3.0
-        assert correction_factor(parse_cables("cat6:4"), 1.5) == (1.0, None)
-        p = pull("x", parse_cables("0.5:3:w=0.2"), 1.5, parse_run(["s10"]))
+        w, jam = correction_factor([CableLine.custom(12.7, 3)], 38.1)
+        assert w == pytest.approx(1 + 4 / 3 * (0.5 / 1.0) ** 2) and jam == pytest.approx(3.0)
+        assert correction_factor(cat6(4), 38.1) == (1.0, None)
+        p = pull("x", [CableLine.custom(12.7, 3, weight_kg_per_m=0.3)], 38.1,
+                 Run((Section.straight(3),)))  # fmt: skip
         assert p.jam_risk
 
 
 class TestConduit:
-    def test_run_in_spec_and_result(self):
-        inp = conduit.parse_input(f"{RUN}/cat6:24")
-        assert inp.spec == f"{RUN}/cat6:24"
-        result = conduit.calculate("emt", "2", inp.loose, inp.subducts, inp.run)
+    RUN = Run((Section.straight(ft_to_m(100)), Section.bend(90), Section.straight(ft_to_m(50)),
+               Section.bend(90), Section.straight(ft_to_m(20))))  # fmt: skip
+
+    def test_same_tension_as_the_imperial_calculation(self):
+        result = conduit.calculate("emt", 53, cat6(24), run=self.RUN)
         (p,) = result.pull.pulls
-        assert p.weight == pytest.approx(0.624)
-        assert p.tension == pytest.approx(53.9, abs=0.05)
+        assert p.weight_kg_per_m == pytest.approx(0.624 * 1.48816394)
+        assert p.tension_n == pytest.approx(lbf_to_n(53.9), abs=lbf_to_n(0.05))
         assert result.pull.passes and result.pull.within_nec_bends
+        assert not result.pull.within_bicsi  # 170 ft between pull points
 
     def test_each_subduct_is_its_own_pull(self):
-        inp = conduit.parse_input(
-            f"{RUN}/subduct:hdpe-1/cat6:4/subduct:hdpe-1/subduct:hdpe-1/rg6:2"
-        )
-        result = conduit.calculate("pvc40", "4", inp.loose, inp.subducts, inp.run)
+        hdpe = conduit.SubductSpec.preset("hdpe-1")
+        subducts = [conduit.Subduct(hdpe, cat6(4)), conduit.Subduct(hdpe, []),
+                    conduit.Subduct(hdpe, [CableLine.of("rg6", 2)])]  # fmt: skip
+        result = conduit.calculate("pvc40", 103, [], subducts, self.RUN)
         assert [p.label for p in result.pull.pulls] == ["Subduct 1", "Subduct 3"]
-
-
-def test_run_dataclass_defaults():
-    assert Run((Section("s", 1),)).segment == "run:s1"

@@ -1,49 +1,32 @@
 """Conduit fill calculations (NEC Chapter 9, Tables 1 and 4).
 
 Cables are treated as circles of their outside diameter. Conduit internal areas are the
-published NEC Table 4 values (square inches); trade sizes are keyed by decimal inches.
+published NEC Table 4 values (in²), converted to mm² when this module loads. Sizes are keyed
+by metric designator (see ``sizes``).
 """
 
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from ..cabling.cables import (
-    NAME_PREFIX,
-    CableLine,
-    Compartment,
-    FillError,
-    clean_name,
-    lines_spec,
-    merge_lines,
-    parse_groups,
-)
+from ..cabling.cables import CableLine, Compartment, FillError, merge_lines
+from ..units import in2_to_mm2, in_to_mm
 from . import pull as pulling
+from .sizes import TRADE_SIZES
 
-# Trade size (decimal inches, used in URLs) -> display label
-TRADE_SIZES = {
-    "0.5": "1/2",
-    "0.75": "3/4",
-    "1": "1",
-    "1.25": "1-1/4",
-    "1.5": "1-1/2",
-    "2": "2",
-    "2.5": "2-1/2",
-    "3": "3",
-    "3.5": "3-1/2",
-    "4": "4",
-}
+CONDUIT_SIZES = (16, 21, 27, 35, 41, 53, 63, 78, 91, 103)  # metric designators
 
 
 @dataclass(frozen=True, slots=True)
 class ConduitType:
     label: str
     reference: str
-    areas: dict[str, float]  # trade size -> total internal area, sq in
+    areas_mm2: dict[int, float]  # metric designator -> total internal area
 
 
-def _areas(*values: float) -> dict[str, float]:
-    return dict(zip(TRADE_SIZES, values, strict=True))
+def _areas(*sq_in: float) -> dict[int, float]:
+    """NEC Table 4 total areas (100%), published in square inches."""
+    return {size: in2_to_mm2(a) for size, a in zip(CONDUIT_SIZES, sq_in, strict=True)}
 
 
 CONDUIT_TYPES = {
@@ -72,20 +55,32 @@ CONDUIT_TYPES = {
 
 # --- subducts (innerducts) ---------------------------------------------------------------------
 
-SUBDUCT_KEYWORD = "subduct"
 DEFAULT_SUBDUCT_LIMIT = 40.0  # percent; configurable per subduct
 MAX_SUBDUCTS = 12
-MIN_SUBDUCT_ID, MAX_SUBDUCT_OD = 0.25, 6.0  # inches
+MIN_SUBDUCT_ID_MM, MAX_SUBDUCT_OD_MM = in_to_mm(0.25), in_to_mm(6.0)
+SOLID, MESH = "solid", "mesh"
 
-# Solid HDPE innerduct, ASTM F2160 SDR 13.5, nominal dimensions (inches) from a manufacturer
-# table; real products vary within tolerance, so use the custom sizes for exact values.
+
+@dataclass(frozen=True, slots=True)
+class SubductType:
+    label: str
+    inner_mm: float
+    outer_mm: float
+
+
+def _hdpe(label: str, id_in: float, od_in: float) -> SubductType:
+    return SubductType(label, in_to_mm(id_in), in_to_mm(od_in))
+
+
+# Solid HDPE innerduct, ASTM F2160 SDR 13.5, nominal dimensions (published in inches) from a
+# manufacturer table; real products vary within tolerance, so use custom sizes for exact values.
 HDPE_SUBDUCTS = {
-    "hdpe-1": ('HDPE 1" SDR 13.5', 1.101, 1.315),
-    "hdpe-1.25": ('HDPE 1-1/4" SDR 13.5', 1.394, 1.660),
-    "hdpe-1.5": ('HDPE 1-1/2" SDR 13.5', 1.598, 1.900),
-    "hdpe-2": ('HDPE 2" SDR 13.5', 2.002, 2.375),
+    "hdpe-1": _hdpe('HDPE 1" SDR 13.5', 1.101, 1.315),
+    "hdpe-1.25": _hdpe('HDPE 1-1/4" SDR 13.5', 1.394, 1.660),
+    "hdpe-1.5": _hdpe('HDPE 1-1/2" SDR 13.5', 1.598, 1.900),
+    "hdpe-2": _hdpe('HDPE 2" SDR 13.5', 2.002, 2.375),
 }
-CUSTOM_SUBDUCTS = {"solid": "Solid (polymer), custom size", "mesh": "Mesh fabric, custom size"}
+CUSTOM_SUBDUCTS = {SOLID: "Solid (polymer), custom size", MESH: "Mesh fabric, custom size"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,131 +89,72 @@ class SubductSpec:
 
     Mesh fabric ducts (for example MaxCell) are flat when empty and open as cables are pulled
     in, so the inside diameter is the size the loaded duct is expected to open to; their
-    wall is very thin, so the outside diameter defaults to the inside diameter.
+    wall is very thin, so the outside diameter defaults to the inside diameter. Make one with
+    ``SubductSpec.preset`` or ``SubductSpec.custom``.
     """
 
-    type_slug: str  # a preset slug, "solid" or "mesh"
+    type_slug: str  # a key of HDPE_SUBDUCTS, or "solid" or "mesh"
     kind: str  # "solid" or "mesh"
     label: str
-    inner: float
-    outer: float
-    limit_pct: float
+    inner_mm: float
+    outer_mm: float
+    limit_pct: float = DEFAULT_SUBDUCT_LIMIT
     name: str = ""  # optional name given by the user
+
+    def __post_init__(self):
+        if not (math.isfinite(self.limit_pct) and 1 <= self.limit_pct <= 100):
+            raise FillError("A subduct’s fill limit must be between 1 and 100 percent.")
+        if self.is_preset:
+            return
+        if not MIN_SUBDUCT_ID_MM - 1e-9 <= self.inner_mm <= MAX_SUBDUCT_OD_MM + 1e-9:
+            raise FillError(
+                f"Subduct inside diameter must be between {MIN_SUBDUCT_ID_MM:g} and "
+                f"{MAX_SUBDUCT_OD_MM:g} mm."
+            )
+        max_outer = MAX_SUBDUCT_OD_MM + in_to_mm(1)
+        if (self.outer_mm < self.inner_mm or (self.kind == SOLID and self.outer_mm <= self.inner_mm)
+                or self.outer_mm > max_outer + 1e-9):  # fmt: skip
+            raise FillError(
+                "A subduct’s outside diameter must be larger than its inside diameter "
+                f"(and at most {max_outer:g} mm)."
+            )
+
+    @classmethod
+    def preset(cls, slug: str, limit_pct: float = DEFAULT_SUBDUCT_LIMIT,
+               name: str = "") -> SubductSpec:  # fmt: skip
+        sub = HDPE_SUBDUCTS.get(slug)
+        if sub is None:
+            raise FillError(
+                f"“{slug}” is not a known subduct type; use solid, mesh or one of "
+                f"{', '.join(HDPE_SUBDUCTS)}."
+            )
+        return cls(slug, SOLID, sub.label, sub.inner_mm, sub.outer_mm, limit_pct, name)
+
+    @classmethod
+    def custom(cls, kind: str, inner_mm: float, outer_mm: float | None = None,
+               limit_pct: float = DEFAULT_SUBDUCT_LIMIT,
+               name: str = "") -> SubductSpec:  # fmt: skip
+        if kind not in CUSTOM_SUBDUCTS:
+            raise FillError(f"“{kind}” is not a custom subduct kind; use solid or mesh.")
+        if outer_mm is None:
+            if kind == SOLID:
+                raise FillError("Enter an outside diameter for each solid subduct.")
+            outer_mm = inner_mm
+        label = "Solid subduct" if kind == SOLID else "Mesh fabric subduct"
+        return cls(kind, kind, label, inner_mm, outer_mm, limit_pct, name)
 
     @property
     def is_preset(self) -> bool:
         return self.type_slug in HDPE_SUBDUCTS
 
     @property
-    def header(self) -> str:
-        """The path segment that stands for this subduct, e.g. ``subduct:solid:1.1:1.3:40``."""
-        limit = f"{self.limit_pct:g}"
-        if self.is_preset:
-            head = f"{SUBDUCT_KEYWORD}:{self.type_slug}:{limit}"
-        else:
-            head = f"{SUBDUCT_KEYWORD}:{self.type_slug}:{self.inner:g}:{self.outer:g}:{limit}"
-        return f"{head}:{NAME_PREFIX}{self.name}" if self.name else head
+    def area_mm2(self) -> float:
+        """Inside (cable-carrying) area."""
+        return math.pi / 4 * self.inner_mm**2
 
     @property
-    def detail(self) -> str:
-        if self.kind == "mesh" and math.isclose(self.outer, self.inner):
-            return f'{self.label} · {self.inner:g}" ID'
-        return f'{self.label} · {self.inner:g}" ID × {self.outer:g}" OD'
-
-    @property
-    def area(self) -> float:
-        """Inside (cable-carrying) area, sq in."""
-        return math.pi / 4 * self.inner**2
-
-    @property
-    def outer_area(self) -> float:
-        return math.pi / 4 * self.outer**2
-
-    def form_header(self) -> dict[str, str]:
-        custom = not self.is_preset
-        return {
-            "sub_name": self.name,
-            "sub_type": self.type_slug,
-            "sub_id": f"{self.inner:g}" if custom else "",
-            "sub_od": f"{self.outer:g}" if custom and self.outer != self.inner else "",
-            "sub_limit": f"{self.limit_pct:g}",
-        }
-
-
-def _number(text: str, what: str) -> float:
-    try:
-        value = float(text)
-    except ValueError:
-        raise FillError(f"“{text}” is not a valid {what}.") from None
-    if not math.isfinite(value):
-        raise FillError(f"“{text}” is not a valid {what}.")
-    return value
-
-
-def parse_subduct_header(parts: Sequence[str]) -> SubductSpec:
-    """Read the parts after ``subduct:``: ``hdpe-2[:limit]`` or ``solid|mesh:ID[:OD[:limit]]``."""
-    name = ""
-    kept = []
-    for part in parts:
-        if part.lower().startswith(NAME_PREFIX):
-            name = clean_name(part[len(NAME_PREFIX) :])
-        else:
-            kept.append(part)
-    parts = kept
-    slug = parts[0].lower() if parts else ""
-    if slug in HDPE_SUBDUCTS:
-        if len(parts) > 2:
-            raise FillError(f"A {slug} subduct takes only a fill limit, e.g. subduct:{slug}:40.")
-        label, inner, outer = HDPE_SUBDUCTS[slug]
-        kind, limit_text = "solid", parts[1] if len(parts) > 1 else ""
-    elif slug in CUSTOM_SUBDUCTS:
-        kind = slug
-        if len(parts) < 2 or not parts[1]:
-            raise FillError("Enter an inside diameter for each custom subduct.")
-        if len(parts) > 4:
-            raise FillError(f"Too many values in the {slug} subduct.")
-        inner = _number(parts[1], "subduct inside diameter")
-        outer_text = parts[2] if len(parts) > 2 else ""
-        if outer_text:
-            outer = _number(outer_text, "subduct outside diameter")
-        elif kind == "mesh":
-            outer = inner
-        else:
-            raise FillError("Enter an outside diameter for each solid subduct.")
-        limit_text = parts[3] if len(parts) > 3 else ""
-        label = "Solid subduct" if kind == "solid" else "Mesh fabric subduct"
-        if not MIN_SUBDUCT_ID <= inner <= MAX_SUBDUCT_OD:
-            raise FillError(
-                f"Subduct inside diameter must be between {MIN_SUBDUCT_ID:g} and "
-                f"{MAX_SUBDUCT_OD:g} inches."
-            )
-        if outer < inner or (kind == "solid" and outer <= inner) or outer > MAX_SUBDUCT_OD + 1:
-            raise FillError(
-                "A subduct’s outside diameter must be larger than its inside diameter "
-                f"(and at most {MAX_SUBDUCT_OD + 1:g} inches)."
-            )
-    else:
-        raise FillError(
-            f"“{slug}” is not a known subduct type; use solid, mesh or one of "
-            f"{', '.join(HDPE_SUBDUCTS)}."
-        )
-    limit = _number(limit_text, "subduct fill limit") if limit_text else DEFAULT_SUBDUCT_LIMIT
-    if not 1 <= limit <= 100:
-        raise FillError("A subduct’s fill limit must be between 1 and 100 percent.")
-    return SubductSpec(slug, kind, label, inner, outer, limit, name)
-
-
-def subduct_segment(header: dict[str, str]) -> str:
-    """Path segment for a submitted subduct form group."""
-    slug = header.get("sub_type", "solid").strip().lower()
-    limit = header.get("sub_limit", "").strip()
-    if slug in HDPE_SUBDUCTS:
-        parts = [slug, limit]
-    else:
-        parts = [slug, header.get("sub_id", "").strip(), header.get("sub_od", "").strip(), limit]
-    segment = f"{SUBDUCT_KEYWORD}:" + ":".join(parts).rstrip(":")
-    name = clean_name(header.get("sub_name", ""))
-    return f"{segment}:{NAME_PREFIX}{name}" if name else segment
+    def outer_area_mm2(self) -> float:
+        return math.pi / 4 * self.outer_mm**2
 
 
 @dataclass(frozen=True, slots=True)
@@ -228,79 +164,31 @@ class Subduct:
 
 
 @dataclass(frozen=True, slots=True)
-class ConduitInput:
-    """What a conduit URL describes: cables lying loose in the conduit, and subducts."""
-
-    loose: list[CableLine]
-    subducts: list[Subduct]
-    run: pulling.Run | None = None
-
-    @property
-    def spec(self) -> str:
-        parts = [self.run.segment] if self.run else []
-        if self.loose:
-            parts.append(lines_spec(self.loose))
-        for sub in self.subducts:
-            parts.append(sub.spec.header)
-            if sub.lines:
-                parts.append(lines_spec(sub.lines))
-        return "/".join(parts)
-
-    def form_groups(self) -> list[dict]:
-        from ..cabling.cables import rows_from_lines
-
-        groups = [{"header": None, "rows": rows_from_lines(self.loose)}]
-        groups += [
-            {"header": sub.spec.form_header(), "rows": rows_from_lines(sub.lines)}
-            for sub in self.subducts
-        ]
-        return groups
-
-
-def parse_input(spec: str) -> ConduitInput:
-    """Read a conduit path spec: an optional ``run:...`` segment, then the cables and subducts."""
-    run = None
-    head, _, rest = spec.strip().strip("/").partition("/")
-    if head.lower().startswith(f"{pulling.RUN_KEYWORD}:"):
-        run = pulling.parse_run(head.split(":")[1:])
-        spec = rest
-    groups = parse_groups(spec, SUBDUCT_KEYWORD)
-    if len(groups) - 1 > MAX_SUBDUCTS:
-        raise FillError(f"Use at most {MAX_SUBDUCTS} subducts.")
-    if groups[0].lines and len(groups) > 1:
-        raise FillError(
-            "When subducts are used, cables go inside a subduct, not loose in the conduit."
-        )
-    return ConduitInput(
-        groups[0].lines,
-        [Subduct(parse_subduct_header(g.header or ()), g.lines) for g in groups[1:]],
-        run,
-    )
-
-
-@dataclass(frozen=True, slots=True)
 class ConduitFillResult:
     conduit_slug: str
     conduit_label: str
     reference: str
-    size: str
-    size_label: str
-    conduit_area: float
+    size: int  # metric designator
+    conduit_area_mm2: float
     lines: list[CableLine]  # cables lying loose in the conduit
     subducts: list[Compartment]
     subduct_specs: list[SubductSpec]
     all_lines: list[CableLine]  # every cable, merged by type (for the legend)
     total_count: int  # all cables, including those inside subducts
-    total_area: float  # cross-section of all cables
-    occupied_area: float  # loose cables plus the outside of each subduct
-    fill_pct: float  # occupied_area / conduit_area
+    total_area_mm2: float  # cross-section of all cables
+    occupied_area_mm2: float  # loose cables plus the outside of each subduct
+    fill_pct: float  # occupied area / conduit area
     limit_pct: float
     outer_passes: bool
     passes: bool  # the conduit and every subduct are within their limits
-    max_area: float
-    remaining_area: float
-    min_size_label: str | None  # smallest size of this conduit type that passes
+    max_area_mm2: float
+    remaining_area_mm2: float
+    min_size: int | None  # smallest size of this conduit type that passes
     pull: pulling.PullSummary | None = None  # pulling tension, when a run was given
+
+    @property
+    def trade_size(self) -> str:
+        return TRADE_SIZES[self.size].trade
 
     @property
     def bar_pct(self) -> float:
@@ -311,23 +199,21 @@ class ConduitFillResult:
         return self.outer_passes
 
     @property
-    def container_area(self) -> float:
-        return self.conduit_area
+    def container_area_mm2(self) -> float:
+        return self.conduit_area_mm2
 
     @property
-    def subduct_area(self) -> float:
-        return sum(spec.outer_area for spec in self.subduct_specs)
+    def subduct_area_mm2(self) -> float:
+        return sum(spec.outer_area_mm2 for spec in self.subduct_specs)
 
     @property
     def loose_count(self) -> int:
         return sum(line.count for line in self.lines)
 
-    area_label = "Conduit area"
-    tool_name = "Conduit fill calculator"
-
     @property
-    def title(self) -> str:
-        return f'{self.size_label}" {self.conduit_label}'
+    def bore_mm(self) -> float:
+        """Diameter of a circle of the conduit's internal area."""
+        return math.sqrt(4 * self.conduit_area_mm2 / math.pi)
 
     @property
     def note(self) -> str:
@@ -350,14 +236,6 @@ class ConduitFillResult:
     def pull_passes(self) -> bool:
         return self.pull is None or self.pull.passes
 
-    @property
-    def smallest_label(self) -> str:
-        return f"Smallest {self.conduit_label}"
-
-    @property
-    def smallest_value(self) -> str:
-        return f'{self.min_size_label}"' if self.min_size_label else 'None up to 4"'
-
 
 def fill_limit(cable_count: int) -> float:
     """Maximum fill fraction per NEC Chapter 9, Table 1."""
@@ -370,44 +248,46 @@ def fill_limit(cable_count: int) -> float:
 
 def calculate(
     conduit_slug: str,
-    size: str,
+    size: int,
     lines: Sequence[CableLine],
     subducts: Sequence[Subduct] = (),
     run: pulling.Run | None = None,
 ) -> ConduitFillResult:
+    """Fill of a conduit of ``size`` (metric designator) with loose cables or subducts."""
     conduit = CONDUIT_TYPES.get(conduit_slug)
     if conduit is None:
         raise FillError(f"“{conduit_slug}” is not a supported conduit type.")
-    if size not in TRADE_SIZES:
-        raise FillError(f"“{size}” is not a supported trade size.")
+    if size not in conduit.areas_mm2:
+        raise FillError(f"“{size}” is not a supported metric designator.")
     if not lines and not any(sub.lines for sub in subducts):
         raise FillError("Add at least one cable.")
+    if len(subducts) > MAX_SUBDUCTS:
+        raise FillError(f"Use at most {MAX_SUBDUCTS} subducts.")
 
-    conduit_area = conduit.areas[size]
+    conduit_area = conduit.areas_mm2[size]
     loose_count = sum(line.count for line in lines)
-    loose_area = sum(line.area_total for line in lines)
+    loose_area = sum(line.area_total_mm2 for line in lines)
     # Each subduct is one "cable" (its outside diameter) as far as the conduit is concerned.
     outer_count = loose_count + len(subducts)
-    occupied = loose_area + sum(sub.spec.outer_area for sub in subducts)
+    occupied = loose_area + sum(sub.spec.outer_area_mm2 for sub in subducts)
     limit = fill_limit(outer_count)
     fill = occupied / conduit_area
 
-    min_size_label = None
-    for candidate, candidate_area in conduit.areas.items():
-        if occupied / candidate_area <= fill_limit(outer_count) + 1e-9:
-            min_size_label = TRADE_SIZES[candidate]
+    min_size = None
+    for candidate, candidate_area in conduit.areas_mm2.items():
+        if occupied / candidate_area <= limit + 1e-9:
+            min_size = candidate
             break
 
     compartments = [
         Compartment(
             label=sub.spec.name or f"Subduct {i}",
-            detail=sub.spec.detail,
             lines=list(sub.lines),
-            container_area=sub.spec.area,
+            container_area_mm2=sub.spec.area_mm2,
             limit_pct=sub.spec.limit_pct,
             kind=sub.spec.kind,
-            inner=sub.spec.inner,
-            outer=sub.spec.outer,
+            inner_mm=sub.spec.inner_mm,
+            outer_mm=sub.spec.outer_mm,
         )
         for i, sub in enumerate(subducts, 1)
     ]
@@ -417,28 +297,27 @@ def calculate(
     if run is not None:
         bore = math.sqrt(4 * conduit_area / math.pi)
         groups = [("Cables in the conduit", list(lines), bore)] if lines else []
-        groups += [(c.label, c.lines, c.inner) for c in compartments if c.lines]
+        groups += [(c.label, c.lines, c.inner_mm) for c in compartments if c.lines]
         pulls = pulling.PullSummary(run, [pulling.pull(*group, run) for group in groups])
     return ConduitFillResult(
         conduit_slug=conduit_slug,
         conduit_label=conduit.label,
         reference=conduit.reference,
         size=size,
-        size_label=TRADE_SIZES[size],
-        conduit_area=conduit_area,
+        conduit_area_mm2=conduit_area,
         lines=list(lines),
         subducts=compartments,
         subduct_specs=[sub.spec for sub in subducts],
         all_lines=merged,
         total_count=sum(line.count for line in merged),
-        total_area=sum(line.area_total for line in merged),
-        occupied_area=occupied,
+        total_area_mm2=sum(line.area_total_mm2 for line in merged),
+        occupied_area_mm2=occupied,
         fill_pct=fill * 100,
         limit_pct=limit * 100,
         outer_passes=outer_passes,
         passes=outer_passes and all(c.passes for c in compartments),
-        max_area=conduit_area * limit,
-        remaining_area=conduit_area * limit - occupied,
-        min_size_label=min_size_label,
+        max_area_mm2=conduit_area * limit,
+        remaining_area_mm2=conduit_area * limit - occupied,
+        min_size=min_size,
         pull=pulls,
     )

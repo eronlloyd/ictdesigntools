@@ -1,6 +1,6 @@
 [project]
 name = "ictdesigntools"
-version = "0.0.1"
+version = "0.1.0"
 description = "Calculations and reference data for ICT design: pathways, cabling, optical links and networks."
 readme = "README.md"
 license = "MIT"

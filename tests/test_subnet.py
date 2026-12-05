@@ -56,3 +56,12 @@ class TestCalculate:
     def test_invalid_input(self, query):
         with pytest.raises(SubnetError):
             calculate(query)
+
+
+def test_calculate_takes_an_interface():
+    import ipaddress
+
+    from ictdesigntools.network.subnet import calculate
+
+    r = calculate(ipaddress.ip_interface("10.0.0.1/24"))
+    assert (r.network, r.query) == ("10.0.0.0/24", "10.0.0.1/24")
