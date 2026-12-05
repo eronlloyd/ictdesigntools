@@ -111,7 +111,8 @@ class TestLoad:
 
     @pytest.mark.parametrize("kind", ["ladder", "basket", "solid"])
     @pytest.mark.parametrize(("cls", "span_ft", "lb_ft"), [
-        ("12A", 12, 50), ("12B", 10, 75), ("8C", 8, 100), ("20B", 20, 75), ("12C", 16, 100 * 9 / 16),
+        ("12A", 12, 50), ("12B", 10, 75), ("8C", 8, 100), ("20B", 20, 75),
+        ("12C", 16, 100 * 9 / 16),
     ])  # fmt: skip
     def test_nema_class_at_the_support_span(self, kind, cls, span_ft, lb_ft):
         load = LoadInput(span_m=ft_to_m(span_ft), load_class=cls.lower())
