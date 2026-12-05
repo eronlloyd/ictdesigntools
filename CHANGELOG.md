@@ -12,6 +12,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   `.governing` (pulling tension, sidewall pressure or bend radius) and `.passes_all`.
   `PullSummary.passes` now covers all three limits. Refs eronlloyd/ictdesigntoolsweb#10.
 - `CableLine` and `CableType`: optional `min_bend_radius_mm` and `max_swbp_n_per_m`.
+- Cable tray pulls: `Section.rollers` (a straight on support rollers with its own friction,
+  0.15 to start) and `Section.sheave` (a bend through free-turning sheaves that adds a fixed
+  tension instead of multiplying it, with its radius checked for sidewall pressure), per
+  Polywater's Pull-Planner guidance. `tray.calculate` and `calculate_lanes` take `run=` and
+  pull each lane; `pull(..., inner_mm=None)` is an open tray (no weight correction or jam
+  ratio). Refs eronlloyd/ictdesigntoolsweb#11.
+- Tray load at the support span: `tray.LoadInput` (support span, default 12 ft; a NEMA VE 1
+  load/span class from `LOAD_CLASSES`, 8A–20C, or a manufacturer's working load at its
+  published span; optional tray weight) passed as `load=`. A rating applies at its span or
+  shorter; at a longer span it is reduced by the square of the spans and
+  `result.load_extrapolated` is set. `result.support_load_kg` adds the tray's weight.
+  `rating_at_span()`. Refs eronlloyd/ictdesigntoolsweb#9.
 - Cable type `fiber-osp`: loose tube outside plant fiber, 6–72 fibers (Corning ALTOS data).
 
 ## 0.1.0 (unreleased)
