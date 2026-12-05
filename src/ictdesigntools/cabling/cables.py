@@ -10,6 +10,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
+from .. import data
 from ..units import in_to_mm, lb_per_ft_to_kg_per_m, lbf_to_n
 
 MAX_COUNT = 1000
@@ -34,28 +35,22 @@ class CableType:
     max_swbp_n_per_m: float | None = None  # sidewall bearing pressure limit; None if unpublished
 
 
-def _published(label: str, od_in: float, weight_lb_per_ft: float, max_tension_lbf: float):
-    return CableType(label, in_to_mm(od_in), lb_per_ft_to_kg_per_m(weight_lb_per_ft),
-                     lbf_to_n(max_tension_lbf))  # fmt: skip
+def _cable_types() -> dict[str, CableType]:
+    types = {}
+    for row in data.rows("cables", "cable"):
+        types[row["slug"]] = CableType(
+            row["label"],
+            data.value(row, "od", data.LENGTH_MM),
+            data.value(row, "weight", data.WEIGHT_KG_PER_M),
+            data.value(row, "max_tension", data.FORCE_N),
+            data.value(row, "min_bend_radius", data.LENGTH_MM),
+            data.value(row, "max_swbp", data.PRESSURE_N_PER_M),
+        )  # fmt: skip
+    return types
 
 
-# Typical nominal diameters and weights (from manufacturers' data sheets, rounded; published in
-# inches and lb/ft); real cables vary by manufacturer and jacket, so custom cables are supported.
-# Pulling limits: 25 lbf (110 N) for 4-pair balanced twisted-pair cable per ANSI/TIA-568; the
-# coax figures are at the low end of manufacturers' ratings, which vary widely.
-CABLE_TYPES = {
-    "cat5e": _published("Cat 5e UTP", 0.20, 0.022, 25),
-    "cat6": _published("Cat 6 UTP", 0.23, 0.026, 25),
-    "cat6a": _published("Cat 6A UTP", 0.30, 0.040, 25),
-    "cat6a-s": _published("Cat 6A shielded", 0.33, 0.045, 25),
-    "rg59": _published("RG-59 coax", 0.24, 0.022, 50),
-    "rg6": _published("RG-6 coax", 0.27, 0.030, 65),
-    "rg11": _published("RG-11 coax", 0.41, 0.062, 140),
-    # Published in metric: Corning ALTOS loose tube, gel-free, 6-72 fibers (product family
-    # specification): 10.5 mm OD, 73 kg/km, 2700 N short-term tensile load, 316 mm least bend
-    # diameter during installation. Other makers' 12-72 fiber outside plant cables are similar.
-    "fiber-osp": CableType("Fiber, loose tube OSP 6–72F", 10.5, 0.073, 2700.0, 158.0),
-}
+# Typical cable types, from data/cables.toml (each row cites its source).
+CABLE_TYPES = _cable_types()
 
 
 @dataclass(frozen=True, slots=True)

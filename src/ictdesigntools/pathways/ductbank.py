@@ -13,6 +13,7 @@ dimensions and bar sizes are published in inches and are converted when this mod
 import math
 from dataclasses import dataclass, field
 
+from .. import data
 from ..cabling.cables import CableLine, FillError
 from ..units import in_to_mm, lb_per_ft_to_kg_per_m
 from .conduit import fill_limit
@@ -91,30 +92,13 @@ class DepthRequirement:
     source: str
 
 
-# Least cover, measured here from finished grade to the top of the concrete envelope (NEC 300.5
-# measures to the top of the raceway, which the envelope's cover makes deeper, so this errs
-# safe). NEC Table 300.5 covers power circuits; communications duct banks follow the owner's or
-# utility's standard, and NEC values are a floor. Check the edition adopted locally.
+# Least burial depths, from data/depth.toml (grade to the top of the envelope; see the file).
 DEPTH_REQUIREMENTS = {
-    "nec-rmc": DepthRequirement(
-        "NEC 300.5, rigid or intermediate metal conduit", in_to_mm(6.0),
-        "NEC Table 300.5, column 2, all locations not otherwise listed",
-    ),
-    "nec-nonmetallic": DepthRequirement(
-        "NEC 300.5, nonmetallic raceway", in_to_mm(18.0),
-        "NEC Table 300.5, column 3 (nonmetallic raceways listed for direct burial), all "
-        "locations not otherwise listed",
-    ),
-    "nec-roadway": DepthRequirement(
-        "NEC 300.5, under a street, road, driveway or parking lot", in_to_mm(24.0),
-        "NEC Table 300.5, every column, under streets, highways, roads, alleys, driveways and "
-        "parking lots",
-    ),
-    "owner": DepthRequirement(
-        "Owner's or utility standard (typical)", DEFAULT_MIN_DEPTH_MM,
-        "A typical owner's or utility standard for communications duct banks; use the project's",
-    ),
-}  # fmt: skip
+    row["slug"]: DepthRequirement(
+        row["label"], data.value(row, "min_depth", data.LENGTH_MM), row["source"]
+    )  # fmt: skip
+    for row in data.rows("depth", "requirement")
+}
 MAX_DEPTH_MM = in_to_mm(240.0)
 SPACING_RANGE_MM = (in_to_mm(1), in_to_mm(24))  # spacing and cover
 BAR_SPACING_RANGE_MM = (in_to_mm(4), in_to_mm(48))

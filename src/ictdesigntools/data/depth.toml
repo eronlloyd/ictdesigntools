@@ -1,0 +1,29 @@
+# Least burial depth for a duct bank, finished grade to the top of the concrete envelope.
+# Read by ictdesigntools.pathways.ductbank. NEC 300.5 measures cover to the top of the raceway,
+# which the envelope's cover makes deeper, so checking to the envelope errs safe. NEC Table
+# 300.5 covers power circuits; communications duct banks follow the owner's or utility's
+# standard, and NEC values are a floor. Check the edition adopted locally.
+
+[[requirement]]
+slug = "nec-rmc"
+label = "NEC 300.5, rigid or intermediate metal conduit"
+min_depth_in = 6
+source = "NEC Table 300.5, column 2, all locations not otherwise listed"
+
+[[requirement]]
+slug = "nec-nonmetallic"
+label = "NEC 300.5, nonmetallic raceway"
+min_depth_in = 18
+source = "NEC Table 300.5, column 3 (nonmetallic raceways listed for direct burial), all locations not otherwise listed"
+
+[[requirement]]
+slug = "nec-roadway"
+label = "NEC 300.5, under a street, road, driveway or parking lot"
+min_depth_in = 24
+source = "NEC Table 300.5, every column, under streets, highways, roads, alleys, driveways and parking lots"
+
+[[requirement]]
+slug = "owner"
+label = "Owner's or utility standard (typical)"
+min_depth_in = 24
+source = "A typical owner's or utility standard for communications duct banks; use the project's"

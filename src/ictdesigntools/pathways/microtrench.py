@@ -14,6 +14,7 @@ converted when this module loads.
 import math
 from dataclasses import dataclass, field
 
+from .. import data
 from ..cabling.cables import FillError
 from ..units import in_to_mm, lb_per_ft_to_kg_per_m, lbf_to_n, mm_to_in
 
@@ -29,22 +30,9 @@ class MicroDuct:
         return f"{self.od_mm:g}/{self.id_mm:g} mm"
 
 
-def _md(od_mm: float, id_mm: float, min_id_in: float) -> MicroDuct:
-    return MicroDuct(od_mm, id_mm, in_to_mm(min_id_in))
-
-
 MICRODUCTS = {
-    "5-3.5": _md(5, 3.5, 0.13),
-    "7-5.5": _md(7, 5.5, 0.22),
-    "8.5-6": _md(8.5, 6, 0.23),
-    "10-8": _md(10, 8, 0.32),
-    "12.7-10": _md(12.7, 10, 0.39),
-    "14-10": _md(14, 10, 0.39),
-    "16-12": _md(16, 12, 0.46),
-    "16-13": _md(16, 13, 0.50),
-    "18-14": _md(18, 14, 0.54),
-    "22-16": _md(22, 16, 0.61),
-    "27-20": _md(27, 20, 0.81),
+    row["slug"]: MicroDuct(row["od_mm"], row["id_mm"], in_to_mm(row["min_id_in"]))
+    for row in data.rows("duraline", "microduct")
 }
 
 
@@ -67,57 +55,34 @@ def _spec(od_in, weight_lb_per_ft, bend_sup_in, bend_unsup_in, swps_lb, height_i
                 None if height_in is None else in_to_mm(height_in))  # fmt: skip
 
 
-# FuturePath round bundles, (ways, microduct) -> Spec. DL.FP-9.21.
-_FP = {
-    2: {"5-3.5": (0.45, .025, 7, 11, 133), "8.5-6": (0.77, .075, 12, 19, 404),
-        "10-8": (0.87, .070, 9, 17, 373), "12.7-10": (1.10, .119, 11, 22, 635),
-        "14-10": (1.19, .149, 12, 24, 795), "16-12": (1.35, .183, 14, 27, 976),
-        "16-13": (1.35, .153, 14, 27, 824), "18-14": (1.56, .244, 16, 31, 1316),
-        "22-16": (1.82, .333, 18, 36, 1788), "27-20": (2.27, .374, 17, 29, 2042)},
-    3: {"5-3.5": (0.51, .040, 7, 11, 220), "8.5-6": (0.85, .110, 11, 19, 593),
-        "10-8": (0.99, .128, 10, 20, 684), "12.7-10": (1.14, .191, 12, 24, 1021),
-        "14-10": (1.17, .193, 19, 31, 1026), "16-12": (1.49, .292, 15, 30, 1559),
-        "16-13": (1.49, .247, 20, 33, 1331), "18-14": (1.67, .330, 22, 37, 1776),
-        "22-16": (1.79, .413, 18, 36, 2111), "27-20": (2.37, .532, 31, 52, 2847)},
-    4: {"5-3.5": (0.56, .050, 7, 12, 276), "8.5-6": (0.93, .136, 12, 20, 733),
-        "10-8": (1.04, .120, 11, 17, 635), "12.7-10": (1.34, .236, 13, 27, 1260),
-        "14-10": (1.47, .320, 13, 25, 1709), "16-12": (1.66, .368, 17, 33, 1963),
-        "16-13": (1.65, .308, 25, 41, 1658), "18-14": (1.86, .417, 19, 37, 2243),
-        "22-16": (2.23, .613, 28, 47, 2840), "27-20": (2.68, .751, 40, 67, 4024)},
-    7: {"5-3.5": (0.67, .075, 7, 13, 409), "7-5.5": (0.93, .116, 9, 19, 633),
-        "8.5-6": (1.13, .207, 16, 26, 1112), "10-8": (1.29, .204, 13, 26, 1080),
-        "12.7-10": (1.64, .360, 16, 33, 1926), "14-10": (1.77, .465, 18, 35, 2474),
-        "16-12": (2.03, .579, 20, 40, 3079), "16-13": (2.03, .471, 20, 41, 2530),
-        "18-14": (2.27, .656, 31, 52, 3522), "22-16": (2.74, 1.047, 38, 63, 5588),
-        "27-20": (2.97, 1.126, 49, 81, 6013)},
-    12: {"5-3.5": (0.89, .123, 9, 18, 674), "8.5-6": (1.48, .322, 26, 33, 1727),
-         "10-8": (1.70, .314, 17, 34, 1655), "12.7-10": (2.14, .566, 20, 40, 3004)},
-    19: {"5-3.5": (1.07, .168, 14, 24, 920), "8.5-6": (1.80, .472, 24, 41, 2528),
-         "10-8": (2.09, .489, 21, 42, 2577), "12.7-10": (2.64, .826, 24, 47, 4373)},
-    24: {"5-3.5": (1.27, .202, 14, 24, 1120), "8.5-6": (2.13, .579, 24, 41, 3099)},
-}  # fmt: skip
-ROUND = {(ways, md): _spec(*v) for ways, sizes in _FP.items() for md, v in sizes.items()}
+def _row_spec(row: dict, od_key: str, height_in: float | None = None) -> Spec:
+    return _spec(row[od_key], row["weight_lb_per_ft"], row["bend_supported_in"],
+                 row["bend_unsupported_in"], row["swps_lb"], height_in)  # fmt: skip
 
-# FuturePath flat bundles (microducts side by side in one row): width, weight, bends, SWPS,
-# oversheath (in). DL.FP-9.21; the height is the microduct OD plus the oversheath twice.
-_FLAT = {
-    (3, "10-8"): (1.29, 0.116, 19, 32, 619, 0.05),
-    (3, "16-12"): (1.98, 0.265, 20, 40, 1412, 0.05),
-    (3, "16-13"): (1.98, 0.220, 20, 40, 1184, 0.05),
-    (3, "18-14"): (2.23, 0.306, 22, 45, 1645, 0.05),
-    (4, "12.7-10"): (2.14, 0.223, 21, 42, 1189, 0.05),
-    (4, "16-13"): (2.67, 0.290, 39, 66, 1516, 0.05),
-}
+
+# Product data from data/duraline.toml (each row cites its data sheet).
+# FuturePath round bundles, (ways, microduct) -> Spec.
+ROUND = {(r["ways"], r["microduct"]): _row_spec(r, "od_in")
+         for r in data.rows("duraline", "round")}  # fmt: skip
+# Flat bundles (microducts side by side in one row): the height is the microduct OD plus the
+# oversheath twice.
 FLAT = {
-    key: _spec(w, wt, bs, bu, sw, mm_to_in(MICRODUCTS[key[1]].od_mm) + 2 * sheath)
-    for key, (w, wt, bs, bu, sw, sheath) in _FLAT.items()
+    (r["ways"], r["microduct"]): _row_spec(
+        r, "width_in", mm_to_in(MICRODUCTS[r["microduct"]].od_mm) + 2 * r["oversheath_in"]
+    )
+    for r in data.rows("duraline", "flat")
 }
-# FuturePath Flex: microducts joined by an HDPE web. FuturePath Flex 2-way data sheet.
-FLEX = {(2, "12.7-10"): _spec(1.27, 0.118, 6, 11, 630, 0.57)}
-# FuturePath Hybrid 10-way: 2 × 1-1/2" TSDR 11 conduit + 8 × 18/14 mm. DL.FP-HY-10 WAY.6.22.
-HYBRID = _spec(4.09, 1.621, 63, 105, 8783, 3.58)
-HYBRID_WIDTH_MM = in_to_mm(3.52)
-HYBRID_CONDUIT_MM = (in_to_mm(1.89), in_to_mm(1.48))  # OD, min ID
+# FuturePath Flex: microducts joined by an HDPE web.
+FLEX = {(r["ways"], r["microduct"]): _row_spec(r, "width_in", r["height_in"])
+        for r in data.rows("duraline", "flex")}  # fmt: skip
+# FuturePath Hybrid 10-way: 2 x 1-1/2" TSDR 11 conduit + 8 x 18/14 mm.
+_HY = data.load("duraline")["hybrid"]
+HYBRID = _row_spec(_HY, "od_in", _HY["height_in"])
+HYBRID_WIDTH_MM = in_to_mm(_HY["width_in"])
+HYBRID_CONDUIT_MM = (
+    in_to_mm(_HY["conduit_od_in"]),
+    in_to_mm(_HY["conduit_min_id_in"]),
+)  # OD, min ID
 
 KINDS = {
     "md": "MicroDuct",

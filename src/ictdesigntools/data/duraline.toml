@@ -1,0 +1,694 @@
+# Dura-Line microduct products, as published (inches, lb/ft, lb force), except MicroDuct
+# OD/ID, which are metric product names. Read by ictdesigntools.pathways.microtrench.
+#
+# Sources:
+#   DL.FP-9.21        FuturePath data sheet (round and flat bundles)
+#   FuturePath Flex 2-way data sheet
+#   DL.FP-HY-10WAY.6.22  FuturePath Hybrid 10-way data sheet
+#   MicroDuct minimum IDs: Dura-Line MicroDuct data sheet
+
+# MicroDucts: slug is "OD-ID" in mm.
+[[microduct]]
+slug = "5-3.5"
+od_mm = 5
+id_mm = 3.5
+min_id_in = 0.13
+source = "Dura-Line MicroDuct data sheet"
+
+[[microduct]]
+slug = "7-5.5"
+od_mm = 7
+id_mm = 5.5
+min_id_in = 0.22
+source = "Dura-Line MicroDuct data sheet"
+
+[[microduct]]
+slug = "8.5-6"
+od_mm = 8.5
+id_mm = 6
+min_id_in = 0.23
+source = "Dura-Line MicroDuct data sheet"
+
+[[microduct]]
+slug = "10-8"
+od_mm = 10
+id_mm = 8
+min_id_in = 0.32
+source = "Dura-Line MicroDuct data sheet"
+
+[[microduct]]
+slug = "12.7-10"
+od_mm = 12.7
+id_mm = 10
+min_id_in = 0.39
+source = "Dura-Line MicroDuct data sheet"
+
+[[microduct]]
+slug = "14-10"
+od_mm = 14
+id_mm = 10
+min_id_in = 0.39
+source = "Dura-Line MicroDuct data sheet"
+
+[[microduct]]
+slug = "16-12"
+od_mm = 16
+id_mm = 12
+min_id_in = 0.46
+source = "Dura-Line MicroDuct data sheet"
+
+[[microduct]]
+slug = "16-13"
+od_mm = 16
+id_mm = 13
+min_id_in = 0.5
+source = "Dura-Line MicroDuct data sheet"
+
+[[microduct]]
+slug = "18-14"
+od_mm = 18
+id_mm = 14
+min_id_in = 0.54
+source = "Dura-Line MicroDuct data sheet"
+
+[[microduct]]
+slug = "22-16"
+od_mm = 22
+id_mm = 16
+min_id_in = 0.61
+source = "Dura-Line MicroDuct data sheet"
+
+[[microduct]]
+slug = "27-20"
+od_mm = 27
+id_mm = 20
+min_id_in = 0.81
+source = "Dura-Line MicroDuct data sheet"
+
+# FuturePath round bundles. od_in is the nominal bundle OD; bend radii are supported
+# (after installation) and unsupported (during installation); swps_lb is the safe working
+# pull strength.
+[[round]]
+ways = 2
+microduct = "5-3.5"
+od_in = 0.45
+weight_lb_per_ft = 0.025
+bend_supported_in = 7
+bend_unsupported_in = 11
+swps_lb = 133
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 2
+microduct = "8.5-6"
+od_in = 0.77
+weight_lb_per_ft = 0.075
+bend_supported_in = 12
+bend_unsupported_in = 19
+swps_lb = 404
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 2
+microduct = "10-8"
+od_in = 0.87
+weight_lb_per_ft = 0.07
+bend_supported_in = 9
+bend_unsupported_in = 17
+swps_lb = 373
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 2
+microduct = "12.7-10"
+od_in = 1.1
+weight_lb_per_ft = 0.119
+bend_supported_in = 11
+bend_unsupported_in = 22
+swps_lb = 635
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 2
+microduct = "14-10"
+od_in = 1.19
+weight_lb_per_ft = 0.149
+bend_supported_in = 12
+bend_unsupported_in = 24
+swps_lb = 795
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 2
+microduct = "16-12"
+od_in = 1.35
+weight_lb_per_ft = 0.183
+bend_supported_in = 14
+bend_unsupported_in = 27
+swps_lb = 976
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 2
+microduct = "16-13"
+od_in = 1.35
+weight_lb_per_ft = 0.153
+bend_supported_in = 14
+bend_unsupported_in = 27
+swps_lb = 824
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 2
+microduct = "18-14"
+od_in = 1.56
+weight_lb_per_ft = 0.244
+bend_supported_in = 16
+bend_unsupported_in = 31
+swps_lb = 1316
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 2
+microduct = "22-16"
+od_in = 1.82
+weight_lb_per_ft = 0.333
+bend_supported_in = 18
+bend_unsupported_in = 36
+swps_lb = 1788
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 2
+microduct = "27-20"
+od_in = 2.27
+weight_lb_per_ft = 0.374
+bend_supported_in = 17
+bend_unsupported_in = 29
+swps_lb = 2042
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 3
+microduct = "5-3.5"
+od_in = 0.51
+weight_lb_per_ft = 0.04
+bend_supported_in = 7
+bend_unsupported_in = 11
+swps_lb = 220
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 3
+microduct = "8.5-6"
+od_in = 0.85
+weight_lb_per_ft = 0.11
+bend_supported_in = 11
+bend_unsupported_in = 19
+swps_lb = 593
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 3
+microduct = "10-8"
+od_in = 0.99
+weight_lb_per_ft = 0.128
+bend_supported_in = 10
+bend_unsupported_in = 20
+swps_lb = 684
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 3
+microduct = "12.7-10"
+od_in = 1.14
+weight_lb_per_ft = 0.191
+bend_supported_in = 12
+bend_unsupported_in = 24
+swps_lb = 1021
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 3
+microduct = "14-10"
+od_in = 1.17
+weight_lb_per_ft = 0.193
+bend_supported_in = 19
+bend_unsupported_in = 31
+swps_lb = 1026
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 3
+microduct = "16-12"
+od_in = 1.49
+weight_lb_per_ft = 0.292
+bend_supported_in = 15
+bend_unsupported_in = 30
+swps_lb = 1559
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 3
+microduct = "16-13"
+od_in = 1.49
+weight_lb_per_ft = 0.247
+bend_supported_in = 20
+bend_unsupported_in = 33
+swps_lb = 1331
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 3
+microduct = "18-14"
+od_in = 1.67
+weight_lb_per_ft = 0.33
+bend_supported_in = 22
+bend_unsupported_in = 37
+swps_lb = 1776
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 3
+microduct = "22-16"
+od_in = 1.79
+weight_lb_per_ft = 0.413
+bend_supported_in = 18
+bend_unsupported_in = 36
+swps_lb = 2111
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 3
+microduct = "27-20"
+od_in = 2.37
+weight_lb_per_ft = 0.532
+bend_supported_in = 31
+bend_unsupported_in = 52
+swps_lb = 2847
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 4
+microduct = "5-3.5"
+od_in = 0.56
+weight_lb_per_ft = 0.05
+bend_supported_in = 7
+bend_unsupported_in = 12
+swps_lb = 276
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 4
+microduct = "8.5-6"
+od_in = 0.93
+weight_lb_per_ft = 0.136
+bend_supported_in = 12
+bend_unsupported_in = 20
+swps_lb = 733
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 4
+microduct = "10-8"
+od_in = 1.04
+weight_lb_per_ft = 0.12
+bend_supported_in = 11
+bend_unsupported_in = 17
+swps_lb = 635
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 4
+microduct = "12.7-10"
+od_in = 1.34
+weight_lb_per_ft = 0.236
+bend_supported_in = 13
+bend_unsupported_in = 27
+swps_lb = 1260
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 4
+microduct = "14-10"
+od_in = 1.47
+weight_lb_per_ft = 0.32
+bend_supported_in = 13
+bend_unsupported_in = 25
+swps_lb = 1709
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 4
+microduct = "16-12"
+od_in = 1.66
+weight_lb_per_ft = 0.368
+bend_supported_in = 17
+bend_unsupported_in = 33
+swps_lb = 1963
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 4
+microduct = "16-13"
+od_in = 1.65
+weight_lb_per_ft = 0.308
+bend_supported_in = 25
+bend_unsupported_in = 41
+swps_lb = 1658
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 4
+microduct = "18-14"
+od_in = 1.86
+weight_lb_per_ft = 0.417
+bend_supported_in = 19
+bend_unsupported_in = 37
+swps_lb = 2243
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 4
+microduct = "22-16"
+od_in = 2.23
+weight_lb_per_ft = 0.613
+bend_supported_in = 28
+bend_unsupported_in = 47
+swps_lb = 2840
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 4
+microduct = "27-20"
+od_in = 2.68
+weight_lb_per_ft = 0.751
+bend_supported_in = 40
+bend_unsupported_in = 67
+swps_lb = 4024
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 7
+microduct = "5-3.5"
+od_in = 0.67
+weight_lb_per_ft = 0.075
+bend_supported_in = 7
+bend_unsupported_in = 13
+swps_lb = 409
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 7
+microduct = "7-5.5"
+od_in = 0.93
+weight_lb_per_ft = 0.116
+bend_supported_in = 9
+bend_unsupported_in = 19
+swps_lb = 633
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 7
+microduct = "8.5-6"
+od_in = 1.13
+weight_lb_per_ft = 0.207
+bend_supported_in = 16
+bend_unsupported_in = 26
+swps_lb = 1112
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 7
+microduct = "10-8"
+od_in = 1.29
+weight_lb_per_ft = 0.204
+bend_supported_in = 13
+bend_unsupported_in = 26
+swps_lb = 1080
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 7
+microduct = "12.7-10"
+od_in = 1.64
+weight_lb_per_ft = 0.36
+bend_supported_in = 16
+bend_unsupported_in = 33
+swps_lb = 1926
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 7
+microduct = "14-10"
+od_in = 1.77
+weight_lb_per_ft = 0.465
+bend_supported_in = 18
+bend_unsupported_in = 35
+swps_lb = 2474
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 7
+microduct = "16-12"
+od_in = 2.03
+weight_lb_per_ft = 0.579
+bend_supported_in = 20
+bend_unsupported_in = 40
+swps_lb = 3079
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 7
+microduct = "16-13"
+od_in = 2.03
+weight_lb_per_ft = 0.471
+bend_supported_in = 20
+bend_unsupported_in = 41
+swps_lb = 2530
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 7
+microduct = "18-14"
+od_in = 2.27
+weight_lb_per_ft = 0.656
+bend_supported_in = 31
+bend_unsupported_in = 52
+swps_lb = 3522
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 7
+microduct = "22-16"
+od_in = 2.74
+weight_lb_per_ft = 1.047
+bend_supported_in = 38
+bend_unsupported_in = 63
+swps_lb = 5588
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 7
+microduct = "27-20"
+od_in = 2.97
+weight_lb_per_ft = 1.126
+bend_supported_in = 49
+bend_unsupported_in = 81
+swps_lb = 6013
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 12
+microduct = "5-3.5"
+od_in = 0.89
+weight_lb_per_ft = 0.123
+bend_supported_in = 9
+bend_unsupported_in = 18
+swps_lb = 674
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 12
+microduct = "8.5-6"
+od_in = 1.48
+weight_lb_per_ft = 0.322
+bend_supported_in = 26
+bend_unsupported_in = 33
+swps_lb = 1727
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 12
+microduct = "10-8"
+od_in = 1.7
+weight_lb_per_ft = 0.314
+bend_supported_in = 17
+bend_unsupported_in = 34
+swps_lb = 1655
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 12
+microduct = "12.7-10"
+od_in = 2.14
+weight_lb_per_ft = 0.566
+bend_supported_in = 20
+bend_unsupported_in = 40
+swps_lb = 3004
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 19
+microduct = "5-3.5"
+od_in = 1.07
+weight_lb_per_ft = 0.168
+bend_supported_in = 14
+bend_unsupported_in = 24
+swps_lb = 920
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 19
+microduct = "8.5-6"
+od_in = 1.8
+weight_lb_per_ft = 0.472
+bend_supported_in = 24
+bend_unsupported_in = 41
+swps_lb = 2528
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 19
+microduct = "10-8"
+od_in = 2.09
+weight_lb_per_ft = 0.489
+bend_supported_in = 21
+bend_unsupported_in = 42
+swps_lb = 2577
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 19
+microduct = "12.7-10"
+od_in = 2.64
+weight_lb_per_ft = 0.826
+bend_supported_in = 24
+bend_unsupported_in = 47
+swps_lb = 4373
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 24
+microduct = "5-3.5"
+od_in = 1.27
+weight_lb_per_ft = 0.202
+bend_supported_in = 14
+bend_unsupported_in = 24
+swps_lb = 1120
+source = "DL.FP-9.21"
+
+[[round]]
+ways = 24
+microduct = "8.5-6"
+od_in = 2.13
+weight_lb_per_ft = 0.579
+bend_supported_in = 24
+bend_unsupported_in = 41
+swps_lb = 3099
+source = "DL.FP-9.21"
+
+# FuturePath flat bundles: microducts side by side; width_in is the bundle width, and
+# its height is the microduct OD plus the oversheath on both sides.
+[[flat]]
+ways = 3
+microduct = "10-8"
+width_in = 1.29
+weight_lb_per_ft = 0.116
+bend_supported_in = 19
+bend_unsupported_in = 32
+swps_lb = 619
+oversheath_in = 0.05
+source = "DL.FP-9.21"
+
+[[flat]]
+ways = 3
+microduct = "16-12"
+width_in = 1.98
+weight_lb_per_ft = 0.265
+bend_supported_in = 20
+bend_unsupported_in = 40
+swps_lb = 1412
+oversheath_in = 0.05
+source = "DL.FP-9.21"
+
+[[flat]]
+ways = 3
+microduct = "16-13"
+width_in = 1.98
+weight_lb_per_ft = 0.22
+bend_supported_in = 20
+bend_unsupported_in = 40
+swps_lb = 1184
+oversheath_in = 0.05
+source = "DL.FP-9.21"
+
+[[flat]]
+ways = 3
+microduct = "18-14"
+width_in = 2.23
+weight_lb_per_ft = 0.306
+bend_supported_in = 22
+bend_unsupported_in = 45
+swps_lb = 1645
+oversheath_in = 0.05
+source = "DL.FP-9.21"
+
+[[flat]]
+ways = 4
+microduct = "12.7-10"
+width_in = 2.14
+weight_lb_per_ft = 0.223
+bend_supported_in = 21
+bend_unsupported_in = 42
+swps_lb = 1189
+oversheath_in = 0.05
+source = "DL.FP-9.21"
+
+[[flat]]
+ways = 4
+microduct = "16-13"
+width_in = 2.67
+weight_lb_per_ft = 0.29
+bend_supported_in = 39
+bend_unsupported_in = 66
+swps_lb = 1516
+oversheath_in = 0.05
+source = "DL.FP-9.21"
+
+# FuturePath Flex: microducts joined by an HDPE web.
+[[flex]]
+ways = 2
+microduct = "12.7-10"
+width_in = 1.27
+height_in = 0.57
+weight_lb_per_ft = 0.118
+bend_supported_in = 6
+bend_unsupported_in = 11
+swps_lb = 630
+source = "FuturePath Flex 2-way data sheet"
+
+# FuturePath Hybrid 10-way: 2 x 1-1/2" TSDR 11 conduit + 8 x 18/14 mm MicroDucts.
+[hybrid]
+ways = 10
+microduct = "18-14"
+od_in = 4.09
+height_in = 3.58
+width_in = 3.52
+weight_lb_per_ft = 1.621
+bend_supported_in = 63
+bend_unsupported_in = 105
+swps_lb = 8783
+conduit_od_in = 1.89
+conduit_min_id_in = 1.48
+source = "DL.FP-HY-10WAY.6.22"
