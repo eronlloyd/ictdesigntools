@@ -3,6 +3,17 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/). Before 1.0, any minor version may change the API.
 
+## Unreleased
+
+### Added
+- `pathways.pull`: bends take an optional radius (`Section.bend(90, radius_m=0.6)`) and are
+  checked for sidewall bearing pressure (one cable, two, three cradled, or a group) and the
+  cables' least bend radius while pulled; `PullResult.bend_checks()`, `.utilisation`,
+  `.governing` (pulling tension, sidewall pressure or bend radius) and `.passes_all`.
+  `PullSummary.passes` now covers all three limits. Refs eronlloyd/ictdesigntoolsweb#10.
+- `CableLine` and `CableType`: optional `min_bend_radius_mm` and `max_swbp_n_per_m`.
+- Cable type `fiber-osp`: loose tube outside plant fiber, 6–72 fibers (Corning ALTOS data).
+
 ## 0.1.0 (unreleased)
 
 The pathway modules are metric-native and take typed values only; URL formats and form
