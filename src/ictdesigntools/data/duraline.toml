@@ -678,6 +678,72 @@ bend_unsupported_in = 11
 swps_lb = 630
 source = "FuturePath Flex 2-way data sheet"
 
+[[flex]]
+ways = 2
+microduct = "18-14"
+width_in = 1.64
+height_in = 0.78
+weight_lb_per_ft = 0.201
+bend_supported_in = 12
+bend_unsupported_in = 20
+swps_lb = 1081
+source = "FuturePath Flex brochure (Dura-Line, 5.23)"
+
+[[flex]]
+ways = 4
+microduct = "12.7-10"
+width_in = 2.55
+height_in = 0.57
+weight_lb_per_ft = 0.238
+bend_supported_in = 6
+bend_unsupported_in = 11
+swps_lb = 1271
+source = "FuturePath Flex brochure (Dura-Line, 5.23)"
+
+[[flex]]
+ways = 4
+microduct = "18-14"
+width_in = 3.65
+height_in = 0.78
+weight_lb_per_ft = 0.411
+bend_supported_in = 12
+bend_unsupported_in = 20
+swps_lb = 2210
+source = "FuturePath Flex brochure (Dura-Line, 5.23)"
+
+[[flex]]
+ways = 6
+microduct = "12.7-10"
+width_in = 3.82
+height_in = 0.57
+weight_lb_per_ft = 0.359
+bend_supported_in = 6
+bend_unsupported_in = 11
+swps_lb = 1917
+source = "FuturePath Flex brochure (Dura-Line, 5.23)"
+
+[[flex]]
+ways = 6
+microduct = "18-14"
+width_in = 5.37
+height_in = 0.78
+weight_lb_per_ft = 0.618
+bend_supported_in = 12
+bend_unsupported_in = 20
+swps_lb = 3323
+source = "FuturePath Flex brochure (Dura-Line, 5.23)"
+
+[[flex]]
+ways = 8
+microduct = "12.7-10"
+width_in = 5.09
+height_in = 0.57
+weight_lb_per_ft = 0.48
+bend_supported_in = 6
+bend_unsupported_in = 11
+swps_lb = 2563
+source = "FuturePath Flex brochure (Dura-Line, 5.23)"
+
 # FuturePath Hybrid 10-way: 2 x 1-1/2" TSDR 11 conduit + 8 x 18/14 mm MicroDucts.
 [hybrid]
 ways = 10

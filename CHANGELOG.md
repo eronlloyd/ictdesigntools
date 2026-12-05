@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## Unreleased
 
 ### Added
+- FuturePath Flex in 2-, 4- and 6-way (12.7/10 and 18/14 mm) and 8-way (12.7/10 mm), from
+  the Dura-Line Flex brochure (#15).
 - `ictdesigntools.data`: product and reference data as TOML files in the package, one per
   family (`cables`, `nema_ve1`, `depth`, `duraline`), written as published with the unit in
   each key and a `source` on every row; `data.load`, `data.rows` and `data.value`. The cable
