@@ -23,7 +23,8 @@ workflow is running, so no PyPI token is ever created or stored.
 
 ## Each release
 
-1. Update `version` in `pyproject.toml` and `__version__` in `src/ictdesigntools/__init__.py`,
+1. Update `version` in `pyproject.toml` and `__version__` in `src/ictdesigntools/__init__.py`
+   (`tests/test_version.py` fails if they differ),
    and the changelog; merge to `main`.
 2. Tag the merge commit and push the tag: `git tag v0.0.1 && git push origin v0.0.1`.
 3. The *Release* workflow builds, tests and checks the package, then waits.

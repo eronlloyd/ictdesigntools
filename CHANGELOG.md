@@ -3,7 +3,7 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/). Before 1.0, any minor version may change the API.
 
-## Unreleased
+## 0.2.0 (unreleased)
 
 ### Added
 - FuturePath Flex in 2-, 4- and 6-way (12.7/10 and 18/14 mm) and 8-way (12.7/10 mm), from
@@ -45,7 +45,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   `Product.microducts`. Refs eronlloyd/ictdesigntoolsweb#14.
 - Cable type `fiber-osp`: loose tube outside plant fiber, 6–72 fibers (Corning ALTOS data).
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-05)
 
 The pathway modules are metric-native and take typed values only; URL formats and form
 handling moved to the website. This changes their API throughout.
