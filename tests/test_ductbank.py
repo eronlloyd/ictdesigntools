@@ -2,99 +2,104 @@ import math
 
 import pytest
 
-from ictdesigntools.cabling.cables import FillError
+from ictdesigntools.cabling.cables import CableLine, FillError
 from ictdesigntools.pathways.ductbank import (
-    DEFAULT_INPUT,
+    BARS,
+    DuctBankInput,
+    Rebar,
     calculate,
-    form_values,
-    parse_input,
 )
+from ictdesigntools.units import ft_to_m, in_to_mm, lb_to_kg
 
-TWO_BY_THREE = "4,4,4/4,4,4/rebar:perimeter:4:12:2/ties:3:24"
+IN = 25.4
+FOUR = 103  # metric designator of trade size 4
+GRID = ((FOUR, FOUR, FOUR), (FOUR, FOUR, FOUR))
+PERIMETER = Rebar("perimeter", tie="10")
+HUNDRED_FT = ft_to_m(100)
 
 
-class TestParse:
-    def test_round_trip_and_defaults_left_out(self):
-        inp = parse_input("pvc40", f"{TWO_BY_THREE}/spacing:3/cover:4")
-        assert inp.rows == (("4", "4", "4"), ("4", "4", "4"))
-        assert inp.cover == 4 and inp.spacing == 3
-        assert inp.spec == "4,4,4/4,4,4/cover:4/rebar:perimeter:4:12:2/ties:3:24"
+def bank(rows=GRID, **kwargs):
+    return calculate(DuctBankInput("pvc40", rows, **kwargs))
 
-    def test_short_rows_padded_and_sizes_normalised(self):
-        inp = parse_input("eb20", "6,4.0/2")
-        assert inp.rows == (("6", "4"), ("2", "-"))
+
+class TestInput:
+    @pytest.mark.parametrize(
+        "kwargs",
+        [{"duct": "clay"}, {"rows": ()}, {"rows": ((FOUR,),) * 9}, {"rows": ((FOUR,) * 9,)},
+         {"rows": ((FOUR, FOUR), (FOUR,))}, {"rows": ((100,),)}, {"rows": ((None,),)},
+         {"spacing_mm": 10}, {"cover_mm": 700}, {"depth_mm": -1},
+         {"cables": (("B1", (CableLine.of("cat6", 4),)),)},
+         {"cables": (("A1", ()), ("A1", ()))}],
+    )  # fmt: skip
+    def test_invalid(self, kwargs):
+        with pytest.raises(FillError):
+            DuctBankInput(**{"duct": "pvc40", "rows": ((FOUR,),), **kwargs})
 
     @pytest.mark.parametrize(
-        "duct,spec",
-        [("steel", "4"), ("pvc40", ""), ("pvc40", "-,-"), ("pvc40", "7"), ("pvc40", "4/spacing:0"),
-         ("pvc40", "4/cover:x"), ("pvc40", "4/rebar:mesh"), ("pvc40", "4/rebar:corners:9"),
-         ("pvc40", "4/ties:3"), ("pvc40", "4/bogus:1"), ("pvc40", "/".join(["4"] * 9)),
-         ("pvc40", ",".join(["4"] * 9))],
+        "kwargs",
+        [{"layout": "mesh"}, {"layout": "corners", "bar": "4"}, {"layout": "none", "tie": "10"},
+         {"layout": "corners", "max_spacing_mm": 10}, {"layout": "corners", "clear_cover_mm": 1}],
     )  # fmt: skip
-    def test_invalid(self, duct, spec):
+    def test_invalid_rebar(self, kwargs):
         with pytest.raises(FillError):
-            parse_input(duct, spec)
+            Rebar(**kwargs)
+
+    def test_bars_are_soft_metric_with_their_imperial_size(self):
+        assert BARS["13"].imperial == "4" and BARS["13"].diameter_mm == pytest.approx(12.7)
 
 
-class TestGeometry:
+class TestLayout:
     def test_envelope_and_concrete(self):
-        r = calculate(parse_input("pvc40", "4,4,4/4,4,4"))
-        assert r.width == pytest.approx(3 * 4.5 + 2 * 3 + 2 * 3)
-        assert r.height == pytest.approx(2 * 4.5 + 3 + 2 * 3)
-        net = r.width * r.height - 6 * math.pi / 4 * 4.5**2
-        assert r.concrete_area == pytest.approx(net)
-        assert r.concrete_cy == pytest.approx(net / 144 * 100 / 27)
-        assert r.bars == [] and r.passes
+        r = bank()
+        assert r.width_mm == pytest.approx((3 * 4.5 + 2 * 3 + 2 * 3) * IN)
+        assert r.height_mm == pytest.approx((2 * 4.5 + 3 + 2 * 3) * IN)
+        net = r.width_mm * r.height_mm - 6 * math.pi / 4 * (4.5 * IN) ** 2
+        assert r.concrete_area_mm2 == pytest.approx(net)
+        assert r.concrete_m3(10) == pytest.approx(net / 1e6 * 10)
+        assert r.bars == [] and r.passes and not r.checked
 
     def test_mixed_sizes_take_the_largest_in_each_row_and_column(self):
-        r = calculate(parse_input("pvc40", "6,2/2,2"))
-        assert r.column_widths == [6.625, 2.375] and r.row_heights == [6.625, 2.375]
-        a1, b2 = r.ducts[0], r.ducts[-1]
-        assert (a1.cx, a1.cy) == (3 + 6.625 / 2, 3 + 6.625 / 2)
-        assert b2.cx == pytest.approx(3 + 6.625 + 3 + 2.375 / 2)
+        r = bank(((155, 53), (53, 53)))
+        assert r.column_widths_mm == pytest.approx([6.625 * IN, 2.375 * IN])
+        a1, b2 = r.ducts[0], r.ducts[3]
+        assert (a1.cx_mm, a1.cy_mm) == pytest.approx(((3 + 6.625 / 2) * IN,) * 2)
+        assert b2.cx_mm == pytest.approx((3 + 6.625 + 3 + 2.375 / 2) * IN)
+        assert a1.trade_size == "6" and r.counts == [(155, 1), (53, 3)]
 
     def test_empty_column_takes_no_room(self):
-        assert (
-            calculate(parse_input("pvc40", "4,-,4")).width
-            == calculate(parse_input("pvc40", "4,4")).width
-        )
+        assert bank(((FOUR, None, FOUR),)).width_mm == pytest.approx(bank(((FOUR, FOUR),)).width_mm)
 
+
+class TestRebar:
     def test_perimeter_bars_sit_in_the_gaps(self):
-        r = calculate(parse_input("pvc40", TWO_BY_THREE))
+        r = bank(rebar=PERIMETER)
         assert len(r.bars) == 10 and r.passes
-        top = sorted(b.x for b in r.bars if b.y == r.bars[0].y)
-        assert top[1] == pytest.approx(3 + 4.5 + 1.5)  # centre of the first gap
-        assert r.bar_weight == pytest.approx(10 * 100 * 0.668)
-        assert r.tie_count == 51
+        top = sorted(b.x_mm for b in r.bars if b.y_mm == r.bars[0].y_mm)
+        assert top[1] == pytest.approx((3 + 4.5 + 1.5) * IN)
+        assert r.bar_kg(HUNDRED_FT) == pytest.approx(lb_to_kg(10 * 100 * 0.668))
+        assert r.tie_count(HUNDRED_FT) == 51
 
     def test_corner_bars_and_clashes(self):
-        assert len(calculate(parse_input("pvc40", "4,4/rebar:corners")).bars) == 4
-        tight = calculate(parse_input("pvc40", "4/cover:1/rebar:corners:6:12:0.75"))
+        assert len(bank(((FOUR, FOUR),), rebar=Rebar("corners")).bars) == 4
+        tight = bank(((FOUR,),), cover_mm=in_to_mm(1),
+                     rebar=Rebar("corners", "19", in_to_mm(12), in_to_mm(0.75)))  # fmt: skip
         assert tight.clashes == ["A1"] and not tight.passes
 
     def test_wide_gaps_are_flagged(self):
-        r = calculate(parse_input("pvc40", "6,6/rebar:perimeter:4:6"))
+        r = bank(((155, 155),), rebar=Rebar("perimeter", max_spacing_mm=in_to_mm(6)))
         assert not r.spacing_ok and not r.passes
 
 
-class TestForm:
-    def test_form_values_round_trip(self):
-        values = form_values(DEFAULT_INPUT)
-        assert values["grid"] == [["4", "4", "4"], ["4", "4", "4"]] and values["tie"] == "3"
-
-
-class TestBurialAndFill:
-    def test_depth_check(self):
-        shallow = calculate(parse_input("pvc40", "4,4/depth:18"))
-        assert not shallow.passes and "Shallower than the 24 in minimum" in shallow.issues
-        ok = calculate(parse_input("pvc40", "4,4/depth:18/mindepth:18"))
-        assert ok.passes and ok.trench_depth == pytest.approx(18 + ok.height)
+class TestChecks:
+    def test_depth(self):
+        shallow = bank(((FOUR, FOUR),), depth_mm=in_to_mm(18))
+        assert not shallow.passes and not shallow.depth_passes
+        ok = bank(((FOUR, FOUR),), depth_mm=in_to_mm(18), min_depth_mm=in_to_mm(18))
+        assert ok.passes and ok.trench_depth_mm == pytest.approx(18 * IN + ok.height_mm)
+        assert ok.excavation_m3(1) == pytest.approx(ok.trench_depth_mm * ok.width_mm / 1e6)
 
     def test_fill(self):
-        r = calculate(parse_input("pvc40", "4,4/cables:A1:cat6:40/cables:A2:cat6:400"))
+        cables = (("A1", (CableLine.of("cat6", 40),)), ("A2", (CableLine.of("cat6", 400),)))
+        r = bank(((FOUR, FOUR),), cables=cables)
         a1, a2 = r.fills
-        assert a1.passes and (not a2.passes) and (r.issues == ["Overfilled: A2"])
-
-    def test_cables_need_a_conduit(self):
-        with pytest.raises(FillError, match="no conduit at B1"):
-            parse_input("pvc40", "4,4/cables:B1:cat6:4")
+        assert a1.passes and not a2.passes and r.overfilled == ["A2"]

@@ -3,7 +3,35 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/). Before 1.0, any minor version may change the API.
 
-## 0.0.1 (unreleased)
+## 0.1.0 (unreleased)
+
+The pathway modules are metric-native and take typed values only; URL formats and form
+handling moved to the website. This changes their API throughout.
+
+### Added
+- `units`: exact conversion factors and helpers between metric and imperial.
+- `pathways.sizes`: conduit trade sizes keyed by metric designator (27 is trade size 1).
+- `CableLine.of` and `CableLine.custom`; `SubductSpec.preset` and `SubductSpec.custom`;
+  `Section.straight`, `.bend`, `.up` and `.down`; `microtrench.Product.make`.
+- Validation in the dataclasses' constructors, so invalid values raise `FillError` wherever
+  they come from.
+- `network.subnet.calculate` also takes an `ipaddress` interface.
+
+### Changed
+- Cables, conduit, tray, pulling, duct bank and microtrench values are in mm, mm², m, kg/m
+  and N, with the unit in each name. Published imperial tables are converted on load.
+- Conduit and duct bank sizes are metric designators; rebar sizes are A615M soft-metric
+  designations ("13" is #4).
+- Tray sizes are given as a width and depth in mm, not as a `12x4` string.
+- Duct bank and microtrench quantities are methods that take a length in metres.
+- Results no longer carry display text in inches (titles, size labels); notes that are
+  unit-free remain.
+
+### Removed
+- Path and form parsing: `parse_cables`, `parse_groups`, `groups_from_query`, `build_spec`,
+  `parse_run`, `parse_input`, `form_values` and the like, `spec` properties and URL keywords.
+
+## 0.0.1 (2026-12-05)
 
 First release, mainly to reserve the name on PyPI.
 

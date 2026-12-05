@@ -83,8 +83,12 @@ def _reverse_zone(net: ipaddress.IPv4Network | ipaddress.IPv6Network) -> str:
     return ".".join(labels[32 - keep :]) if keep else "ip6.arpa"
 
 
-def calculate(query: str) -> SubnetResult:
-    iface = parse(query)
+def calculate(query: str | Interface) -> SubnetResult:
+    """Details of an address and its network, from text (see ``parse``) or an interface."""
+    if isinstance(query, str):
+        iface = parse(query)
+    else:
+        iface, query = query, str(query)
     net = iface.network
     total = net.num_addresses
 

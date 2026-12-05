@@ -1,53 +1,50 @@
 """Microtrench layout: Dura-Line MicroDucts and FuturePath bundles in a narrow saw-cut trench.
 
-A microtrench is a narrow cut (typically 0.5–2.25 in wide and 8–16 in deep, per Dura-Line's
-MicroTrench installation guidance) with the ducts laid at the bottom on optional sand bedding,
-backfilled (flowable fill or grout) and sealed at the surface with a cap.
+A microtrench is a narrow cut (typically 0.5–2.25 in, about 13–57 mm, wide and 8–16 in, about
+200–400 mm, deep, per Dura-Line's MicroTrench installation guidance) with the ducts laid at the
+bottom on optional sand bedding, backfilled (flowable fill or grout) and sealed at the surface
+with a cap. Products are stacked from the bottom of the trench up.
 
-Products are stacked from the bottom of the trench up. A layout is written in a URL as, e.g.,
-``/cabling/microtrench/1.5x12/fp:7:12.7-10/md:12.7-10:x2/bed:1/cap:2/cover:6``: the trench
-width × depth (in), then one segment per product (``:x2`` for two of them stacked), then options.
-
+Dimensions are in mm, weights in kg/m, pull strengths in N and quantities in m³ and litres.
 Product data is from Dura-Line's FuturePath (DL.FP-9.21), FuturePath Flex 2-way and FuturePath
-Hybrid 10-way data sheets.
+Hybrid 10-way data sheets; the bundle figures are published in inches, lb/ft and lb, and are
+converted when this module loads.
 """
 
 import math
 from dataclasses import dataclass, field
 
 from ..cabling.cables import FillError
-from .ductbank import _number
-
-MM = 1 / 25.4
+from ..units import in_to_mm, lb_per_ft_to_kg_per_m, lbf_to_n, mm_to_in
 
 
 @dataclass(frozen=True, slots=True)
 class MicroDuct:
     od_mm: float
     id_mm: float  # nominal
-    min_id: float  # in
+    min_id_mm: float
 
     @property
     def label(self) -> str:
         return f"{self.od_mm:g}/{self.id_mm:g} mm"
 
-    @property
-    def od(self) -> float:
-        return self.od_mm * MM
+
+def _md(od_mm: float, id_mm: float, min_id_in: float) -> MicroDuct:
+    return MicroDuct(od_mm, id_mm, in_to_mm(min_id_in))
 
 
 MICRODUCTS = {
-    "5-3.5": MicroDuct(5, 3.5, 0.13),
-    "7-5.5": MicroDuct(7, 5.5, 0.22),
-    "8.5-6": MicroDuct(8.5, 6, 0.23),
-    "10-8": MicroDuct(10, 8, 0.32),
-    "12.7-10": MicroDuct(12.7, 10, 0.39),
-    "14-10": MicroDuct(14, 10, 0.39),
-    "16-12": MicroDuct(16, 12, 0.46),
-    "16-13": MicroDuct(16, 13, 0.50),
-    "18-14": MicroDuct(18, 14, 0.54),
-    "22-16": MicroDuct(22, 16, 0.61),
-    "27-20": MicroDuct(27, 20, 0.81),
+    "5-3.5": _md(5, 3.5, 0.13),
+    "7-5.5": _md(7, 5.5, 0.22),
+    "8.5-6": _md(8.5, 6, 0.23),
+    "10-8": _md(10, 8, 0.32),
+    "12.7-10": _md(12.7, 10, 0.39),
+    "14-10": _md(14, 10, 0.39),
+    "16-12": _md(16, 12, 0.46),
+    "16-13": _md(16, 13, 0.50),
+    "18-14": _md(18, 14, 0.54),
+    "22-16": _md(22, 16, 0.61),
+    "27-20": _md(27, 20, 0.81),
 }
 
 
@@ -55,12 +52,19 @@ MICRODUCTS = {
 class Spec:
     """Published figures for one bundle: nominal OD (or width), weight, bend radii, SWPS."""
 
-    od: float  # in; the width for flat bundles
-    weight: float  # lb/ft
-    bend_sup: float  # in, supported (post-installation)
-    bend_unsup: float  # in, unsupported (during installation)
-    swps: float  # lb, safe working pull strength
-    height: float | None = None  # in, flat and web bundles
+    od_mm: float  # the width for flat bundles
+    weight_kg_per_m: float
+    bend_supported_mm: float  # post-installation
+    bend_unsupported_mm: float  # during installation
+    swps_n: float  # safe working pull strength
+    height_mm: float | None = None  # flat and web bundles
+
+
+def _spec(od_in, weight_lb_per_ft, bend_sup_in, bend_unsup_in, swps_lb, height_in=None) -> Spec:
+    """A bundle as published: inches, lb/ft and lb (force)."""
+    return Spec(in_to_mm(od_in), lb_per_ft_to_kg_per_m(weight_lb_per_ft), in_to_mm(bend_sup_in),
+                in_to_mm(bend_unsup_in), lbf_to_n(swps_lb),
+                None if height_in is None else in_to_mm(height_in))  # fmt: skip
 
 
 # FuturePath round bundles, (ways, microduct) -> Spec. DL.FP-9.21.
@@ -92,7 +96,7 @@ _FP = {
          "10-8": (2.09, .489, 21, 42, 2577), "12.7-10": (2.64, .826, 24, 47, 4373)},
     24: {"5-3.5": (1.27, .202, 14, 24, 1120), "8.5-6": (2.13, .579, 24, 41, 3099)},
 }  # fmt: skip
-ROUND = {(ways, md): Spec(*v) for ways, sizes in _FP.items() for md, v in sizes.items()}
+ROUND = {(ways, md): _spec(*v) for ways, sizes in _FP.items() for md, v in sizes.items()}
 
 # FuturePath flat bundles (microducts side by side in one row): width, weight, bends, SWPS,
 # oversheath (in). DL.FP-9.21; the height is the microduct OD plus the oversheath twice.
@@ -105,15 +109,15 @@ _FLAT = {
     (4, "16-13"): (2.67, 0.290, 39, 66, 1516, 0.05),
 }
 FLAT = {
-    key: Spec(w, wt, bs, bu, sw, MICRODUCTS[key[1]].od + 2 * sheath)
+    key: _spec(w, wt, bs, bu, sw, mm_to_in(MICRODUCTS[key[1]].od_mm) + 2 * sheath)
     for key, (w, wt, bs, bu, sw, sheath) in _FLAT.items()
 }
 # FuturePath Flex: microducts joined by an HDPE web. FuturePath Flex 2-way data sheet.
-FLEX = {(2, "12.7-10"): Spec(1.27, 0.118, 6, 11, 630, 0.57)}
+FLEX = {(2, "12.7-10"): _spec(1.27, 0.118, 6, 11, 630, 0.57)}
 # FuturePath Hybrid 10-way: 2 × 1-1/2" TSDR 11 conduit + 8 × 18/14 mm. DL.FP-HY-10 WAY.6.22.
-HYBRID = Spec(4.09, 1.621, 63, 105, 8783, 3.58)
-HYBRID_WIDTH = 3.52
-HYBRID_CONDUIT = (1.89, 1.48)  # OD, min ID (in)
+HYBRID = _spec(4.09, 1.621, 63, 105, 8783, 3.58)
+HYBRID_WIDTH_MM = in_to_mm(3.52)
+HYBRID_CONDUIT_MM = (in_to_mm(1.89), in_to_mm(1.48))  # OD, min ID
 
 KINDS = {
     "md": "MicroDuct",
@@ -128,25 +132,39 @@ MAX_STACK = 6  # of one product
 
 @dataclass(frozen=True, slots=True)
 class Product:
+    """One product, ``count`` of them stacked. Make one with ``Product.make`` to check that it
+    is offered."""
+
     kind: str  # a key of KINDS
     ways: int
     microduct: str  # a key of MICRODUCTS ("18-14" for the hybrid)
     count: int = 1  # stacked one above another
     on_edge: bool = False  # flat and Flex bundles stood on their long side
 
-    @property
-    def token(self) -> str:
-        if self.kind == "hybrid":
-            parts = ["hybrid", "10"]
-        elif self.kind == "md":
-            parts = ["md", self.microduct]
-        else:
-            parts = [self.kind, str(self.ways), self.microduct]
-        if self.on_edge:
-            parts.append("edge")
-        if self.count > 1:
-            parts.append(f"x{self.count}")
-        return ":".join(parts)
+    @classmethod
+    def make(cls, kind: str, ways: int = 1, microduct: str = "", count: int = 1,
+             on_edge: bool = False) -> Product:  # fmt: skip
+        if kind not in KINDS:
+            raise FillError(f"“{kind}” is not a product; use {', '.join(KINDS)}.")
+        if not 1 <= count <= MAX_STACK:
+            raise FillError(f"Stack 1 to {MAX_STACK} of one product.")
+        if on_edge and kind not in ("flat", "flex"):
+            raise FillError("Only flat and Flex bundles can be stood on edge.")
+        if kind == "hybrid":
+            return cls("hybrid", 10, "18-14", count)
+        if kind == "md":
+            if microduct not in MICRODUCTS:
+                raise FillError(
+                    f"Give a MicroDuct size: one of {', '.join(MICRODUCTS)} (OD-ID, mm)."
+                )
+            return cls("md", 1, microduct, count)
+        sizes = options_for(kind)
+        if microduct not in sizes.get(ways, []):
+            offered = "; ".join(f"{w}-way: {', '.join(m)}" for w, m in sizes.items())
+            raise FillError(
+                f"{KINDS[kind]} does not come as {ways}-way {microduct}. Offered: {offered}."
+            )
+        return cls(kind, ways, microduct, count, on_edge)
 
     @property
     def spec(self) -> Spec | None:
@@ -176,35 +194,33 @@ class Product:
         return 1 if self.kind == "md" else self.ways
 
     @property
-    def size(self) -> tuple[float, float]:
-        """Width and height as placed in the trench (in)."""
+    def size_mm(self) -> tuple[float, float]:
+        """Width and height as placed in the trench."""
         if self.kind == "md":
-            d = MICRODUCTS[self.microduct].od
+            d = MICRODUCTS[self.microduct].od_mm
             return d, d
         spec = self.spec
         assert spec is not None
         if self.kind == "fp":
-            return spec.od, spec.od
-        width = HYBRID_WIDTH if self.kind == "hybrid" else spec.od
-        height = spec.height or spec.od
+            return spec.od_mm, spec.od_mm
+        width = HYBRID_WIDTH_MM if self.kind == "hybrid" else spec.od_mm
+        height = spec.height_mm or spec.od_mm
         return (height, width) if self.on_edge else (width, height)
 
     @property
-    def area(self) -> float:
-        """Cross-section it takes up (sq in), for the fill volume."""
-        w, h = self.size
-        if self.kind in ("md", "fp"):
+    def area_mm2(self) -> float:
+        """Cross-section it takes up, for the fill volume."""
+        w, h = self.size_mm
+        if self.kind in ("md", "fp", "hybrid"):  # the hybrid is roughly round
             return math.pi / 4 * w * h
-        if self.kind == "hybrid":
-            return math.pi / 4 * w * h  # roughly round
         # a row of round ducts in a stadium-shaped sheath
         short, long = min(w, h), max(w, h)
         return short * (long - short) + math.pi / 4 * short**2
 
     @property
-    def weight(self) -> float | None:
-        """lb/ft of one; None for a bare MicroDuct (not in these data sheets)."""
-        return self.spec.weight if self.spec else None
+    def weight_kg_per_m(self) -> float | None:
+        """One of it; None for a bare MicroDuct (not in these data sheets)."""
+        return self.spec.weight_kg_per_m if self.spec else None
 
 
 def options_for(kind: str) -> dict[int, list[str]]:
@@ -216,40 +232,13 @@ def options_for(kind: str) -> dict[int, list[str]]:
     return out
 
 
-def parse_product(text: str) -> Product:
-    parts = [p.strip().lower() for p in text.split(":")]
-    kind = parts[0]
-    if kind not in KINDS:
-        raise FillError(f"“{parts[0]}” is not a product; use {', '.join(KINDS)}.")
-    count, on_edge = 1, False
-    rest = []
-    for part in parts[1:]:
-        if part == "edge":
-            on_edge = True
-        elif part.startswith("x") and part[1:].isdigit():
-            count = int(part[1:])
-        else:
-            rest.append(part)
-    if not 1 <= count <= MAX_STACK:
-        raise FillError(f"Stack 1 to {MAX_STACK} of one product.")
-    if on_edge and kind not in ("flat", "flex"):
-        raise FillError("Only flat and Flex bundles can be stood on edge.")
-    if kind == "hybrid":
-        if rest not in ([], ["10"]):
-            raise FillError("The FuturePath Hybrid comes as a 10-way only: hybrid:10.")
-        return Product("hybrid", 10, "18-14", count)
-    if kind == "md":
-        if len(rest) != 1 or rest[0] not in MICRODUCTS:
-            raise FillError(f"Give a MicroDuct size: one of {', '.join(MICRODUCTS)} (OD-ID, mm).")
-        return Product("md", 1, rest[0], count)
-    if len(rest) != 2 or not rest[0].isdigit():
-        raise FillError(f"Give ways and a MicroDuct size, e.g. {kind}:3:10-8.")
-    ways, md = int(rest[0]), rest[1]
-    sizes = options_for(kind)
-    if md not in sizes.get(ways, []):
-        offered = "; ".join(f"{w}-way: {', '.join(m)}" for w, m in sizes.items())
-        raise FillError(f"{KINDS[kind]} does not come as {ways}-way {md}. Offered: {offered}.")
-    return Product(kind, ways, md, count, on_edge)
+def catalogue() -> dict:
+    """What each product kind comes in: kind -> {ways: [microducts]}."""
+    out = {kind: {str(w): mds for w, mds in options_for(kind).items()}
+           for kind in ("fp", "flat", "flex")}  # fmt: skip
+    out["md"] = {"1": list(MICRODUCTS)}
+    out["hybrid"] = {"10": ["18-14"]}
+    return out
 
 
 # --- trench ------------------------------------------------------------------------------------
@@ -260,100 +249,67 @@ FILLS = {
     "sand": "Clean sand, compacted",
 }
 DEFAULT_FILL = "flowable"
-DEFAULT_BED, DEFAULT_CAP, DEFAULT_COVER = 0.5, 2.0, 6.0
-TYPICAL_WIDTH = (0.5, 2.25)  # in, Dura-Line MicroTrench guidance
-TYPICAL_DEPTH = (8.0, 16.0)
-MIN_WIDTH, MAX_WIDTH = 0.25, 6.0
-MIN_DEPTH, MAX_DEPTH = 2.0, 36.0
-SIDE_CLEARANCE = 0.0625  # in each side, so a product can be pushed to the bottom
-PER = 1000.0  # quantities per this many feet of trench
+DEFAULT_BED_MM, DEFAULT_CAP_MM, DEFAULT_COVER_MM = in_to_mm(0.5), in_to_mm(2.0), in_to_mm(6.0)
+TYPICAL_WIDTH_MM = (in_to_mm(0.5), in_to_mm(2.25))  # Dura-Line MicroTrench guidance
+TYPICAL_DEPTH_MM = (in_to_mm(8.0), in_to_mm(16.0))
+MIN_WIDTH_MM, MAX_WIDTH_MM = in_to_mm(0.25), in_to_mm(6.0)
+MIN_DEPTH_MM, MAX_DEPTH_MM = in_to_mm(2.0), in_to_mm(36.0)
+MAX_LAYER_MM = in_to_mm(24.0)  # bed, cap and cover
+MIN_COVER_MM = in_to_mm(1.0)
+SIDE_CLEARANCE_MM = in_to_mm(0.0625)  # each side, so a product can be pushed to the bottom
+
+
+def _check(value: float, what: str, low: float, high: float) -> None:
+    if not (math.isfinite(value) and low - 1e-9 <= value <= high + 1e-9):
+        raise FillError(f"The {what} must be between {low:g} and {high:g} mm.")
 
 
 @dataclass(frozen=True, slots=True)
 class TrenchInput:
-    width: float
-    depth: float
+    width_mm: float
+    depth_mm: float
     products: tuple[Product, ...]
-    bed: float = DEFAULT_BED
-    cap: float = DEFAULT_CAP
-    cover: float = DEFAULT_COVER  # minimum, surface to top of the ducts
+    bed_mm: float = DEFAULT_BED_MM
+    cap_mm: float = DEFAULT_CAP_MM
+    cover_mm: float = DEFAULT_COVER_MM  # minimum, surface to top of the ducts
     fill: str = DEFAULT_FILL
 
-    @property
-    def size(self) -> str:
-        return f"{self.width:g}x{self.depth:g}"
-
-    @property
-    def spec(self) -> str:
-        parts = [p.token for p in self.products]
-        for name, value, default in (("bed", self.bed, DEFAULT_BED), ("cap", self.cap, DEFAULT_CAP),
-                                     ("cover", self.cover, DEFAULT_COVER)):  # fmt: skip
-            if value != default:
-                parts.append(f"{name}:{value:g}")
-        if self.fill != DEFAULT_FILL:
-            parts.append(f"fill:{self.fill}")
-        return "/".join(parts)
-
-
-def parse_size(size: str) -> tuple[float, float]:
-    width, sep, depth = size.lower().partition("x")
-    if not sep:
-        raise FillError("Give the trench size as width x depth in inches, e.g. 1.5x12.")
-    return (_number(width, "trench width", MIN_WIDTH, MAX_WIDTH),
-            _number(depth, "trench depth", MIN_DEPTH, MAX_DEPTH))  # fmt: skip
-
-
-def parse_input(size: str, spec: str) -> TrenchInput:
-    width, depth = parse_size(size)
-    products = []
-    values = {"bed": DEFAULT_BED, "cap": DEFAULT_CAP, "cover": DEFAULT_COVER}
-    fill = DEFAULT_FILL
-    for segment in (s.strip() for s in spec.strip().strip("/").split("/")):
-        if not segment:
-            continue
-        name, _, rest = segment.partition(":")
-        name = name.lower()
-        if name in values:
-            low = 0.0 if name in ("bed", "cap") else 1.0
-            values[name] = _number(rest, {"bed": "bedding depth", "cap": "surface cap",
-                                          "cover": "minimum cover"}[name], low, 24)  # fmt: skip
-        elif name == "fill":
-            fill = rest.strip().lower()
-            if fill not in FILLS:
-                raise FillError(f"“{rest}” is not a backfill; use {', '.join(FILLS)}.")
-        else:
-            products.append(parse_product(segment))
-    if not products:
-        raise FillError("Add at least one product to the trench.")
-    if len(products) > MAX_ITEMS:
-        raise FillError(f"Use at most {MAX_ITEMS} products.")
-    return TrenchInput(width, depth, tuple(products), values["bed"], values["cap"],
-                       values["cover"], fill)  # fmt: skip
+    def __post_init__(self):
+        _check(self.width_mm, "trench width", MIN_WIDTH_MM, MAX_WIDTH_MM)
+        _check(self.depth_mm, "trench depth", MIN_DEPTH_MM, MAX_DEPTH_MM)
+        _check(self.bed_mm, "bedding depth", 0, MAX_LAYER_MM)
+        _check(self.cap_mm, "surface cap", 0, MAX_LAYER_MM)
+        _check(self.cover_mm, "minimum cover", MIN_COVER_MM, MAX_LAYER_MM)
+        if self.fill not in FILLS:
+            raise FillError(f"“{self.fill}” is not a backfill; use {', '.join(FILLS)}.")
+        if not self.products:
+            raise FillError("Add at least one product to the trench.")
+        if len(self.products) > MAX_ITEMS:
+            raise FillError(f"Use at most {MAX_ITEMS} products.")
 
 
 @dataclass(frozen=True, slots=True)
 class Placed:
     product: Product
-    x: float  # centre, in from the trench's left wall
-    y: float  # centre, in below the surface
-    width: float
-    height: float
+    x_mm: float  # centre, from the trench's left wall
+    y_mm: float  # centre, below the surface
+    width_mm: float
+    height_mm: float
+
+
+@dataclass(frozen=True, slots=True)
+class TooWide:
+    product: Product
+    width_mm: float
 
 
 @dataclass(frozen=True)
 class TrenchResult:
     inp: TrenchInput
     placed: list[Placed]
-    stack_height: float
-    widest: float
-    issues: list[str] = field(default_factory=list)
-    notes: list[str] = field(default_factory=list)
-
-    tool_name = "Microtrench designer"
-
-    @property
-    def title(self) -> str:
-        return f'{self.inp.width:g}" × {self.inp.depth:g}" microtrench, {self.pathways} pathways'
+    stack_height_mm: float
+    widest_mm: float
+    too_wide: list[TooWide] = field(default_factory=list)
 
     @property
     def fill_label(self) -> str:
@@ -365,183 +321,104 @@ class TrenchResult:
         return sum(p.pathways * p.count for p in self.inp.products)
 
     @property
-    def top_of_ducts(self) -> float:
-        """Depth from the surface to the top of the highest duct (in)."""
-        return self.inp.depth - self.inp.bed - self.stack_height
+    def top_of_ducts_mm(self) -> float:
+        """Depth from the surface to the top of the highest duct."""
+        return self.inp.depth_mm - self.inp.bed_mm - self.stack_height_mm
 
     @property
-    def fill_depth(self) -> float:
-        """Backfill from the top of the ducts up to the underside of the cap (in)."""
-        return self.top_of_ducts - self.inp.cap
+    def fill_depth_mm(self) -> float:
+        """Backfill from the top of the ducts up to the underside of the cap."""
+        return self.top_of_ducts_mm - self.inp.cap_mm
+
+    @property
+    def usable_width_mm(self) -> float:
+        return self.inp.width_mm - 2 * SIDE_CLEARANCE_MM
+
+    @property
+    def cover_short(self) -> bool:
+        return self.top_of_ducts_mm < self.inp.cover_mm - 1e-9
+
+    @property
+    def into_cap(self) -> bool:
+        return self.top_of_ducts_mm < self.inp.cap_mm + 1e-9
+
+    @property
+    def width_typical(self) -> bool:
+        return TYPICAL_WIDTH_MM[0] - 1e-9 <= self.inp.width_mm <= TYPICAL_WIDTH_MM[1] + 1e-9
+
+    @property
+    def depth_typical(self) -> bool:
+        return TYPICAL_DEPTH_MM[0] - 1e-9 <= self.inp.depth_mm <= TYPICAL_DEPTH_MM[1] + 1e-9
+
+    @property
+    def has_hybrid(self) -> bool:
+        return any(p.kind == "hybrid" for p in self.inp.products)
 
     @property
     def passes(self) -> bool:
-        return not self.issues
-
-    # quantities per PER feet, cubic yards
-    def _cy(self, sq_in: float) -> float:
-        return sq_in / 144 * PER / 27
+        return not (self.too_wide or self.cover_short or self.into_cap)
 
     @property
-    def spoil_cy(self) -> float:
-        return self._cy(self.inp.width * self.inp.depth)
+    def issues(self) -> list[str]:
+        out = []
+        for item in self.too_wide:
+            p = item.product
+            edge = p.kind in ("flat", "flex") and not p.on_edge
+            hint = " Stand it on edge, or widen the trench." if edge else " Widen the trench."
+            out.append(
+                f"{p.label} is {item.width_mm:.1f} mm wide; the {self.inp.width_mm:g} mm trench "
+                f"leaves {self.usable_width_mm:.1f} mm after {SIDE_CLEARANCE_MM:g} mm each "
+                f"side.{hint}"
+            )
+        if self.cover_short:
+            out.append(
+                f"The top duct is {max(self.top_of_ducts_mm, 0):.0f} mm below the surface, less "
+                f"than the {self.inp.cover_mm:g} mm minimum cover. Deepen the trench or place "
+                "fewer products."
+            )
+        if self.into_cap:
+            out.append("The ducts reach into the surface cap; deepen the trench.")
+        return out
+
+    # quantities for a length of trench
+    def spoil_m3(self, length_m: float) -> float:
+        return self.inp.width_mm * self.inp.depth_mm / 1e6 * length_m
+
+    def bed_m3(self, length_m: float) -> float:
+        return self.inp.width_mm * self.inp.bed_mm / 1e6 * length_m
 
     @property
-    def bed_cy(self) -> float:
-        return self._cy(self.inp.width * self.inp.bed)
+    def duct_area_mm2(self) -> float:
+        return sum(p.area_mm2 * p.count for p in self.inp.products)
 
-    @property
-    def duct_area(self) -> float:
-        return sum(p.area * p.count for p in self.inp.products)
-
-    @property
-    def fill_cy(self) -> float:
+    def fill_m3(self, length_m: float) -> float:
         """Backfill around and over the ducts, up to the cap."""
-        area = self.inp.width * (self.inp.depth - self.inp.bed - self.inp.cap) - self.duct_area
-        return self._cy(max(area, 0.0))
+        inp = self.inp
+        area = inp.width_mm * (inp.depth_mm - inp.bed_mm - inp.cap_mm) - self.duct_area_mm2
+        return max(area, 0.0) / 1e6 * length_m
 
-    @property
-    def cap_gal(self) -> float:
-        """US gallons of surface sealant or cap material."""
-        return self.inp.width * self.inp.cap * PER * 12 / 231
+    def cap_l(self, length_m: float) -> float:
+        """Litres of surface sealant or cap material."""
+        return self.inp.width_mm * self.inp.cap_mm / 1e6 * length_m * 1000
 
-    @property
-    def product_rows(self) -> list[tuple[Product, float | None]]:
-        """Each product with its footage per PER feet (and weight, if published)."""
-        return [(p, p.weight * p.count * PER if p.weight else None) for p in self.inp.products]
+    def product_weights_kg(self, length_m: float) -> list[tuple[Product, float | None]]:
+        """Each product with its weight in ``length_m`` of trench, if published."""
+        return [(p, p.weight_kg_per_m * p.count * length_m if p.weight_kg_per_m else None)
+                for p in self.inp.products]  # fmt: skip
 
 
 def calculate(inp: TrenchInput) -> TrenchResult:
-    issues, notes = [], []
     placed = []
-    y = inp.depth - inp.bed  # bottom of the next product
+    too_wide = []
+    y = inp.depth_mm - inp.bed_mm  # bottom of the next product
     widest = 0.0
     for product in inp.products:
-        w, h = product.size
+        w, h = product.size_mm
         widest = max(widest, w)
         for _ in range(product.count):
-            placed.append(Placed(product, inp.width / 2, y - h / 2, w, h))
+            placed.append(Placed(product, inp.width_mm / 2, y - h / 2, w, h))
             y -= h
-        if w > inp.width - 2 * SIDE_CLEARANCE + 1e-9:
-            hint = " Stand it on edge, or widen the trench." if product.kind in ("flat", "flex") \
-                and not product.on_edge else " Widen the trench."  # fmt: skip
-            issues.append(
-                f'{product.label} is {w:.2f}" wide; the {inp.width:g}" trench leaves '
-                f'{inp.width - 2 * SIDE_CLEARANCE:.2f}" after {SIDE_CLEARANCE:g}" each side.{hint}'
-            )
-    stack = inp.depth - inp.bed - y
-    top = inp.depth - inp.bed - stack
-    if top < inp.cover - 1e-9:
-        issues.append(
-            f'The top duct is {max(top, 0):.2f}" below the surface, less than the {inp.cover:g}" '
-            "minimum cover. Deepen the trench or place fewer products."
-        )
-    if top < inp.cap + 1e-9:
-        issues.append("The ducts reach into the surface cap; deepen the trench.")
-    if not TYPICAL_WIDTH[0] <= inp.width <= TYPICAL_WIDTH[1]:
-        notes.append(
-            f"The width is outside the typical microtrench range of {TYPICAL_WIDTH[0]:g}–"
-            f'{TYPICAL_WIDTH[1]:g}" (Dura-Line); check that the saw can cut it.'
-        )
-    if not TYPICAL_DEPTH[0] <= inp.depth <= TYPICAL_DEPTH[1]:
-        notes.append(
-            f"The depth is outside the typical microtrench range of {TYPICAL_DEPTH[0]:g}–"
-            f'{TYPICAL_DEPTH[1]:g}" (Dura-Line).'
-        )
-    if any(p.kind == "hybrid" for p in inp.products):
-        notes.append("The FuturePath Hybrid is about 3.5 in across, wider than most microtrenches.")
-    return TrenchResult(inp, placed, stack, widest, issues, notes)
-
-
-# --- form --------------------------------------------------------------------------------------
-
-DEFAULT_INPUT = TrenchInput(2.0, 12.0, (Product("fp", 7, "12.7-10"),))
-
-
-def blank_row() -> dict:
-    return {"kind": "fp", "ways": "7", "md": "12.7-10", "count": "1", "edge": False}
-
-
-def form_rows(inp: TrenchInput) -> list[dict]:
-    return [
-        {"kind": p.kind, "ways": str(p.ways), "md": p.microduct, "count": str(p.count),
-         "edge": p.on_edge}
-        for p in inp.products
-    ]  # fmt: skip
-
-
-def form_spec(get) -> tuple[str, str]:
-    """Trench size and path spec from the submitted form (a QueryDict)."""
-    size = f"{get.get('width', '').strip()}x{get.get('depth', '').strip()}"
-    kinds, ways, mds, counts, orients = (
-        get.getlist(k) for k in ("kind", "ways", "md", "count", "orient")
-    )
-    parts = []
-    for i, kind in enumerate(kinds):
-        count = counts[i].strip() if i < len(counts) else "1"
-        if count in ("", "0"):
-            continue
-        tokens = [kind]
-        if kind == "md":
-            tokens.append(mds[i] if i < len(mds) else "")
-        elif kind == "hybrid":
-            tokens.append("10")
-        else:
-            tokens += [ways[i] if i < len(ways) else "", mds[i] if i < len(mds) else ""]
-        if i < len(orients) and orients[i] == "edge" and kind in ("flat", "flex"):
-            tokens.append("edge")
-        if count != "1":
-            tokens.append(f"x{count}")
-        parts.append(":".join(tokens))
-    for name in ("bed", "cap", "cover"):
-        value = get.get(name, "").strip()
-        if value:
-            parts.append(f"{name}:{value}")
-    fill = get.get("fill", "").strip()
-    if fill and fill != DEFAULT_FILL:
-        parts.append(f"fill:{fill}")
-    return size, "/".join(parts)
-
-
-def form_values(inp: TrenchInput) -> dict:
-    return {
-        "width": f"{inp.width:g}",
-        "depth": f"{inp.depth:g}",
-        "rows": form_rows(inp),
-        "bed": "" if inp.bed == DEFAULT_BED else f"{inp.bed:g}",
-        "cap": "" if inp.cap == DEFAULT_CAP else f"{inp.cap:g}",
-        "cover": "" if inp.cover == DEFAULT_COVER else f"{inp.cover:g}",
-        "fill": inp.fill,
-    }
-
-
-def catalogue() -> dict:
-    """What each product kind comes in, for the form's script: kind -> {ways: [microducts]}."""
-    out = {kind: {str(w): mds for w, mds in options_for(kind).items()}
-           for kind in ("fp", "flat", "flex")}  # fmt: skip
-    out["md"] = {"1": list(MICRODUCTS)}
-    out["hybrid"] = {"10": ["18-14"]}
-    return out
-
-
-def raw_form_values(get) -> dict:
-    """The submitted form as typed, to show again with an error."""
-    kinds, ways, mds, counts, orients = (
-        get.getlist(k) for k in ("kind", "ways", "md", "count", "orient")
-    )
-
-    def at(values, i, default=""):
-        return values[i] if i < len(values) else default
-
-    rows = [
-        {"kind": k, "ways": at(ways, i), "md": at(mds, i), "count": at(counts, i, "1"),
-         "edge": at(orients, i) == "edge"}
-        for i, k in enumerate(kinds)
-    ] or [blank_row()]  # fmt: skip
-    return {
-        "width": get.get("width", ""),
-        "depth": get.get("depth", ""),
-        "rows": rows,
-        **{k: get.get(k, "") for k in ("bed", "cap", "cover")},
-        "fill": get.get("fill", DEFAULT_FILL),
-    }
+        if w > inp.width_mm - 2 * SIDE_CLEARANCE_MM + 1e-9:
+            too_wide.append(TooWide(product, w))
+    stack = inp.depth_mm - inp.bed_mm - y
+    return TrenchResult(inp, placed, stack, widest, too_wide)
