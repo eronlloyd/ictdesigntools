@@ -33,6 +33,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   under roadways 24 in, and a typical owner's standard) chosen with
   `DuctBankInput.depth_requirement`; `inp.required_depth_mm` and `inp.depth_source` name the
   basis. `result.spares` lists conduits with no cables. Refs eronlloyd/ictdesigntoolsweb#12.
+- Microtrench cover: `COVER_REQUIREMENTS` (examples from published standards: 12 in under
+  asphalt roadway per LA County 1050-0 and San Diego SDG-165, 55 mm per City of Toronto)
+  chosen with `TrenchInput.cover_requirement`; `inp.required_cover_mm`, `inp.cover_source`,
+  `result.bottom_of_trench_mm`. Refs eronlloyd/ictdesigntoolsweb#13.
+- Microtrench cables: `MicroCable(product, way, od_mm, label, fibers)` in
+  `TrenchInput.cables`, one per MicroDuct; `result.jetting` checks cable OD / MicroDuct ID
+  against Dura-Line's 50–75% jetting fill ratio, and the issues say which way to resize.
+  `Product.microducts`. Refs eronlloyd/ictdesigntoolsweb#14.
 - Cable type `fiber-osp`: loose tube outside plant fiber, 6–72 fibers (Corning ALTOS data).
 
 ## 0.1.0 (unreleased)

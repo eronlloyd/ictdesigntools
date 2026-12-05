@@ -1,0 +1,17 @@
+# Least cover over microducts in a microtrench, finished surface to the top of the highest
+# duct. Read by ictdesigntools.pathways.microtrench. Requirements are set by the road owner's
+# permit and vary widely, so these are examples from published city and county standards, not
+# an authority: use the permit's figure. Both US standards below forbid microtrenching in
+# concrete sidewalks and parkways, so there is no sidewalk preset.
+
+[[cover]]
+slug = "roadway-12in"
+label = "Asphalt roadway, 12 in (LA County, San Diego)"
+min_cover_in = 12
+source = "Los Angeles County Public Works, Micro-Trenching guideline 1050-0 (2022), note 12; City of San Diego SDG-165, note 9"
+
+[[cover]]
+slug = "toronto-55mm"
+label = "Pavement, 55 mm (City of Toronto)"
+min_cover_mm = 55
+source = "City of Toronto, Micro-trenching Guidelines, Appendix X (April 2018)"

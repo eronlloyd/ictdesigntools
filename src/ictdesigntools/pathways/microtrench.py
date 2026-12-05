@@ -159,6 +159,12 @@ class Product:
         return 1 if self.kind == "md" else self.ways
 
     @property
+    def microducts(self) -> int:
+        """MicroDucts across all ``count`` stacked copies (the hybrid's conduits don't count)."""
+        per = 8 if self.kind == "hybrid" else self.pathways
+        return per * self.count
+
+    @property
     def size_mm(self) -> tuple[float, float]:
         """Width and height as placed in the trench."""
         if self.kind == "md":
@@ -224,6 +230,25 @@ MIN_COVER_MM = in_to_mm(1.0)
 SIDE_CLEARANCE_MM = in_to_mm(0.0625)  # each side, so a product can be pushed to the bottom
 
 
+# Cover presets, from data/microtrench_cover.toml (examples from published standards).
+@dataclass(frozen=True, slots=True)
+class CoverRequirement:
+    label: str
+    min_cover_mm: float
+    source: str
+
+
+COVER_REQUIREMENTS = {
+    row["slug"]: CoverRequirement(
+        row["label"], data.value(row, "min_cover", data.LENGTH_MM), row["source"]
+    )  # fmt: skip
+    for row in data.rows("microtrench_cover", "cover")
+}
+_JET = data.load("duraline")["jetting"]
+JETTING_RATIO = (_JET["min_ratio"], _JET["max_ratio"])  # cable OD / MicroDuct ID
+JETTING_SOURCE = _JET["source"]
+
+
 def _check(value: float, what: str, low: float, high: float) -> None:
     if not (math.isfinite(value) and low - 1e-9 <= value <= high + 1e-9):
         raise FillError(f"The {what} must be between {low:g} and {high:g} mm.")
@@ -238,6 +263,20 @@ class TrenchInput:
     cap_mm: float = DEFAULT_CAP_MM
     cover_mm: float = DEFAULT_COVER_MM  # minimum, surface to top of the ducts
     fill: str = DEFAULT_FILL
+    cover_requirement: str | None = None  # a key of COVER_REQUIREMENTS; None: cover_mm
+    cables: tuple[MicroCable, ...] = ()  # at most one in each MicroDuct
+
+    @property
+    def required_cover_mm(self) -> float:
+        if self.cover_requirement is None:
+            return self.cover_mm
+        return COVER_REQUIREMENTS[self.cover_requirement].min_cover_mm
+
+    @property
+    def cover_source(self) -> str:
+        if self.cover_requirement is None:
+            return "As entered"
+        return COVER_REQUIREMENTS[self.cover_requirement].source
 
     def __post_init__(self):
         _check(self.width_mm, "trench width", MIN_WIDTH_MM, MAX_WIDTH_MM)
@@ -251,6 +290,67 @@ class TrenchInput:
             raise FillError("Add at least one product to the trench.")
         if len(self.products) > MAX_ITEMS:
             raise FillError(f"Use at most {MAX_ITEMS} products.")
+        if self.cover_requirement is not None and self.cover_requirement not in COVER_REQUIREMENTS:
+            raise FillError(
+                f"“{self.cover_requirement}” is not a cover requirement; use "
+                f"{', '.join(COVER_REQUIREMENTS)}."
+            )
+        seen = set()
+        for cable in self.cables:
+            if not 1 <= cable.product <= len(self.products):
+                raise FillError(f"There is no product {cable.product} to put a cable in.")
+            ways = self.products[cable.product - 1].microducts
+            if not 1 <= cable.way <= ways:
+                raise FillError(
+                    f"Product {cable.product} has MicroDucts 1 to {ways}; there is no {cable.way}."
+                )
+            if (cable.product, cable.way) in seen:
+                raise FillError(
+                    f"Product {cable.product}, MicroDuct {cable.way} already has a cable; "
+                    "one cable per MicroDuct."
+                )
+            seen.add((cable.product, cable.way))
+
+
+@dataclass(frozen=True, slots=True)
+class MicroCable:
+    """A cable jetted into MicroDuct ``way`` (1, 2, …, across the stacked copies too) of the
+    ``product``-th product (1, 2, … in input order)."""
+
+    product: int
+    way: int
+    od_mm: float
+    label: str = ""
+    fibers: int | None = None
+
+    def __post_init__(self):
+        if not (math.isfinite(self.od_mm) and 1.0 <= self.od_mm <= 30.0):
+            raise FillError("A MicroDuct cable's OD must be between 1 and 30 mm.")
+        if self.fibers is not None and not 1 <= self.fibers <= 1728:
+            raise FillError("A fiber count must be between 1 and 1728.")
+
+
+@dataclass(frozen=True, slots=True)
+class JettingCheck:
+    cable: MicroCable
+    microduct: str  # key of MICRODUCTS
+    ratio: float  # cable OD / MicroDuct ID
+
+    @property
+    def id_mm(self) -> float:
+        return MICRODUCTS[self.microduct].id_mm
+
+    @property
+    def status(self) -> str:
+        """ "low", "ok" or "high" against the jetting fill ratio range."""
+        low, high = JETTING_RATIO
+        if self.ratio < low - 1e-9:
+            return "low"
+        return "high" if self.ratio > high + 1e-9 else "ok"
+
+    @property
+    def passes(self) -> bool:
+        return self.status == "ok"
 
 
 @dataclass(frozen=True, slots=True)
@@ -301,7 +401,20 @@ class TrenchResult:
 
     @property
     def cover_short(self) -> bool:
-        return self.top_of_ducts_mm < self.inp.cover_mm - 1e-9
+        return self.top_of_ducts_mm < self.inp.required_cover_mm - 1e-9
+
+    @property
+    def bottom_of_trench_mm(self) -> float:
+        return self.inp.depth_mm
+
+    @property
+    def jetting(self) -> list[JettingCheck]:
+        """Each cable's fill ratio in its MicroDuct (Dura-Line: 50–75% by diameter)."""
+        out = []
+        for c in self.inp.cables:
+            md = self.inp.products[c.product - 1].microduct
+            out.append(JettingCheck(c, md, c.od_mm / MICRODUCTS[md].id_mm))
+        return out
 
     @property
     def into_cap(self) -> bool:
@@ -321,7 +434,9 @@ class TrenchResult:
 
     @property
     def passes(self) -> bool:
-        return not (self.too_wide or self.cover_short or self.into_cap)
+        return not (self.too_wide or self.cover_short or self.into_cap) and all(
+            j.passes for j in self.jetting
+        )
 
     @property
     def issues(self) -> list[str]:
@@ -338,11 +453,21 @@ class TrenchResult:
         if self.cover_short:
             out.append(
                 f"The top duct is {max(self.top_of_ducts_mm, 0):.0f} mm below the surface, less "
-                f"than the {self.inp.cover_mm:g} mm minimum cover. Deepen the trench or place "
-                "fewer products."
+                f"than the {self.inp.required_cover_mm:g} mm minimum cover. Deepen the trench or "
+                "place fewer products."
             )
         if self.into_cap:
             out.append("The ducts reach into the surface cap; deepen the trench.")
+        low, high = JETTING_RATIO
+        for j in self.jetting:
+            if j.passes:
+                continue
+            name = j.cable.label or f"The {j.cable.od_mm:g} mm cable"
+            advice = "a smaller MicroDuct" if j.status == "low" else "a larger MicroDuct"
+            out.append(
+                f"{name} fills {j.ratio:.0%} of its {j.id_mm:g} mm MicroDuct by diameter, outside "
+                f"the {low:.0%}–{high:.0%} jetting range; use {advice}."
+            )
         return out
 
     # quantities for a length of trench
