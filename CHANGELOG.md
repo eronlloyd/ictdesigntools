@@ -3,6 +3,17 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/). Before 1.0, any minor version may change the API.
 
+## 0.3.0 (unreleased)
+
+### Added
+- `microtrench.MICRO_CABLES`: typical micro cables (fiber count, OD, weight, installation
+  tension) from AFL MicroCore (PP-1-00136 rev. 15) and OFS MiDia Micro GX (osp-166) data
+  sheets, in `data/micro_cables.toml`; `MicroCable.of(product, way, cable_type)`, and
+  `MicroCable.cable_type`, `.name`, `.weight_kg_per_m` and `.max_tension_n`.
+- `TrenchResult.microduct_fills`: every MicroDuct with its cable or as a spare, and
+  `JettingCheck.area_ratio` (fill by area); `TrenchResult.cable_lines` itemises the cables by
+  kind, with `fibers_total` and `spares`.
+
 ## 0.2.0 (2026-12-05)
 
 ### Added

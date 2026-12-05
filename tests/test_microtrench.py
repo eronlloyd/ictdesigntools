@@ -5,6 +5,7 @@ from ictdesigntools.pathways.microtrench import (
     COVER_REQUIREMENTS,
     FLAT,
     FLEX,
+    MICRO_CABLES,
     ROUND,
     MicroCable,
     Product,
@@ -152,3 +153,54 @@ class TestJetting:
     def test_invalid_cable(self, kwargs):
         with pytest.raises(FillError):
             MicroCable(1, 1, **{"od_mm": 6, **kwargs})
+
+
+class TestMicroCables:
+    def test_catalogue_rows(self):
+        assert MICRO_CABLES["afl-microcore-144"].od_mm == 6.3
+        assert MICRO_CABLES["afl-microcore-144"].fibers == 144
+        for t in MICRO_CABLES.values():
+            assert 3 <= t.od_mm <= 15 and t.weight_kg_per_m > 0 and t.max_tension_n > 0
+            assert t.source
+
+    def test_of_fills_in_the_type(self):
+        c = MicroCable.of(1, 2, "ofs-midia-gx-288")
+        assert (c.od_mm, c.fibers, c.label, c.cable_type) == (9.6, 288, "OFS MiDia Micro GX 288F",
+                                                               "ofs-midia-gx-288")  # fmt: skip
+        assert c.weight_kg_per_m == pytest.approx(0.08) and c.max_tension_n == 3000
+        assert MicroCable(1, 1, 6.5, fibers=144).name == "144F 6.5 mm cable"
+        assert MicroCable(1, 1, 6.5).weight_kg_per_m is None
+
+    def test_unknown_type(self):
+        with pytest.raises(FillError):
+            MicroCable.of(1, 1, "nope")
+        with pytest.raises(FillError):
+            MicroCable(1, 1, 6, cable_type="nope")
+
+    def test_every_microduct_is_reported_with_fill_by_diameter_and_area(self):
+        afl = "afl-microcore-144"
+        cables = (
+            MicroCable.of(1, 1, afl),
+            MicroCable.of(1, 3, afl),
+            MicroCable(1, 2, 7.5, fibers=192),
+        )
+        r = trench(2, 12, FP7, Product.make("md", 1, "10-8"), cables=cables)
+        fills = r.microduct_fills
+        assert [(f.product, f.way, f.status) for f in fills] == [
+            (1, 1, "ok"), (1, 2, "ok"), (1, 3, "ok"), (1, 4, "spare"), (1, 5, "spare"),
+            (1, 6, "spare"), (1, 7, "spare"), (2, 1, "spare"),
+        ]  # fmt: skip
+        assert fills[0].check.ratio == pytest.approx(0.63)
+        assert fills[0].check.area_ratio == pytest.approx(0.63**2)
+        assert fills[7].id_mm == 8 and fills[7].cable is None
+        assert r.spares == 5 and r.fibers_total == 480
+
+    def test_cables_are_itemised_by_kind(self):
+        cables = (MicroCable.of(1, 1, "afl-microcore-144"), MicroCable(1, 2, 7.5, fibers=192),
+                  MicroCable.of(1, 3, "afl-microcore-144"))  # fmt: skip
+        lines = trench(2, 12, FP7, cables=cables).cable_lines
+        assert [(line.cable.name, line.count, line.fibers_total) for line in lines] == [
+            ("AFL MicroCore 144F", 2, 288), ("192F 7.5 mm cable", 1, 192),
+        ]  # fmt: skip
+        assert lines[0].weight_kg(1000) == pytest.approx(78)
+        assert lines[1].weight_kg(1000) is None
