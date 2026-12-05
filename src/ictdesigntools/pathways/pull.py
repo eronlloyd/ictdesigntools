@@ -26,6 +26,16 @@ leaving it (IEEE 1185; Polywater and cable makers' guides):
 
 and against the least bend radius the cables may be pulled around. The result names the limit
 that governs: the pulling tension, the sidewall pressure or the bend radius.
+
+Cable tray pulls (Polywater Pull-Planner guidance) use the same engine:
+
+* a straight on support rollers is a straight with its own coefficient of friction, 0.15 to
+  start with (``Section.rollers``), since rollers turn rather than slide;
+* a bend through free-turning sheaves or rollers does not multiply the tension: it adds a
+  fixed amount, the force to turn them (``Section.sheave``; Polywater quotes 75–200 lb for
+  heavy power cable, far less for light communications cable), and its radius is the sheave's
+  for the sidewall pressure check;
+* cables lie side by side in a tray, so the weight correction factor is 1 (``inner_mm`` None).
 """
 
 import math
@@ -41,13 +51,17 @@ MAX_SECTIONS = 20
 MAX_LENGTH_M = ft_to_m(5000.0)  # one section
 MAX_BEND_DEG = 180.0  # one bend
 MIN_RADIUS_M, MAX_RADIUS_M = 0.01, 50.0  # a bend's radius
+ROLLER_FRICTION = 0.15  # a starting value for straights on tray rollers (Polywater)
+MAX_SHEAVE_ADD_N = 10_000.0  # one sheave bend
 NEC_MAX_BENDS_DEG = 360.0  # between pull points (NEC 358.26 and the like)
 BICSI_MAX_BENDS_DEG = 180.0  # between pull points (BICSI, for communications conduit)
 BICSI_MAX_LENGTH_M = ft_to_m(100.0)  # between pull points (BICSI publishes 100 ft)
 GROUP_DERATING = 0.8  # more than three cables do not share the tension evenly
 
-STRAIGHT, BEND, UP, DOWN = "straight", "bend", "up", "down"
-KINDS = {STRAIGHT: "Straight", BEND: "Bend", UP: "Vertical up", DOWN: "Vertical down"}
+STRAIGHT, BEND, UP, DOWN, SHEAVE = "straight", "bend", "up", "down", "sheave"
+KINDS = {STRAIGHT: "Straight", BEND: "Bend", UP: "Vertical up", DOWN: "Vertical down",
+         SHEAVE: "Sheave bend"}  # fmt: skip
+TURNS = (BEND, SHEAVE)  # sections with an angle rather than a length
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,20 +72,37 @@ class Section:
     kind: str  # a key of KINDS
     length_m: float = 0.0
     angle_deg: float = 0.0
-    radius_m: float | None = None  # bends only
+    radius_m: float | None = None  # bends and sheave bends only
+    friction: float | None = None  # straights only: replaces the run's, e.g. on rollers
+    add_n: float = 0.0  # sheave bends only: tension added by turning the sheaves
 
     def __post_init__(self):
         if self.kind not in KINDS:
             raise FillError(f"“{self.kind}” is not a run section; use {', '.join(KINDS)}.")
         if self.radius_m is not None:
             r = self.radius_m
-            if self.kind != BEND:
+            if self.kind not in TURNS:
                 raise FillError("Only a bend has a radius.")
             if not (math.isfinite(r) and MIN_RADIUS_M <= r <= MAX_RADIUS_M):
                 raise FillError(
                     f"A bend radius must be between {MIN_RADIUS_M:g} and {MAX_RADIUS_M:g} m."
                 )
-        if self.kind == BEND:
+        if self.friction is not None:
+            if self.kind != STRAIGHT:
+                raise FillError("Only a straight section has its own coefficient of friction.")
+            if not (math.isfinite(self.friction) and 0 < self.friction <= MAX_FRICTION):
+                raise FillError(
+                    f"A section’s coefficient of friction must be more than 0 and at most "
+                    f"{MAX_FRICTION:g}."
+                )
+        if self.add_n:
+            if self.kind != SHEAVE:
+                raise FillError("Only a sheave bend adds a fixed tension.")
+            if not (math.isfinite(self.add_n) and 0 <= self.add_n <= MAX_SHEAVE_ADD_N):
+                raise FillError(
+                    f"A sheave bend adds between 0 and {MAX_SHEAVE_ADD_N:g} N of tension."
+                )
+        if self.kind in TURNS:
             if not (math.isfinite(self.angle_deg) and 0 < self.angle_deg <= MAX_BEND_DEG):
                 raise FillError(f"A bend must be more than 0 and at most {MAX_BEND_DEG:g} degrees.")
         elif not (math.isfinite(self.length_m) and 0 < self.length_m <= MAX_LENGTH_M + 1e-9):
@@ -88,6 +119,17 @@ class Section:
         return cls(BEND, angle_deg=angle_deg, radius_m=radius_m)
 
     @classmethod
+    def rollers(cls, length_m: float, friction: float = ROLLER_FRICTION) -> Section:
+        """A straight on support rollers (cable tray)."""
+        return cls(STRAIGHT, length_m=length_m, friction=friction)
+
+    @classmethod
+    def sheave(cls, angle_deg: float, radius_m: float | None = None,
+               add_n: float = 0.0) -> Section:  # fmt: skip
+        """A bend through free-turning sheaves or rollers (cable tray): adds ``add_n``."""
+        return cls(SHEAVE, angle_deg=angle_deg, radius_m=radius_m, add_n=add_n)
+
+    @classmethod
     def up(cls, length_m: float) -> Section:
         return cls(UP, length_m=length_m)
 
@@ -97,7 +139,7 @@ class Section:
 
     def reversed(self) -> Section:
         return Section({UP: DOWN, DOWN: UP}.get(self.kind, self.kind), self.length_m,
-                       self.angle_deg, self.radius_m)  # fmt: skip
+                       self.angle_deg, self.radius_m, self.friction, self.add_n)  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,10 +160,11 @@ class Run:
 
     @property
     def length_m(self) -> float:
-        return sum(s.length_m for s in self.sections if s.kind != BEND)
+        return sum(s.length_m for s in self.sections if s.kind not in TURNS)
 
     @property
     def bends_deg(self) -> float:
+        """Conduit bends between pull points (sheave bends are tray, not conduit)."""
         return sum(s.angle_deg for s in self.sections if s.kind == BEND)
 
 
@@ -253,7 +296,7 @@ class PullResult:
                 self.min_radius_mm,
             )  # fmt: skip
             for st in steps
-            if st.section.kind == BEND and st.section.radius_m is not None
+            if st.section.kind in TURNS and st.section.radius_m is not None
         ]
 
     @property
@@ -302,7 +345,9 @@ def tensions(sections: Sequence[Section], weight_kg_per_m: float, friction: floa
     steps = []
     for s in sections:
         if s.kind == STRAIGHT:
-            t += friction * w * weight * s.length_m
+            t += (friction if s.friction is None else s.friction) * w * weight * s.length_m
+        elif s.kind == SHEAVE:
+            t += s.add_n
         elif s.kind == UP:
             t += weight * s.length_m
         elif s.kind == DOWN:
@@ -313,12 +358,14 @@ def tensions(sections: Sequence[Section], weight_kg_per_m: float, friction: floa
     return steps
 
 
-def pull(label: str, lines: Sequence[CableLine], inner_mm: float, run: Run) -> PullResult:
-    """The pull of ``lines`` through ``run`` in a bore of ``inner_mm`` inside diameter."""
+def pull(label: str, lines: Sequence[CableLine], inner_mm: float | None,
+         run: Run) -> PullResult:  # fmt: skip
+    """The pull of ``lines`` through ``run`` in a bore of ``inner_mm`` inside diameter, or in
+    an open tray when ``inner_mm`` is None (no weight correction or jam ratio)."""
     count = sum(line.count for line in lines)
     weighted = all(line.weight_kg_per_m is not None for line in lines)
     weight = sum(line.weight_total_kg_per_m for line in lines) if weighted else None  # type: ignore[misc]
-    w, jam = correction_factor(lines, inner_mm)
+    w, jam = (1.0, None) if inner_mm is None else correction_factor(lines, inner_mm)
     limited = all(line.max_tension_n is not None for line in lines)
     allowable = None
     derated = count > 3
