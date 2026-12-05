@@ -1,6 +1,6 @@
 from unittest import TestCase, expectedFailure
 
-from ictdesigntools.cabling.optical import CWDM_BANDS, OpticalCable, OpticalWavelength
+from ictdesigntools.optical.fiber import CWDM_BANDS, OpticalCable, OpticalWavelength
 
 
 class ReferenceValueTests(TestCase):
