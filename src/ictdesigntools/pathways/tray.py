@@ -19,9 +19,15 @@ NEC Table 392.22(A), the power-cable fill table, is deliberately not included.
 Dimensions are in mm, areas in mm² and loads in kg per metre of tray. Tray sizes and load
 ratings are published in inches and lb/ft, and are converted exactly when this module loads.
 
-The cable load is the sum of the cable weights per metre of tray, compared with a load rating
-the user gives or a typical one for the tray type. Ratings depend on the
-manufacturer, material and support span, so the defaults are only a starting point.
+The cable load is the sum of the cable weights per metre of tray, compared with the tray's
+working load at the support span it is built to. A working load is given as a NEMA VE 1
+load/span class (``12B``: 75 lb/ft at a 12 ft span), as a manufacturer's rating at the span it
+was published for, or taken as a typical value for the tray type. A rating applies at its own
+span or any shorter one (no credit is taken for shorter spans, which a manufacturer's table may
+give). At a longer span it is reduced by the square of the spans, as the bending load of a
+uniformly loaded span grows with the span squared, and flagged for confirmation with the
+manufacturer. Published working loads already include the 1.5 safety factor and are cable
+loads; the tray's own weight, when given, is added only to the load on each support.
 """
 
 import math
@@ -29,7 +35,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from ..cabling.cables import CableLine, Compartment, FillError, merge_lines
-from ..units import in_to_mm, lb_per_ft_to_kg_per_m
+from ..units import ft_to_m, in_to_mm, lb_per_ft_to_kg_per_m
 from . import pull as pulling
 
 # Nominal inside widths and usable depths, published in inches.
@@ -49,15 +55,96 @@ class TrayType:
     load_kg_per_m: float  # typical working load rating
     load_basis: str  # what the typical rating assumes
 
+    rated_span_m: float = ft_to_m(12.0)  # span the typical rating is for
+
 
 NEMA_12A = "typical, NEMA VE 1 class 12A at a 12 ft support span"
 TRAY_TYPES = {
     "ladder": TrayType("Ladder", 0.50, lb_per_ft_to_kg_per_m(50.0), NEMA_12A),
     "basket": TrayType("Basket", 0.50, lb_per_ft_to_kg_per_m(30.0),
-                       "typical for small wire baskets at a 5 ft span"),
+                       "typical for small wire baskets at a 5 ft span", ft_to_m(5.0)),
     "solid": TrayType("Solid", 0.40, lb_per_ft_to_kg_per_m(50.0), NEMA_12A),
 }  # fmt: skip
 MAX_LOAD_KG_PER_M = lb_per_ft_to_kg_per_m(1000.0)
+
+
+@dataclass(frozen=True, slots=True)
+class LoadClass:
+    """A NEMA VE 1 load/span class: the working load at the span, published in lb/ft and ft."""
+
+    name: str
+    span_m: float
+    load_kg_per_m: float
+
+
+# NEMA VE 1, Metal Cable Tray Systems: span 8, 12, 16 or 20 ft; A, B or C for 50, 75 or
+# 100 lb/ft working load.
+LOAD_CLASSES = {
+    f"{span}{letter}": LoadClass(f"{span}{letter}", ft_to_m(span), lb_per_ft_to_kg_per_m(load))
+    for span in (8, 12, 16, 20)
+    for letter, load in (("A", 50.0), ("B", 75.0), ("C", 100.0))
+}
+DEFAULT_SPAN_M = ft_to_m(12.0)
+MIN_SPAN_M, MAX_SPAN_M = ft_to_m(1.0), ft_to_m(30.0)
+MAX_TRAY_WEIGHT_KG_PER_M = lb_per_ft_to_kg_per_m(50.0)
+
+
+@dataclass(frozen=True, slots=True)
+class LoadInput:
+    """How the tray is supported and rated. Give ``load_class``, or ``rating_kg_per_m`` at
+    ``rating_span_m`` (a manufacturer's working load; the support span when not given), or
+    neither for the tray type's typical rating."""
+
+    span_m: float = DEFAULT_SPAN_M
+    load_class: str | None = None
+    rating_kg_per_m: float | None = None
+    rating_span_m: float | None = None
+    tray_weight_kg_per_m: float | None = None
+
+    def __post_init__(self):
+        for name, value in (("support span", self.span_m), ("rating span", self.rating_span_m)):
+            if value is not None and not (
+                math.isfinite(value) and MIN_SPAN_M - 1e-9 <= value <= MAX_SPAN_M + 1e-9
+            ):
+                raise FillError(
+                    f"The {name} must be between {MIN_SPAN_M:.2f} and {MAX_SPAN_M:.2f} m."
+                )
+        if self.load_class is not None:
+            if self.load_class.upper() not in LOAD_CLASSES:
+                raise FillError(
+                    f"“{self.load_class}” is not a NEMA VE 1 load class "
+                    f"(use {', '.join(LOAD_CLASSES)})."
+                )
+            if self.rating_kg_per_m is not None:
+                raise FillError("Give a load class or a working load, not both.")
+        r = self.rating_kg_per_m
+        if r is not None and not (math.isfinite(r) and 0 < r <= MAX_LOAD_KG_PER_M + 1e-9):
+            raise FillError(
+                f"The tray load rating must be more than 0 and at most {MAX_LOAD_KG_PER_M:g} kg/m."
+            )
+        t = self.tray_weight_kg_per_m
+        if t is not None and not (math.isfinite(t) and 0 < t <= MAX_TRAY_WEIGHT_KG_PER_M + 1e-9):
+            raise FillError(
+                f"The tray weight must be more than 0 and at most "
+                f"{MAX_TRAY_WEIGHT_KG_PER_M:.3g} kg/m."
+            )
+
+
+def rating_at_span(load_kg_per_m: float, rated_span_m: float, span_m: float) -> float:
+    """A working load published at ``rated_span_m``, at the support span ``span_m``."""
+    if span_m <= rated_span_m + 1e-9:
+        return load_kg_per_m
+    return load_kg_per_m * (rated_span_m / span_m) ** 2
+
+
+def _rating(tray: TrayType, load: LoadInput) -> tuple[float, float, str, str | None]:
+    """Working load as published, the span it is for, its basis ("" if the user's), class."""
+    if load.load_class is not None:
+        c = LOAD_CLASSES[load.load_class.upper()]
+        return c.load_kg_per_m, c.span_m, f"NEMA VE 1 class {c.name}", c.name
+    if load.rating_kg_per_m is not None:
+        return load.rating_kg_per_m, load.rating_span_m or load.span_m, "", None
+    return tray.load_kg_per_m, tray.rated_span_m, tray.load_basis, None
 
 
 @dataclass(frozen=True, slots=True)
@@ -157,8 +244,24 @@ class TrayFillResult:
     cable_weight_kg_per_m: float  # per metre of tray, from the cables whose weight is known
     unweighted_count: int  # cables with no weight (custom cables without one)
     load_rating_kg_per_m: float
-    load_basis: str  # "" when the user gave the rating, else what the typical one assumes
+    load_basis: str  # "" when the user gave the rating, else the class or typical basis
     pull: pulling.PullSummary | None = None  # pulling tension per lane, when a route was given
+    span_m: float = DEFAULT_SPAN_M  # support span
+    load_class: str | None = None  # NEMA VE 1 class, when one was chosen
+    published_load_kg_per_m: float = 0.0  # the rating as published, at rated_span_m
+    rated_span_m: float = DEFAULT_SPAN_M
+    tray_weight_kg_per_m: float | None = None
+
+    @property
+    def load_extrapolated(self) -> bool:
+        """The support span is longer than the rating's: reduced, and to be confirmed."""
+        return self.span_m > self.rated_span_m + 1e-9
+
+    @property
+    def support_load_kg(self) -> float:
+        """Load on each support: the cables and, when given, the tray over one span."""
+        per_m = self.cable_weight_kg_per_m + (self.tray_weight_kg_per_m or 0.0)
+        return per_m * self.span_m
 
     @property
     def load_pct(self) -> float:
@@ -210,9 +313,11 @@ def calculate_lanes(
     lanes: Sequence[LaneInput],
     load_kg_per_m: float | None = None,
     run: pulling.Run | None = None,
+    load: LoadInput | None = None,
 ) -> TrayFillResult:
-    """Fill, cable load and, when ``run`` (the tray route) is given, the pull of each lane's
-    cables along it."""
+    """Fill, cable load against the working load at the support span (``load``), and, when
+    ``run`` (the tray route) is given, the pull of each lane's cables along it.
+    ``load_kg_per_m`` is short for a working load at the support span."""
     standard = STANDARDS.get(standard_slug)
     if standard is None:
         raise FillError(f"“{standard_slug}” is not a supported standard (use nec or tia).")
@@ -223,12 +328,12 @@ def calculate_lanes(
         raise FillError(f"The tray width must be more than 0 and at most {MAX_TRAY_WIDTH_MM:g} mm.")
     if not (math.isfinite(depth_mm) and 0 < depth_mm <= MAX_TRAY_DEPTH_MM + 1e-9):
         raise FillError(f"The tray depth must be more than 0 and at most {MAX_TRAY_DEPTH_MM:g} mm.")
-    if load_kg_per_m is not None and not (
-        math.isfinite(load_kg_per_m) and 0 < load_kg_per_m <= MAX_LOAD_KG_PER_M + 1e-9
-    ):
-        raise FillError(
-            f"The tray load rating must be more than 0 and at most {MAX_LOAD_KG_PER_M:g} kg/m."
-        )
+    if load_kg_per_m is not None:
+        if load is not None:
+            raise FillError("Give the working load in `load`, not as well as load_kg_per_m.")
+        load = LoadInput(rating_kg_per_m=load_kg_per_m)
+    load = load or LoadInput()
+    published, rated_span, basis, load_class = _rating(tray, load)
     if not lanes:
         raise FillError("Add at least one lane.")
     if len(lanes) > MAX_LANES:
@@ -296,9 +401,14 @@ def calculate_lanes(
         min_width_mm=min_width,
         cable_weight_kg_per_m=sum(line.weight_total_kg_per_m or 0.0 for line in merged),
         unweighted_count=sum(line.count for line in merged if line.weight_kg_per_m is None),
-        load_rating_kg_per_m=tray.load_kg_per_m if load_kg_per_m is None else load_kg_per_m,
-        load_basis=tray.load_basis if load_kg_per_m is None else "",
+        load_rating_kg_per_m=rating_at_span(published, rated_span, load.span_m),
+        load_basis=basis,
         pull=pulls,
+        span_m=load.span_m,
+        load_class=load_class,
+        published_load_kg_per_m=published,
+        rated_span_m=rated_span,
+        tray_weight_kg_per_m=load.tray_weight_kg_per_m,
     )
 
 
@@ -310,7 +420,8 @@ def calculate(
     lines: Sequence[CableLine],
     load_kg_per_m: float | None = None,
     run: pulling.Run | None = None,
+    load: LoadInput | None = None,
 ) -> TrayFillResult:
     """Fill for the whole tray as a single lane."""
     return calculate_lanes(standard_slug, tray_slug, width_mm, depth_mm,
-                           [LaneInput(None, list(lines))], load_kg_per_m, run)  # fmt: skip
+                           [LaneInput(None, list(lines))], load_kg_per_m, run, load)  # fmt: skip

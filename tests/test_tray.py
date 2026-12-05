@@ -5,13 +5,16 @@ import pytest
 from ictdesigntools.cabling.cables import CableLine, FillError
 from ictdesigntools.pathways.tray import (
     DEPTH_CAP_MM,
+    LOAD_CLASSES,
     STANDARDS,
     TRAY_WIDTHS_MM,
     LaneInput,
+    LoadInput,
     calculate,
     calculate_lanes,
+    rating_at_span,
 )
-from ictdesigntools.units import in_to_mm, lb_per_ft_to_kg_per_m
+from ictdesigntools.units import ft_to_m, in_to_mm, lb_per_ft_to_kg_per_m
 
 IN, IN2 = 25.4, 25.4**2
 
@@ -99,8 +102,49 @@ class TestLoad:
         assert r.load_default and "12A" in r.load_basis and r.load_passes
 
     def test_default_rating_follows_tray_type(self):
-        r = tray("nec", "basket", 12, 4, cables(cat6=1))
+        r = tray("nec", "basket", 12, 4, cables(cat6=1), load=LoadInput(span_m=ft_to_m(5)))
         assert r.load_rating_kg_per_m == pytest.approx(lb_per_ft_to_kg_per_m(30))
+        assert not r.load_extrapolated
+        r = tray("nec", "basket", 12, 4, cables(cat6=1))  # 12 ft span: well past its 5 ft
+        assert r.load_rating_kg_per_m == pytest.approx(lb_per_ft_to_kg_per_m(30) * (5 / 12) ** 2)
+        assert r.load_extrapolated
+
+    @pytest.mark.parametrize("kind", ["ladder", "basket", "solid"])
+    @pytest.mark.parametrize(("cls", "span_ft", "lb_ft"), [
+        ("12A", 12, 50), ("12B", 10, 75), ("8C", 8, 100), ("20B", 20, 75), ("12C", 16, 100 * 9 / 16),
+    ])  # fmt: skip
+    def test_nema_class_at_the_support_span(self, kind, cls, span_ft, lb_ft):
+        load = LoadInput(span_m=ft_to_m(span_ft), load_class=cls.lower())
+        r = tray("tia", kind, 12, 4, cables(cat6=10), load=load)
+        assert r.load_rating_kg_per_m == pytest.approx(lb_per_ft_to_kg_per_m(lb_ft))
+        assert r.load_class == cls and r.load_basis == f"NEMA VE 1 class {cls}"
+        assert r.load_extrapolated == (span_ft > int(cls[:-1]))
+
+    def test_manufacturer_rating_at_its_span(self):
+        load = LoadInput(span_m=ft_to_m(10), rating_kg_per_m=100, rating_span_m=ft_to_m(8),
+                         tray_weight_kg_per_m=5)  # fmt: skip
+        r = tray("tia", "ladder", 12, 4, cables(cat6=100), load=load)
+        assert r.load_rating_kg_per_m == pytest.approx(100 * (8 / 10) ** 2)
+        assert r.load_extrapolated and not r.load_default
+        assert r.support_load_kg == pytest.approx((r.cable_weight_kg_per_m + 5) * ft_to_m(10))
+
+    def test_all_classes(self):
+        assert len(LOAD_CLASSES) == 12
+        assert LOAD_CLASSES["16B"].load_kg_per_m == pytest.approx(lb_per_ft_to_kg_per_m(75))
+        assert rating_at_span(10, 3, 1.5) == 10  # no credit for a shorter span
+
+    @pytest.mark.parametrize("kwargs", [
+        {"load_class": "13A"}, {"span_m": 0.1}, {"span_m": 20}, {"rating_kg_per_m": 0},
+        {"load_class": "12A", "rating_kg_per_m": 50}, {"tray_weight_kg_per_m": -1},
+        {"rating_span_m": float("nan")},
+    ])  # fmt: skip
+    def test_bad_load_input(self, kwargs):
+        with pytest.raises(FillError):
+            LoadInput(**kwargs)
+
+    def test_load_and_load_kg_per_m_are_exclusive(self):
+        with pytest.raises(FillError):
+            tray("nec", "ladder", 12, 4, cables(cat6=1), load_kg_per_m=5, load=LoadInput())
 
     def test_given_rating_and_weights(self):
         lines = [CableLine.of("cat6", 100, weight_kg_per_m=0.15)]
