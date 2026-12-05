@@ -82,6 +82,39 @@ MAX_ROWS = MAX_COLUMNS = 8
 TIE_HOOKS_MM = in_to_mm(2 * 6)  # tie length for the two hooks of a closed tie (about 6 in each)
 MIN_BAR_CLEARANCE_MM = in_to_mm(1.0)  # concrete between a bar and a conduit
 DEFAULT_MIN_DEPTH_MM = in_to_mm(24.0)  # grade to the top of the envelope; owner's standard
+
+
+@dataclass(frozen=True, slots=True)
+class DepthRequirement:
+    label: str
+    min_depth_mm: float
+    source: str
+
+
+# Least cover, measured here from finished grade to the top of the concrete envelope (NEC 300.5
+# measures to the top of the raceway, which the envelope's cover makes deeper, so this errs
+# safe). NEC Table 300.5 covers power circuits; communications duct banks follow the owner's or
+# utility's standard, and NEC values are a floor. Check the edition adopted locally.
+DEPTH_REQUIREMENTS = {
+    "nec-rmc": DepthRequirement(
+        "NEC 300.5, rigid or intermediate metal conduit", in_to_mm(6.0),
+        "NEC Table 300.5, column 2, all locations not otherwise listed",
+    ),
+    "nec-nonmetallic": DepthRequirement(
+        "NEC 300.5, nonmetallic raceway", in_to_mm(18.0),
+        "NEC Table 300.5, column 3 (nonmetallic raceways listed for direct burial), all "
+        "locations not otherwise listed",
+    ),
+    "nec-roadway": DepthRequirement(
+        "NEC 300.5, under a street, road, driveway or parking lot", in_to_mm(24.0),
+        "NEC Table 300.5, every column, under streets, highways, roads, alleys, driveways and "
+        "parking lots",
+    ),
+    "owner": DepthRequirement(
+        "Owner's or utility standard (typical)", DEFAULT_MIN_DEPTH_MM,
+        "A typical owner's or utility standard for communications duct banks; use the project's",
+    ),
+}  # fmt: skip
 MAX_DEPTH_MM = in_to_mm(240.0)
 SPACING_RANGE_MM = (in_to_mm(1), in_to_mm(24))  # spacing and cover
 BAR_SPACING_RANGE_MM = (in_to_mm(4), in_to_mm(48))
@@ -134,8 +167,22 @@ class DuctBankInput:
     cover_mm: float = DEFAULT_COVER_MM
     rebar: Rebar = NO_REBAR
     depth_mm: float | None = None  # finished grade to the top of the envelope
-    min_depth_mm: float = DEFAULT_MIN_DEPTH_MM
+    min_depth_mm: float = DEFAULT_MIN_DEPTH_MM  # used when depth_requirement is None
     cables: tuple[tuple[str, tuple[CableLine, ...]], ...] = ()  # (position, cables in it)
+    depth_requirement: str | None = None  # a key of DEPTH_REQUIREMENTS; None: min_depth_mm
+
+    @property
+    def required_depth_mm(self) -> float:
+        if self.depth_requirement is None:
+            return self.min_depth_mm
+        return DEPTH_REQUIREMENTS[self.depth_requirement].min_depth_mm
+
+    @property
+    def depth_source(self) -> str:
+        """Where the required depth comes from, for the result and exports."""
+        if self.depth_requirement is None:
+            return "As entered"
+        return DEPTH_REQUIREMENTS[self.depth_requirement].source
 
     def __post_init__(self):
         if self.duct not in DUCT_TYPES:
@@ -159,6 +206,11 @@ class DuctBankInput:
         if self.depth_mm is not None:
             _check(self.depth_mm, "burial depth", 0, MAX_DEPTH_MM)
         _check(self.min_depth_mm, "minimum burial depth", 0, MAX_DEPTH_MM)
+        if self.depth_requirement is not None and self.depth_requirement not in DEPTH_REQUIREMENTS:
+            raise FillError(
+                f"“{self.depth_requirement}” is not a depth requirement; use "
+                f"{', '.join(DEPTH_REQUIREMENTS)}."
+            )
         names = {position_name(r, c) for r, row in enumerate(self.rows)
                  for c, s in enumerate(row) if s is not None}  # fmt: skip
         seen = set()
@@ -325,7 +377,7 @@ class DuctBankResult:
 
     @property
     def depth_passes(self) -> bool:
-        return self.inp.depth_mm is None or self.inp.depth_mm >= self.inp.min_depth_mm - 1e-9
+        return self.inp.depth_mm is None or self.inp.depth_mm >= self.inp.required_depth_mm - 1e-9
 
     @property
     def passes(self) -> bool:
@@ -335,6 +387,12 @@ class DuctBankResult:
     def checked(self) -> bool:
         """True when there is anything to pass or fail: bars, cables or a burial depth."""
         return bool(self.bars or self.fills or self.inp.depth_mm is not None)
+
+    @property
+    def spares(self) -> list[str]:
+        """Conduits with no cables, by position name (A1, A2, ...)."""
+        used = {f.duct.name for f in self.fills}
+        return [d.name for d in self.ducts if d.name not in used]
 
     @property
     def overfilled(self) -> list[str]:
