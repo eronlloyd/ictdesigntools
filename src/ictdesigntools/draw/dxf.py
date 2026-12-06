@@ -73,12 +73,22 @@ def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None) -> bytes:
         """Add items to a layout or block. ``t`` maps item coordinates to the space's (y down);
         the flip to DXF's y up is applied last."""
         world = FLIP @ t
+        k = t.scale_factor
+        turn = -1.0 if world.mirrored else 1.0  # arcs run the other way once mirrored
 
-        def put(entity):
-            m = world
-            if not m.is_identity:
-                entity.transform(_m44(m))
-            return entity
+        # Entities are written in world coordinates rather than transformed afterwards: a
+        # mirrored transform (as the flip to y up is) would give circles and polylines a
+        # downward extrusion, which CAD programs show with odd coordinates.
+        def P(x, y):
+            return world.apply(x, y)
+
+        def xyb(pts):
+            return [(*P(x, y), b * turn) for x, y, b in pts]
+
+        def radius(r, it):
+            if not t.is_similarity:
+                raise ValueError(f"{type(it).__name__} cannot be scaled unevenly in DXF.")
+            return r * k
 
         def attrs(it, s: Style | None = None, color: str | None = None):
             own = getattr(it, "layer", "0")
@@ -101,7 +111,6 @@ def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None) -> bytes:
                 entity.set_pattern_fill(h.pattern, scale=h.scale, angle=h.angle,
                                         color=h.color if h.color is not None else 256)  # fmt: skip
             add_path(entity)
-            put(entity)
 
         for it in items:
             if isinstance(it, Group):
@@ -119,48 +128,48 @@ def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None) -> bytes:
                 for rx, ry, rw, rh in earth_pieces(it):
                     e = space.add_hatch(color=52, dxfattribs=attrs(it))
                     e.set_pattern_fill("EARTH", scale=it.tile * 4)  # its tile is 1/4 unit
-                    e.paths.add_polyline_path([(rx, ry), (rx + rw, ry), (rx + rw, ry + rh),
-                                               (rx, ry + rh)], is_closed=True, flags=1)  # fmt: skip
-                    put(e)
+                    corners = [P(rx, ry), P(rx + rw, ry), P(rx + rw, ry + rh), P(rx, ry + rh)]
+                    e.paths.add_polyline_path(corners, is_closed=True, flags=1)
             elif isinstance(it, (Rect, Polygon)):
                 s = drawing.style(it, theme)
-                pts = _rect_xyb(it) if isinstance(it, Rect) else [(x, y, 0) for x, y in it.points]
-                if s.stroke or s.hatch is None:
+                local = _rect_xyb(it) if isinstance(it, Rect) else [(x, y, 0) for x, y in it.points]
+                pts = xyb(local)
+                if s.stroke or s.hatch is None or s.hatch.outline:
                     color = (s.stroke or s.fill) if s.cad_color else None
-                    put(space.add_lwpolyline(pts, format="xyb", close=True,
-                                             dxfattribs=attrs(it, s, color)))  # fmt: skip
+                    space.add_lwpolyline(pts, format="xyb", close=True,
+                                         dxfattribs=attrs(it, s, color))  # fmt: skip
                 hatch(it, s, lambda e, pts=pts: e.paths.add_polyline_path(pts, is_closed=True))
             elif isinstance(it, Circle):
                 s = drawing.style(it, theme)
-                if s.stroke or s.hatch is None:
+                if s.stroke or s.hatch is None or s.hatch.outline:
                     color = (s.stroke or s.fill) if s.cad_color else None
-                    put(space.add_circle((it.cx, it.cy), it.r, dxfattribs=attrs(it, s, color)))
+                    space.add_circle(P(it.cx, it.cy), radius(it.r, it),
+                                     dxfattribs=attrs(it, s, color))  # fmt: skip
 
                 def arc_path(e, it=it):
-                    e.paths.add_edge_path().add_arc((it.cx, it.cy), it.r, 0, 360)
+                    e.paths.add_edge_path().add_arc(P(it.cx, it.cy), radius(it.r, it), 0, 360)
 
                 hatch(it, s, arc_path)
             elif isinstance(it, Ring):
                 color = it.color if it.cad_color else None
                 for r in (it.r_outer, it.r_inner):
-                    put(space.add_circle((it.cx, it.cy), r, dxfattribs=attrs(it, None, color)))
+                    space.add_circle(P(it.cx, it.cy), radius(r, it),
+                                     dxfattribs=attrs(it, None, color))  # fmt: skip
             elif isinstance(it, (Polyline, Arc)):
                 s = drawing.style(it, theme)
                 pts = it.points if isinstance(it, Polyline) else arc_points(it)
                 color = s.stroke if s.cad_color else None
-                put(space.add_lwpolyline(pts, dxfattribs=attrs(it, s, color)))
+                space.add_lwpolyline([P(x, y) for x, y in pts], dxfattribs=attrs(it, s, color))
             elif isinstance(it, Line):
                 s = drawing.style(it, theme)
                 color = s.stroke if s.cad_color else None
-                put(space.add_line((it.x1, it.y1), (it.x2, it.y2), dxfattribs=attrs(it, s, color)))
+                space.add_line(P(it.x1, it.y1), P(it.x2, it.y2), dxfattribs=attrs(it, s, color))
                 width = s.width if s.width is not None else drawing.stroke
                 for head in arrowheads(it, max(width * 6, font * 0.6)):
                     e = space.add_hatch(dxfattribs=attrs(it))
-                    e.paths.add_polyline_path(list(head), is_closed=True)
-                    put(e)
+                    e.paths.add_polyline_path([P(x, y) for x, y in head], is_closed=True)
             elif isinstance(it, Text):
                 x, y = world.apply(it.x, it.y)
-                k = t.scale_factor
                 rotation = (t @ Transform.rotate(it.rotate)).rotation
                 e = space.add_text(it.text, height=it.size * 0.7 * k,
                                    dxfattribs=attrs(it) | {"rotation": rotation})  # fmt: skip
@@ -172,7 +181,6 @@ def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None) -> bytes:
                 else:
                     base = ((it.x1 + it.x2) / 2, it.y1 - it.offset)
                     angle = 0.0
-                k = t.scale_factor
                 dim = space.add_linear_dim(
                     base=world.apply(*base), p1=world.apply(it.x1, it.y1),
                     p2=world.apply(it.x2, it.y2), angle=angle + t.rotation, text=it.text,

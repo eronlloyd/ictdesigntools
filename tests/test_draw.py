@@ -272,3 +272,48 @@ class TestDxf:
         assert min(xs) == pytest.approx(0) and max(xs) == pytest.approx(20)
         corner = [p for p in pts if p.x < 3 and p.y > -3]  # the top-left corner is rounded
         assert all(math.dist((p.x, p.y), (3, -3)) == pytest.approx(3, abs=0.02) for p in corner)
+
+
+class TestClassesAndInteractivity:
+    def test_classes_name_styles_and_keep_attribute_fallbacks(self):
+        d = Drawing(styles={"wall": Style(fill="#ccc", stroke="#000")})
+        d.add(Rect(0, 0, 1, 1, style="wall"), Ring(0, 0, 2, 1, "#f00", style="Duct Wall"),
+              Text(0, 0, "A", 1, style="label"), Circle(0, 0, 1))  # fmt: skip
+        plain = to_svg(d)
+        assert "class=" not in plain
+        svg = to_svg(d, classes=True, class_prefix="x-")
+        assert 'fill="#ccc" stroke="#000" stroke-width="0.35" class="x-wall"' in svg
+        assert '<g class="x-duct-wall">' in svg and 'class="x-label"' in svg
+        assert svg.count("class=") == 3  # the unstyled circle has none
+
+    def test_interactive_marks_the_drawing(self):
+        assert "<svg viewBox" in to_svg(panel())
+        assert " data-draw-interactive " in to_svg(panel(), interactive=True)
+
+    def test_script_and_stylesheet_ship_with_the_package(self):
+        from ictdesigntools.draw import interactive_css, interactive_script
+
+        js = interactive_script()
+        assert "draw:select" in js and "data-draw-ref" in js and "window.ictDraw" in js
+        assert "eval(" not in js and "innerHTML" not in js  # nothing a strict CSP would block
+        assert ".is-selected" in interactive_css()
+
+    def test_hatch_outline_keeps_the_boundary_in_cad(self):
+        d = Drawing(items=[Circle(0, 0, 1, fill="#000", style="bar"),
+                           Circle(5, 0, 1, fill="#000", style="bar_outlined")],
+                    styles={"bar": Style(hatch=Hatch(color=1)),
+                            "bar_outlined": Style(hatch=Hatch(color=1, outline=True))})  # fmt: skip
+        msp = TestDxf().doc(d).modelspace()
+        assert len(msp.query("HATCH")) == 2
+        assert [round(c.dxf.center.x) for c in msp.query("CIRCLE")] == [5]
+
+    def test_entities_keep_an_upward_extrusion(self):
+        """Written in world coordinates, not mirrored afterwards: CAD shows true positions."""
+        d = panel()
+        d.add(Group((Circle(5, 5, 1, stroke="#000"), Rect(0, 0, 4, 2, rx=0.5, stroke="#000")),
+                    translate(200, 0)))  # fmt: skip
+        msp = TestDxf().doc(d).modelspace()
+        for e in msp.query("CIRCLE LWPOLYLINE HATCH"):
+            assert e.dxf.extrusion.z > 0
+        assert any(math.isclose(c.dxf.center.x, 205) and math.isclose(c.dxf.center.y, -5)
+                   for c in msp.query("CIRCLE"))  # fmt: skip

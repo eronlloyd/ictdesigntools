@@ -1,0 +1,7 @@
+/* ictdesigntools.draw: a starting stylesheet for interactive drawings. Copy and adjust. */
+svg[data-draw-interactive] [data-id] { cursor: pointer; outline: none; }
+svg[data-draw-interactive] [data-id].is-hover { filter: brightness(1.15) drop-shadow(0 0 0.6px #2a78d6); }
+svg[data-draw-interactive] [data-id]:focus-visible,
+svg[data-draw-interactive] [data-id].is-selected { filter: drop-shadow(0 0 0.8px #eb6834) drop-shadow(0 0 0.8px #eb6834); }
+svg[data-draw-interactive][data-draw-zoom] { touch-action: none; cursor: grab; }
+.is-linked { background: color-mix(in srgb, #2a78d6 14%, transparent); }
