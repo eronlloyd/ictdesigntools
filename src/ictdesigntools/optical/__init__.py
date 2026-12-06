@@ -9,6 +9,8 @@
   receiver's tolerances
 * ``interfaces``: transceiver interfaces (ITU-T G.959.1 application codes, OIF 400ZR) and
   ``assess()``, whether one works over a planned link
+* ``testing``: acceptance testing from the design: Tier 1 loss limits by reference method,
+  expected OTDR events, IEC 61300-3-35 end-face inspection
 * ``osnr``: OSNR along a chain of amplified spans, checked against an interface
 * ``budget``: optical loss and power budgets (ITU-T G.957, G.959.1, G.984.2, G.Sup39)
 

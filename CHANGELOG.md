@@ -12,6 +12,12 @@ between, including new data and functions that keep the API compatible.
   `copper.media`; nothing has been released under the old name.
 
 ### Added
+- `optical.testing` and `data/inspection.toml`: acceptance criteria worked out from a
+  `cabling.channels.Channel`: Tier 1 loss limits per wavelength for one-, two- and
+  three-cord references (with an optional connector grade), the OTDR events to expect (position,
+  loss, and reflectance by return loss grade), bidirectional splice averaging, IEC 61300-3-35
+  end-face inspection against Tables A.1 to A.3, and `acceptance()` with lines for a test
+  plan.
 - `optical.osnr`: OSNR along a chain of amplified `Stage`s (span loss, then an `Amplifier`
   with its noise figure and gain), from the ASE each amplifier adds in the 0.1 nm reference
   band, summed in linear terms with an optional transmitter OSNR; per-channel power from a
