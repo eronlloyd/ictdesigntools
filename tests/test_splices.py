@@ -167,3 +167,74 @@ class TestDiagram:
         from ictdesigntools.draw.pdf import to_reportlab
 
         assert to_reportlab(d, 500, 700) is not None
+
+
+def splitter_plan():
+    from ictdesigntools.cabling.splices import Splitter
+
+    f1, d1, sp = FiberCable("F1", 12), FiberCable("D1", 24), Splitter("SP1", 8)
+    plan = SplicePlan([f1, d1], [sp], name="FDH 1")
+    plan.join(f1, 1, sp, sp.input())
+    plan.join(d1, 1, sp, sp.output(1), count=8)
+    return plan, sp
+
+
+class TestSplitters:
+    def test_ports_and_colours(self):
+        from ictdesigntools.cabling.splices import Splitter
+
+        sp = Splitter("SP1", 32)
+        assert (sp.fibers, sp.ratio, sp.input(), sp.output(1), sp.output(32)) == (
+            33, "1×32", 1, 2, 33)  # fmt: skip
+        assert strand(sp, 1).label == "IN Blue"
+        out13 = strand(sp, sp.output(13))
+        assert (out13.port, out13.color, out13.stripe, out13.tube) == ("OUT 13", "Blue", "Black", 2)
+        assert sp.loss_db == 17.4 and Splitter("S", 8, inputs=2).loss_db is None
+        with pytest.raises(ValueError):
+            sp.output(33)
+        with pytest.raises(ValueError):
+            Splitter("S", 1)
+
+    def test_plan_schedule_and_sides(self):
+        plan, sp = splitter_plan()
+        assert check(plan) == []
+        rows = schedule(plan)
+        assert rows[0][6:10] == ("SP1", "", "IN", "Blue")
+        assert rows[8][6:10] == ("SP1", "", "OUT 8", "Black")
+        plan.splices.append(Splice("SP1", 2, "F1", 2, 2, 1))
+        assert any("on the B side but spliced as an A-side" in p for p in check(plan))
+
+    def test_drawn_in_its_column(self):
+        plan, _ = splitter_plan()
+        svg = to_svg(splice_diagram(plan))
+        assert "SP1 · 1×8 splitter" in svg and "1×8 OUT" in svg and "OUT 8 Black" in svg
+        d = splice_diagram(plan)
+        styles = {g.items[0].style for g in d.items if getattr(g, "meta", None) and g.meta.kind}
+        assert styles == {"splice-0", "splice-1"}  # feeder→splitter and splitter→distribution
+
+
+class TestBedsheet:
+    def test_grid_reading_order_and_unique_ids(self):
+        from ictdesigntools.cabling.splices import PAGES, bedsheet
+        from ictdesigntools.draw import Group, Rect
+
+        tall = splice_diagram(plan_144_to_two_72(), all_fibers=True)  # a drawing works too
+        plans = [splitter_plan()[0], tall, splitter_plan()[0]]
+        bed = bedsheet(plans, title="Cluster 1")
+        pages = [r for r in bed.items if isinstance(r, Rect) and r.style == "page"]
+        assert len(pages) == 3
+        # Two columns: first top-left, second to its right, third under the first.
+        assert pages[0].x == 0 and pages[1].x > 0 and pages[1].y == pages[0].y
+        assert pages[2].x == 0 and pages[2].y > pages[0].y
+        # The 144F sheet with all its fibers is taller than A4, so every cell grows to fit it.
+        assert pages[0].w == PAGES["A4"][0] and pages[0].h > PAGES["A4"][1]
+        sheets = [g for g in bed.items if isinstance(g, Group)]
+        assert [g.meta.id for g in sheets] == ["sheet-1", "sheet-2", "sheet-3"]
+        svg = to_svg(bed, interactive=True)
+        assert "1-splice-1-1" in svg and "3-splice-1-1" in svg
+
+    def test_needs_a_sheet(self):
+        from ictdesigntools.cabling.splices import bedsheet
+
+        with pytest.raises(ValueError):
+            bedsheet([])
