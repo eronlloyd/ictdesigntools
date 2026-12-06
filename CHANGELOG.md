@@ -14,6 +14,13 @@ between, including new data and functions that keep the API compatible.
   `copper.media`; nothing has been released under the old name.
 
 ### Added
+- `network.roadm`: ROADM networks. `Roadm` nodes (add, drop and express filter chains, with a
+  pre-amplifier and booster), `route_and_select()` for the common architecture, fibre `Link`s
+  by category, and a `Network` with line degrees, shortest routes by length and `path()`:
+  filter loss and narrowed passband, fibre loss, OSNR, received power, latency, and the
+  channel's power after every event. `path_drawing()` draws a path as a span diagram over a
+  power-level chart, and `to_graph()` hands the network to `draw.graph`.
+- The README lists the optical modules added since 0.3.
 - `optical.grid`: WDM wavelength grids. ITU-T G.694.1 fixed DWDM grids (12.5, 25, 50 and
   100 GHz from 193.1 THz) and flexible-grid `Slot`s (centre n × 6.25 GHz, width m × 12.5 GHz),
   the 18 G.694.2 CWDM wavelengths, the O to U spectral bands, frequency and wavelength
