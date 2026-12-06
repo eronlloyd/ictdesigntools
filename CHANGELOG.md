@@ -2,6 +2,8 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/). Before 1.0, any minor version may change the API.
+Minor versions mark milestones (such as the drawing engine); patch versions carry the work in
+between, including new data and functions that keep the API compatible.
 
 ## 0.2.1 (unreleased)
 
