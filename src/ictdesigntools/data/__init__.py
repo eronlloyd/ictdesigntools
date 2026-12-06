@@ -9,7 +9,9 @@ Files: ``cables.toml`` (typical cable types), ``nema_ve1.toml`` (cable tray load
 ``depth.toml`` (burial depth requirements), ``duraline.toml`` (MicroDucts, FuturePath and the
 jetting fill ratio) and ``microtrench_cover.toml`` (cover examples from published standards) and
 ``micro_cables.toml`` (typical micro cables for jetting into MicroDucts) and ``racks.toml``
-(generic racks, cabinets and rack-mounted equipment, with NetBox DCIM field names).
+(generic racks, cabinets and rack-mounted equipment, with NetBox DCIM field names),
+``fiber_colors.toml`` (the TIA-598 fiber and tube colour code) and ``connectors.toml``
+(connector footprints for drawing ports, with NetBox port types).
 """
 
 import tomllib

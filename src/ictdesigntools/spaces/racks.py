@@ -37,7 +37,9 @@ from ..draw import (
     Rect,
     Style,
     Text,
+    Use,
     fit_size,
+    translate,
     truncate,
 )
 
@@ -90,6 +92,23 @@ class RackType:
 
 
 @dataclass(frozen=True, slots=True)
+class PortTemplate:
+    """A NetBox front or rear port template: ``count`` ports of a NetBox port ``type`` (such as
+    ``8p8c``, ``lc``, ``sc``, ``mpo`` or ``f``), named by ``name`` with ``{n}`` for the number."""
+
+    type: str
+    count: int = 1
+    name: str = "{n}"
+
+    def __post_init__(self):
+        if self.count < 1:
+            raise ValueError(f"A port template needs at least one {self.type} port.")
+
+    def names(self) -> list[str]:
+        return [self.name.format(n=n) for n in range(1, self.count + 1)]
+
+
+@dataclass(frozen=True, slots=True)
 class DeviceType:
     model: str
     u_height: float = 1.0
@@ -104,6 +123,8 @@ class DeviceType:
     part_number: str = ""
     slug: str = ""
     source: str = ""
+    front_ports: tuple[PortTemplate, ...] = ()
+    rear_ports: tuple[PortTemplate, ...] = ()
 
     def __post_init__(self):
         if self.u_height < 0 or (self.u_height * 2) % 1:
@@ -320,6 +341,8 @@ def device_types() -> dict[str, DeviceType]:
             role=known[r["role"]] if r.get("role") else None,
             manufacturer=r.get("manufacturer", "Generic"), part_number=r.get("part_number", ""),
             slug=r["slug"], source=r["source"],
+            front_ports=tuple(PortTemplate(**p) for p in r.get("front_ports", ())),
+            rear_ports=tuple(PortTemplate(**p) for p in r.get("rear_ports", ())),
         )  # fmt: skip
     return out
 
@@ -344,6 +367,7 @@ RAIL_MM = 15.875  # 5/8 in rail flange each side of the 450 mm opening, EIA/ECA-
 GAP_MM = 120.0  # between the front and rear views
 LABEL_MM = 12.0  # largest device label
 UNIT_LABEL_MM = 9.0
+PORT_LABEL_MM = 44.0  # kept for the label, left of a device's ports
 
 
 def _on(color: str) -> str:
@@ -360,12 +384,41 @@ def _key(text: str) -> str:
     return "".join(ch if ch.isalnum() else "-" for ch in text.lower()).strip("-") or "x"
 
 
-def elevation(rack: Rack, faces: tuple[str, ...] = FACES, report: RackReport | None = None
-              ) -> Drawing:  # fmt: skip
+def _port_shapes(i: int, dev: Device, face: str, x0: float, y: float, side: str) -> list:
+    """The ports of a device on one face, as placements of each connector's component with a
+    ``Meta`` per port. ``side`` is which templates show: the device's ``front`` or ``rear``.
+    Templates whose type has no footprint are left out; several templates share the row."""
+    from ..cabling.connectors import connector_component, connectors, panel_layout
+
+    by_type = {c.netbox_type: c for c in connectors().values()}
+    dt = dev.device_type
+    templates = [t for t in (dt.front_ports if side == "front" else dt.rear_ports)
+                 if t.type in by_type]  # fmt: skip
+    out = []
+    share = (RACK_WIDTH_MM - 2 * RAIL_MM - PORT_LABEL_MM) / max(len(templates), 1)
+    for k, t in enumerate(templates):
+        slug = by_type[t.type].slug
+        label_mm = PORT_LABEL_MM + k * share
+        right = RACK_WIDTH_MM - 2 * RAIL_MM - label_mm - share
+        places = panel_layout(t.count, slug, dt.u_height, label_mm=label_mm, right_mm=right)
+        for place, name in zip(places, t.names(), strict=True):
+            meta = Meta.of(id=f"device-{i}-{side}-port-{_key(name)}", kind="port",
+                           device=dev.label, port=name, type=t.type, side=side)  # fmt: skip
+            out.append(Use(connector_component(slug), translate(x0 + place.x, y + place.y),
+                           title=f"{dev.label} · {side} port {name} · {t.type}",
+                           meta=meta))  # fmt: skip
+    return out
+
+
+def elevation(rack: Rack, faces: tuple[str, ...] = FACES, report: RackReport | None = None,
+              ports: bool = False) -> Drawing:  # fmt: skip
     """Front and rear elevations side by side, in mm, with unit numbers on the rails, each device
     labelled to fit, full-depth devices shown from behind on the other face, and devices with a
     problem outlined. Devices carry a ``Meta`` (id ``device-<index>``, kind ``device``) for
-    ``to_svg(interactive=True)``; shapes are styled by name (``rail``, ``unit``, ``behind``,
+    ``to_svg(interactive=True)``. With ``ports``, devices with port templates show their ports
+    (front ports on the face they are mounted on, rear ports from behind when full depth), each
+    a ``Meta`` of kind ``port`` with id ``device-<index>-<front|rear>-port-<name>``, and the
+    label moves to the left of the ports; shapes are styled by name (``rail``, ``unit``, ``behind``,
     ``problem``, ``role-<slug>``) for ``to_svg(classes=True)``."""
     rt = rack.rack_type
     report = report or check(rack)
@@ -386,6 +439,10 @@ def elevation(rack: Rack, faces: tuple[str, ...] = FACES, report: RackReport | N
         "device": Style(fill="#898781", stroke="#52514e", width=0.35),
         "device-label": Style(color="#ffffff"),
     }
+    if ports:
+        from ..cabling.connectors import PORT_STYLES
+
+        styles.update(PORT_STYLES)
     for dev in rack.devices:
         role = dev.device_type.role
         if role:
@@ -439,18 +496,28 @@ def elevation(rack: Rack, faces: tuple[str, ...] = FACES, report: RackReport | N
             if i in flagged:
                 d.add(Rect(x0 + 0.6, y + 0.4, RACK_WIDTH_MM - 1.2, h - 0.8, rx=1.0,
                            style="problem"))  # fmt: skip
-            room = RACK_WIDTH_MM - 2 * RAIL_MM - 16
+            side = "rear" if seen_from_behind else "front"
+            shown = []
+            if ports and (not seen_from_behind or dt.is_full_depth):
+                shown = _port_shapes(i, dev, face, x0, y, side)
+            room = (PORT_LABEL_MM - 4) if shown else RACK_WIDTH_MM - 2 * RAIL_MM - 16
             size = fit_size(label, min(LABEL_MM, h * 0.5), room, smallest=4.0)
             if size is None:
                 size = 4.0
                 label = truncate(label, size, room)
             text_style = "behind-label" if seen_from_behind else f"{style}-label"
-            d.add(Text(x0 + RACK_WIDTH_MM / 2, y + h / 2, label, size, style=text_style))
+            if shown:
+                d.add(Text(x0 + RAIL_MM + 2, y + h / 2, label, size, anchor="start",
+                           style=text_style))  # fmt: skip
+                d.add(*shown)
+            else:
+                d.add(Text(x0 + RACK_WIDTH_MM / 2, y + h / 2, label, size, style=text_style))
     return d
 
 
 __all__ = [
-    "AIRFLOWS", "FACES", "FORM_FACTORS", "Device", "DeviceType", "Problem", "Rack", "RackReport",
+    "AIRFLOWS", "FACES", "FORM_FACTORS", "Device", "DeviceType", "PortTemplate", "Problem",
+    "Rack", "RackReport",
     "RackType", "Role", "check", "device_type", "device_types", "elevation",
     "rack_type", "rack_types", "roles",
 ]  # fmt: skip

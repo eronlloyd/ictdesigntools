@@ -8,6 +8,21 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `cabling.connectors`: connector footprints from `data/connectors.toml` (RJ45 keystone, LC
+  duplex, SC, MPO-12 and F, each with its panel cutout, a cited source and its NetBox port type)
+  as engine components, one SVG `<use>` target and one DXF block per connector.
+  `panel_layout` places ports on a panel face in rows and groups of six, centred in the rack
+  opening, and says when they do not fit; `patch_panel` builds a panel face from its parameters
+  (the same parameters give the same component, so a 24-port and a 48-port panel come from one
+  function); `panel_drawing` draws one on its own.
+- `spaces.racks`: device types take NetBox front and rear port templates (`PortTemplate`: a
+  NetBox port type, a count and a name pattern), loaded from `racks.toml` for the generic patch
+  panels and fiber enclosures. `elevation(ports=True)` draws each device's ports on its face,
+  each with a `Meta` of kind `port` (id `device-<i>-<front|rear>-port-<name>`, with the device,
+  port name, type and side), and moves the label left of the ports.
+- `draw` interactive script: a small tooltip with the part's title and data on hover and focus,
+  in place of the browser's title text (`data-draw-tooltip="off"` keeps the browser's), styled
+  by `.draw-tooltip` in `interactive_css()`.
 - `draw.graph`: network topologies. `topology()` draws a graph from networkx (read by duck
   typing; networkx is never imported), node-link JSON (`edges` or the older `links`) or the new
   `Graph`, with nodes and edges styled by an attribute (`role`, `media`) in colours that follow

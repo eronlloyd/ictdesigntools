@@ -5,3 +5,8 @@ svg[data-draw-interactive] [data-id]:focus-visible,
 svg[data-draw-interactive] [data-id].is-selected { filter: drop-shadow(0 0 0.8px #eb6834) drop-shadow(0 0 0.8px #eb6834); }
 svg[data-draw-interactive][data-draw-zoom] { touch-action: none; cursor: grab; }
 .is-linked { background: color-mix(in srgb, #2a78d6 14%, transparent); }
+.draw-tooltip { position: fixed; z-index: 10; max-width: 22rem; padding: 0.35rem 0.55rem; border-radius: 4px;
+  background: #1d1c1a; color: #f4f3ef; font: 12px/1.4 system-ui, sans-serif; pointer-events: none;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); }
+.draw-tooltip[hidden] { display: none; }
+.draw-tooltip strong { display: block; font-weight: 600; }

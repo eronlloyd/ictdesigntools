@@ -297,6 +297,7 @@ class TestClassesAndInteractivity:
         assert "draw:select" in js and "data-draw-ref" in js and "window.ictDraw" in js
         assert "eval(" not in js and "innerHTML" not in js  # nothing a strict CSP would block
         assert ".is-selected" in interactive_css()
+        assert "draw-tooltip" in js and "textContent" in js and ".draw-tooltip" in interactive_css()
 
     def test_hatch_outline_keeps_the_boundary_in_cad(self):
         d = Drawing(items=[Circle(0, 0, 1, fill="#000", style="bar"),

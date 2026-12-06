@@ -1,0 +1,58 @@
+# Connector footprints for drawing ports. Read by ictdesigntools.cabling.connectors.
+#
+# One row per connector as it is mounted in a panel: the cutout it takes, width_mm across the
+# panel and height_mm up it (adapters with the long side vertical, as in a 1U panel), and its
+# shape ("rect" or "round", round using width_mm as the diameter). positions is the number of
+# fibers or circuits behind one port (2 for an LC duplex adapter, 12 for MPO-12).
+# netbox_type is the NetBox DCIM port type slug, so ports move into NetBox front and rear port
+# templates without translation. Sizes are panel cutouts, for drawing, not for machining.
+
+[[connector]]
+slug = "8p8c"
+name = "RJ45 keystone"
+netbox_type = "8p8c"
+shape = "rect"
+width_mm = 14.9
+height_mm = 19.2
+positions = 1
+source = "Keystone module cutout 14.9 × 19.2 mm (Delock, keystone module dimensions, delock.com/infothek)"
+
+[[connector]]
+slug = "lc"
+name = "LC duplex adapter"
+netbox_type = "lc"
+shape = "rect"
+width_mm = 9.5
+height_mm = 13.0
+positions = 2
+source = "SC simplex / LC duplex footprint panel cutout 13.0 × 9.5 mm (Senko SN/SC/LC footprint adapter data sheet)"
+
+[[connector]]
+slug = "sc"
+name = "SC simplex adapter"
+netbox_type = "sc"
+shape = "rect"
+width_mm = 9.5
+height_mm = 13.0
+positions = 1
+source = "SC simplex / LC duplex footprint panel cutout 13.0 × 9.5 mm (Senko SN/SC/LC footprint adapter data sheet)"
+
+[[connector]]
+slug = "mpo"
+name = "MPO-12 adapter, SC footprint"
+netbox_type = "mpo"
+shape = "rect"
+width_mm = 9.5
+height_mm = 13.0
+positions = 12
+source = "MPO adapters in the SC footprint share its cutout (US Conec MTP adapter, SC footprint drawing; Senko SC footprint 13.0 × 9.5 mm)"
+
+[[connector]]
+slug = "f"
+name = "F bulkhead"
+netbox_type = "f"
+shape = "round"
+width_mm = 9.53
+height_mm = 9.53
+positions = 1
+source = "F connector 3/8-32 UNEF bulkhead thread, 3/8 in (9.53 mm) hole (ANSI/SCTE 02)"

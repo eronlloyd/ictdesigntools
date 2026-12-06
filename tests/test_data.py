@@ -6,10 +6,12 @@ import pytest
 from ictdesigntools import data
 from ictdesigntools.data import DataError, rows, value
 
-FILES = ["cables", "nema_ve1", "depth", "duraline", "microtrench_cover", "micro_cables"]
+FILES = ["cables", "nema_ve1", "depth", "duraline", "microtrench_cover", "micro_cables",
+         "fiber_colors", "connectors"]  # fmt: skip
 TABLES = [("cables", "cable"), ("depth", "requirement"), ("duraline", "microduct"),
           ("duraline", "round"), ("duraline", "flat"), ("duraline", "flex"),
-          ("microtrench_cover", "cover"), ("micro_cables", "micro_cable")]  # fmt: skip
+          ("microtrench_cover", "cover"), ("micro_cables", "micro_cable"),
+          ("connectors", "connector")]  # fmt: skip
 
 
 @pytest.mark.parametrize("name", FILES)
