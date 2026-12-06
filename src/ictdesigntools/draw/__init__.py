@@ -14,6 +14,10 @@ Outputs:
 * ``draw.pdf.to_reportlab`` / ``draw.pdf.pdf_file``: needs ``ictdesigntools[pdf]``.
 * ``draw.dxf.to_dxf``: needs ``ictdesigntools[dxf]``; components become blocks.
 
+``to_svg(classes=True)`` names each styled shape's class after its style, so a page's CSS can
+theme it (dark mode); ``to_svg(interactive=True)`` with ``interactive_script()`` served on the
+page makes parts with a ``Meta`` id hoverable, focusable and selectable.
+
 ``draw.text`` estimates text widths to fit labels, and ``draw.layout`` places things in
 grids, stacks and rack units and wraps outlines around circles.
 
@@ -24,6 +28,7 @@ grids, stacks and rack units and wraps outlines around circles.
 True
 """
 
+from .assets import interactive_css, interactive_script
 from .drawing import INK, MUTED, PAPER, SOIL, Drawing, Layer
 from .layout import RACK_UNIT_MM, RACK_WIDTH_MM, circle_hull, convex_hull, grid, rack_y, stack
 from .shapes import (
@@ -55,4 +60,5 @@ __all__ = [
     "Polyline", "Rect", "Ring", "Style", "Text", "Use",
     "svg_file", "to_svg", "fit_size", "text_width", "truncate", "wrap",
     "IDENTITY", "Transform", "rotate", "scale", "translate",
+    "interactive_css", "interactive_script",
 ]  # fmt: skip

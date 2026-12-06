@@ -40,21 +40,29 @@ from .transform import _f
 
 
 def to_svg(drawing: Drawing, css_class: str = "", standalone: bool = False,
-           theme: dict[str, Style] | None = None, id_prefix: str = "") -> str:  # fmt: skip
-    """The drawing as an ``<svg>`` element. ``standalone`` adds the namespace and a physical
-    size for a file; ``id_prefix`` keeps component ids unique when a page holds several
-    drawings; ``theme`` overrides named styles (e.g. for a dark page)."""
+           theme: dict[str, Style] | None = None, id_prefix: str = "", classes: bool = False,
+           class_prefix: str = "d-", interactive: bool = False) -> str:  # fmt: skip
+    """The drawing as an ``<svg>`` element.
+
+    ``standalone`` adds the namespace and a physical size for a file; ``id_prefix`` keeps
+    component ids unique when a page holds several drawings; ``theme`` overrides named styles.
+    ``classes`` also gives every shape with a named style the class ``<class_prefix><name>``, so
+    a page's stylesheet can restyle it (a dark theme, a highlight) over the colours written as
+    attributes, which stay as the fallback. ``interactive`` marks the drawing for the optional
+    script (``interactive_script()``): hover, select, keyboard focus and a ``draw:select``
+    event for parts that carry a ``Meta`` id."""
     x, y, w, h = drawing.view
     out = [
         f'<svg viewBox="{_f(x)} {_f(y)} {_f(w)} {_f(h)}" role="img"',
         f' class="{escape(css_class)}"' if css_class else "",
+        " data-draw-interactive" if interactive else "",
         ' xmlns="http://www.w3.org/2000/svg"' if standalone else "",
         f' width="{_f(w)}{drawing.units}" height="{_f(h)}{drawing.units}"' if standalone else "",
         ' font-family="Helvetica, Arial, sans-serif">',
         f"<title>{escape(drawing.title)}</title>" if drawing.title else "",
         f"<desc>{escape(drawing.desc)}</desc>" if drawing.desc else "",
     ]
-    r = _Renderer(drawing, theme, id_prefix)
+    r = _Renderer(drawing, theme, id_prefix, class_prefix if classes else None)
     components = drawing.components()
     if components:
         out.append("<defs>")
@@ -98,9 +106,17 @@ def _close(tag: str, title: str) -> str:
 
 
 class _Renderer:
-    def __init__(self, drawing: Drawing, theme, prefix: str):
+    def __init__(self, drawing: Drawing, theme, prefix: str, class_prefix: str | None):
         self.d, self.theme, self.prefix = drawing, theme, prefix
+        self.class_prefix = class_prefix
         self.sw = drawing.stroke
+
+    def cls(self, it) -> str:
+        """The class attribute for a shape's named style, when classes are on."""
+        name = getattr(it, "style", "")
+        if self.class_prefix is None or not name:
+            return ""
+        return f' class="{self.class_prefix}{_KEY.sub("-", name.lower()).strip("-")}"'
 
     def component_id(self, c: Component) -> str:
         return f"{self.prefix}c-" + _KEY.sub("-", c.name.lower()).strip("-")
@@ -139,21 +155,21 @@ class _Renderer:
             out.append(
                 f'<rect x="{_f(it.x)}" y="{_f(it.y)}" width="{_f(it.w)}" height="{_f(it.h)}"'
                 + (f' rx="{_f(it.rx)}"' if it.rx else "")
-                + f' fill="{s.fill or "none"}"' + self.stroke(s) + meta_attrs(it.meta)
-                + _close("rect", it.title)
+                + f' fill="{s.fill or "none"}"' + self.stroke(s) + self.cls(it)
+                + meta_attrs(it.meta) + _close("rect", it.title)
             )  # fmt: skip
         elif isinstance(it, Circle):
             s = self.d.style(it, self.theme)
             out.append(
                 f'<circle cx="{_f(it.cx)}" cy="{_f(it.cy)}" r="{_f(it.r)}"'
-                f' fill="{s.fill or "none"}"' + self.stroke(s) + meta_attrs(it.meta)
-                + _close("circle", it.title)
+                f' fill="{s.fill or "none"}"' + self.stroke(s) + self.cls(it)
+                + meta_attrs(it.meta) + _close("circle", it.title)
             )  # fmt: skip
         elif isinstance(it, Ring):
             mid, width = (it.r_outer + it.r_inner) / 2, it.r_outer - it.r_inner
             c = f'cx="{_f(it.cx)}" cy="{_f(it.cy)}"'
             out.append(
-                f"<g{meta_attrs(it.meta)}>"
+                f"<g{self.cls(it)}{meta_attrs(it.meta)}>"
                 + (f"<title>{escape(it.title)}</title>" if it.title else "")
                 + f'<circle {c} r="{_f(it.r_inner)}" fill="{it.bore}"/>'
                 + f'<circle {c} r="{_f(mid)}" fill="none" stroke="{it.color}"'
@@ -168,19 +184,19 @@ class _Renderer:
             closed = isinstance(it, Polygon)
             d = "M" + "L".join(f"{_f(x)} {_f(y)}" for x, y in it.points) + ("Z" if closed else "")
             fill = (s.fill or "none") if closed else "none"
-            out.append(f'<path d="{d}" fill="{fill}"' + self.stroke(s) + meta_attrs(it.meta)
-                       + _close("path", it.title))  # fmt: skip
+            out.append(f'<path d="{d}" fill="{fill}"' + self.stroke(s) + self.cls(it)
+                       + meta_attrs(it.meta) + _close("path", it.title))  # fmt: skip
         elif isinstance(it, Arc):
             s = self.d.style(it, self.theme)
             pts = arc_points(it)
             d = "M" + "L".join(f"{_f(x)} {_f(y)}" for x, y in pts)
-            out.append(f'<path d="{d}" fill="none"' + self.stroke(s) + meta_attrs(it.meta)
-                       + "/>")  # fmt: skip
+            out.append(f'<path d="{d}" fill="none"' + self.stroke(s) + self.cls(it)
+                       + meta_attrs(it.meta) + "/>")  # fmt: skip
         elif isinstance(it, Line):
             s = self.d.style(it, self.theme)
             out.append(
                 f'<line x1="{_f(it.x1)}" y1="{_f(it.y1)}" x2="{_f(it.x2)}" y2="{_f(it.y2)}"'
-                + self.stroke(s) + meta_attrs(it.meta) + "/>"
+                + self.stroke(s) + self.cls(it) + meta_attrs(it.meta) + "/>"
             )  # fmt: skip
             width = s.width if s.width is not None else sw
             for head in arrowheads(it, max(width * 6, self.d.font * 0.6)):
@@ -189,7 +205,7 @@ class _Renderer:
         elif isinstance(it, Text):
             s = self.d.style(it, self.theme)
             out.append(svg_text(it.x, it.y, it.text, it.size, s.color, it.anchor, it.rotate,
-                                meta_attrs(it.meta)))  # fmt: skip
+                                self.cls(it) + meta_attrs(it.meta)))  # fmt: skip
         elif isinstance(it, Dim):
             line, ext, ticks, (tx, ty, rot) = dim_geometry(it, self.d.font)
             d = "".join(f"M{_f(a)} {_f(b)}L{_f(c)} {_f(e)}" for a, b, c, e in [line, *ext, *ticks])

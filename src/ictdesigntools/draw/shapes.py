@@ -39,6 +39,7 @@ class Hatch:
     scale: float = 1.0
     color: int | None = None
     angle: float = 0.0
+    outline: bool = False  # also draw the boundary, e.g. so CAD can snap to a bar's centre
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,6 +114,7 @@ class Ring:
     edge: str | None = None
     cad_color: bool = False
     meta: Meta = Meta()
+    style: str = ""  # only names a CSS class (``to_svg(classes=True)``); colours are above
 
 
 @dataclass(frozen=True, slots=True)

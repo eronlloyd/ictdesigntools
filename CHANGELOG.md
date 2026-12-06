@@ -5,6 +5,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Minor versions mark milestones (such as the drawing engine); patch versions carry the work in
 between, including new data and functions that keep the API compatible.
 
+## 0.3.1 (unreleased)
+
+### Added
+- `draw.to_svg(classes=True)`: every shape with a named style also gets the class
+  `<class_prefix><name>` (default `d-`), so a page's stylesheet can theme a drawing, e.g. for
+  dark mode, over the colours written as attributes; `Ring` takes a `style` for this.
+- `draw.to_svg(interactive=True)` and `draw.interactive_script()` / `interactive_css()`: a small
+  dependency-free script, shipped in the package, that makes parts with a `Meta` id hoverable,
+  focusable and selectable (a bubbling `draw:select` event with the part's id, kind and data),
+  links them to page elements marked `data-draw-ref="<id>"` both ways, and with
+  `data-draw-zoom` adds wheel zoom, drag to pan and double-click to reset. No inline code, so
+  it runs under a strict Content-Security-Policy.
+- `Hatch(outline=True)` keeps a hatched shape's boundary in the DXF, e.g. so CAD can snap to a
+  bar's centre.
+
 ## 0.3.0 (unreleased)
 
 ### Added
