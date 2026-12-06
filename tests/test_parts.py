@@ -79,3 +79,26 @@ def test_catalogue_renders_everywhere():
     assert "<svg" in to_svg(d)
     assert to_dxf(d)
     assert to_reportlab(d, 500, 700) is not None
+
+
+def test_faces_look_like_the_plugs():
+    from ictdesigntools.draw import Polygon
+
+    lc = plug_face("lc", tone="smf-upc")
+    styles = [it.style for it in lc.items]
+    assert {"ferrule", "cladding", "core", "recess-smf-upc"} <= set(styles)
+    assert any(it.style == "housing-smf-upc" and it.y < -2.25 for it in lc.items
+               if isinstance(it, Rect))  # the latch, end on, above the housing  # fmt: skip
+    mpo = plug_face("mpo", 12, "pinned", "mmf-om4")
+    assert any(isinstance(it, Rect) and it.style == "mt" for it in mpo.items)
+    assert any(isinstance(it, Circle) and it.style == "pin-shine" for it in mpo.items)
+    assert any(isinstance(it, Polygon) and len(it.points) == 6 for it in plug_face("f").items)
+
+
+def test_breakout_legs_curve():
+    from ictdesigntools.cabling.assemblies import assembly, assembly_drawing
+    from ictdesigntools.draw import Polyline
+
+    d = assembly_drawing(assembly("mpo8-lc-breakout-os2-5m"))
+    legs = [it for it in d.items if isinstance(it, Polyline) and it.style == "leg"]
+    assert len(legs) == 8 and all(len(it.points) > 10 for it in legs)

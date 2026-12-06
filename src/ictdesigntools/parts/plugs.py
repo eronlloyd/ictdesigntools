@@ -36,20 +36,43 @@ TONES = {
     "copper": "#c9c8c2",
     "": "#c9c8c2",
 }
+
+
+def _shade(color: str, k: float) -> str:
+    """A colour darkened towards black by ``k`` (1 keeps it)."""
+    r, g, b = (int(color[i : i + 2], 16) for i in (1, 3, 5))
+    return "#" + "".join(f"{round(c * k):02x}" for c in (r, g, b))
+
+
 PART_STYLES = {
     **{f"housing-{k or 'plain'}": Style(fill=v, stroke="#2b2a27", width=0.12)
        for k, v in TONES.items()},
-    "ferrule": Style(fill="#f6f4ec", stroke="#55534d", width=0.08),
+    **{f"recess-{k or 'plain'}": Style(fill=_shade(v, 0.62), stroke="#2b2a27", width=0.06)
+       for k, v in TONES.items()},
+    "ferrule": Style(fill="#f6f4ec", stroke="#8f8e84", width=0.05),
+    "ferrule-face": Style(fill="#fbfaf6"),
+    "cladding": Style(fill="#d9e6ef"),
+    "core": Style(fill="#2f6db5"),
+    "mt": Style(fill="#34332f", stroke="#1d1c1a", width=0.06),
     "boot": Style(fill="#4a4945", stroke="#2b2a27", width=0.12),
+    "boot-rib": Style(stroke="#2b2a27", width=0.12),
     "latch": Style(stroke="#2b2a27", width=0.35),
     "key": Style(fill="#2b2a27"),
-    "fiber": Style(fill="#2f6db5"),
-    "fiber-dark": Style(fill="#ffffff", stroke="#8f8e84", width=0.04),
-    "pin": Style(fill="#8f8e84", stroke="#2b2a27", width=0.05),
-    "hole": Style(fill="#ffffff", stroke="#2b2a27", width=0.08),
+    "fiber": Style(fill="#eef4f8"),
+    "fiber-dark": Style(fill="#34332f", stroke="#77766e", width=0.025),
+    "pin": Style(fill="#b9bcbf", stroke="#55534d", width=0.05),
+    "pin-shine": Style(fill="#eef0f2"),
+    "hole": Style(fill="#0e0e0d", stroke="#55534d", width=0.05),
     "contact": Style(fill="#c9a227"),
+    "slot": Style(fill="#c7d0d2", stroke="#9aa5a8", width=0.05),
+    "clear": Style(fill="#e7eced", stroke="#7d8a8d", width=0.12),
+    "nut": Style(fill="#c4c6c8", stroke="#55534d", width=0.12),
+    "thread-ring": Style(fill="#9c9fa2", stroke="#55534d", width=0.08),
+    "dielectric": Style(fill="#f6f4ec", stroke="#8f8e84", width=0.05),
+    "conductor": Style(fill="#b87333", stroke="#7a4a1f", width=0.05),
     "thread": Style(stroke="#55534d", width=0.15),
     "part-label": Style(color="#2b2a27"),
+    "part-label-light": Style(color="#f1f0ec"),
     "cable-jacket": Style(fill="#5f5e58"),
 }  # fmt: skip
 
@@ -166,6 +189,10 @@ def plug_side(slug: str, tone: str = "") -> Component:
     c = p.cable_mm
     items.append(Polygon(((body, -h * 0.36), (body + boot, -c * 0.62),
                           (body + boot, c * 0.62), (body, h * 0.36)), style="boot"))  # fmt: skip
+    for k in range(1, 6):  # the boot's flexible rear part is ribbed
+        x = body + boot * (0.4 + 0.11 * k)
+        half = h * 0.36 + (c * 0.62 - h * 0.36) * (x - body) / boot
+        items.append(Polyline(((x, -half), (x, half)), style="boot-rib"))
     items.append(Rect(body + boot, -c / 2, 6.0, c, style="cable-jacket"))
     return Component(f"plug-side-{slug}-{tone or 'plain'}", tuple(items), title=f"{p.name} plug")
 
@@ -173,57 +200,99 @@ def plug_side(slug: str, tone: str = "") -> Component:
 @cache
 def plug_face(slug: str, positions: int = 0, pins: str = "", tone: str = "",
               numbers: bool = True) -> Component:  # fmt: skip
-    """A plug's mating face, centred: housing, ferrules, an MT ferrule's fiber places (fibers
-    filled, unused places open, 1 and the last numbered), guide pins or holes, the key on top,
-    or an RJ45's contacts with pin 1 marked."""
+    """A plug's mating face, centred, as a person sees it looking into the plug with the key
+    up: the housing in its colour with the opening shaded, white zirconia ferrules with the
+    fiber's cladding and core, an MT ferrule's dark face with its fibers as light points
+    (unused places as faint rings, 1 and the last numbered), steel guide pins or dark guide
+    holes, the key on top, an RJ45's gold contacts in their slots with the tab underneath, or
+    an F connector's hex nut, dielectric and centre conductor."""
     p = plug(slug)
     w, h = p.housing_w_mm, p.housing_h_mm
-    items: list = [Rect(-w / 2, -h / 2, w, h, rx=min(0.8, h * 0.12),
-                        style=f"housing-{tone or 'plain'}")]  # fmt: skip
+    housing, recess = f"housing-{tone or 'plain'}", f"recess-{tone or 'plain'}"
+    items: list = []
     small = 0.45
     if p.ferrule == "round":
         d = p.ferrule_mm
+        items.append(Rect(-w / 2, -h / 2, w, h, rx=min(0.9, w * 0.14), style=housing))
+        if p.latch == "grip":  # SC: the inner housing inside the outer grip, keyed on top
+            iw, ih = w - 2.2, h - 1.8
+            items.append(Rect(-iw / 2, -ih / 2, iw, ih, rx=0.4, style=recess))
+            items.append(Rect(-iw / 2 + 0.5, -ih / 2 + 0.5, iw - 1.0, ih - 1.0, rx=0.3,
+                              style=housing))  # fmt: skip
+            items.append(Rect(-1.0, -h / 2 - 0.5, 2.0, 0.5, style=housing))
+        else:  # LC, SN: the latch arm seen end on, above the housing
+            lw = min(w * 0.55, 2.2)
+            items.append(Rect(-lw / 2, -h / 2 - 1.1, lw, 1.1, rx=0.2, style=housing))
         for k in range(p.ferrules):
             y = (k - (p.ferrules - 1) / 2) * p.ferrule_pitch_mm
+            items.append(Circle(0, y, d * 0.72, style=recess))  # the bore round the ferrule
             items.append(Circle(0, y, d / 2, style="ferrule"))
-            items.append(Circle(0, y, d * 0.07, style="fiber"))
+            items.append(Circle(0, y, d / 2 * 0.82, style="ferrule-face"))  # past the chamfer
+            items.append(Circle(0, y, 0.0625, style="cladding"))  # 125 µm
+            items.append(Circle(0, y, 0.02, style="core"))
     elif p.ferrule == "mt":
         fw, fh = p.ferrule_w_mm, p.ferrule_h_mm
-        items.append(Rect(-fw / 2, -fh / 2, fw, fh, rx=0.15, style="ferrule"))
+        items.append(Rect(-w / 2, -h / 2, w, h, rx=min(0.8, h * 0.12), style=housing))
+        ow, oh = min(fw + 2.4, w - 1.2), min(fh + 1.6, h - 1.0)
+        items.append(Rect(-ow / 2, -oh / 2, ow, oh, rx=0.3, style=recess))
+        items.append(Rect(-fw / 2, -fh / 2, fw, fh, rx=0.15, style="mt"))
         n = positions or 12
         cols, nrows = _row_layout(n)
         used = set(fiber_positions(n))
-        r = min(p.fiber_pitch_mm * 0.38, 0.1)
+        r = min(p.fiber_pitch_mm * 0.38, 0.0625)
         place = 0
         for row in range(nrows):
             y = (row - (nrows - 1) / 2) * p.row_pitch_mm
             for col in range(cols):
                 place += 1
                 x = (col - (cols - 1) / 2) * p.fiber_pitch_mm
-                style = "fiber" if place in used else "fiber-dark"
-                items.append(Circle(x, y, r, style=style))
+                items.append(Circle(x, y, r, style="fiber" if place in used else "fiber-dark"))
         for x in (-p.guide_pitch_mm / 2, p.guide_pitch_mm / 2):
-            style = "pin" if pins == "pinned" else "hole"
-            items.append(Circle(x, 0, p.pin_mm / 2, style=style))
-        items.append(Rect(-1.2, -h / 2 - 0.8, 2.4, 0.8, style="key"))  # key up
+            if pins == "pinned":
+                items.append(Circle(x, 0, p.pin_mm / 2, style="pin"))
+                items.append(Circle(x - p.pin_mm * 0.12, -p.pin_mm * 0.12, p.pin_mm * 0.16,
+                                    style="pin-shine"))  # fmt: skip
+            else:
+                items.append(Circle(x, 0, p.pin_mm / 2, style="hole"))
+        items.append(Rect(-1.4, -h / 2 - 0.7, 2.8, 0.7, rx=0.15, style=housing))  # key up
         if numbers:
-            first = (-(cols - 1) / 2 * p.fiber_pitch_mm, -fh / 2 - 0.35)
-            last = ((cols - 1) / 2 * p.fiber_pitch_mm, -fh / 2 - 0.35)
-            items.append(Text(*first, "1", small, style="part-label"))
-            items.append(Text(*last, str(cols), small, style="part-label"))
+            ty = -fh / 2 - 0.2
+            x1 = -(cols - 1) / 2 * p.fiber_pitch_mm
+            items.append(Text(x1, ty, "1", small, style="part-label-light"))
+            items.append(Text(-x1, ty, str(cols), small, style="part-label-light"))
     elif p.ferrule == "contacts":
-        cw = p.contact_pitch_mm * 0.55
+        # The clear plug: slots across the top, each holding a gold blade, the tab below.
+        items.append(Rect(-w / 2, -h / 2, w, h, rx=0.6, style="clear"))
+        pitch = p.contact_pitch_mm
+        sw, cw = pitch * 0.8, pitch * 0.32
         for k in range(p.contacts):
-            x = (k - (p.contacts - 1) / 2) * p.contact_pitch_mm
-            items.append(Rect(x - cw / 2, -h / 2 + 0.6, cw, h * 0.3, style="contact"))
+            x = (k - (p.contacts - 1) / 2) * pitch
+            items.append(Rect(x - sw / 2, -h / 2 + 0.25, sw, h * 0.36, rx=0.1, style="slot"))
+            items.append(Rect(x - cw / 2, -h / 2 + 0.35, cw, h * 0.3, style="contact"))
+        items.append(Rect(-w / 2 + 0.6, h * 0.05, w - 1.2, h * 0.3, rx=0.4, style="slot"))
+        items.append(Rect(-w * 0.22, h / 2, w * 0.44, 1.0, rx=0.2, style="clear"))  # the tab
         if numbers:
-            x1 = -(p.contacts - 1) / 2 * p.contact_pitch_mm
-            items.append(Text(x1, -h / 2 + 0.6 + h * 0.3 + small + 0.2, "1", small,
+            x1 = -(p.contacts - 1) / 2 * pitch
+            items.append(Text(x1, -h / 2 + 0.6 + h * 0.36 + small, "1", small,
                               style="part-label"))  # fmt: skip
-        items.append(Rect(-w * 0.2, h / 2, w * 0.4, 0.8, style="key"))  # the tab, underneath
     elif p.ferrule == "pin":
-        items.append(Circle(0, 0, p.thread_mm / 2, style="ferrule"))
-        items.append(Circle(0, 0, p.ferrule_mm / 2, style="pin"))
+        # F: the hex nut (flats top and bottom), its thread, the dielectric and the centre pin.
+        a = w / 3**0.5  # side of the hexagon, from the width across flats
+        hexagon = tuple(
+            (a * c, a * s)
+            for c, s in (
+                (1, 0),
+                (0.5, 0.866),
+                (-0.5, 0.866),
+                (-1, 0),
+                (-0.5, -0.866),
+                (0.5, -0.866),
+            )
+        )
+        items.append(Polygon(hexagon, style="nut"))
+        items.append(Circle(0, 0, p.thread_mm / 2, style="thread-ring"))
+        items.append(Circle(0, 0, p.thread_mm / 2 * 0.72, style="dielectric"))
+        items.append(Circle(0, 0, p.ferrule_mm / 2, style="conductor"))
     name = f"plug-face-{slug}-{positions}-{pins or 'none'}-{tone or 'plain'}-{int(numbers)}"
     return Component(name, tuple(items), title=f"{p.name} plug face")
 
@@ -245,7 +314,8 @@ def catalogue() -> object:
         multi = 12 if p.ferrule == "mt" else 0
         d.add(Text(-6, y - 12, f"{p.name} ({p.slug})", 3, anchor="start", style="part-label"))
         d.add(Use(plug_side(p.slug, "copper" if copper else "smf-upc"), translate(8, y)))
-        d.add(Use(plug_face(p.slug, multi, "unpinned"), translate(120, y) @ scale(mag)))
+        tone = "copper" if copper else "smf-upc"
+        d.add(Use(plug_face(p.slug, multi, "unpinned", tone), translate(120, y) @ scale(mag)))
         d.add(Text(120, y + pitch / 2 - 1, f"face ×{mag:.3g}", 2.4, style="part-label"))
         if p.ferrule == "mt":
             d.add(Use(plug_face(p.slug, 8, "pinned", "smf-apc", False),

@@ -32,6 +32,7 @@ from ..draw import (
     Dim,
     Drawing,
     Line,
+    Polyline,
     Rect,
     Style,
     Text,
@@ -41,6 +42,7 @@ from ..draw import (
     translate,
     truncate,
 )  # fmt: skip
+from ..draw.route import s_curve
 from .connectors import connector, connector_component
 
 # NetBox's cable types (dcim CableTypeChoices), the values a NetBox cable's ``type`` takes.
@@ -320,9 +322,10 @@ def assembly_drawing(asm: Assembly, detail: str = "detailed") -> Drawing:
     height = n * pitch
     styles = {
         "cable": Style(stroke="#5f5e58", width=2.2),
+        "leg": Style(stroke="#5f5e58", width=1.4),
         "boot": Style(fill="#d6d5cf", stroke=MUTED, width=0.35),
         "body": Style(fill="#f1f0ec", stroke=INK, width=0.35),
-        "furcation": Style(fill="#5f5e58", stroke=INK, width=0.35),
+        "furcation": Style(fill="#3c3b37", stroke=INK, width=0.35),
         "label": Style(color=INK),
         "quiet": Style(color=MUTED),
         "port": Style(fill="#1d1c1a", stroke="#8f8e84", width=0.3),
@@ -382,13 +385,15 @@ def assembly_drawing(asm: Assembly, detail: str = "detailed") -> Drawing:
             simple(xb + len_b, y, asm.b, i, False)
     # The cable, joining the boots: a trunk bundles at each end, a breakout at its furcation.
     join_a, join_b = ea + 8, (ea + CABLE_MM if asm.legs else xb - 8)
+    # Legs and bundled cords leave and arrive level, curving between, as they lie on a bench.
+    leg = "leg" if asm.legs else "cable"
     for y in ys_a:
-        d.add(Line(ea, y, join_a, mid, style="cable"))
+        d.add(Polyline(tuple(s_curve((ea, y), (join_a, mid))), style="cable"))
     d.add(Line(join_a, mid, join_b, mid, style="cable"))
     for y in ys_b:
-        d.add(Line(join_b, mid, xb, y, style="cable"))
+        d.add(Polyline(tuple(s_curve((join_b, mid), (xb, y))), style=leg))
     if asm.legs:
-        d.add(Rect(join_b - 5, mid - 3, 10, 6, rx=1.5, style="furcation", title="Furcation"))
+        d.add(Rect(join_b - 7, mid - 2.6, 14, 5.2, rx=2.6, style="furcation", title="Furcation"))
         legs = f"Legs {asm.legs.leg_length_m:g} m"
         if asm.legs.stagger_m:
             legs += f", staggered {asm.legs.stagger_m:g} m"
