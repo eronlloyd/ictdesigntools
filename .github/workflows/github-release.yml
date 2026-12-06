@@ -1,0 +1,45 @@
+# Publishes a GitHub release for each version tag, with that version's CHANGELOG.md section as
+# its notes, so the repository (and the docs site's repo badge, which shows the latest release)
+# stays current. Separate from release.yml, so running it by hand never publishes to PyPI.
+# Run it by hand with a tag to add a release for a tag pushed before this workflow existed.
+name: GitHub release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "An existing version tag, such as v0.3.1"
+        required: true
+permissions:
+  contents: write  # create the release; nothing else
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # every tag, to tell which is the newest
+          persist-credentials: false
+      - name: Notes from the changelog at the tag
+        run: |
+          git show "refs/tags/$TAG:CHANGELOG.md" > /tmp/CHANGELOG.md
+          python3 - "$TAG" > notes.md <<'PY'
+          import sys
+          sys.path.insert(0, "scripts")
+          from release_notes import notes
+          print(notes(sys.argv[1], open("/tmp/CHANGELOG.md", encoding="utf-8").read()), end="")
+          PY
+      - name: Create or update the release
+        run: |
+          newest=$(git tag --list 'v*' --sort=-v:refname | head -1)
+          latest=$([ "$TAG" = "$newest" ] && echo true || echo false)
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file notes.md --latest="$latest"
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md \
+              --latest="$latest"
+          fi
