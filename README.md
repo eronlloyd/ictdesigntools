@@ -41,6 +41,7 @@ the source.
 | `cabling.cables` | Cable types, cable lines, weights and tension limits | Manufacturer typicals |
 | `cabling.assemblies` | Patch cords, trunks and breakouts with NetBox cable profiles, TIA-568 polarity lane maps, spec sheets, BOMs and drawings | NetBox cable profiles, TIA-568.3-D |
 | `cabling.connections` | Cables between ports with NetBox terminations, cabling checks, lane-by-lane traces through port mappings, duplex polarity | NetBox cable model, TIA-568.3-D |
+| `cabling.crossconnect` | Cross-connect drawings: rack rows with cables routed orthogonally between ports | |
 | `cabling.connectors` | Connector footprints, port layouts and patch panel faces as drawing components; NetBox port types | Manufacturer cutouts |
 | `cabling.splices` | Fiber colour code, splice plans with splitters, schedules, splice diagram sheets and bedsheets | TIA-598, Splice.me splice diagram proposal |
 | `optical.fiber` | Fibre performance classes, ITU-T recommendations, WDM bands | IEC 60793, ITU-T G.65x |
@@ -52,6 +53,7 @@ the source.
 | `geometry.packing` | Circle packing for cable cross-sections | |
 | `draw` | Drawings described once and written as SVG, PDF (extra) or DXF (extra) | EIA/ECA-310 rack units |
 | `draw.graph` | Network topologies from networkx or node-link JSON: layered and tree layouts, attribute styles, routes | |
+| `draw.route` | Orthogonal connector routing around boxes, with nudging so parallel runs do not overlap | |
 
 ### Drawings
 
