@@ -49,10 +49,19 @@ the source.
 | `cabling.splices` | Fiber colour code, splice plans with splitters, schedules, splice diagram sheets and bedsheets | TIA-598, Splice.me splice diagram proposal |
 | `optical.fiber` | Fibre performance classes, ITU-T recommendations, WDM bands | IEC 60793, ITU-T G.65x |
 | `optical.budget` | Optical loss and power budgets | ITU-T G.957, G.959.1, G.984.2, G.Sup39 |
+| `optical.media` | Fibre categories and their limits: attenuation by wavelength, dispersion, PMD, macrobending | ITU-T G.651.1 to G.657, ISO/IEC 11801 OM1 to OM5 |
+| `optical.components` | Connector attenuation and return loss grades, splitter limits | IEC 61753-1, ITU-T G.671 |
+| `optical.dispersion` | Chromatic dispersion and PMD along a link, against a receiver's tolerances | ITU-T G.65x |
+| `optical.interfaces` | Transceiver interfaces and whether one works over a planned link | ITU-T G.959.1, OIF 400ZR |
+| `optical.osnr` | OSNR along a chain of amplified spans | ITU-T G.Sup39 |
+| `optical.grid` | DWDM fixed and flexible grids, CWDM grid, spectral bands, channel plan checks | ITU-T G.694.1, G.694.2, G.Sup39 |
+| `optical.filters` | WDM filters (mux/demux, OADM, WSS): cascaded loss and passband narrowing, crosstalk | ITU-T G.671 |
+| `optical.testing` | Acceptance testing from the design: Tier 1 limits, OTDR events, end-face inspection | IEC 61300-3-35, TIA-568.3 |
 | `units` | Exact metric and imperial conversions | |
 | `network.subnet` | IPv4 and IPv6 subnets | Python `ipaddress` |
 | `network.pon` | GPON split plans and the loss to every ONT | ITU-T G.984.2 classes, G.Sup39 |
 | `network.clos` | Leaf-spine fabrics: oversubscription and ECMP paths | |
+| `network.roadm` | ROADM networks: routes, filter chains, OSNR, latency, span diagrams with power-level charts | ITU-T G.672 |
 | `geometry.packing` | Circle packing for cable cross-sections | |
 | `parts.plugs` | Detailed connector plugs (side and mating face) with fiber positions, pins and TIA-568 colours | IEC 61754 ferrules, MT ferrule pitch, FCC 68.500 (RJ45), SCTE 02 (F) |
 | `draw` | Drawings described once and written as SVG, PDF (extra) or DXF (extra) | EIA/ECA-310 rack units |
