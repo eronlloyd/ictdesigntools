@@ -1,0 +1,104 @@
+# Typical micro cables for jetting into MicroDucts. Read by ictdesigntools.pathways.microtrench.
+#
+# Values as published on each data sheet: fiber count, od_mm (nominal outside diameter),
+# weight_kg_per_m and max_tension_n (short-term, installation). Check the current data sheet
+# of the cable you will buy: diameters vary by maker and design.
+
+[[micro_cable]]
+slug = "afl-microcore-24"
+label = "AFL MicroCore 24F"
+fibers = 24
+od_mm = 6.3
+weight_kg_per_m = 0.031
+max_tension_n = 890
+source = "AFL, LM200-Series OSP MicroCore Cable, PP-1-00136 rev. 15 (2025-03-07)"
+
+[[micro_cable]]
+slug = "afl-microcore-48"
+label = "AFL MicroCore 48F"
+fibers = 48
+od_mm = 6.3
+weight_kg_per_m = 0.033
+max_tension_n = 890
+source = "AFL, LM200-Series OSP MicroCore Cable, PP-1-00136 rev. 15 (2025-03-07)"
+
+[[micro_cable]]
+slug = "afl-microcore-72"
+label = "AFL MicroCore 72F"
+fibers = 72
+od_mm = 6.3
+weight_kg_per_m = 0.034
+max_tension_n = 890
+source = "AFL, LM200-Series OSP MicroCore Cable, PP-1-00136 rev. 15 (2025-03-07)"
+
+[[micro_cable]]
+slug = "afl-microcore-96"
+label = "AFL MicroCore 96F"
+fibers = 96
+od_mm = 6.3
+weight_kg_per_m = 0.036
+max_tension_n = 890
+source = "AFL, LM200-Series OSP MicroCore Cable, PP-1-00136 rev. 15 (2025-03-07)"
+
+[[micro_cable]]
+slug = "afl-microcore-144"
+label = "AFL MicroCore 144F"
+fibers = 144
+od_mm = 6.3
+weight_kg_per_m = 0.039
+max_tension_n = 890
+source = "AFL, LM200-Series OSP MicroCore Cable, PP-1-00136 rev. 15 (2025-03-07)"
+
+[[micro_cable]]
+slug = "afl-microcore-288"
+label = "AFL MicroCore 288F"
+fibers = 288
+od_mm = 8.1
+weight_kg_per_m = 0.065
+max_tension_n = 1334
+source = "AFL, LM200-Series OSP MicroCore Cable, PP-1-00136 rev. 15 (2025-03-07)"
+
+[[micro_cable]]
+slug = "afl-microcore-432"
+label = "AFL MicroCore 432F"
+fibers = 432
+od_mm = 10.4
+weight_kg_per_m = 0.104
+max_tension_n = 1334
+source = "AFL, LM200-Series OSP MicroCore Cable, PP-1-00136 rev. 15 (2025-03-07)"
+
+[[micro_cable]]
+slug = "ofs-midia-gx-72"
+label = "OFS MiDia Micro GX 72F"  # the 12–72F sizes share this OD
+fibers = 72
+od_mm = 5.2
+weight_kg_per_m = 0.025
+max_tension_n = 850
+source = "OFS, MiDia Microcables for OSP, osp-166 (10/24)"
+
+[[micro_cable]]
+slug = "ofs-midia-gx-96"
+label = "OFS MiDia Micro GX 96F"
+fibers = 96
+od_mm = 6.0
+weight_kg_per_m = 0.035
+max_tension_n = 1600
+source = "OFS, MiDia Microcables for OSP, osp-166 (10/24)"
+
+[[micro_cable]]
+slug = "ofs-midia-gx-144"
+label = "OFS MiDia Micro GX 144F"
+fibers = 144
+od_mm = 8.0
+weight_kg_per_m = 0.060
+max_tension_n = 2600
+source = "OFS, MiDia Microcables for OSP, osp-166 (10/24)"
+
+[[micro_cable]]
+slug = "ofs-midia-gx-288"
+label = "OFS MiDia Micro GX 288F"
+fibers = 288
+od_mm = 9.6
+weight_kg_per_m = 0.080
+max_tension_n = 3000
+source = "OFS, MiDia Microcables for OSP, osp-166 (10/24)"

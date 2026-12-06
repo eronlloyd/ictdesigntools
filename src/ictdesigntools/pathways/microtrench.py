@@ -249,6 +249,31 @@ JETTING_RATIO = (_JET["min_ratio"], _JET["max_ratio"])  # cable OD / MicroDuct I
 JETTING_SOURCE = _JET["source"]
 
 
+@dataclass(frozen=True, slots=True)
+class MicroCableType:
+    """A typical micro cable, from data/micro_cables.toml."""
+
+    label: str
+    fibers: int
+    od_mm: float
+    weight_kg_per_m: float
+    max_tension_n: float  # short-term, installation
+    source: str
+
+
+MICRO_CABLES = {
+    row["slug"]: MicroCableType(
+        row["label"],
+        int(row["fibers"]),
+        data.value(row, "od", data.LENGTH_MM),
+        data.value(row, "weight", data.WEIGHT_KG_PER_M),
+        data.value(row, "max_tension", data.FORCE_N),
+        row["source"],
+    )
+    for row in data.rows("micro_cables", "micro_cable")
+}
+
+
 def _check(value: float, what: str, low: float, high: float) -> None:
     if not (math.isfinite(value) and low - 1e-9 <= value <= high + 1e-9):
         raise FillError(f"The {what} must be between {low:g} and {high:g} mm.")
@@ -322,8 +347,41 @@ class MicroCable:
     od_mm: float
     label: str = ""
     fibers: int | None = None
+    cable_type: str | None = None  # a key of MICRO_CABLES, or None for a custom cable
+
+    @classmethod
+    def of(cls, product: int, way: int, cable_type: str) -> MicroCable:
+        """A typical micro cable from MICRO_CABLES, in MicroDuct ``way`` of ``product``."""
+        if cable_type not in MICRO_CABLES:
+            raise FillError(f"“{cable_type}” is not a micro cable; use {', '.join(MICRO_CABLES)}.")
+        t = MICRO_CABLES[cable_type]
+        return cls(product, way, t.od_mm, t.label, t.fibers, cable_type)
+
+    @property
+    def type(self) -> MicroCableType | None:
+        return MICRO_CABLES.get(self.cable_type) if self.cable_type else None
+
+    @property
+    def name(self) -> str:
+        """For reports: the label, else the fiber count and OD."""
+        if self.label:
+            return self.label
+        fibers = f"{self.fibers}F " if self.fibers else ""
+        return f"{fibers}{self.od_mm:g} mm cable"
+
+    @property
+    def weight_kg_per_m(self) -> float | None:
+        return self.type.weight_kg_per_m if self.type else None
+
+    @property
+    def max_tension_n(self) -> float | None:
+        return self.type.max_tension_n if self.type else None
 
     def __post_init__(self):
+        if self.cable_type is not None and self.cable_type not in MICRO_CABLES:
+            raise FillError(
+                f"“{self.cable_type}” is not a micro cable; use {', '.join(MICRO_CABLES)}."
+            )
         if not (math.isfinite(self.od_mm) and 1.0 <= self.od_mm <= 30.0):
             raise FillError("A MicroDuct cable's OD must be between 1 and 30 mm.")
         if self.fibers is not None and not 1 <= self.fibers <= 1728:
@@ -341,6 +399,11 @@ class JettingCheck:
         return MICRODUCTS[self.microduct].id_mm
 
     @property
+    def area_ratio(self) -> float:
+        """Cable area / MicroDuct inside area: the fill by area, (OD / ID)²."""
+        return self.ratio**2
+
+    @property
     def status(self) -> str:
         """ "low", "ok" or "high" against the jetting fill ratio range."""
         low, high = JETTING_RATIO
@@ -351,6 +414,45 @@ class JettingCheck:
     @property
     def passes(self) -> bool:
         return self.status == "ok"
+
+
+@dataclass(frozen=True, slots=True)
+class MicroDuctFill:
+    """One MicroDuct of the trench and the cable in it, if any."""
+
+    product: int  # 1, 2, … in input order
+    way: int  # 1, 2, … across the product's stacked copies
+    microduct: str  # key of MICRODUCTS
+    check: JettingCheck | None  # None: empty, a spare
+
+    @property
+    def id_mm(self) -> float:
+        return MICRODUCTS[self.microduct].id_mm
+
+    @property
+    def cable(self) -> MicroCable | None:
+        return self.check.cable if self.check else None
+
+    @property
+    def status(self) -> str:
+        """ "spare", or the jetting check's "low", "ok" or "high"."""
+        return self.check.status if self.check else "spare"
+
+
+@dataclass(frozen=True, slots=True)
+class MicroCableLine:
+    """Identical cables in the trench, counted: an itemised line for a bill of materials."""
+
+    cable: MicroCable  # the first of them; product and way are not meaningful here
+    count: int
+
+    @property
+    def fibers_total(self) -> int | None:
+        return self.cable.fibers * self.count if self.cable.fibers else None
+
+    def weight_kg(self, length_m: float) -> float | None:
+        w = self.cable.weight_kg_per_m
+        return w * self.count * length_m if w is not None else None
 
 
 @dataclass(frozen=True, slots=True)
@@ -415,6 +517,34 @@ class TrenchResult:
             md = self.inp.products[c.product - 1].microduct
             out.append(JettingCheck(c, md, c.od_mm / MICRODUCTS[md].id_mm))
         return out
+
+    @property
+    def microduct_fills(self) -> list[MicroDuctFill]:
+        """Every MicroDuct in the trench, product by product, with its cable or as a spare."""
+        checks = {(j.cable.product, j.cable.way): j for j in self.jetting}
+        out = []
+        for i, p in enumerate(self.inp.products, 1):
+            for way in range(1, p.microducts + 1):
+                out.append(MicroDuctFill(i, way, p.microduct, checks.get((i, way))))
+        return out
+
+    @property
+    def cable_lines(self) -> list[MicroCableLine]:
+        """The cables, counted by kind (type, or OD, fibers and label), in input order."""
+        counts: dict[tuple, list] = {}
+        for c in self.inp.cables:
+            key = (c.cable_type, c.od_mm, c.fibers, c.label)
+            counts.setdefault(key, [c, 0])[1] += 1
+        return [MicroCableLine(c, n) for c, n in counts.values()]
+
+    @property
+    def fibers_total(self) -> int:
+        return sum(c.fibers or 0 for c in self.inp.cables)
+
+    @property
+    def spares(self) -> int:
+        """MicroDucts with no cable."""
+        return sum(1 for f in self.microduct_fills if f.check is None)
 
     @property
     def into_cap(self) -> bool:
