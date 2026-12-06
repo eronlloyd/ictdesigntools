@@ -4,9 +4,10 @@ A ``FiberCable`` has its fibers in buffer tubes, numbered and coloured by the TI
 (``strand`` gives a fiber's tube, colours and stripe). A ``SplicePlan`` joins fibers of cables
 on the A side to fibers of cables on the B side, in splice trays; ``check`` finds fibers used
 twice, fibers a cable doesn't have and trays over capacity; ``schedule`` lists every splice as
-a row for a table or CSV; and ``splice_diagram`` draws it the way splice diagrams are drawn by
-hand: A cables on the left, B cables on the right, each fiber in its colour, the splices in
-their trays between, computed from the plan instead of placed by hand. Each splice is a group
+a row for a table or CSV; and ``splice_diagram`` draws a sheet to the Splice.me proposal for a
+splice diagram standard: a title block, A cables in a column on the left and B cables on the
+right, and nothing between them but the splices, computed from the plan instead of placed by
+hand. Each splice is a group
 with a ``Meta`` (kind ``splice``) for ``to_svg(interactive=True)``, so hovering one lights up
 the whole path from fiber to fiber.
 
@@ -207,139 +208,137 @@ def schedule_csv(plan: SplicePlan) -> str:
 
 
 # --- diagram -----------------------------------------------------------------------------------
+#
+# Drawn to the Splice.me proposal for a splice diagram standard ("TIA-599", splice.me/blog):
+# a centred title block on top (4.1); cable faces upright in two columns, A on the left and B
+# on the right (4.2, 4.3); nothing but splices between the columns (4.4), so trays and slots are
+# written on the A face instead of drawn in the middle; each splice leaves and meets a face
+# level and bends at most twice (4.5); one pitch for the title block, the fibers and the gaps
+# between cables (4.6); and colour names in black and white, with splices coloured by where
+# they go, never by the fiber colour code (4.7).
 
-PITCH = 4.0  # mm between fiber rows
-CABLE_GAP = 10.0
-TUBE_W, FIBER_W = 26.0, 30.0  # tube bar and fiber label widths
-FAN = 70.0  # horizontal room for the lines between the fibers and the trays
-TRAY_W = 22.0
-TRAY_GAP = 6.0
+PITCH = 4.0  # mm: title block, header, fiber rows and the gaps between cables, all the same
+TUBE_W, FIBER_W, TRAY_COL_W = 16.0, 24.0, 12.0
+LEAD = 6.0  # level run where a splice leaves or meets a face
+SPAN = 80.0  # room between the columns
+SPLICE_COLORS = ("#1f4e79", "#9c2f2f", "#2f6b3a", "#6b3f8f", "#8a5a00", "#2f6f73", "#5a5a5a")
 
 
-def _rows(cables: list[FiberCable], used: set[tuple[str, int]], all_fibers: bool):
-    """Fiber rows of a side: (cable, strand, y), with the y of each cable's header."""
-    y = 0.0
-    out, headers = [], []
+def _face(cables: list[FiberCable], used: set[tuple[str, int]], all_fibers: bool, top: float):
+    """Rows of one column: (cable, strand, y) for each fiber shown, each cable's header y, and
+    the y below the column."""
+    y = top
+    rows_, heads = [], []
     for cable in cables:
-        headers.append((cable, y))
-        y += PITCH * 2
+        heads.append((cable, y))
+        y += PITCH
         for f in range(1, cable.fibers + 1):
             if all_fibers or (cable.name, f) in used:
-                out.append((cable, strand(cable, f), y))
+                rows_.append((cable, strand(cable, f), y))
                 y += PITCH
-        y += CABLE_GAP
-    return out, headers, y
+        y += PITCH  # the gap between cables, one pitch like everything else
+    return rows_, heads, y - PITCH
 
 
 def splice_diagram(plan: SplicePlan, all_fibers: bool = False) -> Drawing:
-    """The plan as a splice diagram, in mm. Only spliced fibers are drawn unless
-    ``all_fibers``; unspliced fibers are then shown as dark (spare) stubs."""
+    """The plan as a splice diagram sheet, in mm. Only spliced fibers are listed unless
+    ``all_fibers``; spare fibers are then listed on their face with no splice."""
     used = {(s.a_cable, s.a_fiber) for s in plan.splices} | {
         (s.b_cable, s.b_fiber) for s in plan.splices}  # fmt: skip
-    a_rows, a_heads, a_h = _rows(plan.a, used, all_fibers)
-    b_rows, b_heads, b_h = _rows(plan.b, used, all_fibers)
+    top = PITCH * 2  # under the title block and one gap
+    a_rows, a_heads, a_end = _face(plan.a, used, all_fibers, top)
+    b_rows, b_heads, b_end = _face(plan.b, used, all_fibers, top)
     a_y = {(c.name, st.fiber): y for c, st, y in a_rows}
     b_y = {(c.name, st.fiber): y for c, st, y in b_rows}
 
-    # Trays down the middle, slots at the same pitch, trays stacked with a gap.
-    ordered = sorted(plan.splices, key=lambda s: (s.tray, s.slot))
-    trays = sorted({s.tray for s in ordered})
-    slot_y, tray_box = {}, {}
-    y = PITCH * 2
-    for t in trays:
-        top = y - PITCH
-        for s in (s for s in ordered if s.tray == t):
-            slot_y[t, s.slot] = y
-            y += PITCH
-        tray_box[t] = (top, y - PITCH * 0.5)
-        y += TRAY_GAP
-    height = max(a_h, b_h, y) + 4
-
-    xa = TUBE_W + FIBER_W  # right end of the A fiber labels
-    xt = xa + FAN  # left edge of the trays
-    xb = xt + TRAY_W + FAN  # left end of the B fiber labels
-    width = xb + FIBER_W + TUBE_W
+    face_a = TUBE_W + FIBER_W + TRAY_COL_W
+    face_b = TUBE_W + FIBER_W
+    xa = face_a  # inner edge of the A column
+    xb = xa + SPAN  # inner edge of the B column
+    width = xb + face_b
+    height = max(a_end, b_end)
+    trays = sorted({s.tray for s in plan.splices})
     styles = {
-        "cable": Style(fill="#f4f3ef", stroke=MUTED, width=0.3),
-        "cable-label": Style(color=INK),
-        "tube-label": Style(color=INK),
-        "fiber-label": Style(color=INK),
-        "tray": Style(fill="#fbfbf9", stroke=MUTED, width=0.35),
-        "tray-label": Style(color=MUTED),
-        "splice": Style(fill=INK, stroke=INK, width=0.3),
-        "stripe": Style(stroke=INK, width=0.35, dash=True),
-        "spare": Style(stroke="#c3c2b7", width=0.6, dash=True),
-        "edge": Style(stroke="#8f8e84", width=0.9),  # under white and pale fibers
+        "title": Style(color=INK),
+        "face": Style(fill="#ffffff", stroke=INK, width=0.3),
+        "header": Style(fill="#f1f0ec", stroke=INK, width=0.3),
+        "label": Style(color=INK),
+        "spare": Style(color=MUTED),
+        "tube": Style(fill="#ffffff", stroke=INK, width=0.3),
     }
-    for name, _abbr, hx in colors():
-        styles[f"fiber-{name.lower()}"] = Style(stroke=hx, width=0.6, fill=hx)
+    targets = list(dict.fromkeys(s.b_cable for s in sorted(plan.splices, key=_order)))
+    for i in range(len(targets)):
+        styles[f"splice-{i}"] = Style(stroke=SPLICE_COLORS[i % len(SPLICE_COLORS)], width=0.45)
     title = plan.name or "Splice diagram"
-    d = Drawing(view=(-4, -8, width + 8, height + 10), units="mm", stroke=0.3, font=2.4,
-                title=title, desc=f"{len(plan.splices)} splices in {len(trays)} tray"
-                f"{'' if len(trays) == 1 else 's'}.", styles=styles)  # fmt: skip
+    count = f"{len(plan.splices)} splices in {len(trays)} tray{'' if len(trays) == 1 else 's'}"
+    d = Drawing(view=(-4, -4, width + 8, height + 8), units="mm", stroke=0.3, font=2.4,
+                title=title, desc=f"{count}.", styles=styles)  # fmt: skip
 
-    def side(rows_, heads, x0, mirror):
-        """Cable headers, tube bars and fiber labels for one side."""
+    # 4.1: the title block, centred on top, one pitch high.
+    d.add(Rect(0, 0, width, PITCH, style="header"))
+    d.add(Text(width / 2, PITCH / 2, truncate(f"{title} · {count}", 2.6, width - 4), 2.6,
+               style="title"))  # fmt: skip
+
+    tray_of = {(s.a_cable, s.a_fiber): s for s in plan.splices}
+
+    def face(rows_, heads, x0, w, mirror):
+        """One column: a header per cable, then a row per fiber with its tube and colour in
+        black and white (4.7)."""
         for cable, hy in heads:
-            d.add(Rect(x0, hy - PITCH * 0.8, TUBE_W + FIBER_W, PITCH * 1.6, rx=0.8, style="cable"))
-            d.add(Text(x0 + 2, hy, f"{cable.name} · {cable.fibers}F", 2.8, anchor="start",
-                       style="cable-label"))  # fmt: skip
+            d.add(Rect(x0, hy, w, PITCH, style="header"))
+            d.add(Text(x0 + (w - 1.5 if mirror else 1.5), hy + PITCH / 2,
+                       truncate(f"{cable.name} · {cable.fibers}F", 2.6, w - 3), 2.6,
+                       anchor="end" if mirror else "start", style="label"))  # fmt: skip
+            if not mirror:
+                d.add(Text(x0 + w - 1.5, hy + PITCH / 2, "tray·slot", 2.0, anchor="end",
+                           style="spare"))  # fmt: skip
         tubes: dict[tuple[str, int], list[float]] = {}
         for cable, st, y in rows_:
             tubes.setdefault((cable.name, st.tube), []).append(y)
+        tube_x = x0 + w - TUBE_W if mirror else x0
         for (name, tube), ys in tubes.items():
             colour, stripe = color_of(tube)
-            bx = x0 + (FIBER_W if mirror else 0)
-            h = ys[-1] - ys[0] + PITCH * 0.8
-            d.add(Rect(bx, ys[0] - PITCH * 0.4, TUBE_W - 2, h, rx=1.0,
-                       style=f"fiber-{colour.lower()}", stroke="#52514e",
-                       title=f"{name} tube {tube} {colour}"))  # fmt: skip
-            text = INK if colour in ("White", "Yellow", "Rose", "Aqua", "Orange") else "#ffffff"
-            d.add(Text(bx + (TUBE_W - 2) / 2, (ys[0] + ys[-1]) / 2,
-                       truncate(f"T{tube} {colour}{'/' + stripe if stripe else ''}", 2.2,
-                                TUBE_W - 4), 2.2, color=text))  # fmt: skip
+            d.add(Rect(tube_x, ys[0], TUBE_W, ys[-1] + PITCH - ys[0], style="tube",
+                       title=f"{name} tube {tube}"))  # fmt: skip
+            text = f"T{tube} {colour}{'/' + stripe if stripe else ''}"
+            d.add(Text(tube_x + TUBE_W / 2, (ys[0] + ys[-1] + PITCH) / 2,
+                       truncate(text, 2.2, TUBE_W - 2), 2.2, style="label"))  # fmt: skip
+        fiber_x = x0 + TUBE_W if not mirror else x0
         for cable, st, y in rows_:
-            lx = x0 + (0 if mirror else TUBE_W)
-            d.add(Text(lx + (FIBER_W - 2 if mirror else 2), y, st.label, 2.2,
-                       anchor="end" if mirror else "start", style="fiber-label"))  # fmt: skip
-            if (cable.name, st.fiber) not in used:
-                end = x0 + TUBE_W + FIBER_W
-                stub = (x0 - 12, x0) if mirror else (end, end + 12)
-                d.add(Polyline(((stub[0], y), (stub[1], y)), style="spare",
-                               title=f"{cable.name} fiber {st.fiber} spare"))  # fmt: skip
+            spliced = (cable.name, st.fiber) in used
+            d.add(Rect(fiber_x, y, FIBER_W + (0 if mirror else TRAY_COL_W), PITCH, style="face"))
+            label = st.label if spliced else f"{st.label} · spare"
+            d.add(Text(fiber_x + (FIBER_W - 1.5 if mirror else 1.5), y + PITCH / 2,
+                       truncate(label, 2.2, FIBER_W - 3), 2.2,
+                       anchor="end" if mirror else "start",
+                       style="label" if spliced else "spare"))  # fmt: skip
+            s = tray_of.get((cable.name, st.fiber)) if not mirror else None
+            if s is not None:
+                d.add(Text(x0 + face_a - 1.5, y + PITCH / 2, f"{s.tray}·{s.slot:02d}", 2.2,
+                           anchor="end", style="label"))  # fmt: skip
 
-    side(a_rows, a_heads, 0.0, False)
-    side(b_rows, b_heads, xb, True)
+    face(a_rows, a_heads, 0.0, face_a, False)
+    face(b_rows, b_heads, xb, face_b, True)
 
-    for t in trays:
-        top, bottom = tray_box[t]
-        d.add(Rect(xt, top, TRAY_W, bottom - top, rx=1.2, style="tray", title=f"Tray {t}"))
-        d.add(Text(xt + TRAY_W / 2, top - 1.6, f"Tray {t}", 2.4, style="tray-label"))
-
-    def fiber_line(x1, y1, x2, y2, st: Strand) -> list:
-        """A fiber's run in its colour: out level, across, and in level; striped when it has a
-        stripe; pale colours get a darker edge underneath."""
-        pts = ((x1, y1), (x1 + 8, y1), (x2 - 8, y2), (x2, y2))
-        shapes = []
-        if st.color in ("White", "Yellow", "Rose"):
-            shapes.append(Polyline(pts, style="edge"))
-        shapes.append(Polyline(pts, style=f"fiber-{st.color.lower()}"))
-        if st.stripe:
-            shapes.append(Polyline(pts, style="stripe", stroke=hex_of(st.stripe)))
-        return shapes
-
-    for s in ordered:
+    # 4.4 and 4.5: only splices between the columns, level at both faces, two bends at most.
+    for s in sorted(plan.splices, key=_order):
         a = strand(plan.cable(s.a_cable), s.a_fiber)
         b = strand(plan.cable(s.b_cable), s.b_fiber)
-        ys = slot_y[s.tray, s.slot]
-        parts = fiber_line(xa, a_y[s.a_cable, s.a_fiber], xt + TRAY_W / 2, ys, a)
-        parts += fiber_line(xt + TRAY_W / 2, ys, xb, b_y[s.b_cable, s.b_fiber], b)
-        parts.append(Rect(xt + TRAY_W / 2 - 1.2, ys - 0.9, 2.4, 1.8, rx=0.4, style="splice"))
+        ya = a_y[s.a_cable, s.a_fiber] + PITCH / 2
+        yb = b_y[s.b_cable, s.b_fiber] + PITCH / 2
+        pts = ((xa, ya), (xa + LEAD, ya), (xb - LEAD, yb), (xb, yb))
+        if ya == yb:
+            pts = ((xa, ya), (xb, yb))
         tip = f"Tray {s.tray} slot {s.slot}: {s.a_cable} {a.label} ↔ {s.b_cable} {b.label}"
         meta = Meta.of(id=f"splice-{s.tray}-{s.slot}", kind="splice", tray=s.tray, slot=s.slot,
                        a=f"{s.a_cable}:{s.a_fiber}", b=f"{s.b_cable}:{s.b_fiber}")  # fmt: skip
-        d.add(Group(tuple(parts), title=tip, meta=meta))
+        line = Polyline(pts, style=f"splice-{targets.index(s.b_cable)}")
+        d.add(Group((line,), title=tip, meta=meta))
     return d
+
+
+def _order(s: Splice) -> tuple[int, int]:
+    return s.tray, s.slot
 
 
 __all__ = [

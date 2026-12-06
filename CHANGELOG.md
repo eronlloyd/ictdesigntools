@@ -13,9 +13,12 @@ between, including new data and functions that keep the API compatible.
   take black, orange and green stripes; black takes yellow). `SplicePlan.join` splices runs of
   fibers from A-side to B-side cables into tray slots, filling each tray in turn; `check` finds
   fibers spliced twice or out of range, unknown cables and trays over capacity; `schedule` and
-  `schedule_csv` give the splice schedule; and `splice_diagram` draws the plan as an engine
-  drawing (cables, tubes and fibers in colour, splices in their trays, spare fibers on request)
-  with `Meta` on each splice for the interactive script.
+  `schedule_csv` give the splice schedule; and `splice_diagram` draws the plan as a sheet
+  following the Splice.me proposal for a splice diagram standard: a centred title block, A and
+  B cable faces in two upright columns with tubes, fibers and tray·slot in black and white,
+  nothing but the splices between them (level at each face, two bends at most), one pitch
+  throughout, and splices coloured by destination cable rather than by the fiber colour code.
+  Spare fibers are listed on request, and each splice has `Meta` for the interactive script.
 - `data/fiber_colors.toml`: the TIA-598 fiber and tube colours and stripes.
 
 ## 0.3.2 (unreleased)

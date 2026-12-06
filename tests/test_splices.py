@@ -133,10 +133,32 @@ class TestDiagram:
         assert 'id="splice-2-24"' in svg or "splice-2-24" in svg
         assert "Closure 7" in svg
 
-    def test_all_fibers_draws_spares(self):
+    def test_all_fibers_lists_spares(self):
         plan = plan_144_to_two_72()
         svg = to_svg(splice_diagram(plan, all_fibers=True))
-        assert svg.count("spare") >= 144 + 144 - 96
+        assert svg.count("· spare") == (144 - 48) + (72 - 36) + (72 - 12)
+
+    def test_follows_the_splice_me_sheet_rules(self):
+        from ictdesigntools.cabling.splices import SPLICE_COLORS, colors
+        from ictdesigntools.draw import Group, Polyline, Rect, Text
+
+        plan = plan_144_to_two_72()
+        d = splice_diagram(plan)
+        groups = [i for i in d.items if isinstance(i, Group)]
+        code = {c[2].lower() for c in colors()}
+        for g in groups:
+            (line,) = g.items  # 4.4: nothing but the splice between the columns
+            assert isinstance(line, Polyline) and len(line.points) in (2, 4)
+            pts = line.points
+            assert pts[0][1] == pts[1][1] and pts[-1][1] == pts[-2][1]  # 4.5: level at faces
+            stroke = d.styles[line.style].stroke.lower()
+            assert stroke in SPLICE_COLORS and stroke not in code  # 4.7
+        # 4.7: labels are black and white; 4.1: a centred title block on top.
+        texts = [i for i in d.items if isinstance(i, Text)]
+        assert all(d.styles[t.style].color in ("#0b0b0b", "#52514e") for t in texts)
+        title = texts[0]
+        assert "Closure 7" in title.text and title.anchor == "middle"
+        assert min(r.y for r in d.items if isinstance(r, Rect)) == 0
 
     def test_exports(self):
         d = splice_diagram(plan_144_to_two_72())
