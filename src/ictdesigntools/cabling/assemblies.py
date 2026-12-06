@@ -315,14 +315,16 @@ def assembly_drawing(asm: Assembly, detail: str = "detailed") -> Drawing:
         pa, pb = plug(asm.a.connector), plug(asm.b.connector)
         len_a, len_b = pa.body_mm + pa.boot_mm, pb.body_mm + pb.boot_mm
         pitch = max(pa.housing_h_mm, pb.housing_h_mm) + 6.0
+        cord_a, cord_b = pa.cable_mm, pb.cable_mm  # the cable meets each boot at its size
     else:
         len_a = len_b = BODY_MM + BOOT_MM
         pitch = 16.0
+        cord_a = cord_b = 2.2
     n = max(p.a_connectors, p.b_connectors)
     height = n * pitch
     styles = {
-        "cable": Style(stroke="#5f5e58", width=2.2),
-        "leg": Style(stroke="#5f5e58", width=1.4),
+        "cable": Style(stroke="#5f5e58", width=cord_a),
+        "leg": Style(stroke="#5f5e58", width=cord_b if asm.legs else cord_a),
         "boot": Style(fill="#d6d5cf", stroke=MUTED, width=0.35),
         "body": Style(fill="#f1f0ec", stroke=INK, width=0.35),
         "furcation": Style(fill="#3c3b37", stroke=INK, width=0.35),

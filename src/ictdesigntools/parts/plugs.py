@@ -73,7 +73,6 @@ PART_STYLES = {
     "thread": Style(stroke="#55534d", width=0.15),
     "part-label": Style(color="#2b2a27"),
     "part-label-light": Style(color="#f1f0ec"),
-    "cable-jacket": Style(fill="#5f5e58"),
 }  # fmt: skip
 
 
@@ -150,8 +149,9 @@ def _row_layout(positions: int) -> tuple[int, int]:
 
 @cache
 def plug_side(slug: str, tone: str = "") -> Component:
-    """A plug from the side, mating face at x = 0 pointing left (-x), the boot and cord to the
-    right; its centre line on y = 0."""
+    """A plug from the side, mating face at x = 0 pointing left (-x), the boot to the right,
+    ending at x = body_mm + boot_mm where the drawing's cable joins it; its centre line on
+    y = 0. The cable is not part of the plug, so it can be drawn to any length or curve."""
     p = plug(slug)
     h, body, boot = p.housing_h_mm, p.body_mm, p.boot_mm
     items: list = []
@@ -193,7 +193,6 @@ def plug_side(slug: str, tone: str = "") -> Component:
         x = body + boot * (0.4 + 0.11 * k)
         half = h * 0.36 + (c * 0.62 - h * 0.36) * (x - body) / boot
         items.append(Polyline(((x, -half), (x, half)), style="boot-rib"))
-    items.append(Rect(body + boot, -c / 2, 6.0, c, style="cable-jacket"))
     return Component(f"plug-side-{slug}-{tone or 'plain'}", tuple(items), title=f"{p.name} plug")
 
 
