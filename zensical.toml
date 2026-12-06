@@ -1,0 +1,189 @@
+# Documentation site, built with Zensical and published at https://docs.ictdesign.tools.
+#
+#   uv sync --group docs
+#   uv run zensical serve        # preview at http://localhost:8000
+#   uv run zensical build        # writes site/
+#
+# The Reference navigation is generated: run `uv run python scripts/docs_reference.py` after
+# adding or removing a module (CI checks it).
+
+[project]
+site_name = "ictdesigntools"
+site_description = "Calculations, reference data and drawings for ICT design, in metric units."
+site_url = "https://docs.ictdesign.tools/"
+site_author = "Eron Lloyd"
+repo_url = "https://github.com/eronlloyd/ictdesigntools"
+repo_name = "eronlloyd/ictdesigntools"
+edit_uri = "edit/main/docs/"
+copyright = "Copyright &copy; Eron Lloyd. Code licensed under Apache 2.0."
+nav = [
+  { "Home" = "index.md" },
+  { "Getting started" = [
+    "intro/index.md",
+    { "Overview" = "intro/overview.md" },
+    { "Installation" = "intro/install.md" },
+    { "Tutorial: plan a DWDM path" = "intro/tutorial01.md" },
+  ] },
+  { "Topic guides" = [
+    "topics/index.md",
+    { "Units and naming" = "topics/units.md" },
+    { "Reference data and citations" = "topics/data.md" },
+  ] },
+  { "How-to guides" = [
+    "howto/index.md",
+  ] },
+  # reference: start
+  { "Reference" = [
+    "reference/index.md",
+    { "Pathways" = [
+      "reference/pathways/index.md",
+      { "pathways.conduit" = "reference/pathways/conduit.md" },
+      { "pathways.ductbank" = "reference/pathways/ductbank.md" },
+      { "pathways.microtrench" = "reference/pathways/microtrench.md" },
+      { "pathways.pull" = "reference/pathways/pull.md" },
+      { "pathways.sizes" = "reference/pathways/sizes.md" },
+      { "pathways.tray" = "reference/pathways/tray.md" },
+    ] },
+    { "Cabling" = [
+      "reference/cabling/index.md",
+      { "cabling.assemblies" = "reference/cabling/assemblies.md" },
+      { "cabling.cables" = "reference/cabling/cables.md" },
+      { "cabling.channels" = "reference/cabling/channels.md" },
+      { "cabling.connections" = "reference/cabling/connections.md" },
+      { "cabling.connectors" = "reference/cabling/connectors.md" },
+      { "cabling.crossconnect" = "reference/cabling/crossconnect.md" },
+      { "cabling.polarity" = "reference/cabling/polarity.md" },
+      { "cabling.splices" = "reference/cabling/splices.md" },
+      { "cabling.twistedpair" = "reference/cabling/twistedpair.md" },
+    ] },
+    { "Optical links" = [
+      "reference/optical/index.md",
+      { "optical.budget" = "reference/optical/budget.md" },
+      { "optical.components" = "reference/optical/components.md" },
+      { "optical.dispersion" = "reference/optical/dispersion.md" },
+      { "optical.fiber" = "reference/optical/fiber.md" },
+      { "optical.filters" = "reference/optical/filters.md" },
+      { "optical.grid" = "reference/optical/grid.md" },
+      { "optical.interfaces" = "reference/optical/interfaces.md" },
+      { "optical.media" = "reference/optical/media.md" },
+      { "optical.osnr" = "reference/optical/osnr.md" },
+      { "optical.testing" = "reference/optical/testing.md" },
+    ] },
+    { "Spaces" = [
+      "reference/spaces/index.md",
+      { "spaces.racks" = "reference/spaces/racks.md" },
+    ] },
+    { "Parts" = [
+      "reference/parts/index.md",
+      { "parts.joins" = "reference/parts/joins.md" },
+      { "parts.plugs" = "reference/parts/plugs.md" },
+    ] },
+    { "Networks" = [
+      "reference/network/index.md",
+      { "network.clos" = "reference/network/clos.md" },
+      { "network.pon" = "reference/network/pon.md" },
+      { "network.roadm" = "reference/network/roadm.md" },
+      { "network.subnet" = "reference/network/subnet.md" },
+    ] },
+    { "Drawings" = [
+      "reference/draw/index.md",
+      { "draw.assets" = "reference/draw/assets.md" },
+      { "draw.drawing" = "reference/draw/drawing.md" },
+      { "draw.dxf" = "reference/draw/dxf.md" },
+      { "draw.graph" = "reference/draw/graph.md" },
+      { "draw.layout" = "reference/draw/layout.md" },
+      { "draw.pdf" = "reference/draw/pdf.md" },
+      { "draw.route" = "reference/draw/route.md" },
+      { "draw.shapes" = "reference/draw/shapes.md" },
+      { "draw.svg" = "reference/draw/svg.md" },
+      { "draw.text" = "reference/draw/text.md" },
+      { "draw.transform" = "reference/draw/transform.md" },
+    ] },
+    { "Geometry" = [
+      "reference/geometry/index.md",
+      { "geometry.packing" = "reference/geometry/packing.md" },
+    ] },
+    { "identifiers" = "reference/identifiers.md" },
+    { "units" = "reference/units.md" },
+  ] },
+  # reference: end
+  { "Release notes" = "releases/index.md" },
+  { "Contributing" = "contributing.md" },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "content.action.edit",
+  "content.code.copy",
+  "content.code.annotate",
+  "content.tooltips",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.snippets.base_path = ["."]
+pymdownx.snippets.check_paths = true
+pymdownx.superfences = {}
+pymdownx.tabbed.alternate_style = true
+
+[project.plugins.mkdocstrings]
+default_handler = "python"
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["src"]
+inventories = ["https://docs.python.org/3/objects.inv"]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "numpy"
+extensions = ["scripts/griffe_doctest.py:DoctestFences"]
+show_source = true
+show_root_heading = false
+show_root_toc_entry = false
+show_signature_annotations = true
+separate_signature = true
+signature_crossrefs = true
+members_order = "source"
+merge_init_into_class = true
+show_if_no_docstring = false
+filters = ["!^_"]
+heading_level = 2
