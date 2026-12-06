@@ -1,0 +1,106 @@
+# Fiber and buffer tube colour code. Read by ictdesigntools.cabling.splices.
+#
+# Positions 1-12 are the TIA-598 colours, in order. Positions 13-24 repeat them with a black
+# stripe (tracer), except black, which takes a yellow stripe; 25-36 use an orange stripe and
+# 37-48 a green one. The same sequence numbers buffer tubes. `hex` is the colour used on screen
+# and paper, a display choice rather than part of the standard.
+
+[[color]]
+position = 1
+name = "Blue"
+abbr = "BL"
+hex = "#0072ce"
+source = "TIA-598-D, via The Fiber Optic Association, Fiber Optic Color Codes"
+
+[[color]]
+position = 2
+name = "Orange"
+abbr = "OR"
+hex = "#ff8200"
+source = "TIA-598-D, via The Fiber Optic Association, Fiber Optic Color Codes"
+
+[[color]]
+position = 3
+name = "Green"
+abbr = "GR"
+hex = "#00a651"
+source = "TIA-598-D, via The Fiber Optic Association, Fiber Optic Color Codes"
+
+[[color]]
+position = 4
+name = "Brown"
+abbr = "BR"
+hex = "#8b5a2b"
+source = "TIA-598-D, via The Fiber Optic Association, Fiber Optic Color Codes"
+
+[[color]]
+position = 5
+name = "Slate"
+abbr = "SL"
+hex = "#708090"
+source = "TIA-598-D, via The Fiber Optic Association, Fiber Optic Color Codes"
+
+[[color]]
+position = 6
+name = "White"
+abbr = "WH"
+hex = "#ffffff"
+source = "TIA-598-D, via The Fiber Optic Association, Fiber Optic Color Codes"
+
+[[color]]
+position = 7
+name = "Red"
+abbr = "RD"
+hex = "#e4002b"
+source = "TIA-598-D, via The Fiber Optic Association, Fiber Optic Color Codes"
+
+[[color]]
+position = 8
+name = "Black"
+abbr = "BK"
+hex = "#1a1a1a"
+source = "TIA-598-D, via The Fiber Optic Association, Fiber Optic Color Codes"
+
+[[color]]
+position = 9
+name = "Yellow"
+abbr = "YL"
+hex = "#ffd100"
+source = "TIA-598-D, via The Fiber Optic Association, Fiber Optic Color Codes"
+
+[[color]]
+position = 10
+name = "Violet"
+abbr = "VI"
+hex = "#7f3f98"
+source = "TIA-598-D, via The Fiber Optic Association, Fiber Optic Color Codes"
+
+[[color]]
+position = 11
+name = "Rose"
+abbr = "RS"
+hex = "#f4a6c8"
+source = "TIA-598-D, via The Fiber Optic Association, Fiber Optic Color Codes"
+
+[[color]]
+position = 12
+name = "Aqua"
+abbr = "AQ"
+hex = "#00b5ad"
+source = "TIA-598-D, via The Fiber Optic Association, Fiber Optic Color Codes"
+
+[[stripe]]
+group = 2
+color = "Black"
+except_black = "Yellow"
+source = "TIA-598-D, via The Fiber Optic Association, Fiber Optic Color Codes"
+
+[[stripe]]
+group = 3
+color = "Orange"
+source = "TIA-598-D, via The Fiber Optic Association, Fiber Optic Color Codes"
+
+[[stripe]]
+group = 4
+color = "Green"
+source = "TIA-598-D, via The Fiber Optic Association, Fiber Optic Color Codes"
