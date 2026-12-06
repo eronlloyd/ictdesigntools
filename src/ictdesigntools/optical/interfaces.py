@@ -30,7 +30,7 @@ from functools import cache
 
 from ..data import rows
 from .dispersion import DispersionError, Span, chromatic_dispersion, pmd_ps
-from .fibers import FiberError
+from .media import FiberError
 
 CONNECTION_LOSS_DB = 0.5  # planning value per mated pair, as optical.budget.CONNECTOR_LOSS
 SPLICE_LOSS_DB = 0.1  # planning value per fusion splice, as optical.budget.SPLICE_LOSS
