@@ -387,12 +387,16 @@ def assembly_drawing(asm: Assembly, detail: str = "detailed") -> Drawing:
             simple(xb + len_b, y, asm.b, i, False)
     # The cable, joining the boots: a trunk bundles at each end, a breakout at its furcation.
     join_a, join_b = ea + 8, (ea + CABLE_MM if asm.legs else xb - 8)
+    if p.a_connectors == 1:  # one plug: the cable runs straight out of its boot
+        join_a = ea
+    if p.b_connectors == 1:
+        join_b = xb
     # Legs and bundled cords leave and arrive level, curving between, as they lie on a bench.
     leg = "leg" if asm.legs else "cable"
-    for y in ys_a:
+    for y in ys_a if join_a > ea else ():
         d.add(Polyline(tuple(s_curve((ea, y), (join_a, mid))), style="cable"))
     d.add(Line(join_a, mid, join_b, mid, style="cable"))
-    for y in ys_b:
+    for y in ys_b if join_b < xb else ():
         d.add(Polyline(tuple(s_curve((join_b, mid), (xb, y))), style=leg))
     if asm.legs:
         d.add(Rect(join_b - 7, mid - 2.6, 14, 5.2, rx=2.6, style="furcation", title="Furcation"))

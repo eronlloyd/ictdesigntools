@@ -176,6 +176,13 @@ def plug_side(slug: str, tone: str = "") -> Component:
                               style="latch"))  # fmt: skip
     elif p.latch == "key":  # MPO, MMC: the key on top of the inner housing
         items.append(Rect(body * 0.08, -h / 2 - 0.7, body * 0.35, 0.7, style="key"))
+        # The pull-back coupling sleeve's grip: ridges across the rear of the housing.
+        x0, x1 = body * 0.52, body * 0.92
+        n = max(4, round((x1 - x0) / 1.1))
+        for k in range(n):
+            x = x0 + (x1 - x0) * k / (n - 1)
+            items.append(Rect(x - 0.2, -h / 2 + 0.35, 0.4, h - 0.7, rx=0.15,
+                              style=f"recess-{tone or 'plain'}"))  # fmt: skip
     elif p.latch == "grip":  # SC: the outer grip's ribs
         for k in range(4):
             x = body * (0.45 + 0.1 * k)
