@@ -3,8 +3,8 @@ name = "ictdesigntools"
 version = "0.3.1"
 description = "Calculations and reference data for ICT design: pathways, cabling, optical links and networks."
 readme = "README.md"
-license = "MIT"
-license-files = ["LICENSE"]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Eron Lloyd" }]
 requires-python = ">=3.14"
 dependencies = []

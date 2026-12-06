@@ -78,3 +78,8 @@ uv run pytest
 uv run ruff check src tests
 uv build && uv run twine check dist/*   # builds only; nothing is uploaded
 ```
+
+## License
+
+Apache License 2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE). Versions 0.3.1 and earlier were
+released under the MIT License.

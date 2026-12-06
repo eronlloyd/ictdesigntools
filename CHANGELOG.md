@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Minor versions mark milestones (such as the drawing engine); patch versions carry the work in
 between, including new data and functions that keep the API compatible.
 
+## 0.3.2 (unreleased)
+
+### Changed
+- The library is licensed under the Apache License 2.0 (with a NOTICE file) instead of MIT, in
+  line with NetBox. Versions 0.3.1 and earlier remain available under MIT.
+
 ## 0.3.1 (2026-12-06)
 
 ### Added
