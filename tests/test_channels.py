@@ -126,3 +126,31 @@ def test_mated_pairs_can_take_an_attenuation_grade():
     assert ch.total_loss(850, "Bm") == pytest.approx(ch.total_loss(850) - 4 * (0.75 - 0.6))
     with pytest.raises(ValueError, match="not a defined attenuation grade"):
         ch.loss(850, grade="A")
+
+
+def _array_channel(cassette: str, trunk_polarity: str = "B", polish: str = "") -> Channel:
+    end = End("mpo", polish, "pinned")
+    trunk = replace(TRUNK, polarity=trunk_polarity, a=end, b=end)
+    return Channel((LC, Part(cassette), trunk, Part(cassette), LC))
+
+
+def test_polarity_through_the_channel():
+    b = _array_channel("cassette-mpo12-lc12").polarity()
+    assert b.method == "B" and b.descriptor() == "B / Type-B / KU-KU / M-M"
+    assert b.pairs()[0] == (1, 6)  # Type-A cassettes on a Type-B link flip the ports
+    u1 = _array_channel("cassette-mpo12-lc12-u1").polarity()
+    assert u1.method == "U1" and all(a == z for a, z in u1.pairs())
+    assert _array_channel("cassette-mpo12-lc12").problems() == []
+    # A Type-A trunk between method-B cassettes lands transmit on transmit.
+    kinds = [p.kind for p in _array_channel("cassette-mpo12-lc12", "A").problems()]
+    assert kinds == ["polarity"]
+    # APC trunks need key-up to key-down rear adapters.
+    kinds = [p.kind for p in _array_channel("cassette-mpo12-lc12", polish="apc").problems()]
+    assert set(kinds) == {"polish"}
+    assert _array_channel("cassette-mpo12-lc12-u1", polish="apc").problems() == []
+    assert structured().polarity() is not None and spliced().polarity() is None
+
+
+def test_drawing_names_the_polarity_method():
+    d = channel_drawing(_array_channel("cassette-mpo12-lc12-u1"))
+    assert any(isinstance(t, Text) and "U1 / Type-B / KU-KD" in t.text for t in d.items)
