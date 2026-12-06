@@ -7,8 +7,12 @@
  *     "draw:select" CustomEvent with detail {id, kind, data} (null detail when cleared);
  *     Escape clears the selection;
  *   - with data-draw-zoom on the <svg>, the wheel zooms about the pointer, dragging pans and a
- *     double click resets the view.
- * Nothing is styled here: style .is-hover, .is-selected and .is-linked in the page's CSS.
+ *     double click resets the view;
+ *   - hover or focus shows a small tooltip (one shared <div class="draw-tooltip"
+ *     role="tooltip">) with the part's title and its data, in place of the browser's <title>
+ *     hover text; data-draw-tooltip="off" on the <svg> keeps the browser's instead.
+ * Nothing is styled here: style .is-hover, .is-selected, .is-linked and .draw-tooltip in the
+ * page's CSS (interactive.css has a start); the script only sets the tooltip's position.
  * No dependencies and no inline code, so it runs under a strict Content-Security-Policy.
  * Drawings added later (e.g. by htmx) are picked up on "htmx:load", or call ictDraw.init(svg).
  */
@@ -45,6 +49,48 @@
     svg.dispatchEvent(new CustomEvent("draw:select", {
       bubbles: true, detail: part && !same ? partData(part) : null,
     }));
+  }
+
+  const titles = new WeakMap();
+  let tip = null;
+
+  function words(key) {
+    return key.replace(/[A-Z]/g, (m) => " " + m.toLowerCase()).replace(/_/g, " ");
+  }
+
+  function showTip(part, x, y) {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "draw-tooltip";
+      tip.setAttribute("role", "tooltip");
+      tip.hidden = true;
+      document.body.appendChild(tip);
+    }
+    const title = titles.get(part) || "";
+    const { data } = partData(part);
+    const lines = Object.entries(data).map(([k, v]) => `${words(k)}: ${v}`);
+    if (!title && !lines.length) return;
+    tip.replaceChildren();
+    if (title) {
+      const head = document.createElement("strong");
+      head.textContent = title;
+      tip.appendChild(head);
+    }
+    for (const line of lines) {
+      const row = document.createElement("div");
+      row.textContent = line;
+      tip.appendChild(row);
+    }
+    tip.hidden = false;
+    const room = document.documentElement;
+    const left = Math.min(x + 14, room.clientWidth - tip.offsetWidth - 4);
+    const top = y + 18 + tip.offsetHeight > room.clientHeight ? y - tip.offsetHeight - 10 : y + 18;
+    tip.style.left = `${Math.max(4, left)}px`;
+    tip.style.top = `${Math.max(4, top)}px`;
+  }
+
+  function hideTip() {
+    if (tip) tip.hidden = true;
   }
 
   function zoomable(svg) {
@@ -92,12 +138,34 @@
       part.setAttribute("aria-pressed", "false");
       const title = part.querySelector(":scope > title");
       if (title) part.setAttribute("aria-label", title.textContent);
+      if (title && svg.dataset.drawTooltip !== "off") {
+        titles.set(part, title.textContent);
+        title.remove(); // the tooltip shows it instead of the browser
+      }
     });
+    const tips = svg.dataset.drawTooltip !== "off";
     const partOf = (event) => event.target.closest && event.target.closest("[data-id]");
     svg.addEventListener("pointerover", (e) => { const p = partOf(e); if (p) mark(svg, p.dataset.id, true); });
-    svg.addEventListener("pointerout", (e) => { const p = partOf(e); if (p) mark(svg, p.dataset.id, false); });
-    svg.addEventListener("focusin", (e) => { const p = partOf(e); if (p) mark(svg, p.dataset.id, true); });
-    svg.addEventListener("focusout", (e) => { const p = partOf(e); if (p) mark(svg, p.dataset.id, false); });
+    svg.addEventListener("pointerout", (e) => {
+      const p = partOf(e);
+      if (p) mark(svg, p.dataset.id, false);
+      if (tips) hideTip();
+    });
+    svg.addEventListener("pointermove", (e) => {
+      const p = partOf(e);
+      if (tips && p) showTip(p, e.clientX, e.clientY);
+    });
+    svg.addEventListener("focusin", (e) => {
+      const p = partOf(e);
+      if (!p) return;
+      mark(svg, p.dataset.id, true);
+      if (tips) { const box = p.getBoundingClientRect(); showTip(p, box.left, box.bottom - 12); }
+    });
+    svg.addEventListener("focusout", (e) => {
+      const p = partOf(e);
+      if (p) mark(svg, p.dataset.id, false);
+      if (tips) hideTip();
+    });
     svg.addEventListener("click", (e) => select(svg, partOf(e) || null));
     svg.addEventListener("keydown", (e) => {
       const part = partOf(e);

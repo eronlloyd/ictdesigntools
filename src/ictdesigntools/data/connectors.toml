@@ -1,0 +1,83 @@
+# Connector footprints for drawing ports. Read by ictdesigntools.cabling.connectors.
+#
+# A port here is a NetBox port: one connector. One row per connector type as it is mounted in a
+# panel: the cutout of one adapter (or jack), width_mm across the panel and height_mm up it
+# (adapters with the long side vertical, as in a 1U panel), its shape ("rect" or "round",
+# round using width_mm as the diameter), per_adapter (connectors sharing that cutout: two LC
+# in a duplex adapter) and positions (the fibers or circuits behind one connector, typically:
+# a port template can set its own, as an MPO-8 or MPO-24 does). netbox_type is the NetBox DCIM
+# port type slug; connectors NetBox has no slug for (MMC) use "other" and are picked by slug.
+# Sizes are panel cutouts, for drawing, not for machining.
+
+[[connector]]
+slug = "8p8c"
+name = "RJ45 keystone"
+netbox_type = "8p8c"
+shape = "rect"
+width_mm = 14.9
+height_mm = 19.2
+positions = 1
+source = "Keystone module cutout 14.9 × 19.2 mm (Delock, keystone module dimensions, delock.com/infothek)"
+
+[[connector]]
+slug = "lc"
+name = "LC (duplex adapter)"
+netbox_type = "lc"
+shape = "rect"
+width_mm = 9.5
+height_mm = 13.0
+positions = 1
+per_adapter = 2
+source = "SC simplex / LC duplex footprint panel cutout 13.0 × 9.5 mm (Senko SN/SC/LC footprint adapter data sheet)"
+
+[[connector]]
+slug = "sc"
+name = "SC simplex adapter"
+netbox_type = "sc"
+shape = "rect"
+width_mm = 9.5
+height_mm = 13.0
+positions = 1
+source = "SC simplex / LC duplex footprint panel cutout 13.0 × 9.5 mm (Senko SN/SC/LC footprint adapter data sheet)"
+
+[[connector]]
+slug = "sn"
+name = "SN (duplex, two to an adapter)"
+netbox_type = "sn"
+shape = "rect"
+width_mm = 9.5
+height_mm = 13.0
+positions = 2
+per_adapter = 2
+source = "SN adapter in the SC simplex / LC duplex footprint: 2 channels, 4 fibers, cutout 13.0 × 9.5 mm (Senko SN/SC/LC footprint adapter data sheet)"
+
+[[connector]]
+slug = "mpo"
+name = "MPO-12 adapter, SC footprint"
+netbox_type = "mpo"
+shape = "rect"
+width_mm = 9.5
+height_mm = 13.0
+positions = 12
+source = "MPO adapters in the SC footprint share its cutout (US Conec MTP adapter, SC footprint drawing; Senko SC footprint 13.0 × 9.5 mm)"
+
+[[connector]]
+slug = "mmc"
+name = "MMC (two to an SC footprint)"
+netbox_type = "other"
+shape = "rect"
+width_mm = 9.5
+height_mm = 13.0
+positions = 16
+per_adapter = 2
+source = "US Conec MMC brochure: 2-port MMC adapter for an MPO (SC) cutout; 12, 16 and 24 fiber variants (cutout as the SC footprint, Senko 13.0 × 9.5 mm)"
+
+[[connector]]
+slug = "f"
+name = "F bulkhead"
+netbox_type = "f"
+shape = "round"
+width_mm = 9.53
+height_mm = 9.53
+positions = 1
+source = "F connector 3/8-32 UNEF bulkhead thread, 3/8 in (9.53 mm) hole (ANSI/SCTE 02)"
