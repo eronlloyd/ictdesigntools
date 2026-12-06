@@ -22,6 +22,10 @@ between, including new data and functions that keep the API compatible.
 - `data/racks.toml`: generic racks, cabinets and equipment (patch panels, fiber enclosures,
   cable managers, shelves, switches, servers, a UPS, a PDU) and roles with colours.
 
+### Changed
+- The library is licensed under the Apache License 2.0 (with a NOTICE file) instead of MIT, in
+  line with NetBox. Versions 0.3.1 and earlier remain available under MIT.
+
 ## 0.3.1 (2026-12-06)
 
 ### Added
