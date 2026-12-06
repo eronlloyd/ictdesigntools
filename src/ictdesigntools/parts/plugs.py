@@ -135,8 +135,8 @@ def plug_side(slug: str, tone: str = "") -> Component:
     # What stands out of the mating face.
     if p.ferrule == "round":
         d = p.ferrule_mm
-        offsets = ([0.0] if p.ferrules == 1 else
-                   [(k - (p.ferrules - 1) / 2) * p.ferrule_pitch_mm for k in range(p.ferrules)])  # fmt: skip
+        n = p.ferrules
+        offsets = [(k - (n - 1) / 2) * p.ferrule_pitch_mm for k in range(n)]
         for y in offsets:
             items.append(Rect(-2.2, y - d / 2, 3.2, d, rx=d * 0.2, style="ferrule"))
     elif p.ferrule == "mt":

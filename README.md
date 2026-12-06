@@ -50,6 +50,7 @@ the source.
 | `network.pon` | GPON split plans and the loss to every ONT | ITU-T G.984.2 classes, G.Sup39 |
 | `network.clos` | Leaf-spine fabrics: oversubscription and ECMP paths | |
 | `geometry.packing` | Circle packing for cable cross-sections | |
+| `parts.plugs` | Detailed connector plugs (side and mating face) with fiber positions, pins and TIA-568 colours | IEC 61754 ferrules, MT ferrule pitch, FCC 68.500 (RJ45), SCTE 02 (F) |
 | `draw` | Drawings described once and written as SVG, PDF (extra) or DXF (extra) | EIA/ECA-310 rack units |
 | `draw.graph` | Network topologies from networkx or node-link JSON: layered and tree layouts, attribute styles, routes | |
 

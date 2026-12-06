@@ -8,6 +8,15 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `parts.plugs`: detailed connector plugs for drawings where detail earns its place. Each plug
+  in `data/plugs.toml` (LC, SC, SN, MPO, MMC, RJ45 and F) has a side view (`plug_side`) and
+  a mating-face view (`plug_face`) as engine components: ferrules, an MT ferrule's fiber
+  places numbered from 1 with used and dark places (an MPO-8 uses the outer four of each side),
+  guide pins or holes, the key, an RJ45's contacts with pin 1. Housings take the TIA-568
+  connector colours (`tone_for` a NetBox cable type and polish). Ferrule, pitch and contact
+  sizes cite their sources; plug bodies are proportions for drawing and each row lists them
+  under `schematic`. `catalogue()` draws every plug for review.
+
 - `cabling.connections`: cables between ports, as NetBox models them. `Cable` has NetBox's
   `a_terminations` and `b_terminations` (front or rear ports, by device and port name),
   `type`, `status`, `label`, `color`, `length` and `length_unit`, and optionally the
@@ -88,6 +97,10 @@ between, including new data and functions that keep the API compatible.
   a portrait A4 or Letter page (larger, the same for every cell, where a sheet doesn't fit),
   on a grid read left to right and top to bottom from the top-left. Splice ids are prefixed
   with the sheet number (`splice_diagram(id_prefix=...)`) so they stay unique.
+
+### Changed
+- `cabling.assemblies.assembly_drawing` draws detailed plugs at 1:1 by default, with each end's
+  mating face enlarged; `detail="simple"` keeps the plain bodies and panel footprints.
 
 ### Removed
 - The empty `locations` and `projects` packages: `projects.management.Site` declared no field

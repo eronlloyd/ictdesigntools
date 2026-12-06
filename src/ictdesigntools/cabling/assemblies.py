@@ -26,7 +26,21 @@ from dataclasses import dataclass, field
 from functools import cache
 
 from ..data import rows
-from ..draw import INK, MUTED, Dim, Drawing, Line, Rect, Style, Text, Use, translate, truncate
+from ..draw import (
+    INK,
+    MUTED,
+    Dim,
+    Drawing,
+    Line,
+    Rect,
+    Style,
+    Text,
+    Transform,
+    Use,
+    scale,
+    translate,
+    truncate,
+)  # fmt: skip
 from .connectors import connector, connector_component
 
 # NetBox's cable types (dcim CableTypeChoices), the values a NetBox cable's ``type`` takes.
@@ -281,12 +295,27 @@ CABLE_MM = 120.0  # drawn length of the cable, not to scale
 LEG_MM = 46.0
 
 
-def assembly_drawing(asm: Assembly) -> Drawing:
-    """The assembly from the side, not to scale: end A's connectors on the left, the cable,
-    and end B's connectors (on legs from the breakout for a breakout) on the right, each
-    connector's face beside it, the length dimensioned, and the lane map under it."""
+def assembly_drawing(asm: Assembly, detail: str = "detailed") -> Drawing:
+    """The assembly from the side, cable length not to scale: end A's connectors on the left,
+    the cable, and end B's connectors (on legs from the breakout for a breakout) on the right,
+    the length dimensioned, and the lane map under it.
+
+    ``detail="detailed"`` draws each plug from ``parts.plugs`` at 1:1 (its housing in the
+    TIA-568 colour for the cable type and polish) with each end's mating face enlarged below,
+    fiber positions numbered; ``"simple"`` draws plain bodies with the panel footprints."""
+    if detail not in ("detailed", "simple"):
+        raise ValueError("detail is detailed or simple.")
+    from ..parts.plugs import PART_STYLES, plug, plug_face, plug_side, plugs, tone_for
+
     p = asm.profile
-    pitch = 16.0
+    detailed = detail == "detailed" and asm.a.connector in plugs() and asm.b.connector in plugs()
+    if detailed:
+        pa, pb = plug(asm.a.connector), plug(asm.b.connector)
+        len_a, len_b = pa.body_mm + pa.boot_mm, pb.body_mm + pb.boot_mm
+        pitch = max(pa.housing_h_mm, pb.housing_h_mm) + 6.0
+    else:
+        len_a = len_b = BODY_MM + BOOT_MM
+        pitch = 16.0
     n = max(p.a_connectors, p.b_connectors)
     height = n * pitch
     styles = {
@@ -298,18 +327,22 @@ def assembly_drawing(asm: Assembly) -> Drawing:
         "quiet": Style(color=MUTED),
         "port": Style(fill="#1d1c1a", stroke="#8f8e84", width=0.3),
         "port-core": Style(fill="#5f5e58"),
+        **(PART_STYLES if detailed else {}),
     }
     lanes = asm.lanes()
     lane_rows = (len(lanes) + 3) // 4
-    total_h = height + 34 + lane_rows * 5 + 10
-    width = 2 * (BOOT_MM + BODY_MM + 22) + CABLE_MM + (LEG_MM if asm.legs else 0)
+    face_h = 46.0 if detailed else 0.0
+    total_h = height + 34 + face_h + lane_rows * 5 + 10
+    width = 2 * 22 + len_a + len_b + CABLE_MM + (LEG_MM if asm.legs else 0)
     d = Drawing(view=(-4, -14, width + 8, total_h + 14), units="mm", stroke=0.35, font=3.0,
                 title=asm.name, desc=f"{p.slug}, type {asm.polarity}, {asm.length:g} "
-                f"{asm.length_unit}.", styles=styles)  # fmt: skip
+                f"{asm.length_unit}. Cable length not to scale"
+                f"{'; plugs 1:1, bodies schematic' if detailed else ''}.",
+                styles=styles)  # fmt: skip
     d.add(Text(0, -8, truncate(asm.name, 4.0, width), 4.0, anchor="start", style="label"))
     mid = height / 2
 
-    def plug(x: float, y: float, end: End, k: int, left: bool) -> None:
+    def simple(x: float, y: float, end: End, k: int, left: bool) -> None:
         """A connector: face, body and boot, pointing outwards."""
         face = connector_component(end.connector)
         c = connector(end.connector)
@@ -323,15 +356,30 @@ def assembly_drawing(asm: Assembly) -> Drawing:
         d.add(Rect(boot, y - scale_h / 3, BOOT_MM, scale_h * 2 / 3, rx=2, style="boot"))
         d.add(Text(fx, y + pitch / 2 - 0.5, str(k), 2.4, style="quiet"))
 
+    def fine(x: float, y: float, end: End, k: int, left: bool, positions: int) -> None:
+        """A detailed plug at 1:1, its mating face at x, pointing outwards."""
+        tone = tone_for(asm.type, end.polish)
+        side = plug_side(end.connector, tone)
+        t = translate(x, y) if left else translate(x, y) @ Transform.mirror_x()
+        d.add(Use(side, t, title=f"{end.label(positions)} {k}"))
+        lx = x - 4 if left else x + 4
+        d.add(Text(lx, y + 1, str(k), 2.4, anchor="end" if left else "start", style="quiet"))
+
     xa = 22.0
-    ea = xa + BODY_MM + BOOT_MM  # where the cable leaves end A
+    ea = xa + len_a  # where the cable leaves end A
     ys_a = [mid + (i - (p.a_connectors - 1) / 2) * pitch for i in range(p.a_connectors)]
-    for i, y in enumerate(ys_a, 1):
-        plug(xa, y, asm.a, i, True)
     xb = ea + CABLE_MM + (LEG_MM if asm.legs else 0)  # where end B's boots start
     ys_b = [mid + (i - (p.b_connectors - 1) / 2) * pitch for i in range(p.b_connectors)]
+    for i, y in enumerate(ys_a, 1):
+        if detailed:
+            fine(xa, y, asm.a, i, True, p.a_positions)
+        else:
+            simple(xa, y, asm.a, i, True)
     for i, y in enumerate(ys_b, 1):
-        plug(xb + BOOT_MM + BODY_MM, y, asm.b, i, False)
+        if detailed:
+            fine(xb + len_b, y, asm.b, i, False, p.b_positions)
+        else:
+            simple(xb + len_b, y, asm.b, i, False)
     # The cable, joining the boots: a trunk bundles at each end, a breakout at its furcation.
     join_a, join_b = ea + 8, (ea + CABLE_MM if asm.legs else xb - 8)
     for y in ys_a:
@@ -345,16 +393,29 @@ def assembly_drawing(asm: Assembly) -> Drawing:
         if asm.legs.stagger_m:
             legs += f", staggered {asm.legs.stagger_m:g} m"
         d.add(Text((join_b + xb) / 2, mid - height / 2 - 3, legs, 2.6, style="quiet"))
-    d.add(Dim(xa, height + 6, xb + BODY_MM + BOOT_MM, height + 6,
+    d.add(Dim(xa, height + 6, xb + len_b, height + 6,
               f"{asm.length:g} {asm.length_unit}", -4))  # fmt: skip
-    d.add(Text(0, height + 18, f"A: {asm.end_label('A')} · B: {asm.end_label('B')} · {p.slug} · "
+    y = height + 18
+    if detailed:
+        # Each end's mating face, enlarged, key up, as seen looking into the plug.
+        ends = ((xa + 10, asm.a, p.a_positions, "A", pa),
+                (xb + len_b - 10, asm.b, p.b_positions, "B", pb))  # fmt: skip
+        for x, end, positions, name, pl in ends:
+            mag = min(3.0, (face_h - 8) / max(pl.housing_w_mm, pl.housing_h_mm + 1.6))
+            face = plug_face(end.connector, positions if pl.ferrule == "mt" else 0,
+                             end.pins, tone_for(asm.type, end.polish))  # fmt: skip
+            d.add(Use(face, translate(x, y + face_h / 2 - 4) @ scale(mag),
+                      title=f"End {name} face"))  # fmt: skip
+            d.add(Text(x, y + face_h - 6, f"End {name} face ×{mag:.3g}", 2.4, style="quiet"))
+        y += face_h
+    d.add(Text(0, y, f"A: {asm.end_label('A')} · B: {asm.end_label('B')} · {p.slug} · "
                f"type {asm.polarity} · {asm.type}", 2.8,
                anchor="start", style="label"))  # fmt: skip
     # The lane map, four to a row: A connector.position → B connector.position.
     for k, lane in enumerate(lanes):
         r, c = divmod(k, 4)
         text = f"A{lane.a[0]}.{lane.a[1]} → B{lane.b[0]}.{lane.b[1]}"
-        d.add(Text(c * (width / 4), height + 26 + r * 5, text, 2.6, anchor="start",
+        d.add(Text(c * (width / 4), y + 8 + r * 5, text, 2.6, anchor="start",
                    style="quiet"))  # fmt: skip
     return d
 
