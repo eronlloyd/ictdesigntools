@@ -7,6 +7,11 @@ between, including new data and functions that keep the API compatible.
 
 ## Unreleased
 
+### Added
+- `cabling.splices.jacket()` gives the TIA-598 premises jacket colour for a fibre cable type
+  (yellow singlemode, orange OM1 and OM2, aqua OM3 and OM4, lime green OM5), from new `jacket`
+  rows in `data/fiber_colors.toml`.
+
 ### Fixed
 - `cabling.channels.Channel.loss()` counted every adapter of a duplex (or wider) port as a
   mated pair in series, so a duplex LC channel through two panels was budgeted 4 × 0.75 dB
@@ -23,6 +28,9 @@ between, including new data and functions that keep the API compatible.
 - The ANSI/TIA-568.3 cabled-fibre attenuation maxima that `cabling.channels` budgets with now
   live in `data/fibers.toml` with their source, and `optical.media.cabling_attenuation_db_per_km()`
   gives them. `cabling.channels.ATTENUATION_DB_PER_KM` stays, built from the data.
+- `cabling.channels.channel_drawing()` draws each cable and cord in its jacket colour (copper
+  stays grey), and replaces the "(not to scale)" on a coiled run's dimension with one "Not to
+  scale" note for the whole drawing.
 - The splitter limits in `data/components.toml` now cite ITU-T G.671 (11/2025), which
   superseded the 05/2025 edition; every value was checked and is unchanged.
 - `optical.fibers` is now `optical.media`, so the copper categories can match it as

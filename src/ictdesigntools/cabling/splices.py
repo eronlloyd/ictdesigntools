@@ -76,6 +76,22 @@ def hex_of(name: str) -> str:
     return next(c[2] for c in colors() if c[0] == name)
 
 
+@cache
+def _jackets() -> dict[str, tuple[str, str]]:
+    return {r["slug"]: (r["name"], r["hex"]) for r in rows("fiber_colors", "jacket")}
+
+
+def jacket(cable_type: str) -> tuple[str, str] | None:
+    """The premises jacket colour, as (name, hex), for a NetBox fiber cable type (TIA-598):
+    yellow singlemode, orange OM1 and OM2, aqua OM3 and OM4, lime green OM5. ``None`` for a
+    type with no jacket colour, such as copper.
+
+    >>> jacket("smf-os2"), jacket("mmf-om5")[0], jacket("cat6a")
+    (('Yellow', '#f2c500'), 'Lime green', None)
+    """
+    return _jackets().get(cable_type)
+
+
 @dataclass(frozen=True, slots=True)
 class FiberCable:
     name: str
@@ -487,6 +503,6 @@ def _order(s: Splice) -> tuple[int, int]:
 
 __all__ = [
     "PAGES", "SCHEDULE_HEADER", "FiberCable", "Splice", "SplicePlan", "Splitter", "Strand",
-    "bedsheet", "check", "color_of", "colors", "schedule", "schedule_csv", "splice_diagram",
-    "strand",
+    "bedsheet", "check", "color_of", "colors", "jacket", "schedule", "schedule_csv",
+    "splice_diagram", "strand",
 ]  # fmt: skip

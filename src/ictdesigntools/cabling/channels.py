@@ -54,6 +54,7 @@ from ..parts.joins import JOIN_STYLES, Join, join, join_side
 from ..parts.plugs import PART_STYLES, plug, plug_side, plugs, tone_for
 from . import polarity as pol
 from .assemblies import Assembly, End
+from .splices import _jackets
 
 CONNECTION_LOSS_DB = 0.75  # a mated pair, ANSI/TIA-568.3 maximum
 SPLICE_LOSS_DB = 0.3  # a fusion or mechanical splice, ANSI/TIA-568.3 maximum
@@ -381,10 +382,13 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
     """The channel from the side, left to right.
 
     ``scale`` is millimetres of drawing per metre of cable (20: 1:50). A run longer than
-    ``coil_over_m`` is drawn that long and the rest wound into a coil, marked with the true
-    length and "not to scale". Plugs and parts are drawn at 1:1. ``dims`` says which items get
-    a dimension line of their own: ``"cables"`` (assemblies and bulk cable), ``"all"``,
-    ``"none"``, or a set of item indexes; the channel's total length is always dimensioned.
+    ``coil_over_m`` is drawn that long and the rest wound into a coil, marked with its length;
+    dimensions give true lengths, and one note under the drawing says it is not to scale.
+    Cables take their TIA-598 jacket colour (``splices.jacket``): yellow singlemode, aqua OM3
+    and OM4, and so on; copper stays grey. Plugs and parts are drawn at 1:1. ``dims`` says
+    which items get a dimension line of their own: ``"cables"`` (assemblies and bulk cable),
+    ``"all"``, ``"none"``, or a set of item indexes; the channel's total length is always
+    dimensioned.
     ``wavelength_nm`` adds the loss budget under the drawing."""
     items = ch.items
     used = {e.connector for it in items if isinstance(it, Assembly) for e in (it.a, it.b)}
@@ -413,6 +417,13 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
         **JOIN_STYLES,
         "cable": Style(stroke="#5f5e58", width=2.0),
         "leg": Style(stroke="#5f5e58", width=1.6),
+        "jacket-edge": Style(stroke="#5f5e58", width=2.5),
+        "leg-edge": Style(stroke="#5f5e58", width=2.0),
+        **{
+            f"{kind}-{slug}": Style(stroke=hex_, width=w)
+            for slug, (_, hex_) in _jackets().items()
+            for kind, w in (("cable", 1.7), ("leg", 1.3))
+        },
         "equipment": Style(fill="#d6d5cf", stroke=INK, width=0.3),
         "port": Style(fill="#1d1c1a", stroke="#55534d", width=0.2),
         "panel": Style(fill="#8f8e84", stroke=INK, width=0.2),
@@ -441,12 +452,21 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
             back.append(Use(side, t))
         return face + (p.body_mm + p.boot_mm) * (1 if left else -1)
 
-    def coil(cx: float, y: float, length_m: float) -> None:
+    def wire(shape, kind: str, ctype: str) -> None:
+        """A cable or cord in its jacket colour (TIA-598) over a dark edge; grey if it has
+        none."""
+        if ctype not in _jackets():
+            back.append(shape(kind))
+            return
+        back.append(shape("jacket-edge" if kind == "cable" else "leg-edge"))
+        back.append(shape(f"{kind}-{ctype}"))
+
+    def coil(cx: float, y: float, length_m: float, ctype: str) -> None:
         r = COIL_R_MM
         for k in (-1, 0, 1):
             c = cx + k * r * 0.22
             pts = tuple((c + r * _cos(a), y - r + r * _sin(a)) for a in range(0, 361, 10))
-            back.append(Polyline(pts, style="cable"))
+            wire(lambda st, pts=pts: Polyline(pts, style=st), "cable", ctype)
         notes.append(Text(cx, y - 2 * r - 3, f"{_fmt_m(length_m)} coiled", 2.6,
                           style="quiet"))  # fmt: skip
 
@@ -536,27 +556,27 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
         jb = eb - (leg_w if legs else (split if nb > 1 else 0))
         bend = 10.0
         for y in ys_a if na > 1 else ():
-            back.append(Polyline(((ea, y),) + tuple(s_curve((ja - bend, y), (ja, 0))),
-                                 style="leg"))  # fmt: skip
-        back.append(Line(ja, 0, jb, 0, style="cable"))
+            pts = ((ea, y),) + tuple(s_curve((ja - bend, y), (ja, 0)))
+            wire(lambda st, pts=pts: Polyline(pts, style=st), "leg", ctype)
+        wire(lambda st, ja=ja, jb=jb: Line(ja, 0, jb, 0, style=st), "cable", ctype)
         for y in ys_b if nb > 1 else ():
             if legs:
-                back.append(Polyline(tuple(s_curve((jb, 0), (eb, y))), style="leg"))
+                pts = tuple(s_curve((jb, 0), (eb, y)))
             else:
-                back.append(Polyline(tuple(s_curve((jb, 0), (jb + bend, y))) + ((eb, y),),
-                                     style="leg"))  # fmt: skip
+                pts = tuple(s_curve((jb, 0), (jb + bend, y))) + ((eb, y),)
+            wire(lambda st, pts=pts: Polyline(pts, style=st), "leg", ctype)
         if legs:
             front.append(Rect(jb - 6, -2.4, 12, 4.8, rx=2.4, style="furcation"))
         if coil_w:
             coiled = True
-            coil((ja + jb) / 2, 0, trunk_m - coil_over_m)
+            coil((ja + jb) / 2, 0, trunk_m - coil_over_m, ctype)
         name = it.name
         if chain and isinstance(it, Assembly) and it.a.connector in ("mpo", "mmc"):
             name += f" · {chain.descriptor()}"
         notes.append(Text((ja + jb) / 2, min(ys_a + ys_b) - pitch / 2 - 2
                           - (2 * COIL_R_MM + 4 if coil_w else 0), name, 2.6,
                           style="label"))  # fmt: skip
-        text = _fmt_m(length) + (" (not to scale)" if coil_w else "")
+        text = _fmt_m(length)
         spans.append((i, fa if end_a else ea, fb if end_b else eb, text))
         x = fb - depth(i + 1) if end_b else eb
 
@@ -586,6 +606,7 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
     inner = [sp for sp in spans if not isinstance(items[sp[0]], Equipment)] or spans
     x_first, x_last = inner[0][1], inner[-1][2]
     d.add(Dim(x_first, y + 6, x_last, y + 6, f"Channel {_fmt_m(ch.length_m)}", -3))
+    d.add(Text(x_last, y + 13, "Not to scale", 2.4, anchor="end", style="quiet"))
     y += 16
     if wavelength_nm:
         d.add(Text(x_first, y, f"Loss at {wavelength_nm} nm (TIA-568.3 maxima)", 3.0,
