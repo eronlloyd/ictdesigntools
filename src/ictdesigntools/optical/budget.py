@@ -23,6 +23,8 @@ optics (vendor datasheets); check each against the module actually used.
 import math
 from dataclasses import dataclass
 
+from .fibers import FiberError, fiber
+
 
 class OpticalError(ValueError):
     """Raised when optical budget inputs are out of range or inconsistent."""
@@ -79,6 +81,7 @@ class LossInput:
     other_loss_db: float = 0.0
     margin_db: float = DEFAULT_MARGIN
     budget_db: float | None = None  # attenuation available from the power budget, if known
+    fiber: str = ""  # an optical.fibers category; its maximum coefficient replaces the default
 
     def __post_init__(self):
         if self.wavelength_nm not in WAVELENGTHS:
@@ -91,6 +94,11 @@ class LossInput:
                 f"“{self.splitter}” is not a supported splitter (use {', '.join(SPLITTERS)})."
             )
         check(self.length_km, "fibre length (km)", 0, 500)
+        if self.fiber:
+            try:
+                fiber(self.fiber).attenuation_db_per_km(self.wavelength_nm)
+            except FiberError as e:
+                raise OpticalError(str(e)) from None
         if self.attenuation_db_per_km is not None:
             check(self.attenuation_db_per_km, "attenuation coefficient (dB/km)", 0.01, 5)
         check(self.connector_count, "connector count", 0, 200)
@@ -183,11 +191,12 @@ class LossResult:
 
 
 def calculate_loss(inp: LossInput) -> LossResult:
-    alpha = (
-        inp.attenuation_db_per_km
-        if inp.attenuation_db_per_km is not None
-        else WAVELENGTHS[inp.wavelength_nm][1]
-    )
+    if inp.attenuation_db_per_km is not None:
+        alpha = inp.attenuation_db_per_km
+    elif inp.fiber:
+        alpha = fiber(inp.fiber).attenuation_db_per_km(inp.wavelength_nm)
+    else:
+        alpha = WAVELENGTHS[inp.wavelength_nm][1]
     conn = inp.connector_loss_db if inp.connector_loss_db is not None else CONNECTOR_LOSS
     splice = inp.splice_loss_db if inp.splice_loss_db is not None else SPLICE_LOSS
     items = [
