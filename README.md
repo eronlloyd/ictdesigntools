@@ -40,7 +40,7 @@ the source.
 | `spaces.racks` | Racks and cabinets: placement, space, weight, power and airflow checks, front and rear elevations with ports; NetBox DCIM field names | EIA/ECA-310 |
 | `cabling.cables` | Cable types, cable lines, weights and tension limits | Manufacturer typicals |
 | `cabling.connectors` | Connector footprints, port layouts and patch panel faces as drawing components; NetBox port types | Manufacturer cutouts |
-| `cabling.splices` | Fiber colour code, splice plans, schedules and splice diagrams | TIA-598 |
+| `cabling.splices` | Fiber colour code, splice plans with splitters, schedules, splice diagram sheets and bedsheets | TIA-598, Splice.me splice diagram proposal |
 | `optical.fiber` | Fibre performance classes, ITU-T recommendations, WDM bands | IEC 60793, ITU-T G.65x |
 | `optical.budget` | Optical loss and power budgets | ITU-T G.957, G.959.1, G.984.2, G.Sup39 |
 | `units` | Exact metric and imperial conversions | |
