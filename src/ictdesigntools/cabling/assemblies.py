@@ -295,6 +295,7 @@ def bom(items: list[Assembly]) -> list[tuple]:
 BOOT_MM, BODY_MM = 18.0, 14.0
 CABLE_MM = 120.0  # drawn length of the cable, not to scale
 LEG_MM = 46.0
+BEND_MM = 14.0  # where a cord curves into its neighbour at a split
 
 
 def assembly_drawing(asm: Assembly, detail: str = "detailed") -> Drawing:
@@ -386,7 +387,10 @@ def assembly_drawing(asm: Assembly, detail: str = "detailed") -> Drawing:
         else:
             simple(xb + len_b, y, asm.b, i, False)
     # The cable, joining the boots: a trunk bundles at each end, a breakout at its furcation.
-    join_a, join_b = ea + 8, (ea + CABLE_MM if asm.legs else xb - 8)
+    # A multi-cord trunk (a duplex zipcord) runs its cords apart for a third of the way, then
+    # joins: split = 0.3 of the cable from each end, each cord curving in over BEND_MM.
+    split = CABLE_MM * 0.3
+    join_a, join_b = ea + split, (ea + CABLE_MM if asm.legs else xb - split)
     if p.a_connectors == 1:  # one plug: the cable runs straight out of its boot
         join_a = ea
     if p.b_connectors == 1:
@@ -394,10 +398,16 @@ def assembly_drawing(asm: Assembly, detail: str = "detailed") -> Drawing:
     # Legs and bundled cords leave and arrive level, curving between, as they lie on a bench.
     leg = "leg" if asm.legs else "cable"
     for y in ys_a if join_a > ea else ():
-        d.add(Polyline(tuple(s_curve((ea, y), (join_a, mid))), style="cable"))
+        bend = join_a - BEND_MM
+        d.add(Polyline((((ea, y),) + tuple(s_curve((bend, y), (join_a, mid)))), style="cable"))
     d.add(Line(join_a, mid, join_b, mid, style="cable"))
     for y in ys_b if join_b < xb else ():
-        d.add(Polyline(tuple(s_curve((join_b, mid), (xb, y))), style=leg))
+        if asm.legs:  # legs fan out from the furcation all the way to their plugs
+            d.add(Polyline(tuple(s_curve((join_b, mid), (xb, y))), style=leg))
+        else:
+            bend = join_b + BEND_MM
+            pts = tuple(s_curve((join_b, mid), (bend, y))) + ((xb, y),)
+            d.add(Polyline(pts, style=leg))
     if asm.legs:
         d.add(Rect(join_b - 7, mid - 2.6, 14, 5.2, rx=2.6, style="furcation", title="Furcation"))
         legs = f"Legs {asm.legs.leg_length_m:g} m"
