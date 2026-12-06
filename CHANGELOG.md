@@ -8,6 +8,16 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `optical.fibers` and `data/fibers.toml`: optical fibre categories with their published
+  limits: ITU-T G.652.B/D, G.653.A/B, G.654.A to E, G.655.C to E, G.656, G.657.A1/A2/B3 and
+  G.651.1, and the OM1 to OM5 multimode categories. Each gives the maximum cable attenuation
+  by wavelength (the narrowest range that holds it), dispersion bounds (from the bounding
+  curves, or from the zero-dispersion wavelength and slope), the PMD link design value and how
+  it grows with length, mode field diameter, cable cut-off, macrobending limits and multimode
+  bandwidth. `fiber()` reads names written any common way (`G.652.D`, `g652d`, `OM4`), and
+  `for_bend_radius()` lists the categories rated for a bend.
+- `optical.budget.LossInput(fiber=...)` takes the attenuation coefficient from a fibre
+  category at the link's wavelength.
 - `cabling.channels.Channel.polarity()`: a channel of array trunks, cassettes, adapters and
   duplex cords as `cabling.polarity` parts, with its TIA-568.3-E method named. `problems()`
   adds what that finds (transmit meeting transmit, pins, APC in key-up to key-up adapters),
