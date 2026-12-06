@@ -14,6 +14,13 @@ between, including new data and functions that keep the API compatible.
   `copper.media`; nothing has been released under the old name.
 
 ### Added
+- A documentation site, built with Zensical for https://docs.ictdesign.tools and organised as
+  Django's is: getting started (overview, installation and a tutorial that plans a DWDM path),
+  topic guides, how-to guides, an API reference generated from the docstrings for every public
+  module, release notes from this changelog, and contributing notes. A *Docs* workflow builds
+  it strictly on every pull request and deploys it to GitHub Pages from `main`.
+  `scripts/docs_reference.py` generates the reference pages and navigation, and the tests fail
+  when they are out of date or when an example in the docs stops working.
 - `network.roadm`: ROADM networks. `Roadm` nodes (add, drop and express filter chains, with a
   pre-amplifier and booster), `route_and_select()` for the common architecture, fibre `Link`s
   by category, and a `Network` with line degrees, shortest routes by length and `path()`:

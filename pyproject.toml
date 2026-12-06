@@ -27,6 +27,7 @@ dxf = ["ezdxf>=1.4"]
 
 [project.urls]
 Homepage = "https://github.com/eronlloyd/ictdesigntools"
+Documentation = "https://docs.ictdesign.tools"
 Repository = "https://github.com/eronlloyd/ictdesigntools"
 Issues = "https://github.com/eronlloyd/ictdesigntools/issues"
 
@@ -46,6 +47,10 @@ dev = [
     "sympy>=1.14.0",
     "twine>=6.2.0",
     "networkx>=3.5",
+]
+docs = [
+    "mkdocstrings-python>=2.0.11",
+    "zensical>=0.1.5",
 ]
 
 [tool.pytest.ini_options]

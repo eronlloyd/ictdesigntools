@@ -4,7 +4,8 @@ Calculations and reference data for ICT design: pathways, cabling, optical links
 It is the engine behind the ICT Design Tools website, and it is meant to be used directly in scripts, notebooks and computational design
 tools.
 
-Now published on PyPI.
+Now published on PyPI. Documentation, with a tutorial and the full API reference, is at
+[docs.ictdesign.tools](https://docs.ictdesign.tools).
 
 ## Install
 
