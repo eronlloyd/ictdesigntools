@@ -37,6 +37,7 @@ the source.
 | `pathways.tray` | Cable tray fill and load | NEC 392.22(A), TIA-569 / BICSI practice |
 | `pathways.ductbank` | Concrete-encased duct bank layout | ASTM F512, NEMA TC 2, TC 6/8 |
 | `pathways.microtrench` | Microduct and FuturePath layout in a microtrench | Dura-Line data sheets |
+| `cabling.polarity` | Array polarity methods A, B, C, U1 and U2; adapter keying, pin gender and APC mating checks | ANSI/TIA-568.3-E |
 | `spaces.racks` | Racks and cabinets: placement, space, weight, power and airflow checks, front and rear elevations with ports; NetBox DCIM field names | EIA/ECA-310 |
 | `identifiers` | Names for spaces, racks, panels, ports, cables and cords, parsed and formatted | ANSI/TIA-606-B |
 | `cabling.cables` | Cable types, cable lines, weights and tension limits | Manufacturer typicals |
