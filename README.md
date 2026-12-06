@@ -44,8 +44,11 @@ the source.
 | `optical.budget` | Optical loss and power budgets | ITU-T G.957, G.959.1, G.984.2, G.Sup39 |
 | `units` | Exact metric and imperial conversions | |
 | `network.subnet` | IPv4 and IPv6 subnets | Python `ipaddress` |
+| `network.pon` | GPON split plans and the loss to every ONT | ITU-T G.984.2 classes, G.Sup39 |
+| `network.clos` | Leaf-spine fabrics: oversubscription and ECMP paths | |
 | `geometry.packing` | Circle packing for cable cross-sections | |
 | `draw` | Drawings described once and written as SVG, PDF (extra) or DXF (extra) | EIA/ECA-310 rack units |
+| `draw.graph` | Network topologies from networkx or node-link JSON: layered and tree layouts, attribute styles, routes | |
 
 ### Drawings
 

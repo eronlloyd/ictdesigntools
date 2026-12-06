@@ -18,6 +18,9 @@ Outputs:
 theme it (dark mode); ``to_svg(interactive=True)`` with ``interactive_script()`` served on the
 page makes parts with a ``Meta`` id hoverable, focusable and selectable.
 
+``draw.graph`` draws network topologies (a networkx graph, node-link JSON or its own
+``Graph``) in layered or tree layouts with attribute styles and highlighted routes.
+
 ``draw.text`` estimates text widths to fit labels, and ``draw.layout`` places things in
 grids, stacks and rack units and wraps outlines around circles.
 
