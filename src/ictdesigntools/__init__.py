@@ -3,12 +3,12 @@
 Subpackages:
 
 * ``pathways``: conduit fill, cable tray fill and load, pulling tension, duct banks, microtrenches
-* ``cabling``: cable lists and presets, fibre and twisted-pair cable types
-* ``transmission``: optical loss and power budgets
-* ``network``: IPv4 and IPv6 subnets
+* ``cabling``: cable types and lines, twisted pair, connectors and panels, fiber splices
+* ``optical``: fibre classes and optical loss and power budgets
+* ``network``: IPv4 and IPv6 subnets, GPON split plans, leaf-spine fabrics
+* ``spaces``: racks and cabinets, with NetBox DCIM names
 * ``geometry``: circle packing for cable cross-sections
-* ``draw``: drawings described once and written as SVG, PDF or DXF
-* ``locations``, ``projects``: sites and project planning (early work)
+* ``draw``: drawings described once and written as SVG, PDF or DXF, and network topologies
 
 The package has no runtime dependencies. ``draw`` writes SVG with the standard library; its PDF
 and DXF outputs need the optional extras ``ictdesigntools[pdf]`` (reportlab) and

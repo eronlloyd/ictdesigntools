@@ -71,6 +71,10 @@ between, including new data and functions that keep the API compatible.
   on a grid read left to right and top to bottom from the top-left. Splice ids are prefixed
   with the sheet number (`splice_diagram(id_prefix=...)`) so they stay unique.
 
+### Removed
+- The empty `locations` and `projects` packages: `projects.management.Site` declared no field
+  (`name = str`). Project planning returns as a designed module.
+
 ## 0.3.2 (unreleased)
 
 ### Added
