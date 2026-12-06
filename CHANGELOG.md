@@ -8,6 +8,15 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `cabling.connections`: cables between ports, as NetBox models them. `Cable` has NetBox's
+  `a_terminations` and `b_terminations` (front or rear ports, by device and port name),
+  `type`, `status`, `label`, `color`, `length` and `length_unit`, and optionally the
+  `Assembly` it is built from. A `Plant` holds devices by name (or `Plant.from_racks`) and their
+  cables. `problems()` finds unknown devices and ports, ports cabled twice, plugs that do not
+  fit a port (including NetBox's polished types such as `lc-apc`), and connector counts or
+  positions that differ from the ports'. `trace()` follows one lane across cables and through
+  each device's front-to-rear port mappings, as NetBox's cable trace does, and `duplex()` says
+  whether a duplex channel crosses so transmit meets receive.
 - `cabling.assemblies`: cable assemblies (patch cords, trunks and breakouts) modelled as NetBox
   models cables. `Assembly` carries NetBox's cable fields (`type`, `length`, `length_unit`,
   `label`, `color`) and a NetBox 4.5 cable `Profile` (`single-1c12p`, `trunk-2c1p`,
