@@ -8,6 +8,12 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `cabling.channels.Channel.polarity()`: a channel of array trunks, cassettes, adapters and
+  duplex cords as `cabling.polarity` parts, with its TIA-568.3-E method named. `problems()`
+  adds what that finds (transmit meeting transmit, pins, APC in key-up to key-up adapters),
+  and `channel_drawing()` labels array trunks with the descriptor, such as
+  `U1 / Type-B / KU-KD / M-M`. Cassettes in `data/joins.toml` carry their rear adapter's
+  keying: Type-A cassettes key-up to key-up (method B), U1 key-up to key-down.
 - `cabling.channels`: whole cable channels, equipment port to equipment port. A `Channel` is
   `Equipment` ports, cable `Assembly`s, `Bulk` cable (bare fiber or pigtail ends, for
   splicing) and `Part`s from the join library, each optionally in a patch panel named by its
