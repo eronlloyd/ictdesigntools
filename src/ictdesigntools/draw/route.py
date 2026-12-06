@@ -169,4 +169,24 @@ def _clusters(runs: list[tuple[int, int, float, float]]) -> list[list]:
     return out
 
 
-__all__ = ["Box", "Point", "nudge", "orthogonal", "simplify"]
+def s_curve(start: Point, end: Point, steps: int = 24) -> list[Point]:
+    """A smooth S from ``start`` to ``end``, leaving and arriving level (a cubic Bézier with
+    its control points half way across), as points for a polyline: how a cable fans out from a
+    furcation to its legs, or gathers into a bundle.
+
+    >>> s_curve((0, 0), (10, 4), steps=2)
+    [(0.0, 0.0), (5.0, 2.0), (10.0, 4.0)]
+    """
+    (x0, y0), (x3, y3) = start, end
+    xm = (x0 + x3) / 2
+    out = []
+    for i in range(steps + 1):
+        t = i / steps
+        u = 1 - t
+        x = u**3 * x0 + 3 * u * u * t * xm + 3 * u * t * t * xm + t**3 * x3
+        y = u**3 * y0 + 3 * u * u * t * y0 + 3 * u * t * t * y3 + t**3 * y3
+        out.append((round(x, 4), round(y, 4)))
+    return out
+
+
+__all__ = ["Box", "Point", "nudge", "orthogonal", "s_curve", "simplify"]
