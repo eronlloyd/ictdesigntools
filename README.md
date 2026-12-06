@@ -1,8 +1,7 @@
 # ictdesigntools
 
 Calculations and reference data for ICT design: pathways, cabling, optical links and networks.
-It is the engine behind the [ICT Design Tools](https://github.com/eronlloyd/ictdesigntoolsweb)
-website, and it is meant to be used directly in scripts, notebooks and computational design
+It is the engine behind the ICT Design Tools website, and it is meant to be used directly in scripts, notebooks and computational design
 tools.
 
 Now published on PyPI.
