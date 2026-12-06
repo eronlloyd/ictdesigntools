@@ -305,7 +305,9 @@ def assembly_drawing(asm: Assembly, detail: str = "detailed") -> Drawing:
 
     ``detail="detailed"`` draws each plug from ``parts.plugs`` at 1:1 (its housing in the
     TIA-568 colour for the cable type and polish) with each end's mating face enlarged below,
-    fiber positions numbered; ``"simple"`` draws plain bodies with the panel footprints."""
+    fiber positions numbered; ``"simple"`` draws plain bodies with the panel footprints. The
+    cable takes its TIA-598 jacket colour (``splices.jacket``); copper takes the assembly's
+    ``color``, or grey."""
     if detail not in ("detailed", "simple"):
         raise ValueError("detail is detailed or simple.")
     from ..parts.plugs import PART_STYLES, plug, plug_face, plug_side, plugs, tone_for
@@ -323,9 +325,13 @@ def assembly_drawing(asm: Assembly, detail: str = "detailed") -> Drawing:
         cord_a = cord_b = 2.2
     n = max(p.a_connectors, p.b_connectors)
     height = n * pitch
+    from .splices import jacket
+
+    # The TIA-598 jacket colour for fiber; otherwise the assembly's own colour, or grey.
+    colour = (jacket(asm.type) or ("", f"#{asm.color}" if asm.color else "#5f5e58"))[1]
     styles = {
-        "cable": Style(stroke="#5f5e58", width=cord_a),
-        "leg": Style(stroke="#5f5e58", width=cord_b if asm.legs else cord_a),
+        "cable": Style(stroke=colour, width=cord_a),
+        "leg": Style(stroke=colour, width=cord_b if asm.legs else cord_a),
         "boot": Style(fill="#d6d5cf", stroke=MUTED, width=0.35),
         "body": Style(fill="#f1f0ec", stroke=INK, width=0.35),
         "furcation": Style(fill="#3c3b37", stroke=INK, width=0.35),
