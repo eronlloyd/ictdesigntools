@@ -8,6 +8,15 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `cabling.assemblies`: cable assemblies (patch cords, trunks and breakouts) modelled as NetBox
+  models cables. `Assembly` carries NetBox's cable fields (`type`, `length`, `length_unit`,
+  `label`, `color`) and a NetBox 4.5 cable `Profile` (`single-1c12p`, `trunk-2c1p`,
+  `breakout-1c8p-8c1p`; shuffle profiles are refused for now), its two ends (connector,
+  polish and pins), breakout legs and TIA-568 polarity (type A, B or C). `lanes()` maps each
+  lane from end A to end B, connector and position, so paths can be traced lane by lane.
+  `spec` gives spec sheet rows, `bom` bill of materials lines, and `assembly_drawing` a side
+  view with the lane map. Generic assemblies come from `data/assemblies.toml`, each citing its
+  source.
 - `cabling.connectors`: connector footprints from `data/connectors.toml` (RJ45 keystone, LC,
   SC, SN, MPO, MMC and F, each with its panel cutout, a cited source and its NetBox port type)
   as engine components, one SVG `<use>` target and one DXF block per connector. A port is a
