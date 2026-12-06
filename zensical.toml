@@ -22,7 +22,7 @@ nav = [
     "intro/index.md",
     { "Overview" = "intro/overview.md" },
     { "Installation" = "intro/install.md" },
-    { "Tutorial: plan a DWDM path" = "intro/tutorial01.md" },
+    { "Tutorial: a point-to-point fibre link" = "intro/tutorial01.md" },
   ] },
   { "Topic guides" = [
     "topics/index.md",
@@ -31,6 +31,7 @@ nav = [
   ] },
   { "How-to guides" = [
     "howto/index.md",
+    { "Check a wavelength across a ROADM network" = "howto/roadm-path.md" },
   ] },
   # reference: start
   { "Reference" = [

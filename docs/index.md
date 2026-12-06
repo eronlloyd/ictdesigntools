@@ -10,8 +10,8 @@ a public standard or data sheet for every value it uses.
 New to the library? Start here.
 
 - **From scratch:** [Overview](intro/overview.md) · [Installation](intro/install.md)
-- **Tutorial:** [Plan a DWDM path](intro/tutorial01.md), from choosing a channel to drawing
-  its power levels.
+- **Tutorial:** [Design a point-to-point fibre link](intro/tutorial01.md): transceivers, cords
+  and a permanent link, then the loss and power budgets.
 
 ## How the documentation is organised
 

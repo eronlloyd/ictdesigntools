@@ -29,7 +29,7 @@ dimension line (``dims``), and the channel's total is dimensioned under them.
 >>> ch.problems(), ch.length_m
 ([], 4.022)
 >>> [(r.what, round(r.db, 3)) for r in ch.loss(850)]
-[('Fiber, 4 m', 0.014), ('Mated pairs, 2 × 0.75 dB', 1.5)]
+[('Fiber, 4 m', 0.014), ('Mated pairs, 1 × 0.75 dB', 0.75)]
 """
 
 from dataclasses import dataclass
@@ -303,10 +303,12 @@ class Channel:
         return round(total, 6)
 
     def loss(self, wavelength_nm: int = 1310, grade: str = "") -> list[LossRow]:
-        """The channel's loss, row by row: fiber by type and length, the mated pairs inside
-        the channel (not the equipment's own ports), splices, and splitters. Mated pairs take
-        the ANSI/TIA-568.3 maximum, or with ``grade`` an IEC 61753-1 attenuation grade's
-        97 % maximum (``optical.components``: B, C or D; Bm or Cm for multimode)."""
+        """The loss along one fiber path of the channel, row by row: fiber by type and
+        length, the mated pairs inside the channel (not the equipment's own ports), splices,
+        and splitters. Parts side by side (the two adapters of a duplex port) are crossed once.
+        Mated pairs take the ANSI/TIA-568.3 maximum, or with ``grade`` an IEC 61753-1
+        attenuation grade's 97 % maximum (``optical.components``: B, C or D; Bm or Cm for
+        multimode)."""
         mated_db = components.grade(grade).max_db if grade else CONNECTION_LOSS_DB
         rows: dict[str, list] = {}
         fiber_km = 0.0
@@ -329,11 +331,13 @@ class Channel:
         for i, it in enumerate(self.items):
             if not isinstance(it, Part):
                 continue
-            j, k = it.join, self.count(i)
-            rows.setdefault("connections", []).extend([i] * (j.connections * k))
-            rows.setdefault("splices", []).extend([i] * (j.splices * k))
+            # One fiber path crosses one of the parts side by side (one adapter of a duplex
+            # pair), so only the part's own connections and splices count, not its count.
+            j = it.join
+            rows.setdefault("connections", []).extend([i] * j.connections)
+            rows.setdefault("splices", []).extend([i] * j.splices)
             if j.loss_db:
-                out.append(LossRow(j.name, j.loss_db * k, (i,)))
+                out.append(LossRow(j.name, j.loss_db, (i,)))
         # Count each part once per row, however many mated pairs it holds.
         if n := len(rows.get("connections", [])):
             items = tuple(sorted(set(rows["connections"])))

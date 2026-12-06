@@ -1,128 +1,172 @@
-# Tutorial: plan a DWDM path
+# Tutorial: design a point-to-point fibre link
 
-In this tutorial you'll plan one 400G wavelength across a small metro ROADM network: choose
-its channel, build the network, check the path against the transceiver, and draw the result.
-It uses `optical.grid`, `optical.filters`, `optical.interfaces` and `network.roadm`.
+In this tutorial you'll design a 10 Gb/s fibre link between switches in two buildings, then
+check that it works. You'll describe the cabling as it will be installed, budget its loss, run
+the transceivers' power budget against it, and look at what the results tell you.
 
-Each code block is a Python session you can follow along in, and each one is run as a test, so
-the output shown here is what you'll see.
+Each code block is a Python session you can follow along in, and each one is run as a test,
+so the output shown here is what you'll see.
 
-## Choose a channel
+## What we're building
 
-DWDM channels sit on the ITU-T G.694.1 grid, anchored at 193.1 THz. A 400ZR signal needs a
-75 GHz flexible-grid slot. `slot_at()` checks that a centre and width fall on the grid:
+Switch A in building 1 connects to switch B in building 2 over single-mode fibre:
+
+- an **equipment cord** from switch A to a patch panel in building 1's main cross-connect;
+- a **permanent link**: the installed cable, 1.2 km of OS2, from that panel to a panel in
+  building 2's telecommunications room;
+- another **equipment cord** from that panel to switch B.
+
+The three together make the **channel**: everything between the two switches' ports.
+
+## Define the cords and the permanent link
+
+The library comes with generic cable assemblies. A 3 m LC duplex OS2 patch cord will do for
+both equipment cords:
 
 ```pycon
->>> from ictdesigntools.optical import grid
->>> slot = grid.slot_at(193.1, 75)
->>> slot
-Slot(n=0, m=6)
->>> round(slot.centre_nm, 2), grid.band(slot.centre_nm)
-(1552.52, 'C')
+>>> from ictdesigntools.cabling.assemblies import assembly
+>>> cord = assembly("lc-lc-duplex-os2-3m")
+>>> cord.name, cord.type, cord.end_label("A")
+('LC-LC duplex OS2, 3 m', 'smf-os2', '2 × LC/UPC')
 ```
 
-A slot is `n` steps of 6.25 GHz from the anchor, and `m` steps of 12.5 GHz wide. Before you
-add a neighbour, check the plan for overlaps:
+The permanent link is the same kind of cable, only longer. `replace()` copies the cord with a
+new name and length:
 
 ```pycon
->>> grid.check_plan([slot, grid.slot_at(193.175, 75)])
+>>> from dataclasses import replace
+>>> link = replace(cord, name="Permanent link, OS2, 1.2 km", length=1200)
+>>> link.length_m
+1200.0
+```
+
+## Put the channel together
+
+A `Channel` lists everything in order from one switch port to the other: the equipment at each
+end, the cords and link, and the LC adapters in each patch panel. Each panel is named with its
+TIA-606 identifier:
+
+```pycon
+>>> from ictdesigntools.cabling.channels import Channel, Equipment, Part
+>>> channel = Channel((
+...     Equipment("Switch A", "lc", ports=2),
+...     cord,
+...     Part("lc-adapter", panel="1MC.AA01-40"),
+...     link,
+...     Part("lc-adapter", panel="2TR.AB01-40"),
+...     cord,
+...     Equipment("Switch B", "lc", ports=2),
+... ), name="Building 1 to building 2")
+>>> channel.problems()
 []
->>> grid.check_plan([slot, grid.slot_at(193.15, 75)])
-['Slots at 193.10000 and 193.15000 THz overlap.']
+>>> channel.length_m
+1206.044
 ```
 
-## Build the network
+`problems()` checks that every plug fits the next part, that plugs meet sockets, and that
+polishes match. An empty list means the channel goes together. The length includes the
+adapters the light passes through.
 
-Four route-and-select ROADMs, A to D, joined in a ring. Each has a pre-amplifier on its input
-degrees and a booster on its outputs, with a 5.5 dB noise figure. Each link is G.652.D fibre
-with 1.5 dB allowed for connections and splices:
+## Budget the loss
+
+`loss()` adds up the worst-case loss along one fibre of the channel at a wavelength, using the
+ANSI/TIA-568.3 maxima: 1.0 dB/km for indoor single-mode cable at 1310 nm, and 0.75 dB for each
+mated pair of connectors inside the channel. The switches' own ports aren't counted: they're
+part of the transceivers' budget.
 
 ```pycon
->>> from ictdesigntools.optical.osnr import Amplifier
->>> from ictdesigntools.network.roadm import Network, Link, route_and_select
->>> amp = Amplifier(nf_db=5.5)
->>> net = Network()
->>> for name in ["A", "B", "C", "D"]:
-...     net.add(route_and_select(name, passband_ghz=75, preamp=amp, booster=amp))
->>> net.link("A", "B", Link("G.652.D", 40, extra_loss_db=1.5))
->>> net.link("B", "C", Link("G.652.D", 35, extra_loss_db=1.5))
->>> net.link("C", "D", Link("G.652.D", 30, extra_loss_db=1.5))
->>> net.link("A", "D", Link("G.652.D", 150, extra_loss_db=1.5))
->>> net.route("A", "D"), net.degree("A")
-(('A', 'B', 'C', 'D'), 2)
+>>> for row in channel.loss(1310):
+...     print(f"{row.what}: {row.db:.2f} dB")
+Fiber, 1206 m: 1.21 dB
+Mated pairs, 2 × 0.75 dB: 1.50 dB
+>>> loss = channel.total_loss(1310)
+>>> round(loss, 2)
+2.71
 ```
 
-The shortest route by length runs through B and C (105 km) rather than over the direct
-150 km link.
+There are two mated pairs on each fibre's path: one in each patch panel.
 
-## Follow the wavelength
+## Run the power budget
 
-`path()` follows the channel from A's add port to D's drop port:
+The transceivers set how much loss the link can have. A 10GBASE-LR module launches at least
+−8.2 dBm and needs at least −14.4 dBm at the receiver (typical data sheet figures; check your
+own module's). `calculate_power()` works out the budget against our channel's loss:
 
 ```pycon
->>> path = net.path("A", "D", wavelength_nm=slot.centre_nm)
->>> path.length_km, round(path.fibre_loss_db, 1), path.filter_loss_db
-(105.0, 36.0, 44.0)
->>> round(path.latency_us), round(path.osnr.osnr_db, 1), path.received_dbm
-(514, 32.9, -10.0)
+>>> from ictdesigntools.optical.budget import PowerInput, calculate_power
+>>> budget = calculate_power(PowerInput.from_preset("10gbase-lr",
+...                                                 attenuation_max_db=round(loss, 2)))
+>>> round(budget.max_attenuation_db, 2), round(budget.min_attenuation_db, 2)
+(6.2, 0.0)
+>>> budget.rx_power_min_dbm, budget.passes
+(-10.91, True)
+>>> round(budget.sensitivity_margin_db, 2), round(budget.used_pct)
+(3.49, 44)
 ```
 
-The fibre loss uses the G.652.D maximum attenuation at the channel's wavelength. The filter
-loss is every WSS and mux pass on the way. The amplifiers make up both, and the OSNR adds up
-the noise each one contributes.
+## Analyse the results
 
-## Check it against the transceiver
+The link works. The receiver sees at least −10.91 dBm, 3.49 dB above its sensitivity, and the
+channel uses 44 % of the 6.2 dB the transceivers allow. The minimum attenuation is 0 dB, so the
+receiver can't be overloaded however short the link is.
 
-OIF 400ZR needs 26 dB of OSNR, so there's plenty of margin:
+What uses the budget? The two mated pairs cost more than the 1.2 km of fibre. That's typical
+of short links: connectors, not distance, use most of the budget.
+
+**What if the buildings were 5 km apart?** Try it:
 
 ```pycon
->>> from ictdesigntools.optical.interfaces import interface
->>> zr = interface("400zr")
->>> zr.osnr_db, round(path.osnr.osnr_db - zr.osnr_db, 1)
-(26, 6.9)
+>>> far = replace(link, length=5000)
+>>> far_channel = Channel(channel.items[:3] + (far,) + channel.items[4:])
+>>> far_loss = round(far_channel.total_loss(1310), 2)
+>>> far_budget = calculate_power(PowerInput.from_preset("10gbase-lr",
+...                                                     attenuation_max_db=far_loss))
+>>> far_loss, far_budget.passes, round(far_budget.sensitivity_margin_db, 2)
+(6.51, False, -0.31)
 ```
 
-But every WSS pass narrows the passband a little, and the path crosses six of them. A 400ZR
-signal is about 60 GHz wide:
+At 6.51 dB the channel is 0.31 dB over budget. But the TIA figures are worst cases: specifying
+connectors to IEC 61753-1 grade B (at most 0.25 dB a mated pair) instead brings it back:
 
 ```pycon
->>> from ictdesigntools.optical.filters import check_passband
->>> fit = check_passband(path.filters, signal_ghz=60)
->>> fit.passes, round(fit.passband_ghz, 1), round(fit.margin_ghz, 1)
-(False, 55.6, -4.4)
+>>> graded = round(far_channel.total_loss(1310, grade="B"), 2)
+>>> graded, calculate_power(PowerInput.from_preset("10gbase-lr",
+...                                                attenuation_max_db=graded)).passes
+(5.51, True)
 ```
 
-!!! note "Why it fails"
-    One 75 GHz WSS passes the signal easily, but six in a row leave a 55.6 GHz passband. The
-    narrowing is worked out from a planning approximation of the filter shape: confirm with
-    the WSS data sheet before you rely on it.
+This is how a design decision gets made: the numbers show that a 5 km link needs better
+connectors (or lower-loss cable), and by how much.
 
-A wider slot fixes it. Rebuild the nodes with 87.5 GHz passbands and check again:
+## Set the acceptance test limit
+
+When the link is installed it will be tested. The Tier 1 loss limit for a one-cord reference
+adds the two test connections at the ends to the channel's loss:
 
 ```pycon
->>> for name in ["A", "B", "C", "D"]:
-...     net.add(route_and_select(name, passband_ghz=87.5, preamp=amp, booster=amp))
->>> wide = net.path("A", "D", wavelength_nm=grid.slot_at(193.1, 87.5).centre_nm)
->>> fit = check_passband(wide.filters, signal_ghz=60)
->>> fit.passes, round(fit.passband_ghz, 1)
-(True, 64.9)
+>>> from ictdesigntools.optical.testing import loss_limit
+>>> limit = loss_limit(channel, 1310)
+>>> round(limit.limit_db, 2)
+4.21
 ```
+
+A measured loss above 4.21 dB at 1310 nm means something was installed badly.
 
 ## Draw it
 
-`path_drawing()` draws the path as a span diagram over a chart of the channel's power along
-it, ready to write as SVG, PDF or DXF:
+`channel_drawing()` draws the channel from the side, with the loss budget under it:
 
 ```pycon
->>> from ictdesigntools.network.roadm import path_drawing
+>>> from ictdesigntools.cabling.channels import channel_drawing
 >>> from ictdesigntools.draw import svg_file
->>> svg = svg_file(path_drawing(wide))
->>> svg.startswith(b"<?xml") or svg.startswith(b"<svg")
-True
+>>> svg = svg_file(channel_drawing(channel, wavelength_nm=1310))
 ```
+
+![The channel drawn from the side](images/channel.svg)
 
 ## What's next
 
-- Read the [`network.roadm` reference](../reference/network/roadm.md) for node and link options.
-- Try other interfaces in [`optical.interfaces`](../reference/optical/interfaces.md).
-- See how the data behind each check is cited in [reference data and citations](../topics/data.md).
+- See every option of [`cabling.channels`](../reference/cabling/channels.md) and
+  [`optical.budget`](../reference/optical/budget.md).
+- Plan acceptance testing in full with [`optical.testing`](../reference/optical/testing.md).
+- Ready for something bigger? [Check a wavelength across a ROADM network](../howto/roadm-path.md).
