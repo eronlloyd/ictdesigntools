@@ -29,3 +29,15 @@ def test_api_reference_is_up_to_date():
     result = subprocess.run([sys.executable, str(script), "--check"], capture_output=True,
                             text=True)  # fmt: skip
     assert result.returncode == 0, result.stdout
+
+
+def test_release_notes_come_from_the_changelog():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from release_notes import notes
+
+    text = "# Changelog\n\n## 0.2.0 (2026-01-02)\n\n### Added\n- B\n\n## 0.1.0 (2026-01-01)\n- A\n"
+    assert notes("v0.2.0", text) == "### Added\n- B\n"
+    assert notes("0.1.0", text) == "- A\n"
+    with pytest.raises(SystemExit):
+        notes("0.3.0", text)
+    assert notes("0.3.1").strip()  # the real changelog has every released version

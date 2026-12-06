@@ -8,6 +8,9 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- A `GitHub release` workflow publishes a GitHub release for every version tag, with that
+  version's changelog section as its notes (`scripts/release_notes.py`). It can be run by hand
+  for an older tag.
 - `cabling.splices.jacket()` gives the TIA-598 premises jacket colour for a fibre cable type
   (yellow singlemode, orange OM1 and OM2, aqua OM3 and OM4, lime green OM5), from new `jacket`
   rows in `data/fiber_colors.toml`.
