@@ -11,6 +11,10 @@
   ``assess()``, whether one works over a planned link
 * ``testing``: acceptance testing from the design: Tier 1 loss limits by reference method,
   expected OTDR events, IEC 61300-3-35 end-face inspection
+* ``grid``: WDM wavelength grids: ITU-T G.694.1 fixed and flexible DWDM grids, G.694.2 CWDM,
+  spectral bands, and channel plan checks
+* ``filters``: WDM filters (mux/demux, OADM, WSS): cascaded loss and passband narrowing,
+  crosstalk, and the G.671 limits for WWDM couplers
 * ``osnr``: OSNR along a chain of amplified spans, checked against an interface
 * ``budget``: optical loss and power budgets (ITU-T G.957, G.959.1, G.984.2, G.Sup39)
 
