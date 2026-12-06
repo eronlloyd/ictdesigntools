@@ -8,6 +8,16 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `draw.route`: orthogonal connector routing in pure Python. `orthogonal()` finds the
+  shortest route of horizontal and vertical runs around boxes, with a cost per bend, by A* over
+  a sparse grid of the boxes' sides and any channel lines given; `nudge()` spreads parallel runs
+  that share a line `spacing` apart, keeping each route's ends in place.
+- `cabling.crossconnect`: `cross_connect(plant, racks, face)` draws rack elevations in a row
+  with every cable between ports on that face routed through the channels between racks and
+  over their tops, dropping from each port to the unit line below it, with parallel runs spread
+  apart. Cables are coloured by their NetBox colour (else by cable type), titled with what they
+  are, and carry a `Meta` of kind `cable` for interactive drawings; cables with an end not on
+  the face are listed in the description.
 - `cabling.connections`: cables between ports, as NetBox models them. `Cable` has NetBox's
   `a_terminations` and `b_terminations` (front or rear ports, by device and port name),
   `type`, `status`, `label`, `color`, `length` and `length_unit`, and optionally the
