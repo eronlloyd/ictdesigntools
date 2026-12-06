@@ -42,6 +42,15 @@ between, including new data and functions that keep the API compatible.
   throughout, and splices coloured by destination cable rather than by the fiber colour code.
   Spare fibers are listed on request, and each splice has `Meta` for the interactive script.
 - `data/fiber_colors.toml`: the TIA-598 fiber and tube colours and stripes.
+- `cabling.splices.Splitter`: splitters as equipment on a splice sheet, drawn in a column like
+  a cable (Splice.me rule 4.4) with their inputs and outputs in place of tubes. Ports take the
+  colour code; `input(k)` and `output(k)` give port numbers for `join`, and `loss_db` gives a
+  1×N PLC splitter's typical loss from `optical.budget`. `check` also finds splices that run
+  from the wrong side. Splices are now coloured by the pair of items they join.
+- `cabling.splices.bedsheet`: every sheet of a network on one drawing (rules 5.1–5.4), each on
+  a portrait A4 or Letter page (larger, the same for every cell, where a sheet doesn't fit),
+  on a grid read left to right and top to bottom from the top-left. Splice ids are prefixed
+  with the sheet number (`splice_diagram(id_prefix=...)`) so they stay unique.
 
 ## 0.3.2 (unreleased)
 
