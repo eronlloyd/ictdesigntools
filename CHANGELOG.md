@@ -8,6 +8,20 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `cabling.channels`: whole cable channels, equipment port to equipment port. A `Channel` is
+  `Equipment` ports, cable `Assembly`s, `Bulk` cable (bare fiber or pigtail ends, for
+  splicing) and `Part`s from the join library, each optionally in a patch panel named by its
+  TIA-606 identifier; cassettes turn round to suit the plugs that enter them. `problems()`
+  finds plugs meeting plugs, sockets meeting sockets, connectors that do not fit, more plugs
+  than ports, APC meeting UPC in an adapter, and splices not between bare fiber. `loss()`
+  budgets fiber, mated pairs, splices and splitters with the ANSI/TIA-568.3 maxima.
+  `channel_drawing()` draws parts and plugs at 1:1 and cable lengths to scale, winds runs over
+  `coil_over_m` into a coil marked with the length, gives each part an optional dimension
+  line (`dims`) and the channel's total length, and can add the loss table.
+- `parts.joins` and `data/joins.toml`: adapters (LC, SC, SN, MPO and MMC in key-up to key-down
+  or key-up to key-up, RJ45 coupler), MPO-to-LC cassettes (Type-A and U1 transitions), PLC
+  splitters 1:2 to 1:32, and fusion (40 and 60 mm sleeves) and mechanical splices, each with a
+  side view, the mated pairs and splices it adds, and its sources.
 - `cabling.polarity`: array polarity as TIA-568.3-E builds it. `method()` makes a duplex
   channel by method A, B, C, U1 or U2 from its trunk, adapters (key-up to key-down or key-up
   to key-up), fiber transitions (Type-A, U1, U2) and duplex cords. A `Channel` of any parts
