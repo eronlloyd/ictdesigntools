@@ -1,0 +1,109 @@
+# Optical interfaces (transceivers) and the link they are specified to work over. Read by
+# ictdesigntools.optical.interfaces.
+#
+# nm = [lowest, highest] wavelength the transmitter may use. Powers are mean launched power at
+# the transmitter's output (launch_min_dbm, launch_max_dbm) and receiver sensitivity
+# (sensitivity_dbm) and overload (overload_dbm) at its input, dBm. attenuation_db = [min, max]
+# is the path attenuation the code is specified for; path_penalty_db the most dispersion and
+# reflections may cost. cd_max_ps_per_nm is the chromatic dispersion tolerance at the lowest
+# and highest wavelength of nm, [at lowest, at highest] (the same number twice when it does not
+# change), and cd_min_ps_per_nm the most negative dispersion allowed (absent: -max). dgd_max_ps
+# is the largest instantaneous differential group delay the receiver tolerates.
+# osnr_db is the required optical signal-to-noise ratio in a 0.1 nm (12.5 GHz) reference band,
+# for amplified (DWDM) applications. fiber names the fibre the code is specified over.
+#
+# Plain-text copies of G.959.1 drop the minus signs of some values; every G.959.1 row below was
+# checked against the code's own power budget (launch_min - sensitivity - path_penalty equals
+# its maximum attenuation).
+
+[[interface]]
+slug = "p1s1-2d1"
+name = "ITU-T G.959.1 P1S1-2D1 (10G NRZ, short haul, 1310 nm)"
+family = "G.959.1"
+nm = [1290, 1330]
+launch_min_dbm = 1
+launch_max_dbm = 5
+sensitivity_dbm = -11
+attenuation_db = [6, 11]
+path_penalty_db = 1
+cd_max_ps_per_nm = [70, 70]
+dgd_max_ps = 30
+fiber = "G.652"
+source = "Recommendation ITU-T G.959.1 (07/2018), Table 8-11"
+
+[[interface]]
+slug = "p1s1-2d2a"
+name = "ITU-T G.959.1 P1S1-2D2a (10G NRZ, short haul, 1550 nm)"
+family = "G.959.1"
+nm = [1530, 1565]
+launch_min_dbm = -5
+launch_max_dbm = -1
+sensitivity_dbm = -18
+attenuation_db = [7, 11]
+path_penalty_db = 2
+cd_max_ps_per_nm = [720, 800]
+dgd_max_ps = 30
+fiber = "G.652"
+source = "Recommendation ITU-T G.959.1 (07/2018), Table 8-11"
+
+[[interface]]
+slug = "p1s1-2d2b"
+name = "ITU-T G.959.1 P1S1-2D2b (10G NRZ, short haul, 1550 nm)"
+family = "G.959.1"
+nm = [1530, 1565]
+launch_min_dbm = -1
+launch_max_dbm = 2
+sensitivity_dbm = -14
+attenuation_db = [3, 11]
+path_penalty_db = 2
+cd_max_ps_per_nm = [720, 800]
+dgd_max_ps = 30
+fiber = "G.652"
+source = "Recommendation ITU-T G.959.1 (07/2018), Table 8-11"
+
+[[interface]]
+slug = "p1l1-2d1"
+name = "ITU-T G.959.1 P1L1-2D1 (10G NRZ, long haul, 1310 nm)"
+family = "G.959.1"
+nm = [1290, 1320]
+launch_min_dbm = 3
+launch_max_dbm = 7
+sensitivity_dbm = -20
+attenuation_db = [16, 22]
+path_penalty_db = 1
+cd_max_ps_per_nm = [140, 140]
+dgd_max_ps = 30
+fiber = "G.652"
+source = "Recommendation ITU-T G.959.1 (07/2018), Table 8-13"
+
+[[interface]]
+slug = "p1l1-2d2"
+name = "ITU-T G.959.1 P1L1-2D2 (10G NRZ, long haul, 1550 nm)"
+family = "G.959.1"
+nm = [1530, 1565]
+launch_min_dbm = 0
+launch_max_dbm = 4
+sensitivity_dbm = -24
+attenuation_db = [11, 22]
+path_penalty_db = 2
+cd_max_ps_per_nm = [1430, 1600]
+dgd_max_ps = 30
+fiber = "G.652"
+source = "Recommendation ITU-T G.959.1 (07/2018), Table 8-13"
+
+[[interface]]
+slug = "400zr"
+name = "OIF 400ZR, 100 GHz DWDM amplified (DP-16QAM, C-FEC)"
+family = "OIF 400ZR"
+nm = [1528.77, 1567.13]
+launch_min_dbm = -10
+launch_max_dbm = -6
+sensitivity_dbm = -12
+overload_dbm = 13
+cd_max_ps_per_nm = [2400, 2400]
+cd_min_ps_per_nm = 0
+dgd_max_ps = 28
+osnr_db = 26
+pre_fec_ber = 1.25e-2
+fiber = "G.652"
+source = "OIF-400ZR-03.0 Tables 20 and 21 (191.3 to 196.1 THz, transmit power, CD, DGD) and section 10 (C-FEC threshold); receive power and OSNR from the Cisco 400G digital coherent optics data sheet (QDD-400G-ZR-S)"

@@ -8,6 +8,11 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `optical.interfaces` and `data/interfaces.toml`: transceiver interfaces with cited limits
+  (ITU-T G.959.1 10G application codes P1S1-2D1, -2D2a, -2D2b, P1L1-2D1, -2D2, and OIF
+  400ZR), and `assess()`, which checks a planned link against one: attenuation range (or a
+  note that an amplified interface is limited by OSNR), chromatic dispersion at each end of
+  its wavelength range, and the chance that DGD exceeds its tolerance.
 - `optical.dispersion`: chromatic dispersion and PMD along a link of `Span`s, each a length
   of an `optical.fibers` category with optional compensation. CD adds linearly as a range
   from the category's bounds, PMD in quadrature, and `check()` compares both with a
