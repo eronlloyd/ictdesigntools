@@ -154,3 +154,15 @@ def test_polarity_through_the_channel():
 def test_drawing_names_the_polarity_method():
     d = channel_drawing(_array_channel("cassette-mpo12-lc12-u1"))
     assert any(isinstance(t, Text) and "U1 / Type-B / KU-KD" in t.text for t in d.items)
+
+
+def test_a_duplex_path_crosses_one_adapter_of_each_pair():
+    cord = assembly("lc-lc-duplex-os2-3m")
+    ch = Channel((
+        Equipment("Switch A", "lc", ports=2), cord, Part("lc-adapter"),
+        replace(cord, length=1000), Part("lc-adapter"), cord,
+        Equipment("Switch B", "lc", ports=2),
+    ))  # fmt: skip
+    assert ch.count(2) == 2  # two adapters side by side, one per fiber
+    rows = {r.what: r.db for r in ch.loss(1310)}
+    assert rows["Mated pairs, 2 × 0.75 dB"] == 1.5
