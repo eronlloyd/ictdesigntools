@@ -1,0 +1,268 @@
+# Parts that join cable assemblies in a channel: adapters (couplers), cassettes, splitters and
+# splices. Read by ictdesigntools.parts.joins.
+#
+# kind is adapter, cassette, splitter, fusion-splice or mechanical-splice. a and b name what
+# meets each side, by the slugs of connectors.toml ("fiber" for bare fiber at a splice), with
+# a_ports and b_ports how many. length_mm is the part's length along the channel and height_mm
+# its height per port row; depth_mm is how far a plug's mating face sits inside the face it
+# enters (half an adapter, as the plugs meet in the middle). connections and splices count the
+# mated pairs and splices the part adds to a channel's loss; a splitter adds its own loss_db.
+# keying is an array adapter's (KU-KD or KU-KU) and transition a cassette's (A, U1 or U2), as
+# cabling.polarity uses them. Values named in schematic are drawing proportions, not taken
+# from a standard, and the drawings say so.
+
+[[join]]
+slug = "lc-adapter"
+name = "LC adapter"
+kind = "adapter"
+a = "lc"
+b = "lc"
+length_mm = 22.0
+height_mm = 7.0
+depth_mm = 11.0
+connections = 1
+schematic = ["length_mm", "height_mm"]
+source = "One mated pair per adapter: ANSI/TIA-568.3 connection loss, 0.75 dB maximum, as summarised by the FOA, Loss budget estimates (thefoa.org/tech/loss-est.htm)"
+
+[[join]]
+slug = "sc-adapter"
+name = "SC adapter"
+kind = "adapter"
+a = "sc"
+b = "sc"
+length_mm = 26.0
+height_mm = 10.0
+depth_mm = 13.0
+connections = 1
+schematic = ["length_mm", "height_mm"]
+source = "One mated pair per adapter: ANSI/TIA-568.3, 0.75 dB maximum (FOA, Loss budget estimates)"
+
+[[join]]
+slug = "sn-adapter"
+name = "SN adapter"
+kind = "adapter"
+a = "sn"
+b = "sn"
+length_mm = 20.0
+height_mm = 9.0
+depth_mm = 10.0
+connections = 1
+schematic = ["length_mm", "height_mm"]
+source = "One mated pair per adapter: ANSI/TIA-568.3, 0.75 dB maximum (FOA, Loss budget estimates)"
+
+[[join]]
+slug = "mpo-adapter-ku-kd"
+name = "MPO adapter, key-up to key-down"
+kind = "adapter"
+a = "mpo"
+b = "mpo"
+keying = "KU-KD"
+length_mm = 26.0
+height_mm = 10.0
+depth_mm = 13.0
+connections = 1
+schematic = ["length_mm", "height_mm"]
+source = "Type-A array adapter (TIA-568.3-E); one mated pair, 0.75 dB maximum for multifiber connectors (FOA, Loss budget estimates)"
+
+[[join]]
+slug = "mpo-adapter-ku-ku"
+name = "MPO adapter, key-up to key-up"
+kind = "adapter"
+a = "mpo"
+b = "mpo"
+keying = "KU-KU"
+length_mm = 26.0
+height_mm = 10.0
+depth_mm = 13.0
+connections = 1
+schematic = ["length_mm", "height_mm"]
+source = "Type-B array adapter (TIA-568.3-E); one mated pair, 0.75 dB maximum for multifiber connectors (FOA, Loss budget estimates)"
+
+[[join]]
+slug = "mmc-adapter-ku-kd"
+name = "MMC adapter, key-up to key-down"
+kind = "adapter"
+a = "mmc"
+b = "mmc"
+keying = "KU-KD"
+length_mm = 22.0
+height_mm = 6.0
+depth_mm = 11.0
+connections = 1
+schematic = ["length_mm", "height_mm"]
+source = "Type-A array adapter (TIA-568.3-E); one mated pair, 0.75 dB maximum for multifiber connectors (FOA, Loss budget estimates)"
+
+[[join]]
+slug = "rj45-coupler"
+name = "RJ45 coupler"
+kind = "adapter"
+a = "8p8c"
+b = "8p8c"
+length_mm = 30.0
+height_mm = 11.0
+depth_mm = 15.0
+connections = 1
+schematic = ["length_mm", "height_mm"]
+source = "In-line coupler; a copper connection, with no optical loss"
+
+[[join]]
+slug = "cassette-mpo8-lc8"
+name = "MPO-8 to 4 × LC duplex cassette"
+kind = "cassette"
+a = "mpo"
+b = "lc"
+a_ports = 1
+b_ports = 8
+a_positions = 8
+transition = "A"
+length_mm = 110.0
+height_mm = 8.0
+depth_mm = 9.0
+connections = 2
+schematic = ["length_mm", "height_mm"]
+source = "Two mated pairs, the MPO at the rear and the LC at the front, at 0.75 dB each maximum (FOA, Loss budget estimates); Type-A transition (TIA-568.3-E)"
+
+[[join]]
+slug = "cassette-mpo12-lc12"
+name = "MPO-12 to 6 × LC duplex cassette"
+kind = "cassette"
+a = "mpo"
+b = "lc"
+a_ports = 1
+b_ports = 12
+a_positions = 12
+transition = "A"
+length_mm = 110.0
+height_mm = 8.0
+depth_mm = 9.0
+connections = 2
+schematic = ["length_mm", "height_mm"]
+source = "Two mated pairs at 0.75 dB each maximum (FOA, Loss budget estimates); Type-A transition (TIA-568.3-E)"
+
+[[join]]
+slug = "cassette-mpo12-lc12-u1"
+name = "MPO-12 to 6 × LC duplex cassette, U1"
+kind = "cassette"
+a = "mpo"
+b = "lc"
+a_ports = 1
+b_ports = 12
+a_positions = 12
+transition = "U1"
+length_mm = 110.0
+height_mm = 8.0
+depth_mm = 9.0
+connections = 2
+schematic = ["length_mm", "height_mm"]
+source = "Two mated pairs at 0.75 dB each maximum (FOA, Loss budget estimates); Type-U1 transition (TIA-568.3-E, universal polarity)"
+
+[[join]]
+slug = "plc-splitter-1x2"
+name = "PLC splitter 1:2"
+kind = "splitter"
+a = "sc"
+b = "sc"
+b_ports = 2
+loss_db = 4.0
+length_mm = 100.0
+height_mm = 12.0
+depth_mm = 13.0
+connections = 2
+schematic = ["length_mm", "height_mm"]
+source = "Splitter loss: typical maximum for planar splitters, as in optical.budget.SPLITTERS; SC adapters on the input and outputs"
+
+[[join]]
+slug = "plc-splitter-1x4"
+name = "PLC splitter 1:4"
+kind = "splitter"
+a = "sc"
+b = "sc"
+b_ports = 4
+loss_db = 7.4
+length_mm = 100.0
+height_mm = 12.0
+depth_mm = 13.0
+connections = 2
+schematic = ["length_mm", "height_mm"]
+source = "Splitter loss: typical maximum for planar splitters, as in optical.budget.SPLITTERS"
+
+[[join]]
+slug = "plc-splitter-1x8"
+name = "PLC splitter 1:8"
+kind = "splitter"
+a = "sc"
+b = "sc"
+b_ports = 8
+loss_db = 10.7
+length_mm = 100.0
+height_mm = 12.0
+depth_mm = 13.0
+connections = 2
+schematic = ["length_mm", "height_mm"]
+source = "Splitter loss: typical maximum for planar splitters, as in optical.budget.SPLITTERS"
+
+[[join]]
+slug = "plc-splitter-1x16"
+name = "PLC splitter 1:16"
+kind = "splitter"
+a = "sc"
+b = "sc"
+b_ports = 16
+loss_db = 14.0
+length_mm = 120.0
+height_mm = 12.0
+depth_mm = 13.0
+connections = 2
+schematic = ["length_mm", "height_mm"]
+source = "Splitter loss: typical maximum for planar splitters, as in optical.budget.SPLITTERS"
+
+[[join]]
+slug = "plc-splitter-1x32"
+name = "PLC splitter 1:32"
+kind = "splitter"
+a = "sc"
+b = "sc"
+b_ports = 32
+loss_db = 17.4
+length_mm = 140.0
+height_mm = 12.0
+depth_mm = 13.0
+connections = 2
+schematic = ["length_mm", "height_mm"]
+source = "Splitter loss: typical maximum for planar splitters, as in optical.budget.SPLITTERS"
+
+[[join]]
+slug = "fusion-splice-40"
+name = "Fusion splice, 40 mm sleeve"
+kind = "fusion-splice"
+a = "fiber"
+b = "fiber"
+length_mm = 40.0
+height_mm = 3.0
+splices = 1
+schematic = ["height_mm"]
+source = "Splice loss 0.3 dB maximum: ANSI/TIA-568.3, as summarised by the FOA, Loss budget estimates; 40 and 60 mm heat-shrink protection sleeves are the common lengths"
+
+[[join]]
+slug = "fusion-splice-60"
+name = "Fusion splice, 60 mm sleeve"
+kind = "fusion-splice"
+a = "fiber"
+b = "fiber"
+length_mm = 60.0
+height_mm = 3.4
+splices = 1
+schematic = ["height_mm"]
+source = "Splice loss 0.3 dB maximum: ANSI/TIA-568.3 (FOA, Loss budget estimates)"
+
+[[join]]
+slug = "mechanical-splice"
+name = "Mechanical splice"
+kind = "mechanical-splice"
+a = "fiber"
+b = "fiber"
+length_mm = 40.0
+height_mm = 4.0
+splices = 1
+schematic = ["length_mm", "height_mm"]
+source = "Splice loss 0.3 dB maximum: ANSI/TIA-568.3 (FOA, Loss budget estimates)"

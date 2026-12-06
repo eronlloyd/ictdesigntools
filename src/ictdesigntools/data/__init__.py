@@ -12,8 +12,9 @@ jetting fill ratio) and ``microtrench_cover.toml`` (cover examples from publishe
 (generic racks, cabinets and rack-mounted equipment, with NetBox DCIM field names),
 ``fiber_colors.toml`` (the TIA-598 fiber and tube colour code), ``connectors.toml``
 (connector footprints for drawing ports, with NetBox port types) and ``assemblies.toml``
-(generic patch cords, trunks and breakouts, with NetBox cable profiles) and ``plugs.toml``
-(plug geometry for detailed connector drawings).
+(generic patch cords, trunks and breakouts, with NetBox cable profiles), ``plugs.toml``
+(plug geometry for detailed connector drawings) and ``joins.toml`` (adapters, cassettes,
+splitters and splices that join assemblies in a channel).
 """
 
 import tomllib
