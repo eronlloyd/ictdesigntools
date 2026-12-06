@@ -13,7 +13,7 @@ TABLES = [("cables", "cable"), ("depth", "requirement"), ("duraline", "microduct
           ("duraline", "round"), ("duraline", "flat"), ("duraline", "flex"),
           ("microtrench_cover", "cover"), ("micro_cables", "micro_cable"),
           ("connectors", "connector"), ("assemblies", "assembly"), ("plugs", "plug"),
-          ("joins", "join"), ("fibers", "fiber"),
+          ("joins", "join"), ("fibers", "fiber"), ("fibers", "cabling"),
           ("components", "attenuation_grade"), ("components", "return_loss_grade"),
           ("components", "splitter"), ("interfaces", "interface"),
           ("inspection", "criteria")]  # fmt: skip

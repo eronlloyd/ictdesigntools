@@ -3,7 +3,8 @@
 Subpackages:
 
 * ``pathways``: conduit fill, cable tray fill and load, pulling tension, duct banks, microtrenches
-* ``cabling``: cable types and lines, twisted pair, connectors and panels, fiber splices
+* ``cabling``: cable types and lines, assemblies and channels, connectors and panels, polarity,
+  fiber splices
 * ``optical``: fibre classes and optical loss and power budgets
 * ``network``: IPv4 and IPv6 subnets, GPON split plans, leaf-spine fabrics
 * ``spaces``: racks and cabinets, with NetBox DCIM names

@@ -84,3 +84,13 @@ def test_loss_budget_takes_a_fibre_category():
         LossInput(1310, length_km=10, fiber="G.654.E")
     with pytest.raises(OpticalError, match="not a known"):
         LossInput(1310, length_km=10, fiber="nope")
+
+
+def test_cabling_design_maxima():
+    from ictdesigntools.optical.media import cabling_attenuation_db_per_km
+
+    assert cabling_attenuation_db_per_km("smf", 1310) == 1.0
+    assert cabling_attenuation_db_per_km("smf-osp", 1550) == 0.5
+    assert cabling_attenuation_db_per_km("mmf", 1310) == 1.5  # nearest tabulated: 1300 nm
+    with pytest.raises(FiberError):
+        cabling_attenuation_db_per_km("coax", 1310)

@@ -13,7 +13,16 @@ between, including new data and functions that keep the API compatible.
   instead of 2 × 0.75 dB. A fiber path crosses one adapter of each pair; `testing.loss_limit()`
   and `acceptance()` change with it.
 
+### Removed
+- `optical.fiber`, the first prototype of the fibre module: nothing used it, and
+  `optical.media` (fibre categories) and `optical.grid` (WDM grids, including the CWDM
+  wavelengths it listed) replace it.
+- The empty `cabling/twistedpair.py`; twisted pair will be part of the `copper` package.
+
 ### Changed
+- The ANSI/TIA-568.3 cabled-fibre attenuation maxima that `cabling.channels` budgets with now
+  live in `data/fibers.toml` with their source, and `optical.media.cabling_attenuation_db_per_km()`
+  gives them. `cabling.channels.ATTENUATION_DB_PER_KM` stays, built from the data.
 - The splitter limits in `data/components.toml` now cite ITU-T G.671 (11/2025), which
   superseded the 05/2025 edition; every value was checked and is unchanged.
 - `optical.fibers` is now `optical.media`, so the copper categories can match it as

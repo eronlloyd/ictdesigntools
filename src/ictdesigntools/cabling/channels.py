@@ -49,7 +49,7 @@ from ..draw import (
     translate,
 )
 from ..draw.route import s_curve
-from ..optical import components
+from ..optical import components, media
 from ..parts.joins import JOIN_STYLES, Join, join, join_side
 from ..parts.plugs import PART_STYLES, plug, plug_side, plugs, tone_for
 from . import polarity as pol
@@ -57,15 +57,13 @@ from .assemblies import Assembly, End
 
 CONNECTION_LOSS_DB = 0.75  # a mated pair, ANSI/TIA-568.3 maximum
 SPLICE_LOSS_DB = 0.3  # a fusion or mechanical splice, ANSI/TIA-568.3 maximum
-# ANSI/TIA-568.3 maximum cable attenuation, dB/km (FOA, Loss budget estimates).
+# ANSI/TIA-568.3 maximum cable attenuation, dB/km, by (family, nm): from data/fibers.toml
+# through optical.media, kept here by name for code that read it.
 ATTENUATION_DB_PER_KM = {
-    ("mmf", 850): 3.5,
-    ("mmf", 1300): 1.5,
-    ("smf", 1310): 1.0,
-    ("smf", 1550): 1.0,
-    ("smf-osp", 1310): 0.5,
-    ("smf-osp", 1550): 0.5,
-}
+    (f, nm): media.cabling_attenuation_db_per_km(f, nm)
+    for f, nm in [("mmf", 850), ("mmf", 1300), ("smf", 1310), ("smf", 1550),
+                  ("smf-osp", 1310), ("smf-osp", 1550)]
+}  # fmt: skip
 EQUIPMENT_MM = 36.0  # drawn width of an equipment port block
 EQUIPMENT_DEPTH_MM = 8.0  # how far a plug's face sits inside an equipment port
 COIL_R_MM = 12.0
@@ -323,11 +321,9 @@ class Channel:
             family = "mmf" if t.startswith("mmf") else "smf"
             if family == "smf" and isinstance(it, Bulk) and it.outside_plant:
                 family = "smf-osp"
-            band = min((w for f, w in ATTENUATION_DB_PER_KM if f == family),
-                       key=lambda w: abs(w - wavelength_nm))  # fmt: skip
             km = _length_m(it) / 1000
             fiber_km += km
-            fiber_db += km * ATTENUATION_DB_PER_KM[(family, band)]
+            fiber_db += km * media.cabling_attenuation_db_per_km(family, wavelength_nm)
             cables.append(i)
         out = []
         if cables:
