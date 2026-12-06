@@ -1,0 +1,79 @@
+# Generic cable assemblies: patch cords, trunks and breakouts. Read by
+# ictdesigntools.cabling.assemblies.
+#
+# Field names follow NetBox cables where NetBox has them: type (a NetBox cable type slug),
+# profile (a NetBox 4.5 cable profile: single-1cNp, trunk-NcNp, breakout-1cNp-Nc1p), length and
+# length_unit (km, m, cm, mi, ft, in), label, color (hex without #). a and b are the ends: a
+# connector slug from connectors.toml, its polish (pc, upc, apc) and, for MPO and MMC, pins
+# (pinned or unpinned). polarity is the TIA-568 connectivity type: A straight, B reversed, C
+# pairs flipped. Breakouts carry legs on end B: leg_length_m and stagger_m. These are generic
+# rows to start a design from, not any maker's part numbers.
+
+[[assembly]]
+slug = "lc-lc-duplex-om4-2m"
+name = "LC-LC duplex OM4, 2 m"
+type = "mmf-om4"
+profile = "trunk-2c1p"
+a = { connector = "lc", polish = "upc" }
+b = { connector = "lc", polish = "upc" }
+length = 2
+polarity = "B"
+color = "00ffff"
+source = "Duplex A-to-B patch cord, TIA-568.3-D §B.2 (connectivity type B); NetBox 4.5 cable profiles (docs.netbox.dev, models/dcim/cable)"
+
+[[assembly]]
+slug = "lc-lc-duplex-os2-3m"
+name = "LC-LC duplex OS2, 3 m"
+type = "smf-os2"
+profile = "trunk-2c1p"
+a = { connector = "lc", polish = "upc" }
+b = { connector = "lc", polish = "upc" }
+length = 3
+polarity = "B"
+source = "Duplex A-to-B patch cord, TIA-568.3-D §B.2 (connectivity type B); NetBox 4.5 cable profiles (docs.netbox.dev, models/dcim/cable)"
+
+[[assembly]]
+slug = "sn-sn-os2-2m"
+name = "SN-SN OS2, 2 m"
+type = "smf-os2"
+profile = "single-1c2p"
+a = { connector = "sn", polish = "upc" }
+b = { connector = "sn", polish = "upc" }
+length = 2
+polarity = "B"
+source = "SN duplex (two fibers in one connector), Senko SN product brief; TIA-568.3-D connectivity type B; NetBox 4.5 cable profiles"
+
+[[assembly]]
+slug = "mpo12-trunk-om4-15m"
+name = "MPO-12 trunk OM4, 15 m"
+type = "mmf-om4"
+profile = "single-1c12p"
+a = { connector = "mpo", polish = "pc", pins = "unpinned" }
+b = { connector = "mpo", polish = "pc", pins = "unpinned" }
+length = 15
+polarity = "B"
+source = "MPO-12 trunk, key-up to key-up (type B), TIA-568.3-D §B.4; NetBox 4.5 cable profile single-1c12p"
+
+[[assembly]]
+slug = "mpo8-lc-breakout-os2-5m"
+name = "MPO-8 to 8 × LC breakout OS2, 5 m"
+type = "smf-os2"
+profile = "breakout-1c8p-8c1p"
+a = { connector = "mpo", polish = "apc", pins = "pinned" }
+b = { connector = "lc", polish = "upc" }
+length = 5
+polarity = "A"
+legs = { leg_length_m = 0.5 }
+source = "MPO-8 fan-out for 4 × duplex transceivers (IEEE 802.3 PSM4/SR4 breakout); NetBox 4.5 cable profile breakout-1c8p-8c1p"
+
+[[assembly]]
+slug = "cat6a-8p8c-3m"
+name = "Cat 6A patch cord, 3 m"
+type = "cat6a"
+profile = "single-1c1p"
+a = { connector = "8p8c" }
+b = { connector = "8p8c" }
+length = 3
+cable = "cat6a"
+color = "0000ff"
+source = "Cat 6A modular cord, TIA-568.2-D; NetBox models a copper cord as one position each end (single-1c1p)"
