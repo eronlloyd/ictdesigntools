@@ -51,6 +51,7 @@ from ..draw import (
 from ..draw.route import s_curve
 from ..parts.joins import JOIN_STYLES, Join, join, join_side
 from ..parts.plugs import PART_STYLES, plug, plug_side, plugs, tone_for
+from . import polarity as pol
 from .assemblies import Assembly, End
 
 CONNECTION_LOSS_DB = 0.75  # a mated pair, ANSI/TIA-568.3 maximum
@@ -236,7 +237,62 @@ class Channel:
                     flat = b if a == "apc" else a
                     msg = f"Item {i + 1}: an APC plug meets a {flat.upper()} one."
                     out.append(Problem("polish", msg, (i - 1, i, i + 1)))
+        if not out and (chain := self.polarity()):
+            out += [Problem(p.kind, f"Polarity: {p.message}") for p in chain.problems()]
         return out
+
+    def polarity(self) -> pol.Channel | None:
+        """The channel as ``cabling.polarity`` parts, to trace lanes and check transmit meets
+        receive, pins and polish end to end: array cables become trunks, two-cord duplex
+        assemblies A-to-B (type B) or A-to-A cords, cassettes fiber transitions behind their
+        rear adapters, and array adapters adapters. None when the channel carries no array
+        (MPO or MMC) cable, or has parts this cannot follow (a breakout, a splitter, splices).
+        """
+        parts: list = []
+        n = 0
+        for i, it in enumerate(self.items):
+            if isinstance(it, Equipment):
+                continue
+            if isinstance(it, Bulk):
+                return None
+            if isinstance(it, Assembly):
+                p = it.profile
+                if p.kind == "breakout":
+                    return None
+                if it.a.connector in ("mpo", "mmc"):
+                    if p.a_connectors != 1 or p.b_connectors != 1:
+                        return None
+                    n = n or p.a_positions
+                    parts.append(pol.Trunk(it.polarity, it.a, it.b))
+                elif p.a_connectors == 2 and p.a_positions == 1:
+                    parts.append(pol.Cord("A-to-B" if it.polarity == "B" else "A-to-A"))
+                else:
+                    return None
+                continue
+            j = it.join
+            if j.kind == "adapter" and j.keying:
+                parts.append(pol.Adapter(j.keying))
+            elif j.kind == "cassette" and j.transition:
+                n = n or j.a_positions
+                left = self.flipped(i)  # the duplex side faces left: near end of the channel
+                trunk_end = self._array_end(i, left)
+                plug = End("mpo", trunk_end.polish if trunk_end else "", "unpinned")
+                t = pol.Transition(j.transition, plug, far=not left)
+                adapter = pol.Adapter(j.keying or "KU-KD")
+                parts.extend((t, adapter) if left else (adapter, t))
+            elif j.kind != "adapter":
+                return None
+        if not n or not any(isinstance(p, pol.Trunk) for p in parts):
+            return None
+        return pol.Channel(tuple(parts), n, _method(parts))
+
+    def _array_end(self, i: int, left: bool) -> End | None:
+        """The array plug that enters cassette ``i`` from its rear: from the right when its
+        duplex side faces left."""
+        k = i + 1 if left else i - 1
+        if 0 <= k < len(self.items) and isinstance(self.items[k], Assembly):
+            return self.items[k].a if left else self.items[k].b
+        return None
 
     @property
     def length_m(self) -> float:
@@ -297,6 +353,17 @@ class Channel:
 # --- drawing ------------------------------------------------------------------------------------
 
 
+def _method(parts: list) -> str:
+    """The TIA-568.3-E method a chain of parts follows, or "" when it is none of them."""
+    for name, m in pol.METHODS.items():
+        trunks = [p.type for p in parts if isinstance(p, pol.Trunk)]
+        keys = {p.keying for p in parts if isinstance(p, pol.Adapter)}
+        transitions = {p.type for p in parts if isinstance(p, pol.Transition)}
+        if trunks == [m.trunk] and keys == {m.keying} and transitions == {m.transition}:
+            return name
+    return ""
+
+
 def _fmt_m(m: float) -> str:
     if m >= 1000:
         return f"{m / 1000:.4g} km"
@@ -353,6 +420,7 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
     notes: list = []  # labels over the drawing
     spans: list[tuple[int, float, float, str]] = []  # item, x from, x to, dimension text
     coiled = False
+    chain = ch.polarity()
     x = 0.0
     ys_all = [0.0]
 
@@ -478,6 +546,8 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
             coiled = True
             coil((ja + jb) / 2, 0, trunk_m - coil_over_m)
         name = it.name
+        if chain and isinstance(it, Assembly) and it.a.connector in ("mpo", "mmc"):
+            name += f" · {chain.descriptor()}"
         notes.append(Text((ja + jb) / 2, min(ys_a + ys_b) - pitch / 2 - 2
                           - (2 * COIL_R_MM + 4 if coil_w else 0), name, 2.6,
                           style="label"))  # fmt: skip

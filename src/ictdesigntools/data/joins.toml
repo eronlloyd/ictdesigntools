@@ -7,8 +7,9 @@
 # its height per port row; depth_mm is how far a plug's mating face sits inside the face it
 # enters (half an adapter, as the plugs meet in the middle). connections and splices count the
 # mated pairs and splices the part adds to a channel's loss; a splitter adds its own loss_db.
-# keying is an array adapter's (KU-KD or KU-KU) and transition a cassette's (A, U1 or U2), as
-# cabling.polarity uses them. Values named in schematic are drawing proportions, not taken
+# keying is an array adapter's (KU-KD or KU-KU), or a cassette's rear MPO adapter's, and
+# transition a cassette's (A, U1 or U2), as cabling.polarity uses them: a Type-A cassette with
+# a key-up to key-up rear adapter is method B's, a U1 cassette with key-up to key-down U1's. Values named in schematic are drawing proportions, not taken
 # from a standard, and the drawings say so.
 
 [[join]]
@@ -115,6 +116,7 @@ a_ports = 1
 b_ports = 8
 a_positions = 8
 transition = "A"
+keying = "KU-KU"
 length_mm = 110.0
 height_mm = 8.0
 depth_mm = 9.0
@@ -132,6 +134,7 @@ a_ports = 1
 b_ports = 12
 a_positions = 12
 transition = "A"
+keying = "KU-KU"
 length_mm = 110.0
 height_mm = 8.0
 depth_mm = 9.0
@@ -149,6 +152,7 @@ a_ports = 1
 b_ports = 12
 a_positions = 12
 transition = "U1"
+keying = "KU-KD"
 length_mm = 110.0
 height_mm = 8.0
 depth_mm = 9.0
