@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Minor versions mark milestones (such as the drawing engine); patch versions carry the work in
 between, including new data and functions that keep the API compatible.
 
-## 0.3.1 (unreleased)
+## 0.3.1 (2026-12-06)
 
 ### Added
 - `draw.to_svg(classes=True)`: every shape with a named style also gets the class
@@ -20,7 +20,7 @@ between, including new data and functions that keep the API compatible.
 - `Hatch(outline=True)` keeps a hatched shape's boundary in the DXF, e.g. so CAD can snap to a
   bar's centre.
 
-## 0.3.0 (unreleased)
+## 0.3.0 (2026-12-05)
 
 ### Added
 - `ictdesigntools.draw`, a drawing engine shared by the tools (#25): shapes (`Rect`, `Circle`,
@@ -55,32 +55,32 @@ between, including new data and functions that keep the API compatible.
   checked for sidewall bearing pressure (one cable, two, three cradled, or a group) and the
   cables' least bend radius while pulled; `PullResult.bend_checks()`, `.utilisation`,
   `.governing` (pulling tension, sidewall pressure or bend radius) and `.passes_all`.
-  `PullSummary.passes` now covers all three limits. Refs eronlloyd/ictdesigntoolsweb#10.
+  `PullSummary.passes` now covers all three limits.
 - `CableLine` and `CableType`: optional `min_bend_radius_mm` and `max_swbp_n_per_m`.
 - Cable tray pulls: `Section.rollers` (a straight on support rollers with its own friction,
   0.15 to start) and `Section.sheave` (a bend through free-turning sheaves that adds a fixed
   tension instead of multiplying it, with its radius checked for sidewall pressure), per
   Polywater's Pull-Planner guidance. `tray.calculate` and `calculate_lanes` take `run=` and
   pull each lane; `pull(..., inner_mm=None)` is an open tray (no weight correction or jam
-  ratio). Refs eronlloyd/ictdesigntoolsweb#11.
+  ratio).
 - Tray load at the support span: `tray.LoadInput` (support span, default 12 ft; a NEMA VE 1
   load/span class from `LOAD_CLASSES`, 8A–20C, or a manufacturer's working load at its
   published span; optional tray weight) passed as `load=`. A rating applies at its span or
   shorter; at a longer span it is reduced by the square of the spans and
   `result.load_extrapolated` is set. `result.support_load_kg` adds the tray's weight.
-  `rating_at_span()`. Refs eronlloyd/ictdesigntoolsweb#9.
+  `rating_at_span()`.
 - Duct bank: `DEPTH_REQUIREMENTS` (NEC Table 300.5 rigid metal 6 in, nonmetallic 18 in,
   under roadways 24 in, and a typical owner's standard) chosen with
   `DuctBankInput.depth_requirement`; `inp.required_depth_mm` and `inp.depth_source` name the
-  basis. `result.spares` lists conduits with no cables. Refs eronlloyd/ictdesigntoolsweb#12.
+  basis. `result.spares` lists conduits with no cables.
 - Microtrench cover: `COVER_REQUIREMENTS` (examples from published standards: 12 in under
   asphalt roadway per LA County 1050-0 and San Diego SDG-165, 55 mm per City of Toronto)
   chosen with `TrenchInput.cover_requirement`; `inp.required_cover_mm`, `inp.cover_source`,
-  `result.bottom_of_trench_mm`. Refs eronlloyd/ictdesigntoolsweb#13.
+  `result.bottom_of_trench_mm`.
 - Microtrench cables: `MicroCable(product, way, od_mm, label, fibers)` in
   `TrenchInput.cables`, one per MicroDuct; `result.jetting` checks cable OD / MicroDuct ID
   against Dura-Line's 50–75% jetting fill ratio, and the issues say which way to resize.
-  `Product.microducts`. Refs eronlloyd/ictdesigntoolsweb#14.
+  `Product.microducts`.
 - Cable type `fiber-osp`: loose tube outside plant fiber, 6–72 fibers (Corning ALTOS data).
 
 ## 0.1.0 (2026-12-05)
