@@ -7,6 +7,21 @@ between, including new data and functions that keep the API compatible.
 
 ## 0.3.2 (unreleased)
 
+### Added
+- `spaces.racks`: racks and cabinets and the equipment in them, modelled on NetBox DCIM
+  (`RackType`, `DeviceType`, `Role`, and `Device` at a `position` and `face`, with NetBox's
+  field names) so a design maps onto NetBox without translation. Whole and half units, top-down
+  numbering and unracked (0U) devices.
+- `spaces.racks.check`: positions off the rails, overlaps on a face (a full-depth device takes
+  both), units used and the longest free run on each face, equipment weight against the rack's
+  rating, planned and maximum power against a budget, and airflow running against the rest of
+  the rack (a warning).
+- `spaces.racks.elevation`: front and rear elevations as an engine drawing, with unit numbers,
+  devices coloured by role and labelled to fit, full-depth devices shown from behind, problems
+  outlined, and `Meta` on each device for the interactive script.
+- `data/racks.toml`: generic racks, cabinets and equipment (patch panels, fiber enclosures,
+  cable managers, shelves, switches, servers, a UPS, a PDU) and roles with colours.
+
 ### Changed
 - The library is licensed under the Apache License 2.0 (with a NOTICE file) instead of MIT, in
   line with NetBox. Versions 0.3.1 and earlier remain available under MIT.

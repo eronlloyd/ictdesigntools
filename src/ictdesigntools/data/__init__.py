@@ -8,7 +8,8 @@ change is reviewed in a pull request and the tests check every row.
 Files: ``cables.toml`` (typical cable types), ``nema_ve1.toml`` (cable tray load/span classes),
 ``depth.toml`` (burial depth requirements), ``duraline.toml`` (MicroDucts, FuturePath and the
 jetting fill ratio) and ``microtrench_cover.toml`` (cover examples from published standards) and
-``micro_cables.toml`` (typical micro cables for jetting into MicroDucts).
+``micro_cables.toml`` (typical micro cables for jetting into MicroDucts) and ``racks.toml``
+(generic racks, cabinets and rack-mounted equipment, with NetBox DCIM field names).
 """
 
 import tomllib
