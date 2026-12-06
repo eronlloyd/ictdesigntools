@@ -1,0 +1,122 @@
+# Plug geometry for detailed connector drawings. Read by ictdesigntools.parts.plugs.
+#
+# One row per plug, keyed by the slugs of connectors.toml. Sizes are in mm, as seen at the
+# plug's mating face: the ferrule (round: ferrule_mm across; mt: ferrule_w_mm × ferrule_h_mm
+# with fibers fiber_pitch_mm apart and guide pins guide_pitch_mm apart, pin_mm across), or for
+# copper the contacts (contacts at contact_pitch_mm). housing_w_mm × housing_h_mm is the plug
+# body's end, body_mm its length, boot_mm the boot's and cable_mm the cord it holds; latch says
+# what sits on the body (latch, key, tab, thread). Ferrule and contact sizes and pitches are
+# from the cited sources; values named in schematic are proportions for drawing, not taken from
+# a standard, and the drawings say so.
+
+[[plug]]
+slug = "lc"
+name = "LC"
+ferrule = "round"
+ferrule_mm = 1.25
+housing_w_mm = 4.5
+housing_h_mm = 4.5
+body_mm = 14
+boot_mm = 18
+cable_mm = 2.0
+latch = "latch"
+schematic = ["housing_w_mm", "housing_h_mm", "body_mm", "boot_mm"]
+source = "1.25 mm ferrule: IEC 61754-20 (LC family), as summarised in Wikipedia, Optical fiber connector, connector table"
+
+[[plug]]
+slug = "sc"
+name = "SC"
+ferrule = "round"
+ferrule_mm = 2.5
+housing_w_mm = 9.0
+housing_h_mm = 7.4
+body_mm = 24
+boot_mm = 20
+cable_mm = 3.0
+latch = "grip"
+schematic = ["housing_w_mm", "housing_h_mm", "body_mm", "boot_mm"]
+source = "2.5 mm ferrule: IEC 61754-4 (SC family), as summarised in Wikipedia, Optical fiber connector, connector table"
+
+[[plug]]
+slug = "sn"
+name = "SN"
+ferrule = "round"
+ferrule_mm = 1.25
+ferrules = 2
+ferrule_pitch_mm = 2.2
+housing_w_mm = 3.1
+housing_h_mm = 7.6
+body_mm = 14
+boot_mm = 16
+cable_mm = 2.0
+latch = "latch"
+schematic = ["ferrule_pitch_mm", "housing_w_mm", "housing_h_mm", "body_mm", "boot_mm"]
+source = "Two 1.25 mm ferrules: Senko, VSFF Innovation Brief (2023) and SN connector product pages, senko.com"
+
+[[plug]]
+slug = "mpo"
+name = "MPO"
+ferrule = "mt"
+ferrule_w_mm = 6.4
+ferrule_h_mm = 2.5
+fiber_pitch_mm = 0.25
+row_pitch_mm = 0.5
+guide_pitch_mm = 4.6
+pin_mm = 0.7
+housing_w_mm = 12.4
+housing_h_mm = 8.0
+body_mm = 26
+boot_mm = 24
+cable_mm = 3.0
+latch = "key"
+schematic = ["housing_w_mm", "housing_h_mm", "body_mm", "boot_mm"]
+source = "MT ferrule 6.4 × 2.5 mm, 0.25 mm fiber pitch, 0.5 mm row pitch for 24F, 4.6 mm guide hole pitch: Furukawa Review No. 23 (2003), High-density MT ferrules; 0.7 mm guide pins: Iupizeta (MGC), What are MT ferrules and MPO connectors?"
+
+[[plug]]
+slug = "mmc"
+name = "MMC"
+ferrule = "mt"
+ferrule_w_mm = 6.33
+ferrule_h_mm = 1.83
+fiber_pitch_mm = 0.25
+row_pitch_mm = 0.5
+guide_pitch_mm = 4.6
+pin_mm = 0.55
+housing_w_mm = 8.6
+housing_h_mm = 3.6
+body_mm = 22
+boot_mm = 20
+cable_mm = 3.0
+latch = "key"
+schematic = ["guide_pitch_mm", "pin_mm", "housing_w_mm", "housing_h_mm", "body_mm", "boot_mm"]
+source = "TMT ferrule 6.33 × 1.83 mm: Wikipedia, Optical fiber connector, connector table (MMC); 0.25 mm fiber pitch as MT: US Conec MMC brochure, usconec.com"
+
+[[plug]]
+slug = "8p8c"
+name = "RJ45"
+ferrule = "contacts"
+contacts = 8
+contact_pitch_mm = 1.02
+housing_w_mm = 11.68
+housing_h_mm = 8.0
+body_mm = 21
+boot_mm = 14
+cable_mm = 6.2
+latch = "tab"
+schematic = ["body_mm", "boot_mm", "cable_mm"]
+source = "8P plug 11.68 × 8.00 mm, contacts 1.02 mm apart: Wikipedia, Modular connector (after FCC 47 CFR 68.500)"
+
+[[plug]]
+slug = "f"
+name = "F"
+ferrule = "pin"
+ferrule_mm = 1.0
+housing_w_mm = 11.1
+housing_h_mm = 11.1
+thread_mm = 9.5
+body_mm = 12
+boot_mm = 10
+cable_mm = 6.9
+latch = "thread"
+schematic = ["ferrule_mm", "body_mm", "boot_mm", "cable_mm"]
+source = "3/8-32 thread (9.5 mm), 7/16 in hex (11.1 mm): ANSI/SCTE 02 (F connector)"
