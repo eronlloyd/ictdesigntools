@@ -8,10 +8,20 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Changed
+- The splitter limits in `data/components.toml` now cite ITU-T G.671 (11/2025), which
+  superseded the 05/2025 edition; every value was checked and is unchanged.
 - `optical.fibers` is now `optical.media`, so the copper categories can match it as
   `copper.media`; nothing has been released under the old name.
 
 ### Added
+- `optical.grid`: WDM wavelength grids. ITU-T G.694.1 fixed DWDM grids (12.5, 25, 50 and
+  100 GHz from 193.1 THz) and flexible-grid `Slot`s (centre n × 6.25 GHz, width m × 12.5 GHz),
+  the 18 G.694.2 CWDM wavelengths, the O to U spectral bands, frequency and wavelength
+  conversion, and `check_plan()` for overlapping slots or slots outside a band.
+- `optical.filters`: a WDM `Filter` (mux, demux, OADM, WSS) from data-sheet values, with
+  cascaded insertion loss, the narrowed 3 dB passband of a chain (super-Gaussian shapes),
+  `check_passband()` against a signal's width, crosstalk into a dropped channel, and the
+  ITU-T G.671 limits for a 1 × X WWDM mux/demux.
 - `optical.testing` and `data/inspection.toml`: acceptance criteria worked out from a
   `cabling.channels.Channel`: Tier 1 loss limits per wavelength for one-, two- and
   three-cord references (with an optional connector grade), the OTDR events to expect (position,
