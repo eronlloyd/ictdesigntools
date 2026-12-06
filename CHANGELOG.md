@@ -3,7 +3,7 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/). Before 1.0, any minor version may change the API.
 
-## 0.3.0 (unreleased)
+## 0.2.1 (unreleased)
 
 ### Added
 - `microtrench.MICRO_CABLES`: typical micro cables (fiber count, OD, weight, installation
