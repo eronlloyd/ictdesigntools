@@ -1,0 +1,75 @@
+# Connector end-face inspection pass/fail criteria. Read by ictdesigntools.optical.testing.
+#
+# Each [[criteria]] row is one table of IEC 61300-3-35: the end faces it applies to, and its
+# zones. A zone's outer_um is its outer diameter (inner_um the inner one; 0 for the core zone).
+# defects and scratches are size bands, smallest first: the first band holds sizes below its
+# lt_um, a middle band sizes from from_um up to and including to_um, the last band sizes
+# above its gt_um. max is how many a band may hold (absent: no limit, 0: none). Scratch size
+# is its width; defect size its diameter. A band with no bounds ({}) holds every size.
+#
+# The 2022 edition no longer sets requirements for the adhesive and contact zones (C and D).
+# Tables A.4 (single-mode PC, RL >= 45 dB) and A.5 (single-mode APC) are not in the public
+# sample pages and are not given here.
+
+[[criteria]]
+slug = "mm-pc-apc"
+name = "Multimode, PC and APC"
+source = "IEC 61300-3-35:2022, Table A.1 (published sample pages)"
+
+  [[criteria.zones]]
+  zone = "A"
+  name = "core"
+  inner_um = 0
+  outer_um = 65
+  defects = [{ lt_um = 2 }, { from_um = 2, to_um = 5, max = 4 }, { gt_um = 5, max = 0 }]
+  scratches = [{ lt_um = 3 }, { from_um = 3, to_um = 4, max = 4 }, { gt_um = 4, max = 0 }]
+
+  [[criteria.zones]]
+  zone = "B"
+  name = "cladding"
+  inner_um = 65
+  outer_um = 110
+  defects = [{ lt_um = 25 }, { gt_um = 25, max = 0 }]
+  scratches = [{}]  # any scratch, no limit
+
+[[criteria]]
+slug = "sm-pc-26"
+name = "Single-mode PC, return loss 26 dB or more (and fibre-stub transceivers)"
+source = "IEC 61300-3-35:2022, Table A.2 (published sample pages)"
+
+  [[criteria.zones]]
+  zone = "A"
+  name = "core"
+  inner_um = 0
+  outer_um = 25
+  defects = [{ lt_um = 2 }, { from_um = 2, to_um = 3, max = 1 }, { gt_um = 3, max = 0 }]
+  scratches = [{ lt_um = 3 }, { from_um = 3, to_um = 4, max = 2 }, { gt_um = 4, max = 0 }]
+
+  [[criteria.zones]]
+  zone = "B"
+  name = "cladding"
+  inner_um = 25
+  outer_um = 110
+  defects = [{ lt_um = 25 }, { gt_um = 25, max = 0 }]
+  scratches = [{}]  # any scratch, no limit
+
+[[criteria]]
+slug = "sm-pc-35"
+name = "Single-mode PC, return loss 35 dB or more"
+source = "IEC 61300-3-35:2022, Table A.3 (published sample pages)"
+
+  [[criteria.zones]]
+  zone = "A"
+  name = "core"
+  inner_um = 0
+  outer_um = 25
+  defects = [{ lt_um = 2 }, { from_um = 2, to_um = 3, max = 1 }, { gt_um = 3, max = 0 }]
+  scratches = [{ lt_um = 3 }, { from_um = 3, to_um = 4, max = 1 }, { gt_um = 4, max = 0 }]
+
+  [[criteria.zones]]
+  zone = "B"
+  name = "cladding"
+  inner_um = 25
+  outer_um = 110
+  defects = [{ lt_um = 25 }, { gt_um = 25, max = 0 }]
+  scratches = [{}]  # any scratch, no limit

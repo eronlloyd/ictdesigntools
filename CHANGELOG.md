@@ -12,6 +12,12 @@ between, including new data and functions that keep the API compatible.
   `copper.media`; nothing has been released under the old name.
 
 ### Added
+- `optical.testing` and `data/inspection.toml`: acceptance criteria worked out from a
+  `cabling.channels.Channel`: Tier 1 loss limits per wavelength for one-, two- and
+  three-cord references (with an optional connector grade), the OTDR events to expect (position,
+  loss, and reflectance by return loss grade), bidirectional splice averaging, IEC 61300-3-35
+  end-face inspection against Tables A.1 to A.3, and `acceptance()` with lines for a test
+  plan.
 - `optical.interfaces` and `data/interfaces.toml`: transceiver interfaces with cited limits
   (ITU-T G.959.1 10G application codes P1S1-2D1, -2D2a, -2D2b, P1L1-2D1, -2D2, and OIF
   400ZR), and `assess()`, which checks a planned link against one: attenuation range (or a
