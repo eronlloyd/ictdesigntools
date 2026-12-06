@@ -37,6 +37,7 @@ the source.
 | `pathways.tray` | Cable tray fill and load | NEC 392.22(A), TIA-569 / BICSI practice |
 | `pathways.ductbank` | Concrete-encased duct bank layout | ASTM F512, NEMA TC 2, TC 6/8 |
 | `pathways.microtrench` | Microduct and FuturePath layout in a microtrench | Dura-Line data sheets |
+| `spaces.racks` | Racks and cabinets: placement, space, weight, power and airflow checks, front and rear elevations; NetBox DCIM field names | EIA/ECA-310 |
 | `cabling.cables` | Cable types, cable lines, weights and tension limits | Manufacturer typicals |
 | `optical.fiber` | Fibre performance classes, ITU-T recommendations, WDM bands | IEC 60793, ITU-T G.65x |
 | `optical.budget` | Optical loss and power budgets | ITU-T G.957, G.959.1, G.984.2, G.Sup39 |

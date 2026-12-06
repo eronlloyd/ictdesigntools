@@ -1,0 +1,282 @@
+# Racks, cabinets and generic rack-mounted equipment. Read by ictdesigntools.spaces.racks.
+#
+# Field names follow NetBox DCIM so a design can move into NetBox and back: a [[rack_type]] is
+# a NetBox rack type, a [[device_type]] a NetBox device type, and a [[role]] a device role.
+#   rack_type:   form_factor (2-post-frame, 4-post-frame, 4-post-cabinet, wall-frame,
+#                wall-cabinet), width (rail-to-rail standard, inches: 10, 19, 21 or 23),
+#                u_height, starting_unit, outer_width/height/depth, mounting_depth, max_weight.
+#   device_type: u_height (whole or half units), is_full_depth, airflow, weight,
+#                maximum_draw and allocated_draw (watts, as on a NetBox power port),
+#                exclude_from_utilization, and role.
+# Lengths are in mm and weights in kg (or _in / _lb, converted when read).
+#
+# The generic entries stand for a class of product, not a model: their sizes are the common
+# ones and their weights and power typical, for planning. Replace them with the data sheet of
+# the product you will buy.
+
+[[role]]
+slug = "patching"
+name = "Patching"
+color = "#2a78d6"
+source = "ictdesigntools"
+
+[[role]]
+slug = "cable-management"
+name = "Cable management"
+color = "#898781"
+source = "ictdesigntools"
+
+[[role]]
+slug = "network"
+name = "Network"
+color = "#1baf7a"
+source = "ictdesigntools"
+
+[[role]]
+slug = "server"
+name = "Server"
+color = "#6250d6"
+source = "ictdesigntools"
+
+[[role]]
+slug = "power"
+name = "Power"
+color = "#e34948"
+source = "ictdesigntools"
+
+[[role]]
+slug = "shelf"
+name = "Shelf"
+color = "#eda100"
+source = "ictdesigntools"
+
+[[role]]
+slug = "blank"
+name = "Blank"
+color = "#c3c2b7"
+source = "ictdesigntools"
+
+# --- racks and cabinets ------------------------------------------------------------------------
+
+[[rack_type]]
+slug = "generic-2-post-45u"
+model = "2-post rack, 45U"
+form_factor = "2-post-frame"
+width = 19
+u_height = 45
+max_weight_kg = 450
+source = "Generic: EIA/ECA-310 19 in rails; typical load rating of a 2-post relay rack"
+
+[[rack_type]]
+slug = "generic-4-post-42u"
+model = "4-post open frame, 42U"
+form_factor = "4-post-frame"
+width = 19
+u_height = 42
+mounting_depth_mm = 750
+max_weight_kg = 900
+source = "Generic: EIA/ECA-310 19 in rails; typical load rating of a 4-post open frame"
+
+[[rack_type]]
+slug = "generic-cabinet-42u-600x1070"
+model = "Cabinet, 42U, 600 × 1070 mm"
+form_factor = "4-post-cabinet"
+width = 19
+u_height = 42
+outer_width_mm = 600
+outer_height_mm = 2000
+outer_depth_mm = 1070
+mounting_depth_mm = 750
+max_weight_kg = 1000
+source = "Generic: EIA/ECA-310 19 in rails; common server cabinet size and static load rating"
+
+[[rack_type]]
+slug = "generic-cabinet-45u-800x1200"
+model = "Cabinet, 45U, 800 × 1200 mm"
+form_factor = "4-post-cabinet"
+width = 19
+u_height = 45
+outer_width_mm = 800
+outer_height_mm = 2130
+outer_depth_mm = 1200
+mounting_depth_mm = 900
+max_weight_kg = 1300
+source = "Generic: EIA/ECA-310 19 in rails; common network cabinet size and static load rating"
+
+[[rack_type]]
+slug = "generic-wall-cabinet-12u"
+model = "Wall cabinet, 12U"
+form_factor = "wall-cabinet"
+width = 19
+u_height = 12
+outer_width_mm = 600
+outer_height_mm = 635
+outer_depth_mm = 450
+mounting_depth_mm = 350
+max_weight_kg = 60
+source = "Generic: EIA/ECA-310 19 in rails; common wall cabinet size and load rating"
+
+# --- equipment ---------------------------------------------------------------------------------
+
+[[device_type]]
+slug = "blank-1u"
+model = "Blanking panel, 1U"
+u_height = 1
+is_full_depth = false
+weight_kg = 0.3
+airflow = "passive"
+exclude_from_utilization = true
+role = "blank"
+source = "Generic"
+
+[[device_type]]
+slug = "blank-2u"
+model = "Blanking panel, 2U"
+u_height = 2
+is_full_depth = false
+weight_kg = 0.5
+airflow = "passive"
+exclude_from_utilization = true
+role = "blank"
+source = "Generic"
+
+[[device_type]]
+slug = "patch-panel-24-1u"
+model = "Patch panel, 24-port copper, 1U"
+u_height = 1
+is_full_depth = false
+weight_kg = 1.2
+airflow = "passive"
+role = "patching"
+source = "Generic: typical loaded weight of a 24-port Category 6A panel"
+
+[[device_type]]
+slug = "patch-panel-48-2u"
+model = "Patch panel, 48-port copper, 2U"
+u_height = 2
+is_full_depth = false
+weight_kg = 2.3
+airflow = "passive"
+role = "patching"
+source = "Generic: typical loaded weight of a 48-port Category 6A panel"
+
+[[device_type]]
+slug = "fiber-enclosure-1u"
+model = "Fiber enclosure, 1U"
+u_height = 1
+is_full_depth = false
+weight_kg = 2.5
+airflow = "passive"
+role = "patching"
+source = "Generic: typical rack-mount fiber enclosure with cassettes"
+
+[[device_type]]
+slug = "fiber-enclosure-4u"
+model = "Fiber enclosure, 4U"
+u_height = 4
+is_full_depth = false
+weight_kg = 9.0
+airflow = "passive"
+role = "patching"
+source = "Generic: typical rack-mount fiber enclosure with cassettes"
+
+[[device_type]]
+slug = "cable-manager-1u"
+model = "Horizontal cable manager, 1U"
+u_height = 1
+is_full_depth = false
+weight_kg = 1.0
+airflow = "passive"
+exclude_from_utilization = false
+role = "cable-management"
+source = "Generic"
+
+[[device_type]]
+slug = "cable-manager-2u"
+model = "Horizontal cable manager, 2U"
+u_height = 2
+is_full_depth = false
+weight_kg = 1.8
+airflow = "passive"
+role = "cable-management"
+source = "Generic"
+
+[[device_type]]
+slug = "shelf-1u"
+model = "Shelf, 1U, vented"
+u_height = 1
+is_full_depth = true
+weight_kg = 3.0
+airflow = "passive"
+role = "shelf"
+source = "Generic"
+
+[[device_type]]
+slug = "switch-48-1u"
+model = "Switch, 48-port, 1U"
+u_height = 1
+is_full_depth = false
+weight_kg = 6.0
+airflow = "front-to-rear"
+maximum_draw = 450
+allocated_draw = 150
+role = "network"
+source = "Generic: typical 48-port access switch without PoE load"
+
+[[device_type]]
+slug = "switch-48-poe-1u"
+model = "Switch, 48-port PoE, 1U"
+u_height = 1
+is_full_depth = false
+weight_kg = 7.5
+airflow = "front-to-rear"
+maximum_draw = 1100
+allocated_draw = 700
+role = "network"
+source = "Generic: typical 48-port PoE access switch at a planned PoE budget"
+
+[[device_type]]
+slug = "server-1u"
+model = "Server, 1U"
+u_height = 1
+is_full_depth = true
+weight_kg = 18
+airflow = "front-to-rear"
+maximum_draw = 800
+allocated_draw = 400
+role = "server"
+source = "Generic: typical 1U two-socket server"
+
+[[device_type]]
+slug = "server-2u"
+model = "Server, 2U"
+u_height = 2
+is_full_depth = true
+weight_kg = 27
+airflow = "front-to-rear"
+maximum_draw = 1400
+allocated_draw = 650
+role = "server"
+source = "Generic: typical 2U two-socket server"
+
+[[device_type]]
+slug = "ups-2u"
+model = "UPS, 2U, 1500 VA"
+u_height = 2
+is_full_depth = true
+weight_kg = 28
+airflow = "front-to-rear"
+maximum_draw = 100
+allocated_draw = 50
+role = "power"
+source = "Generic: typical 1500 VA line-interactive rack UPS (own losses)"
+
+[[device_type]]
+slug = "pdu-1u"
+model = "PDU, horizontal, 1U"
+u_height = 1
+is_full_depth = false
+weight_kg = 2.0
+airflow = "passive"
+role = "power"
+source = "Generic"
