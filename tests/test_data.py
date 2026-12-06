@@ -16,7 +16,7 @@ TABLES = [("cables", "cable"), ("depth", "requirement"), ("duraline", "microduct
           ("joins", "join"), ("fibers", "fiber"), ("fibers", "cabling"),
           ("components", "attenuation_grade"), ("components", "return_loss_grade"),
           ("components", "splitter"), ("interfaces", "interface"),
-          ("inspection", "criteria")]  # fmt: skip
+          ("inspection", "criteria"), ("fiber_colors", "jacket")]  # fmt: skip
 
 
 @pytest.mark.parametrize("name", FILES)

@@ -10,7 +10,7 @@ from ictdesigntools.cabling.channels import (
     Part,
     channel_drawing,
 )
-from ictdesigntools.draw import Dim, Polyline, Text, to_svg
+from ictdesigntools.draw import Dim, Line, Polyline, Text, to_svg
 from ictdesigntools.draw.dxf import to_dxf
 from ictdesigntools.parts.joins import join, join_side, joins
 
@@ -96,7 +96,8 @@ def test_drawing_scales_coils_and_dims():
     texts = [it.text for it in d.items if isinstance(it, Text)]
     assert "40 m coiled" in texts  # 5 m drawn, the rest wound up
     dims = [it for it in d.items if isinstance(it, Dim)]
-    assert [x.text for x in dims] == ["2 m", "45 m (not to scale)", "2 m", "Channel 49.22 m"]
+    assert [x.text for x in dims] == ["2 m", "45 m", "2 m", "Channel 49.22 m"]
+    assert texts.count("Not to scale") == 1  # one note for the whole drawing
     assert any(t.startswith("Loss at 850 nm") for t in texts)
     every = channel_drawing(structured(), dims="all")
     assert len([it for it in every.items if isinstance(it, Dim)]) == 6  # two cassettes too
@@ -113,7 +114,7 @@ def test_breakout_and_splice_drawings_render():
                    Equipment("Servers", "lc", ports=8)))  # fmt: skip
     assert brk.problems() == []
     d = channel_drawing(brk)
-    assert sum(isinstance(it, Polyline) and it.style == "leg" for it in d.items) == 8
+    assert sum(isinstance(it, Polyline) and it.style == "leg-smf-os2" for it in d.items) == 8
     for ch in (brk, spliced()):
         d = channel_drawing(ch, wavelength_nm=1310)
         assert "<svg" in to_svg(d) and to_dxf(d)
@@ -166,3 +167,12 @@ def test_a_duplex_path_crosses_one_adapter_of_each_pair():
     assert ch.count(2) == 2  # two adapters side by side, one per fiber
     rows = {r.what: r.db for r in ch.loss(1310)}
     assert rows["Mated pairs, 2 × 0.75 dB"] == 1.5
+
+
+def test_cables_take_their_jacket_colour():
+    from ictdesigntools.cabling.splices import jacket
+
+    d = channel_drawing(Channel((assembly("lc-lc-duplex-os2-3m"),)))
+    used = {it.style for it in d.items if isinstance(it, (Line, Polyline))}
+    assert "cable-smf-os2" in used and d.styles["cable-smf-os2"].stroke == jacket("smf-os2")[1]
+    assert jacket("mmf-om3")[0] == "Aqua" and jacket("cat6") is None
