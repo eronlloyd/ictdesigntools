@@ -39,6 +39,7 @@ the source.
 | `pathways.microtrench` | Microduct and FuturePath layout in a microtrench | Dura-Line data sheets |
 | `cabling.polarity` | Array polarity methods A, B, C, U1 and U2; adapter keying, pin gender and APC mating checks | ANSI/TIA-568.3-E |
 | `spaces.racks` | Racks and cabinets: placement, space, weight, power and airflow checks, front and rear elevations with ports; NetBox DCIM field names | EIA/ECA-310 |
+| `identifiers` | Names for spaces, racks, panels, ports, cables and cords, parsed and formatted | ANSI/TIA-606-B |
 | `cabling.cables` | Cable types, cable lines, weights and tension limits | Manufacturer typicals |
 | `cabling.assemblies` | Patch cords, trunks and breakouts with NetBox cable profiles, TIA-568 polarity lane maps, spec sheets, BOMs and drawings | NetBox cable profiles, TIA-568.3-D |
 | `cabling.connections` | Cables between ports with NetBox terminations, cabling checks, lane-by-lane traces through port mappings, duplex polarity | NetBox cable model, TIA-568.3-D |

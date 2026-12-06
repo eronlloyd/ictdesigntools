@@ -15,6 +15,12 @@ between, including new data and functions that keep the API compatible.
   pinned meeting pinned or unpinned meeting unpinned, APC meeting flat plugs, and APC plugs in
   key-up to key-up adapters. `descriptor()` gives a line for badges, such as
   `U1 / Type-B / KU-KD / M-M / APC`.
+- `identifiers`: names for spaces, racks, panels, ports, cables and patch cords in the
+  ANSI/TIA-606 forms (`1DC.AD02-35:01`, near `/` far for cables, near `\` far for cords),
+  with campus and building prefixes, port ranges and sub-panels. Each parses back from its
+  string unchanged. `panel_unit()` and `panel_of()` name a panel by its top-most unit counted
+  from the bottom of the rack (or by the rails' own numbers in a rack numbered top-down), and
+  `check_class()` says what an administration class 3 or 4 identifier lacks.
 - `parts.plugs`: detailed connector plugs for drawings where detail earns its place. Each plug
   in `data/plugs.toml` (LC, SC, SN, MPO, MMC, RJ45 and F) has a side view (`plug_side`) and
   a mating-face view (`plug_face`) as engine components. Faces look as a person sees them:
