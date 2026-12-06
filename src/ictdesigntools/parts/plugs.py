@@ -169,8 +169,18 @@ def plug_side(slug: str, tone: str = "") -> Component:
     housing = f"housing-{tone or 'plain'}"
     items.append(Rect(0, -h / 2, body, h, rx=min(0.6, h * 0.1), style=housing))
     if p.latch == "latch":  # LC, SN: a lever over the top, free at the back
-        items.append(Polyline(((body * 0.25, -h / 2), (body * 0.85, -h / 2 - h * 0.35),
-                               (body * 0.95, -h / 2 - h * 0.35)), style="latch"))  # fmt: skip
+        # A moulded arm, about a millimetre thick, rising from the front of the housing to a
+        # free end over the back; the catches stand on it part way, the thumb pad at the end.
+        top, t = -h / 2, 1.0
+        rise = min(1.9, h * 0.42)
+        x0, x1 = body * 0.06, body * 0.88
+        items.append(Polygon(((x0, top), (x0 + 1.2, top - t), (x1, top - rise - t),
+                              (x1 + body * 0.08, top - rise - t), (x1 + body * 0.08, top - rise),
+                              (x0 + 2.4, top)), style=housing))  # fmt: skip
+        cx = x0 + (x1 - x0) * 0.32  # the catches that hold the plug in the adapter
+        cy = top - t - rise * (cx - x0 - 1.2) / (x1 - x0 - 1.2)
+        items.append(Polygon(((cx, cy + 0.1), (cx + 0.5, cy - 0.55), (cx + 1.3, cy - 0.55),
+                              (cx + 1.5, cy + 0.1)), style=housing))  # fmt: skip
     elif p.latch == "tab":  # RJ45: the tab under the plug
         items.append(Polyline(((body * 0.12, h / 2), (body * 0.75, h / 2 + h * 0.3)),
                               style="latch"))  # fmt: skip
