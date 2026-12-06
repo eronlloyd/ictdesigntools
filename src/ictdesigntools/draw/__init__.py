@@ -1,0 +1,58 @@
+"""Drawings described once and written out as SVG, PDF or DXF.
+
+A ``Drawing`` holds shapes (``Rect``, ``Circle``, ``Ring``, ``Polygon``, ``Polyline``, ``Arc``,
+``Line``, ``Text``, ``Dim``, ``Earth``) in real units, millimetres by default, with y down as
+in SVG. ``Group`` moves, turns or scales shapes together; a ``Component`` is a part drawn
+once and placed many times with ``Use``. Shapes take their look from named ``Style``\\s, so
+colour and line weight live in one place and a ``theme`` can restyle a drawing for a dark page
+or for print. ``Meta`` marks what a part is (an id, a kind and data) so a page can make it
+interactive.
+
+Outputs:
+
+* ``to_svg`` / ``svg_file``: the standard library only.
+* ``draw.pdf.to_reportlab`` / ``draw.pdf.pdf_file``: needs ``ictdesigntools[pdf]``.
+* ``draw.dxf.to_dxf``: needs ``ictdesigntools[dxf]``; components become blocks.
+
+``draw.text`` estimates text widths to fit labels, and ``draw.layout`` places things in
+grids, stacks and rack units and wraps outlines around circles.
+
+>>> from ictdesigntools.draw import Drawing, Rect, Text, to_svg
+>>> d = Drawing(title="Panel").add(Rect(0, 0, 482.6, 44.45, stroke="#000"),
+...                                Text(241.3, 22.2, "24-port patch panel", 8))
+>>> to_svg(d.fit(5)).startswith("<svg")
+True
+"""
+
+from .drawing import INK, MUTED, PAPER, SOIL, Drawing, Layer
+from .layout import RACK_UNIT_MM, RACK_WIDTH_MM, circle_hull, convex_hull, grid, rack_y, stack
+from .shapes import (
+    Arc,
+    Circle,
+    Component,
+    Dim,
+    Earth,
+    Group,
+    Hatch,
+    Line,
+    Meta,
+    Polygon,
+    Polyline,
+    Rect,
+    Ring,
+    Style,
+    Text,
+    Use,
+)
+from .svg import svg_file, to_svg
+from .text import fit_size, text_width, truncate, wrap
+from .transform import IDENTITY, Transform, rotate, scale, translate
+
+__all__ = [
+    "INK", "MUTED", "PAPER", "SOIL", "Drawing", "Layer",
+    "RACK_UNIT_MM", "RACK_WIDTH_MM", "circle_hull", "convex_hull", "grid", "rack_y", "stack",
+    "Arc", "Circle", "Component", "Dim", "Earth", "Group", "Hatch", "Line", "Meta", "Polygon",
+    "Polyline", "Rect", "Ring", "Style", "Text", "Use",
+    "svg_file", "to_svg", "fit_size", "text_width", "truncate", "wrap",
+    "IDENTITY", "Transform", "rotate", "scale", "translate",
+]  # fmt: skip

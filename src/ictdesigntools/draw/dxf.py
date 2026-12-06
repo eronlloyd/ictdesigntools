@@ -1,0 +1,211 @@
+"""DXF output through ezdxf, an optional dependency: ``pip install ictdesigntools[dxf]``.
+
+The drawing is written at full size in its units (AutoCAD 2018 format). Layers carry over,
+components become blocks placed by INSERTs, closed shapes with a ``Hatch`` style are hatched,
+dimensions are native DIMENSIONs and soil is a native EARTH hatch, so it stays editable in CAD.
+DXF has y up, so the drawing is flipped on the way out. Circles must not be scaled unevenly.
+"""
+
+import io
+
+from .drawing import Drawing, arc_points, arrowheads, earth_pieces, hex6
+from .shapes import (
+    Arc,
+    Circle,
+    Component,
+    Dim,
+    Earth,
+    Group,
+    Line,
+    Polygon,
+    Polyline,
+    Rect,
+    Ring,
+    Style,
+    Text,
+    Use,
+)
+from .transform import Transform
+
+FLIP = Transform.scale(1, -1)
+_ALIGN = {"start": "LEFT", "middle": "MIDDLE_CENTER", "end": "RIGHT"}
+
+
+def _ezdxf():
+    try:
+        import ezdxf  # noqa: F401
+    except ImportError as e:  # pragma: no cover - depends on the environment
+        raise ImportError("DXF output needs ezdxf: pip install ictdesigntools[dxf]") from e
+
+
+def _m44(t: Transform):
+    from ezdxf.math import Matrix44
+
+    return Matrix44([t.a, t.b, 0, 0, t.c, t.d, 0, 0, 0, 0, 1, 0, t.e, t.f, 0, 1])
+
+
+def block_name(c: Component) -> str:
+    return "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in c.name)
+
+
+def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None) -> bytes:
+    """The drawing as DXF text, encoded UTF-8."""
+    _ezdxf()
+    import ezdxf
+    from ezdxf import units
+    from ezdxf.enums import TextEntityAlignment
+
+    doc = ezdxf.new("R2018", setup=True)
+    doc.units = units.MM if drawing.units == "mm" else units.IN
+    doc.header["$MEASUREMENT"] = 1 if drawing.units == "mm" else 0
+    for name, layer in drawing.layers.items():
+        attribs = {"linetype": layer.linetype} if layer.linetype else {}
+        doc.layers.add(name, color=layer.color, dxfattribs=attribs)
+
+    def layer(name: str) -> str:
+        if name not in doc.layers:
+            doc.layers.add(name, color=7)
+        return name
+
+    font = drawing.font
+
+    def emit(space, items, t: Transform, inherited: str, in_block: bool):
+        """Add items to a layout or block. ``t`` maps item coordinates to the space's (y down);
+        the flip to DXF's y up is applied last."""
+        world = FLIP @ t
+
+        def put(entity):
+            m = world
+            if not m.is_identity:
+                entity.transform(_m44(m))
+            return entity
+
+        def attrs(it, s: Style | None = None, color: str | None = None):
+            own = getattr(it, "layer", "0")
+            a = {"layer": layer(own if own != "0" else inherited or "0")}
+            if s is not None and s.dash:
+                a["linetype"] = "DASHED"
+            if color:
+                a["true_color"] = int(hex6(color)[1:], 16)
+            return a
+
+        def hatch(it, s: Style, add_path):
+            h = s.hatch
+            if h is None:
+                return
+            entity = space.add_hatch(color=h.color if h.color is not None else 256,
+                                     dxfattribs=attrs(it))  # fmt: skip
+            if h.pattern.upper() == "SOLID":
+                entity.set_solid_fill(color=h.color if h.color is not None else 256)
+            else:
+                entity.set_pattern_fill(h.pattern, scale=h.scale, angle=h.angle,
+                                        color=h.color if h.color is not None else 256)  # fmt: skip
+            add_path(entity)
+            put(entity)
+
+        for it in items:
+            if isinstance(it, Group):
+                emit(space, it.items, t @ it.transform, it.layer or inherited, in_block)
+            elif isinstance(it, Use):
+                name = block_name(it.component)
+                on = layer(it.layer or inherited or "0")
+                ref = space.add_blockref(name, (0, 0), dxfattribs={"layer": on})
+                place = FLIP @ t @ it.transform @ FLIP  # the block is already flipped inside
+                if not place.is_identity:
+                    ref.transform(_m44(place))
+            elif isinstance(it, Earth):
+                # One hatch per rectangle around the holes: hatch islands are read
+                # inconsistently by CAD programs, plain rectangles are not.
+                for rx, ry, rw, rh in earth_pieces(it):
+                    e = space.add_hatch(color=52, dxfattribs=attrs(it))
+                    e.set_pattern_fill("EARTH", scale=it.tile * 4)  # its tile is 1/4 unit
+                    e.paths.add_polyline_path([(rx, ry), (rx + rw, ry), (rx + rw, ry + rh),
+                                               (rx, ry + rh)], is_closed=True, flags=1)  # fmt: skip
+                    put(e)
+            elif isinstance(it, (Rect, Polygon)):
+                s = drawing.style(it, theme)
+                pts = _rect_xyb(it) if isinstance(it, Rect) else [(x, y, 0) for x, y in it.points]
+                if s.stroke or s.hatch is None:
+                    color = (s.stroke or s.fill) if s.cad_color else None
+                    put(space.add_lwpolyline(pts, format="xyb", close=True,
+                                             dxfattribs=attrs(it, s, color)))  # fmt: skip
+                hatch(it, s, lambda e, pts=pts: e.paths.add_polyline_path(pts, is_closed=True))
+            elif isinstance(it, Circle):
+                s = drawing.style(it, theme)
+                if s.stroke or s.hatch is None:
+                    color = (s.stroke or s.fill) if s.cad_color else None
+                    put(space.add_circle((it.cx, it.cy), it.r, dxfattribs=attrs(it, s, color)))
+
+                def arc_path(e, it=it):
+                    e.paths.add_edge_path().add_arc((it.cx, it.cy), it.r, 0, 360)
+
+                hatch(it, s, arc_path)
+            elif isinstance(it, Ring):
+                color = it.color if it.cad_color else None
+                for r in (it.r_outer, it.r_inner):
+                    put(space.add_circle((it.cx, it.cy), r, dxfattribs=attrs(it, None, color)))
+            elif isinstance(it, (Polyline, Arc)):
+                s = drawing.style(it, theme)
+                pts = it.points if isinstance(it, Polyline) else arc_points(it)
+                color = s.stroke if s.cad_color else None
+                put(space.add_lwpolyline(pts, dxfattribs=attrs(it, s, color)))
+            elif isinstance(it, Line):
+                s = drawing.style(it, theme)
+                color = s.stroke if s.cad_color else None
+                put(space.add_line((it.x1, it.y1), (it.x2, it.y2), dxfattribs=attrs(it, s, color)))
+                width = s.width if s.width is not None else drawing.stroke
+                for head in arrowheads(it, max(width * 6, font * 0.6)):
+                    e = space.add_hatch(dxfattribs=attrs(it))
+                    e.paths.add_polyline_path(list(head), is_closed=True)
+                    put(e)
+            elif isinstance(it, Text):
+                x, y = world.apply(it.x, it.y)
+                k = t.scale_factor
+                rotation = (t @ Transform.rotate(it.rotate)).rotation
+                e = space.add_text(it.text, height=it.size * 0.7 * k,
+                                   dxfattribs=attrs(it) | {"rotation": rotation})  # fmt: skip
+                e.set_placement((x, y), align=TextEntityAlignment[_ALIGN[it.anchor]])
+            elif isinstance(it, Dim):
+                if it.vertical:
+                    base = (it.x1 + it.offset, (it.y1 + it.y2) / 2)
+                    angle = 90.0
+                else:
+                    base = ((it.x1 + it.x2) / 2, it.y1 - it.offset)
+                    angle = 0.0
+                k = t.scale_factor
+                dim = space.add_linear_dim(
+                    base=world.apply(*base), p1=world.apply(it.x1, it.y1),
+                    p2=world.apply(it.x2, it.y2), angle=angle + t.rotation, text=it.text,
+                    dxfattribs=attrs(it),
+                    override={"dimtxt": font * 0.7 * k, "dimasz": font * 0.5 * k,
+                              "dimexe": font * 0.3 * k, "dimexo": font * 0.2 * k,
+                              "dimtsz": font * 0.4 * k, "dimgap": font * 0.2 * k},
+                )  # fmt: skip
+                dim.render()
+            else:
+                raise TypeError(f"Cannot draw {type(it).__name__}.")
+
+    for c in drawing.components():
+        block = doc.blocks.new(name=block_name(c))
+        emit(block, c.items, Transform(), "0", True)
+    emit(doc.modelspace(), drawing.items, Transform(), "0", False)
+    stream = io.StringIO()
+    doc.write(stream)
+    return stream.getvalue().encode("utf-8")
+
+
+def _rect_xyb(it: Rect) -> list[tuple[float, float, float]]:
+    """A rectangle's corners as (x, y, bulge), its corners rounded to ``rx`` by arcs. In y-down
+    coordinates the corners run clockwise on the page, which turns anticlockwise once flipped."""
+    import math
+
+    x0, x1, y0, y1 = it.x, it.x + it.w, it.y + it.h, it.y  # y0: bottom on the page
+    r = min(it.rx, it.w / 2, it.h / 2)
+    if r <= 0:
+        return [(x0, y0, 0), (x1, y0, 0), (x1, y1, 0), (x0, y1, 0)]
+    b = -math.tan(math.pi / 8)  # a quarter circle; negative as the flip reverses it
+    pts = [(x0 + r, y0, 0), (x1 - r, y0, b), (x1, y0 - r, 0), (x1, y1 + r, b),
+           (x1 - r, y1, 0), (x0 + r, y1, b), (x0, y1 + r, 0), (x0, y0 - r, b)]  # fmt: skip
+    n = len(pts)
+    return [pt for i, pt in enumerate(pts)  # drop zero-length straight sides
+            if math.dist(pt[:2], pts[(i + 1) % n][:2]) > 1e-9 or pt[2]]  # fmt: skip

@@ -21,6 +21,10 @@ classifiers = [
     "Typing :: Typed",
 ]
 
+[project.optional-dependencies]
+pdf = ["reportlab>=4.4"]
+dxf = ["ezdxf>=1.4"]
+
 [project.urls]
 Homepage = "https://github.com/eronlloyd/ictdesigntools"
 Repository = "https://github.com/eronlloyd/ictdesigntools"
@@ -34,8 +38,10 @@ build-backend = "uv_build"
 dev = [
     "coverage>=7.17.3",
     "ipykernel>=7.4.0",
+    "ezdxf>=1.4.5",
     "numpy>=2.5.4",
     "pytest>=9.2.0",
+    "reportlab>=5.1.0",
     "ruff>=0.17.5",
     "sympy>=1.14.0",
     "twine>=6.2.0",
