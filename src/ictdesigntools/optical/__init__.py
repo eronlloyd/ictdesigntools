@@ -1,8 +1,8 @@
 """Optical fibre links, in metric units following ITU-T.
 
-* ``fiber``: fibre performance classes (IEC), ITU-T fibre Recommendations, WDM bands, cables
 * ``media``: fibre categories (ITU-T G.651.1 to G.657, OM1 to OM5) and their limits:
-  attenuation by wavelength, dispersion bounds, PMD link value, macrobending
+  attenuation by wavelength, dispersion bounds, PMD link value, macrobending; and the
+  ANSI/TIA-568.3 cabled attenuation maxima a cabling design budgets with
 * ``components``: connector attenuation and return loss grades (IEC 61753-1), splitter
   limits (ITU-T G.671), combined return loss
 * ``dispersion``: chromatic dispersion and PMD along a link of spans, checked against a

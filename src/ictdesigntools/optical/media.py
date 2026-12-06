@@ -17,6 +17,12 @@ value), so a design that meets it meets the category; a product's datasheet is u
 >>> [round(d, 2) for d in fiber("g656").dispersion_ps_per_nm_km(1550)]
 [3.6, 9.28]
 
+A structured-cabling design budgets with the ANSI/TIA-568.3 maxima for its cable family
+instead, which ``cabling_attenuation_db_per_km`` gives (``cabling.channels`` uses them):
+
+>>> cabling_attenuation_db_per_km("smf", 1310), cabling_attenuation_db_per_km("mmf", 850)
+(1.0, 3.5)
+
 Dispersion is a range, not one number, because a category allows any fibre inside its limits.
 Where a category gives a zero-dispersion wavelength range and a maximum slope there, the range
 comes from the usual approximation for standard single-mode fibre,
@@ -222,3 +228,24 @@ def for_bend_radius(radius_mm: float) -> tuple[Fiber, ...]:
         f for f in fibers("single")
         if f.min_bend_radius_mm is not None and f.min_bend_radius_mm <= radius_mm
     )  # fmt: skip
+
+
+# --- cabling design maxima -----------------------------------------------------------------
+
+CABLE_FAMILIES = ("mmf", "smf", "smf-osp")
+
+
+@cache
+def _cabling() -> dict[tuple[str, int], float]:
+    return {(r["family"], r["nm"]): r["db_per_km"] for r in rows("fibers", "cabling")}
+
+
+def cabling_attenuation_db_per_km(family: str, nm: float) -> float:
+    """The ANSI/TIA-568.3 maximum cabled attenuation a design budgets with, for a cable
+    ``family`` (``mmf``, ``smf`` for premises single-mode, ``smf-osp`` for outside plant), at
+    the tabulated wavelength nearest ``nm``."""
+    table = _cabling()
+    bands = [w for f, w in table if f == family]
+    if not bands:
+        raise FiberError(f"“{family}” is not a cable family (use {', '.join(CABLE_FAMILIES)}).")
+    return table[(family, min(bands, key=lambda w: abs(w - nm)))]

@@ -48,7 +48,6 @@ the source.
 | `cabling.crossconnect` | Cross-connect drawings: rack rows with cables routed orthogonally between ports | |
 | `cabling.connectors` | Connector footprints, port layouts and patch panel faces as drawing components; NetBox port types | Manufacturer cutouts |
 | `cabling.splices` | Fiber colour code, splice plans with splitters, schedules, splice diagram sheets and bedsheets | TIA-598, Splice.me splice diagram proposal |
-| `optical.fiber` | Fibre performance classes, ITU-T recommendations, WDM bands | IEC 60793, ITU-T G.65x |
 | `optical.budget` | Optical loss and power budgets | ITU-T G.957, G.959.1, G.984.2, G.Sup39 |
 | `optical.media` | Fibre categories and their limits: attenuation by wavelength, dispersion, PMD, macrobending | ITU-T G.651.1 to G.657, ISO/IEC 11801 OM1 to OM5 |
 | `optical.components` | Connector attenuation and return loss grades, splitter limits | IEC 61753-1, ITU-T G.671 |
