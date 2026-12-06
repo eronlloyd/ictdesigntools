@@ -21,7 +21,15 @@ between, including new data and functions that keep the API compatible.
   fabric (`routing="auto"` picks). Parallel edges merge with a count; directed edges get
   arrowheads.
 - `Route`: node paths (as `nx.shortest_path` returns) or edge lists drawn over the graph, each
-  in its own colour, with `Meta` kind `route`, e.g. ECMP paths or working and protection.
+  in its own colour, with `Meta` kind `route`, e.g. ECMP paths or working and protection;
+  routes that share an edge are drawn side by side.
+- `network.pon`: `gpon()` builds a split plan (OLT, splitter stages, ONTs, fibre lengths) as a
+  graph; `ont_losses()` works out every ONT's link attenuation with `optical.budget` (fibre,
+  splices, connectors, splitters on the path, cable margin) against a PON class's attenuation
+  range, and writes `loss_db`, `margin_db` and `passes` on the ONT nodes for drawing.
+- `network.clos`: `leaf_spine()` builds a two-tier fabric (with parallel uplinks and servers);
+  `fabric_report()` gives each leaf's capacity, oversubscription, ECMP path count and the
+  leaf-to-spine bisection capacity.
 
 ## 0.3.2 (unreleased)
 

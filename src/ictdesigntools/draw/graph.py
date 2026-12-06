@@ -434,8 +434,9 @@ def topology(graph, pos: Mapping[Hashable, tuple[float, float]] | None = None, *
             return prefix
         name = f"{prefix}-{_key(value)}"
         if name not in styles:
-            used = sum(1 for s in styles if s.startswith(prefix + "-") and not s.endswith("-label"))
-            styles[name] = base(PALETTE[used] if used < len(PALETTE) else OTHER)
+            taken = {c for k, st in styles.items() if k.startswith(prefix + "-")
+                     for c in (st.fill, st.stroke)}  # fmt: skip
+            styles[name] = base(next((c for c in PALETTE if c not in taken), OTHER))
         return name
 
     styles.setdefault("node", Style(fill="#f4f3ef", stroke=MUTED, width=0.35))
@@ -578,8 +579,13 @@ def topology(graph, pos: Mapping[Hashable, tuple[float, float]] | None = None, *
 
     arrow = "end" if g.directed else ""
 
-    def edge_shapes(gi, style, width, meta=NO_META, tip=""):
+    def edge_shapes(gi, style, width, meta=NO_META, tip="", shift=0.0):
         pts = tr(paths[gi])
+        if shift and len(pts) == 2:  # side by side with other routes on the same edge
+            (ax, ay), (bx, by) = pts
+            length = math.hypot(bx - ax, by - ay) or 1.0
+            ox, oy = -(by - ay) / length * shift, (bx - ax) / length * shift
+            pts = ((ax + ox, ay + oy), (bx + ox, by + oy))
         out = []
         if len(pts) == 2:
             out.append(Line(*pts[0], *pts[1], arrow=arrow, style=style, width=width, meta=meta))
@@ -625,19 +631,32 @@ def topology(graph, pos: Mapping[Hashable, tuple[float, float]] | None = None, *
                 edge_index.setdefault((e.v, e.u, e.key), gi)
                 edge_index.setdefault((e.v, e.u), gi)
     route_nodes: dict[Hashable, str] = {}
+
+    def hops_of(r):
+        hops = list(r.path)
+        if hops and not isinstance(hops[0], tuple):
+            hops = list(zip(hops, hops[1:], strict=False))
+        return hops
+
+    sharing: dict[int, list[int]] = defaultdict(list)  # drawn edge -> routes on it
+    for r_i, r in enumerate(routes):
+        for hop in hops_of(r):
+            gi = edge_index.get(tuple(hop))
+            if gi is not None and r_i not in sharing[gi]:
+                sharing[gi].append(r_i)
     for r_i, r in enumerate(routes):
         style = r.style or f"route-{r_i}"
         if style not in styles:
             styles[style] = Style(stroke=ROUTE_COLORS[r_i % len(ROUTE_COLORS)], width=1.4)
-        hops = list(r.path)
-        if hops and not isinstance(hops[0], tuple):
-            hops = list(zip(hops, hops[1:], strict=False))
+        hops = hops_of(r)
         parts = []
         for hop in hops:
             gi = edge_index.get(tuple(hop))
             if gi is None:
                 raise ValueError(f"Route {r.name or r_i + 1}: no edge {hop[0]} – {hop[1]}.")
-            parts += edge_shapes(gi, style, None)
+            on_edge = sharing[gi]
+            shift = (on_edge.index(r_i) - (len(on_edge) - 1) / 2) * 1.6
+            parts += edge_shapes(gi, style, None, shift=shift)
             for n in hop[:2]:
                 route_nodes.setdefault(n, style)
         names = " → ".join(str(h[0]) for h in hops[:1]) + "".join(f" → {h[1]}" for h in hops)
