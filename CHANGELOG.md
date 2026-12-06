@@ -8,6 +8,13 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `cabling.polarity`: array polarity as TIA-568.3-E builds it. `method()` makes a duplex
+  channel by method A, B, C, U1 or U2 from its trunk, adapters (key-up to key-down or key-up
+  to key-up), fiber transitions (Type-A, U1, U2) and duplex cords. A `Channel` of any parts
+  traces each lane end to end and reports transmit landing on transmit (duplex or parallel),
+  pinned meeting pinned or unpinned meeting unpinned, APC meeting flat plugs, and APC plugs in
+  key-up to key-up adapters. `descriptor()` gives a line for badges, such as
+  `U1 / Type-B / KU-KD / M-M / APC`.
 - `draw.route`: orthogonal connector routing in pure Python. `orthogonal()` finds the
   shortest route of horizontal and vertical runs around boxes, with a cost per bend, by A* over
   a sparse grid of the boxes' sides and any channel lines given; `nudge()` spreads parallel runs
