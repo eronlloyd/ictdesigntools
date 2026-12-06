@@ -1,8 +1,8 @@
 import pytest
 
-from ictdesigntools.optical import fibers
+from ictdesigntools.optical import media
 from ictdesigntools.optical.budget import LossInput, OpticalError, calculate_loss
-from ictdesigntools.optical.fibers import FiberError, fiber
+from ictdesigntools.optical.media import FiberError, fiber
 
 
 def test_names_are_read_any_common_way():
@@ -13,9 +13,9 @@ def test_names_are_read_any_common_way():
 
 
 def test_every_category_loads_with_its_mode():
-    single = fibers.fibers("single")
-    multi = fibers.fibers("multi")
-    assert len(single) + len(multi) == len(fibers.fibers())
+    single = media.fibers("single")
+    multi = media.fibers("multi")
+    assert len(single) + len(multi) == len(media.fibers())
     assert all(f.single_mode and f.cutoff_nm and f.mfd_um for f in single)
     assert all(not f.single_mode and f.core_um for f in multi)
     assert all(f.pmdq_ps_per_sqrt_km for f in single)
@@ -33,7 +33,7 @@ def test_attenuation_takes_the_narrowest_range():
 
 
 def test_bounding_curves_meet_where_ranges_join():
-    for f in fibers.fibers("single"):
+    for f in media.fibers("single"):
         for points in (f.d_min, f.d_max):
             xs = [x for x, _ in points]
             assert xs == sorted(xs), f.slug
@@ -69,8 +69,8 @@ def test_bend_limits_and_categories_for_a_radius():
     assert fiber("G.657.A2").min_bend_radius_mm == 7.5
     assert {b.max_db for b in fiber("G.657.A2").bend_limits(8)} == {0.5, 1.0}
     assert fiber("G.657.A2").bend_limits(5) == ()
-    assert [f.slug for f in fibers.for_bend_radius(7.5)] == ["g657a2", "g657b3"]
-    assert [f.slug for f in fibers.for_bend_radius(5)] == ["g657b3"]
+    assert [f.slug for f in media.for_bend_radius(7.5)] == ["g657a2", "g657b3"]
+    assert [f.slug for f in media.for_bend_radius(5)] == ["g657b3"]
 
 
 def test_loss_budget_takes_a_fibre_category():
