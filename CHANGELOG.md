@@ -8,6 +8,19 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `parts.plugs`: detailed connector plugs for drawings where detail earns its place. Each plug
+  in `data/plugs.toml` (LC, SC, SN, MPO, MMC, RJ45 and F) has a side view (`plug_side`) and
+  a mating-face view (`plug_face`) as engine components. Faces look as a person sees them:
+  the coloured housing with its opening shaded and the latch or key end on, white ferrules
+  with cladding and core, an MT ferrule's dark face with fibers as light points numbered from 1
+  (unused places faint; an MPO-8 uses the outer four of each side), steel guide pins or dark
+  holes, an RJ45's gold contacts in their slots with pin 1, and an F connector's hex nut. Side
+  views have ribbed boots. Housings take the TIA-568
+  connector colours (`tone_for` a NetBox cable type and polish). Ferrule, pitch and contact
+  sizes cite their sources; plug bodies are proportions for drawing and each row lists them
+  under `schematic`. `catalogue()` draws every plug for review.
+- `draw.route.s_curve`: a smooth S between two points, leaving and arriving level, for cable
+  legs and bundles.
 - `draw.route`: orthogonal connector routing in pure Python. `orthogonal()` finds the
   shortest route of horizontal and vertical runs around boxes, with a cost per bend, by A* over
   a sparse grid of the boxes' sides and any channel lines given; `nudge()` spreads parallel runs
@@ -98,6 +111,11 @@ between, including new data and functions that keep the API compatible.
   a portrait A4 or Letter page (larger, the same for every cell, where a sheet doesn't fit),
   on a grid read left to right and top to bottom from the top-left. Splice ids are prefixed
   with the sheet number (`splice_diagram(id_prefix=...)`) so they stay unique.
+
+### Changed
+- `cabling.assemblies.assembly_drawing` draws detailed plugs at 1:1 by default, with each end's
+  mating face enlarged, and breakout legs curving out of a furcation sleeve;
+  `detail="simple"` keeps the plain bodies and panel footprints.
 
 ### Removed
 - The empty `locations` and `projects` packages: `projects.management.Site` declared no field

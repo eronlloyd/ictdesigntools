@@ -112,3 +112,14 @@ def test_every_assembly_draws(slug):
     assert svg.startswith("<svg") and "→" in svg
     assert to_dxf(d)
     assert to_reportlab(d, 500, 300) is not None
+
+
+def test_detailed_drawings_use_plug_parts_and_faces():
+    d = assembly_drawing(assembly("mpo8-lc-breakout-os2-5m"))
+    svg = to_svg(d)
+    assert "plug-side-mpo-smf-apc" in svg and "plug-side-lc-smf-upc" in svg
+    assert "End A face" in svg and "plug-face-mpo-8-pinned" in svg
+    simple = to_svg(assembly_drawing(assembly("mpo8-lc-breakout-os2-5m"), detail="simple"))
+    assert "plug-side" not in simple
+    with pytest.raises(ValueError):
+        assembly_drawing(assembly("cat6a-8p8c-3m"), detail="photo")
