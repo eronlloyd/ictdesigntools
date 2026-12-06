@@ -8,6 +8,12 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `optical.components` and `data/components.toml`: connector attenuation grades (B, C, D;
+  Bm, Cm) and return loss grades (1 to 4; 2m) from IEC 61753-1, the ITU-T G.671 limits for
+  1×X and 2×X splitters (insertion loss range, reflectance, directivity, uniformity), and
+  `combined_return_loss_db()` for several reflections together.
+- `cabling.channels.Channel.loss(grade=...)` budgets mated pairs at an attenuation grade's
+  97 % maximum instead of the ANSI/TIA-568.3 0.75 dB.
 - `cabling.channels`: whole cable channels, equipment port to equipment port. A `Channel` is
   `Equipment` ports, cable `Assembly`s, `Bulk` cable (bare fiber or pigtail ends, for
   splicing) and `Part`s from the join library, each optionally in a patch panel named by its

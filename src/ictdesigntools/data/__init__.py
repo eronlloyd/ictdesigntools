@@ -14,7 +14,8 @@ jetting fill ratio) and ``microtrench_cover.toml`` (cover examples from publishe
 (connector footprints for drawing ports, with NetBox port types) and ``assemblies.toml``
 (generic patch cords, trunks and breakouts, with NetBox cable profiles), ``plugs.toml``
 (plug geometry for detailed connector drawings) and ``joins.toml`` (adapters, cassettes,
-splitters and splices that join assemblies in a channel).
+splitters and splices that join assemblies in a channel) and ``components.toml`` (connector
+grades and splitter limits).
 """
 
 import tomllib

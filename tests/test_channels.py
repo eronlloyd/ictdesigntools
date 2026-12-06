@@ -117,3 +117,12 @@ def test_breakout_and_splice_drawings_render():
     for ch in (brk, spliced()):
         d = channel_drawing(ch, wavelength_nm=1310)
         assert "<svg" in to_svg(d) and to_dxf(d)
+
+
+def test_mated_pairs_can_take_an_attenuation_grade():
+    ch = structured()
+    rows = {r.what: r.db for r in ch.loss(850, grade="Bm")}
+    assert rows["Mated pairs, grade Bm, 4 × 0.6 dB"] == pytest.approx(2.4)
+    assert ch.total_loss(850, "Bm") == pytest.approx(ch.total_loss(850) - 4 * (0.75 - 0.6))
+    with pytest.raises(ValueError, match="not a defined attenuation grade"):
+        ch.loss(850, grade="A")
