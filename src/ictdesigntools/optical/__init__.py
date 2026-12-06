@@ -9,6 +9,7 @@
   receiver's tolerances
 * ``interfaces``: transceiver interfaces (ITU-T G.959.1 application codes, OIF 400ZR) and
   ``assess()``, whether one works over a planned link
+* ``osnr``: OSNR along a chain of amplified spans, checked against an interface
 * ``budget``: optical loss and power budgets (ITU-T G.957, G.959.1, G.984.2, G.Sup39)
 
 Every quantity carries its unit in its name: ``_nm``, ``_km``, ``_db``, ``_dbm``, ``_db_per_km``.

@@ -12,6 +12,11 @@ between, including new data and functions that keep the API compatible.
   `copper.media`; nothing has been released under the old name.
 
 ### Added
+- `optical.osnr`: OSNR along a chain of amplified `Stage`s (span loss, then an `Amplifier`
+  with its noise figure and gain), from the ASE each amplifier adds in the 0.1 nm reference
+  band, summed in linear terms with an optional transmitter OSNR; per-channel power from a
+  total, amplifier output limits, and `check()` against an amplified interface's required
+  OSNR with a margin.
 - `optical.interfaces` and `data/interfaces.toml`: transceiver interfaces with cited limits
   (ITU-T G.959.1 10G application codes P1S1-2D1, -2D2a, -2D2b, P1L1-2D1, -2D2, and OIF
   400ZR), and `assess()`, which checks a planned link against one: attenuation range (or a
