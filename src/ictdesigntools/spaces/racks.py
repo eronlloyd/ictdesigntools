@@ -1,0 +1,456 @@
+"""Racks and cabinets: what is mounted where, whether it fits, and the elevation drawing.
+
+The model follows NetBox DCIM, so a design moves into NetBox and back without translation:
+``RackType`` is a NetBox rack type, ``DeviceType`` a device type, ``Role`` a device role, and
+``Device`` a device placed at a ``position`` (its lowest unit, counted on the rails from the
+rack's ``starting_unit``) on a ``face``. Units are whole or half (``u_height`` 0.5, 1, 1.5 …).
+
+``check`` finds what does not fit: positions off the rails, overlaps on a face (a full-depth
+device takes both faces), weight over the rack's rating, power over a budget, and airflow that
+runs against the rest of the rack. ``elevation`` draws the front and rear with the library's
+drawing engine (``ictdesigntools.draw``), so it can be written out as SVG, PDF or DXF.
+
+Generic racks and equipment come from ``data/racks.toml`` (``rack_types()``, ``device_types()``,
+``roles()``); custom ones are made directly.
+
+>>> rack = Rack(rack_type("generic-cabinet-42u-600x1070"), [
+...     Device(device_type("patch-panel-24-1u"), 42, name="PP-A"),
+...     Device(device_type("server-2u"), 20),
+... ])
+>>> report = check(rack)
+>>> report.passes, report.u_used
+(True, 3.0)
+"""
+
+from dataclasses import dataclass, field
+from functools import cache
+
+from ..data import LENGTH_MM, rows, value
+from ..draw import (
+    INK,
+    MUTED,
+    RACK_UNIT_MM,
+    RACK_WIDTH_MM,
+    Drawing,
+    Line,
+    Meta,
+    Rect,
+    Style,
+    Text,
+    fit_size,
+    truncate,
+)
+
+FORM_FACTORS = ("2-post-frame", "4-post-frame", "4-post-cabinet", "wall-frame", "wall-cabinet")
+WIDTHS_IN = (10, 19, 21, 23)
+FACES = ("front", "rear")
+AIRFLOWS = (
+    "front-to-rear", "rear-to-front", "left-to-right", "right-to-left", "side-to-rear",
+    "rear-to-side", "bottom-to-top", "top-to-bottom", "passive", "mixed",
+)  # fmt: skip
+WEIGHT_KG = {"kg": 1.0, "lb": 0.45359237}
+_OPPOSITE = {"front-to-rear": "rear-to-front", "rear-to-front": "front-to-rear"}
+
+
+@dataclass(frozen=True, slots=True)
+class Role:
+    slug: str
+    name: str
+    color: str = "#898781"
+
+
+@dataclass(frozen=True, slots=True)
+class RackType:
+    model: str
+    u_height: int
+    form_factor: str = "4-post-cabinet"
+    width: int = 19  # inches, rail-to-rail standard
+    starting_unit: int = 1
+    desc_units: bool = False  # units numbered from the top down
+    outer_width_mm: float | None = None
+    outer_height_mm: float | None = None
+    outer_depth_mm: float | None = None
+    mounting_depth_mm: float | None = None
+    weight_kg: float | None = None  # the rack itself
+    max_weight_kg: float | None = None  # what it may carry
+    slug: str = ""
+    source: str = ""
+
+    def __post_init__(self):
+        if self.u_height < 1:
+            raise ValueError(f"{self.model}: a rack is at least 1U high.")
+        if self.form_factor not in FORM_FACTORS:
+            raise ValueError(f"{self.model}: unknown form factor “{self.form_factor}”.")
+        if self.width not in WIDTHS_IN:
+            raise ValueError(f"{self.model}: rail width must be one of {WIDTHS_IN} in.")
+
+    @property
+    def top_unit(self) -> int:
+        return self.starting_unit + self.u_height - 1
+
+
+@dataclass(frozen=True, slots=True)
+class DeviceType:
+    model: str
+    u_height: float = 1.0
+    is_full_depth: bool = True
+    airflow: str | None = None
+    weight_kg: float | None = None
+    maximum_draw: float | None = None  # watts
+    allocated_draw: float | None = None  # watts
+    exclude_from_utilization: bool = False
+    role: Role | None = None
+    manufacturer: str = "Generic"
+    part_number: str = ""
+    slug: str = ""
+    source: str = ""
+
+    def __post_init__(self):
+        if self.u_height < 0 or (self.u_height * 2) % 1:
+            raise ValueError(f"{self.model}: height must be a whole or half number of units.")
+        if self.airflow is not None and self.airflow not in AIRFLOWS:
+            raise ValueError(f"{self.model}: unknown airflow “{self.airflow}”.")
+
+    @property
+    def draw_w(self) -> float:
+        """Planned power: the allocated draw, else the maximum, else none."""
+        return self.allocated_draw or self.maximum_draw or 0.0
+
+
+@dataclass(frozen=True, slots=True)
+class Device:
+    """A device in a rack. ``position`` None leaves it unracked (a 0U PDU, a device on a shelf):
+    it still counts towards weight and power."""
+
+    device_type: DeviceType
+    position: float | None
+    face: str = "front"
+    name: str = ""
+
+    def __post_init__(self):
+        if self.face not in FACES:
+            raise ValueError(f"Face must be front or rear, not “{self.face}”.")
+        if self.position is not None and (self.position * 2) % 1:
+            raise ValueError(f"{self.label}: position must be a whole or half unit.")
+
+    @property
+    def label(self) -> str:
+        return self.name or self.device_type.model
+
+    @property
+    def top(self) -> float:
+        """The top of the device, in units (position 10 and 2U high: 12)."""
+        return (self.position or 0) + self.device_type.u_height
+
+    @property
+    def faces(self) -> tuple[str, ...]:
+        return FACES if self.device_type.is_full_depth else (self.face,)
+
+    @property
+    def rack_airflow(self) -> str | None:
+        """The device's airflow as seen from the rack's front."""
+        flow = self.device_type.airflow
+        return _OPPOSITE.get(flow, flow) if self.face == "rear" else flow
+
+
+@dataclass
+class Rack:
+    rack_type: RackType
+    devices: list[Device] = field(default_factory=list)
+    name: str = ""
+    power_budget_w: float | None = None  # what the circuits feeding the rack may supply
+
+    @property
+    def label(self) -> str:
+        return self.name or self.rack_type.model
+
+
+# --- checks ------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class Problem:
+    kind: str  # "range", "overlap", "depth", "weight", "power" or "airflow"
+    message: str
+    devices: tuple[int, ...] = ()  # indexes into rack.devices
+
+
+@dataclass(frozen=True, slots=True)
+class RackReport:
+    u_total: int
+    u_used: float  # units taken on either face, by devices that count towards utilization
+    largest_free: dict[str, float]  # longest run of free units on each face
+    weight_kg: float  # equipment
+    max_weight_kg: float | None
+    allocated_w: float
+    maximum_w: float
+    power_budget_w: float | None
+    problems: tuple[Problem, ...]
+
+    @property
+    def passes(self) -> bool:
+        return not any(p.kind != "airflow" for p in self.problems)
+
+    @property
+    def utilization_pct(self) -> float:
+        return 100 * self.u_used / self.u_total
+
+
+def _slots(device: Device, start: int) -> range:
+    """The half-unit slots a racked device covers, counted from the rack's first unit."""
+    lo = round((device.position - start) * 2)
+    return range(lo, lo + round(device.device_type.u_height * 2))
+
+
+def check(rack: Rack) -> RackReport:
+    """Space, weight, power and airflow of a rack and its devices."""
+    rt = rack.rack_type
+    n_slots = rt.u_height * 2
+    owner = {face: [None] * n_slots for face in FACES}
+    used = [False] * n_slots
+    problems: list[Problem] = []
+    flows: dict[str, list[int]] = {}
+
+    for i, d in enumerate(rack.devices):
+        dt = d.device_type
+        if d.position is None or dt.u_height == 0:
+            continue
+        if d.position < rt.starting_unit or d.top > rt.top_unit + 1:
+            where = f"U{rt.starting_unit}–U{rt.top_unit}"
+            problems.append(Problem("range", f"{d.label} at U{d.position:g} does not fit on the "
+                                    f"rails ({where}).", (i,)))  # fmt: skip
+            continue
+        for s in _slots(d, rt.starting_unit):
+            for face in d.faces:
+                j = owner[face][s]
+                if j is None:
+                    owner[face][s] = i
+                elif not any(p.kind in ("overlap", "depth") and p.devices == (j, i)
+                             for p in problems):  # fmt: skip
+                    other = rack.devices[j]
+                    kind = "overlap" if d.face == other.face else "depth"
+                    why = (f"{d.label} overlaps {other.label} on the {face}." if kind == "overlap"
+                           else f"{d.label} and {other.label} both need the {face} at "
+                           f"U{rt.starting_unit + s / 2:g}; a full-depth device takes both "
+                           "faces.")  # fmt: skip
+                    problems.append(Problem(kind, why, (j, i)))
+            if not dt.exclude_from_utilization:
+                used[s] = True
+        if d.rack_airflow in _OPPOSITE:
+            flows.setdefault(d.rack_airflow, []).append(i)
+
+    if len(flows) > 1:
+        minority = min(flows, key=lambda f: len(flows[f]))
+        majority = next(f for f in flows if f != minority)
+        names = ", ".join(rack.devices[i].label for i in flows[minority])
+        problems.append(Problem("airflow", f"{names}: airflow runs {minority}, against the rest "
+                                f"of the rack ({majority}); check its face or fan option.",
+                                tuple(flows[minority])))  # fmt: skip
+
+    weight = sum(d.device_type.weight_kg or 0.0 for d in rack.devices)
+    if rt.max_weight_kg is not None and weight > rt.max_weight_kg:
+        problems.append(Problem("weight", f"Equipment weighs {weight:.0f} kg, over the rack's "
+                                f"rating of {rt.max_weight_kg:g} kg."))  # fmt: skip
+    allocated = sum(d.device_type.draw_w for d in rack.devices)
+    maximum = sum(d.device_type.maximum_draw or d.device_type.draw_w for d in rack.devices)
+    if rack.power_budget_w is not None and allocated > rack.power_budget_w:
+        problems.append(Problem("power", f"Planned draw {allocated:.0f} W is over the power "
+                                f"budget of {rack.power_budget_w:g} W."))  # fmt: skip
+
+    def longest_free(face: str) -> float:
+        best = run = 0
+        for slot in owner[face]:
+            run = run + 1 if slot is None else 0
+            best = max(best, run)
+        return best / 2
+
+    return RackReport(
+        u_total=rt.u_height,
+        u_used=sum(used) / 2,
+        largest_free={face: longest_free(face) for face in FACES},
+        weight_kg=weight,
+        max_weight_kg=rt.max_weight_kg,
+        allocated_w=allocated,
+        maximum_w=maximum,
+        power_budget_w=rack.power_budget_w,
+        problems=tuple(problems),
+    )
+
+
+# --- catalogue ---------------------------------------------------------------------------------
+
+
+@cache
+def roles() -> dict[str, Role]:
+    return {r["slug"]: Role(r["slug"], r["name"], r["color"]) for r in rows("racks", "role")}
+
+
+def _length(row, key):
+    return value(row, key, LENGTH_MM)
+
+
+@cache
+def rack_types() -> dict[str, RackType]:
+    out = {}
+    for r in rows("racks", "rack_type"):
+        out[r["slug"]] = RackType(
+            model=r["model"], u_height=r["u_height"], form_factor=r["form_factor"],
+            width=r.get("width", 19), starting_unit=r.get("starting_unit", 1),
+            desc_units=r.get("desc_units", False),
+            outer_width_mm=_length(r, "outer_width"), outer_height_mm=_length(r, "outer_height"),
+            outer_depth_mm=_length(r, "outer_depth"),
+            mounting_depth_mm=_length(r, "mounting_depth"),
+            weight_kg=value(r, "weight", WEIGHT_KG),
+            max_weight_kg=value(r, "max_weight", WEIGHT_KG),
+            slug=r["slug"], source=r["source"],
+        )  # fmt: skip
+    return out
+
+
+@cache
+def device_types() -> dict[str, DeviceType]:
+    known = roles()
+    out = {}
+    for r in rows("racks", "device_type"):
+        out[r["slug"]] = DeviceType(
+            model=r["model"], u_height=r["u_height"], is_full_depth=r.get("is_full_depth", True),
+            airflow=r.get("airflow"), weight_kg=value(r, "weight", WEIGHT_KG),
+            maximum_draw=r.get("maximum_draw"), allocated_draw=r.get("allocated_draw"),
+            exclude_from_utilization=r.get("exclude_from_utilization", False),
+            role=known[r["role"]] if r.get("role") else None,
+            manufacturer=r.get("manufacturer", "Generic"), part_number=r.get("part_number", ""),
+            slug=r["slug"], source=r["source"],
+        )  # fmt: skip
+    return out
+
+
+def rack_type(slug: str) -> RackType:
+    try:
+        return rack_types()[slug]
+    except KeyError:
+        raise ValueError(f"Unknown rack type “{slug}”.") from None
+
+
+def device_type(slug: str) -> DeviceType:
+    try:
+        return device_types()[slug]
+    except KeyError:
+        raise ValueError(f"Unknown device type “{slug}”.") from None
+
+
+# --- elevation ---------------------------------------------------------------------------------
+
+RAIL_MM = 15.875  # 5/8 in rail flange each side of the 450 mm opening, EIA/ECA-310
+GAP_MM = 120.0  # between the front and rear views
+LABEL_MM = 12.0  # largest device label
+UNIT_LABEL_MM = 9.0
+
+
+def _on(color: str) -> str:
+    """Ink or white, whichever reads on ``color``."""
+    c = color.lstrip("#")
+    c = "".join(ch * 2 for ch in c) if len(c) == 3 else c
+    r, g, b = (int(c[i : i + 2], 16) / 255 for i in (0, 2, 4))
+    lum = sum(w * (v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4)
+              for w, v in zip((0.2126, 0.7152, 0.0722), (r, g, b), strict=True))  # fmt: skip
+    return INK if lum > 0.4 else "#ffffff"
+
+
+def _key(text: str) -> str:
+    return "".join(ch if ch.isalnum() else "-" for ch in text.lower()).strip("-") or "x"
+
+
+def elevation(rack: Rack, faces: tuple[str, ...] = FACES, report: RackReport | None = None
+              ) -> Drawing:  # fmt: skip
+    """Front and rear elevations side by side, in mm, with unit numbers on the rails, each device
+    labelled to fit, full-depth devices shown from behind on the other face, and devices with a
+    problem outlined. Devices carry a ``Meta`` (id ``device-<index>``, kind ``device``) for
+    ``to_svg(interactive=True)``; shapes are styled by name (``rail``, ``unit``, ``behind``,
+    ``problem``, ``role-<slug>``) for ``to_svg(classes=True)``."""
+    rt = rack.rack_type
+    report = report or check(rack)
+    flagged = {i for p in report.problems if p.kind != "airflow" for i in p.devices}
+    height = rt.u_height * RACK_UNIT_MM
+    title_h = 24.0
+    pitch = RACK_WIDTH_MM + GAP_MM
+    left = 30.0  # unit numbers
+    styles = {
+        "rail": Style(fill="#d6d5cf", stroke=MUTED, width=0.5),
+        "opening": Style(fill="#fbfbf9", stroke=MUTED, width=0.5),
+        "unit": Style(stroke="#e3e3df", width=0.35),
+        "unit-label": Style(color=MUTED),
+        "face-title": Style(color=INK),
+        "behind": Style(fill="#efeeea", stroke="#b5b4ad", width=0.35, dash=True),
+        "behind-label": Style(color=MUTED),
+        "problem": Style(stroke="#b42318", width=1.2),
+        "device": Style(fill="#898781", stroke="#52514e", width=0.35),
+        "device-label": Style(color="#ffffff"),
+    }
+    for dev in rack.devices:
+        role = dev.device_type.role
+        if role:
+            styles[f"role-{_key(role.slug)}"] = Style(fill=role.color, stroke="#52514e",
+                                                      width=0.35)  # fmt: skip
+            styles[f"role-{_key(role.slug)}-label"] = Style(color=_on(role.color))
+    width = left + pitch * len(faces) - GAP_MM + 4
+    d = Drawing(
+        view=(-left, -title_h, width, height + title_h + 6), units="mm", stroke=0.35,
+        font=UNIT_LABEL_MM, title=f"Elevation of {rack.label}",
+        desc=f"{rt.u_height}U {rt.model}, {len(rack.devices)} devices, "
+        f"{report.u_used:g}U used.", styles=styles,
+    )  # fmt: skip
+
+    def unit_top(u: float, h: float) -> float:
+        """y of the top edge of something ``h`` units high whose lowest unit is ``u``."""
+        k = (u - rt.starting_unit) if rt.desc_units else (rt.top_unit + 1 - (u + h))
+        return k * RACK_UNIT_MM
+
+    for n, face in enumerate(faces):
+        x0 = n * pitch
+        d.add(Text(x0 + RACK_WIDTH_MM / 2, -title_h / 2, face.capitalize(), 12, style="face-title"))
+        d.add(Rect(x0, 0, RACK_WIDTH_MM, height, style="rail"))
+        d.add(Rect(x0 + RAIL_MM, 0, RACK_WIDTH_MM - 2 * RAIL_MM, height, style="opening"))
+        for k in range(rt.u_height):
+            u = rt.starting_unit + k
+            y = unit_top(u, 1)
+            if k:
+                edge = y + RACK_UNIT_MM if not rt.desc_units else y
+                d.add(Line(x0 + RAIL_MM, edge, x0 + RACK_WIDTH_MM - RAIL_MM, edge, style="unit"))
+            d.add(Text(x0 - 3, y + RACK_UNIT_MM / 2, str(u), UNIT_LABEL_MM * 0.8, anchor="end",
+                       style="unit-label"))  # fmt: skip
+
+        for i, dev in enumerate(rack.devices):
+            dt = dev.device_type
+            if dev.position is None or dt.u_height == 0 or face not in dev.faces:
+                continue
+            if dev.position < rt.starting_unit or dev.top > rt.top_unit + 1:
+                continue
+            y, h = unit_top(dev.position, dt.u_height), dt.u_height * RACK_UNIT_MM
+            seen_from_behind = face != dev.face
+            role = f"role-{_key(dt.role.slug)}" if dt.role else "device"
+            style = "behind" if seen_from_behind else role
+            label = f"Behind: {dev.label}" if seen_from_behind else dev.label
+            meta = Meta.of(id=f"device-{i}", kind="device", name=dev.label,
+                           position=f"{dev.position:g}", face=dev.face,
+                           u_height=f"{dt.u_height:g}")  # fmt: skip
+            title = f"{dev.label} · U{dev.position:g} · {dt.u_height:g}U · {dev.face}"
+            d.add(Rect(x0 + 0.6, y + 0.4, RACK_WIDTH_MM - 1.2, h - 0.8, rx=1.0, style=style,
+                       title=title, meta=meta))  # fmt: skip
+            if i in flagged:
+                d.add(Rect(x0 + 0.6, y + 0.4, RACK_WIDTH_MM - 1.2, h - 0.8, rx=1.0,
+                           style="problem"))  # fmt: skip
+            room = RACK_WIDTH_MM - 2 * RAIL_MM - 16
+            size = fit_size(label, min(LABEL_MM, h * 0.5), room, smallest=4.0)
+            if size is None:
+                size = 4.0
+                label = truncate(label, size, room)
+            text_style = "behind-label" if seen_from_behind else f"{style}-label"
+            d.add(Text(x0 + RACK_WIDTH_MM / 2, y + h / 2, label, size, style=text_style))
+    return d
+
+
+__all__ = [
+    "AIRFLOWS", "FACES", "FORM_FACTORS", "Device", "DeviceType", "Problem", "Rack", "RackReport",
+    "RackType", "Role", "check", "device_type", "device_types", "elevation",
+    "rack_type", "rack_types", "roles",
+]  # fmt: skip
