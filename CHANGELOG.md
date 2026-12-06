@@ -18,10 +18,6 @@ between, including new data and functions that keep the API compatible.
   blocks, native dimensions and hatches) as the optional extras `[pdf]` and `[dxf]`.
   `draw.text` estimates Helvetica widths to fit, truncate and wrap labels; `draw.layout` has
   grids, stacks, rack units (EIA/ECA-310) and convex outlines around circles.
-
-## 0.2.1 (unreleased)
-
-### Added
 - `microtrench.MICRO_CABLES`: typical micro cables (fiber count, OD, weight, installation
   tension) from AFL MicroCore (PP-1-00136 rev. 15) and OFS MiDia Micro GX (osp-166) data
   sheets, in `data/micro_cables.toml`; `MicroCable.of(product, way, cable_type)`, and
