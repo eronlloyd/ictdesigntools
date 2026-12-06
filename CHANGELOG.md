@@ -8,6 +8,12 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `identifiers`: names for spaces, racks, panels, ports, cables and patch cords in the
+  ANSI/TIA-606 forms (`1DC.AD02-35:01`, near `/` far for cables, near `\` far for cords),
+  with campus and building prefixes, port ranges and sub-panels. Each parses back from its
+  string unchanged. `panel_unit()` and `panel_of()` name a panel by its top-most unit counted
+  from the bottom of the rack (or by the rails' own numbers in a rack numbered top-down), and
+  `check_class()` says what an administration class 3 or 4 identifier lacks.
 - `draw.route`: orthogonal connector routing in pure Python. `orthogonal()` finds the
   shortest route of horizontal and vertical runs around boxes, with a cost per bend, by A* over
   a sparse grid of the boxes' sides and any channel lines given; `nudge()` spreads parallel runs
