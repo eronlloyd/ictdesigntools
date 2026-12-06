@@ -94,18 +94,48 @@ class RackType:
 @dataclass(frozen=True, slots=True)
 class PortTemplate:
     """A NetBox front or rear port template: ``count`` ports of a NetBox port ``type`` (such as
-    ``8p8c``, ``lc``, ``sc``, ``mpo`` or ``f``), named by ``name`` with ``{n}`` for the number."""
+    ``8p8c``, ``lc``, ``sn``, ``mpo`` or ``f``), named by ``name`` with ``{n}`` for the number,
+    each with ``positions`` fibers or circuits behind it (12 for an MPO-12 rear port). A port
+    is one connector, as in NetBox: a duplex LC pair is two ports. ``connector`` names the
+    footprint in ``data/connectors.toml`` for a type NetBox has no slug for, such as MMC
+    (``type="other", connector="mmc"``)."""
 
     type: str
     count: int = 1
     name: str = "{n}"
+    positions: int = 1
+    connector: str = ""
 
     def __post_init__(self):
-        if self.count < 1:
-            raise ValueError(f"A port template needs at least one {self.type} port.")
+        if self.count < 1 or self.positions < 1:
+            raise ValueError(
+                f"A {self.type} port template needs a count and positions of 1 or more."
+            )
 
     def names(self) -> list[str]:
         return [self.name.format(n=n) for n in range(1, self.count + 1)]
+
+
+@dataclass(frozen=True, slots=True)
+class PortMapping:
+    """One front port position passing through to one rear port position (NetBox 4.5's port
+    mapping; before it, a front port's ``rear_port`` and ``rear_port_position``)."""
+
+    front_port: str
+    front_position: int
+    rear_port: str
+    rear_position: int
+
+
+def port_map(front: tuple[PortTemplate, ...], rear: tuple[PortTemplate, ...]) -> list[PortMapping]:
+    """Front port positions mapped onto rear port positions in order, as NetBox assigns them
+    when ports are made from a pattern: 48 LC front ports fill four MPO-12 rear ports, front
+    port 13 landing on MPO 2 position 1. Raises ValueError when the positions differ."""
+    fronts = [(n, k) for t in front for n in t.names() for k in range(1, t.positions + 1)]
+    rears = [(n, k) for t in rear for n in t.names() for k in range(1, t.positions + 1)]
+    if len(fronts) != len(rears):
+        raise ValueError(f"{len(fronts)} front port positions do not match {len(rears)} rear ones.")
+    return [PortMapping(f, fk, r, rk) for (f, fk), (r, rk) in zip(fronts, rears, strict=True)]
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,6 +161,18 @@ class DeviceType:
             raise ValueError(f"{self.model}: height must be a whole or half number of units.")
         if self.airflow is not None and self.airflow not in AIRFLOWS:
             raise ValueError(f"{self.model}: unknown airflow “{self.airflow}”.")
+        if self.front_ports and self.rear_ports:
+            try:
+                port_map(self.front_ports, self.rear_ports)
+            except ValueError as exc:
+                raise ValueError(f"{self.model}: {exc}") from None
+
+    @property
+    def port_mappings(self) -> list[PortMapping]:
+        """How the front ports pass through to the rear ports (none without both)."""
+        if not (self.front_ports and self.rear_ports):
+            return []
+        return port_map(self.front_ports, self.rear_ports)
 
     @property
     def draw_w(self) -> float:
@@ -388,22 +430,24 @@ def _port_shapes(i: int, dev: Device, face: str, x0: float, y: float, side: str)
     """The ports of a device on one face, as placements of each connector's component with a
     ``Meta`` per port. ``side`` is which templates show: the device's ``front`` or ``rear``.
     Templates whose type has no footprint are left out; several templates share the row."""
-    from ..cabling.connectors import connector_component, connectors, panel_layout
+    from ..cabling.connectors import adapters, connector_component, connector_for, panel_layout
 
-    by_type = {c.netbox_type: c for c in connectors().values()}
     dt = dev.device_type
-    templates = [t for t in (dt.front_ports if side == "front" else dt.rear_ports)
-                 if t.type in by_type]  # fmt: skip
+    found = [(t, connector_for(t.type, t.connector))
+             for t in (dt.front_ports if side == "front" else dt.rear_ports)]  # fmt: skip
+    templates = [(t, c) for t, c in found if c is not None]
     out = []
     share = (RACK_WIDTH_MM - 2 * RAIL_MM - PORT_LABEL_MM) / max(len(templates), 1)
-    for k, t in enumerate(templates):
-        slug = by_type[t.type].slug
+    for k, (t, c) in enumerate(templates):
+        slug = c.slug
         label_mm = PORT_LABEL_MM + k * share
         right = RACK_WIDTH_MM - 2 * RAIL_MM - label_mm - share
         places = panel_layout(t.count, slug, dt.u_height, label_mm=label_mm, right_mm=right)
+        out += adapters(places, slug, x0, y)
         for place, name in zip(places, t.names(), strict=True):
             meta = Meta.of(id=f"device-{i}-{side}-port-{_key(name)}", kind="port",
-                           device=dev.label, port=name, type=t.type, side=side)  # fmt: skip
+                           device=dev.label, port=name, type=t.type, side=side,
+                           positions=str(t.positions))  # fmt: skip
             out.append(Use(connector_component(slug), translate(x0 + place.x, y + place.y),
                            title=f"{dev.label} · {side} port {name} · {t.type}",
                            meta=meta))  # fmt: skip
@@ -516,8 +560,9 @@ def elevation(rack: Rack, faces: tuple[str, ...] = FACES, report: RackReport | N
 
 
 __all__ = [
-    "AIRFLOWS", "FACES", "FORM_FACTORS", "Device", "DeviceType", "PortTemplate", "Problem",
+    "AIRFLOWS", "FACES", "FORM_FACTORS", "Device", "DeviceType", "PortMapping", "PortTemplate",
+    "Problem",
     "Rack", "RackReport",
     "RackType", "Role", "check", "device_type", "device_types", "elevation",
-    "rack_type", "rack_types", "roles",
+    "port_map", "rack_type", "rack_types", "roles",
 ]  # fmt: skip

@@ -8,9 +8,12 @@
 #   device_type: u_height (whole or half units), is_full_depth, airflow, weight,
 #                maximum_draw and allocated_draw (watts, as on a NetBox power port),
 #                exclude_from_utilization, role, and front_ports and rear_ports: port
-#                templates as NetBox has them, each a type (a NetBox port type slug, drawn when
-#                data/connectors.toml has its footprint) and a count, with an optional name
-#                pattern ("{n}" is the number). An "lc" port is drawn as an LC duplex adapter.
+#                templates as NetBox has them: a type (a NetBox port type slug, drawn when
+#                data/connectors.toml has its footprint), a count, positions (fibers or
+#                circuits behind each port, default 1), an optional name pattern ("{n}" is the
+#                number) and connector (a footprint slug, for types such as "other"). Each LC
+#                is its own port. Front ports map onto rear port positions in order, as NetBox
+#                assigns them, so 48 LC front ports fill 4 MPO-12 rear ports.
 # Lengths are in mm and weights in kg (or _in / _lb, converted when read).
 #
 # The generic entries stand for a class of product, not a model: their sizes are the common
@@ -176,7 +179,8 @@ weight_kg = 2.5
 airflow = "passive"
 role = "patching"
 source = "Generic: typical rack-mount fiber enclosure with cassettes"
-front_ports = [{ type = "lc", count = 24 }]
+front_ports = [{ type = "lc", count = 48 }]
+rear_ports = [{ type = "mpo", count = 4, positions = 12, name = "MPO {n}" }]
 
 [[device_type]]
 slug = "fiber-enclosure-4u"
@@ -187,7 +191,8 @@ weight_kg = 9.0
 airflow = "passive"
 role = "patching"
 source = "Generic: typical rack-mount fiber enclosure with cassettes"
-front_ports = [{ type = "lc", count = 96 }]
+front_ports = [{ type = "lc", count = 144 }]
+rear_ports = [{ type = "mpo", count = 12, positions = 12, name = "MPO {n}" }]
 
 [[device_type]]
 slug = "cable-manager-1u"

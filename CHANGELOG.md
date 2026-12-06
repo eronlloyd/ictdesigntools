@@ -8,16 +8,20 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
-- `cabling.connectors`: connector footprints from `data/connectors.toml` (RJ45 keystone, LC
-  duplex, SC, MPO-12 and F, each with its panel cutout, a cited source and its NetBox port type)
-  as engine components, one SVG `<use>` target and one DXF block per connector.
+- `cabling.connectors`: connector footprints from `data/connectors.toml` (RJ45 keystone, LC,
+  SC, SN, MPO, MMC and F, each with its panel cutout, a cited source and its NetBox port type)
+  as engine components, one SVG `<use>` target and one DXF block per connector. A port is a
+  NetBox port, one connector: each LC is its own port, two to a duplex adapter drawn once;
+  MMC, which NetBox has no type for, is `other` with the footprint named.
   `panel_layout` places ports on a panel face in rows and groups of six, centred in the rack
   opening, and says when they do not fit; `patch_panel` builds a panel face from its parameters
   (the same parameters give the same component, so a 24-port and a 48-port panel come from one
   function); `panel_drawing` draws one on its own.
 - `spaces.racks`: device types take NetBox front and rear port templates (`PortTemplate`: a
-  NetBox port type, a count and a name pattern), loaded from `racks.toml` for the generic patch
-  panels and fiber enclosures. `elevation(ports=True)` draws each device's ports on its face,
+  NetBox port type, a count, positions and a name pattern), loaded from `racks.toml` for the
+  generic patch panels and fiber enclosures (48 LC to four MPO-12 in 1U). `port_map` and
+  `DeviceType.port_mappings` pass front port positions through to rear port positions in
+  order, as NetBox assigns them, and a device type whose positions differ is refused. `elevation(ports=True)` draws each device's ports on its face,
   each with a `Meta` of kind `port` (id `device-<i>-<front|rear>-port-<name>`, with the device,
   port name, type and side), and moves the label left of the ports.
 - `draw` interactive script: a small tooltip with the part's title and data on hover and focus,
