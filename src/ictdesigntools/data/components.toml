@@ -1,0 +1,224 @@
+# Optical component performance grades and limits. Read by ictdesigntools.optical.components.
+#
+# [[attenuation_grade]]: connector attenuation grades for random mating (any plug with any
+# other of the same grade). mean_db is the most the mean may be; max_db the most that at least
+# 97 % of connections may lose. mode is "single" (1310, 1550 and 1625 nm) or "multi" (850 nm).
+# Grade A (and Am, Dm) is still under study, so it has no row.
+#
+# [[return_loss_grade]]: connector return loss grades: min_db is the least return loss when
+# mated, unmated_min_db when the plug is open (grade 1 only).
+#
+# [[splitter]]: wavelength non-selective branching components (splitters), inputs x outputs
+# with power shared equally: min_il_db and max_il_db per path. Every row shares the limits in
+# the header of that clause: reflectance at most -40 dB, directivity at least 50 dB and
+# uniformity at most 1.0 x log2(outputs) dB, which optical.components applies.
+
+[[attenuation_grade]]
+slug = "B"
+mode = "single"
+mean_db = 0.12
+max_db = 0.25
+source = "IEC 61753-1:2018 grades (IEC 61755 optical interface grades), as tabulated by Telegärtner, Fiber optic connector grades"
+
+[[attenuation_grade]]
+slug = "C"
+mode = "single"
+mean_db = 0.25
+max_db = 0.5
+source = "IEC 61753-1:2018 grades, as tabulated by Telegärtner, Fiber optic connector grades"
+
+[[attenuation_grade]]
+slug = "D"
+mode = "single"
+mean_db = 0.5
+max_db = 1.0
+source = "IEC 61753-1:2018 grades, as tabulated by Telegärtner, Fiber optic connector grades"
+
+[[attenuation_grade]]
+slug = "Bm"
+mode = "multi"
+mean_db = 0.3
+max_db = 0.6
+source = "IEC 61753-1:2018 grades, as tabulated by Telegärtner, Fiber optic connector grades"
+
+[[attenuation_grade]]
+slug = "Cm"
+mode = "multi"
+mean_db = 0.5
+max_db = 1.0
+source = "IEC 61753-1:2018 grades, as tabulated by Telegärtner, Fiber optic connector grades"
+
+[[return_loss_grade]]
+slug = "1"
+mode = "single"
+min_db = 60
+unmated_min_db = 55
+source = "IEC 61753-1:2018 grades, as tabulated by Telegärtner, Fiber optic connector grades (angled polish)"
+
+[[return_loss_grade]]
+slug = "2"
+mode = "single"
+min_db = 45
+source = "IEC 61753-1:2018 grades, as tabulated by Telegärtner, Fiber optic connector grades"
+
+[[return_loss_grade]]
+slug = "3"
+mode = "single"
+min_db = 35
+source = "IEC 61753-1:2018 grades, as tabulated by Telegärtner, Fiber optic connector grades"
+
+[[return_loss_grade]]
+slug = "4"
+mode = "single"
+min_db = 26
+source = "IEC 61753-1:2018 grades, as tabulated by Telegärtner, Fiber optic connector grades"
+
+[[return_loss_grade]]
+slug = "2m"
+mode = "multi"
+min_db = 20
+source = "IEC 61753-1:2018 grades, as tabulated by Telegärtner, Fiber optic connector grades"
+
+[[splitter]]
+slug = "1x2"
+inputs = 1
+outputs = 2
+min_il_db = 2.6
+max_il_db = 4.2
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"
+
+[[splitter]]
+slug = "2x2"
+inputs = 2
+outputs = 2
+min_il_db = 2.5
+max_il_db = 4.5
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"
+
+[[splitter]]
+slug = "1x3"
+inputs = 1
+outputs = 3
+min_il_db = 4.1
+max_il_db = 6.3
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"
+
+[[splitter]]
+slug = "2x3"
+inputs = 2
+outputs = 3
+min_il_db = 4.0
+max_il_db = 6.6
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"
+
+[[splitter]]
+slug = "1x4"
+inputs = 1
+outputs = 4
+min_il_db = 5.4
+max_il_db = 7.8
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"
+
+[[splitter]]
+slug = "2x4"
+inputs = 2
+outputs = 4
+min_il_db = 5.3
+max_il_db = 8.1
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"
+
+[[splitter]]
+slug = "1x6"
+inputs = 1
+outputs = 6
+min_il_db = 6.8
+max_il_db = 9.9
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"
+
+[[splitter]]
+slug = "2x6"
+inputs = 2
+outputs = 6
+min_il_db = 6.7
+max_il_db = 10.2
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"
+
+[[splitter]]
+slug = "1x8"
+inputs = 1
+outputs = 8
+min_il_db = 8.1
+max_il_db = 11.4
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"
+
+[[splitter]]
+slug = "2x8"
+inputs = 2
+outputs = 8
+min_il_db = 8.0
+max_il_db = 11.7
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"
+
+[[splitter]]
+slug = "1x12"
+inputs = 1
+outputs = 12
+min_il_db = 9.5
+max_il_db = 13.5
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"
+
+[[splitter]]
+slug = "2x12"
+inputs = 2
+outputs = 12
+min_il_db = 9.4
+max_il_db = 13.8
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"
+
+[[splitter]]
+slug = "1x16"
+inputs = 1
+outputs = 16
+min_il_db = 10.8
+max_il_db = 15.0
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"
+
+[[splitter]]
+slug = "2x16"
+inputs = 2
+outputs = 16
+min_il_db = 10.7
+max_il_db = 15.3
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"
+
+[[splitter]]
+slug = "1x24"
+inputs = 1
+outputs = 24
+min_il_db = 12.0
+max_il_db = 17.1
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"
+
+[[splitter]]
+slug = "2x24"
+inputs = 2
+outputs = 24
+min_il_db = 11.95
+max_il_db = 17.4
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"
+
+[[splitter]]
+slug = "1x32"
+inputs = 1
+outputs = 32
+min_il_db = 13.1
+max_il_db = 18.6
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"
+
+[[splitter]]
+slug = "2x32"
+inputs = 2
+outputs = 32
+min_il_db = 13.1
+max_il_db = 18.9
+source = "Recommendation ITU-T G.671 (05/2025), clause 6.5 (optical branching components)"

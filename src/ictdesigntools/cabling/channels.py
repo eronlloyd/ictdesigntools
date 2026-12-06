@@ -49,6 +49,7 @@ from ..draw import (
     translate,
 )
 from ..draw.route import s_curve
+from ..optical import components
 from ..parts.joins import JOIN_STYLES, Join, join, join_side
 from ..parts.plugs import PART_STYLES, plug, plug_side, plugs, tone_for
 from . import polarity as pol
@@ -303,9 +304,12 @@ class Channel:
                      if isinstance(it, Part) and not it.join.splice)  # fmt: skip
         return round(total, 6)
 
-    def loss(self, wavelength_nm: int = 1310) -> list[LossRow]:
+    def loss(self, wavelength_nm: int = 1310, grade: str = "") -> list[LossRow]:
         """The channel's loss, row by row: fiber by type and length, the mated pairs inside
-        the channel (not the equipment's own ports), splices, and splitters."""
+        the channel (not the equipment's own ports), splices, and splitters. Mated pairs take
+        the ANSI/TIA-568.3 maximum, or with ``grade`` an IEC 61753-1 attenuation grade's
+        97 % maximum (``optical.components``: B, C or D; Bm or Cm for multimode)."""
+        mated_db = components.grade(grade).max_db if grade else CONNECTION_LOSS_DB
         rows: dict[str, list] = {}
         fiber_km = 0.0
         fiber_db = 0.0
@@ -337,8 +341,9 @@ class Channel:
         # Count each part once per row, however many mated pairs it holds.
         if n := len(rows.get("connections", [])):
             items = tuple(sorted(set(rows["connections"])))
-            out.append(LossRow(f"Mated pairs, {n} × {CONNECTION_LOSS_DB:g} dB",
-                               n * CONNECTION_LOSS_DB, items))  # fmt: skip
+            label = f"grade {components.grade(grade).grade}, " if grade else ""
+            out.append(LossRow(f"Mated pairs, {label}{n} × {mated_db:g} dB", n * mated_db,
+                               items))  # fmt: skip
         if n := len(rows.get("splices", [])):
             items = tuple(sorted(set(rows["splices"])))
             out.append(LossRow(f"Splices, {n} × {SPLICE_LOSS_DB:g} dB", n * SPLICE_LOSS_DB,
@@ -346,8 +351,8 @@ class Channel:
         # Put the fiber first, then parts in the order they add up.
         return out[:1] + sorted(out[1:], key=lambda r: r.what.startswith("PLC"))
 
-    def total_loss(self, wavelength_nm: int = 1310) -> float:
-        return sum(r.db for r in self.loss(wavelength_nm))
+    def total_loss(self, wavelength_nm: int = 1310, grade: str = "") -> float:
+        return sum(r.db for r in self.loss(wavelength_nm, grade))
 
 
 # --- drawing ------------------------------------------------------------------------------------

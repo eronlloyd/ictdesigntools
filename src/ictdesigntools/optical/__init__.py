@@ -3,6 +3,8 @@
 * ``fiber``: fibre performance classes (IEC), ITU-T fibre Recommendations, WDM bands, cables
 * ``fibers``: fibre categories (ITU-T G.651.1 to G.657, OM1 to OM5) and their limits:
   attenuation by wavelength, dispersion bounds, PMD link value, macrobending
+* ``components``: connector attenuation and return loss grades (IEC 61753-1), splitter
+  limits (ITU-T G.671), combined return loss
 * ``budget``: optical loss and power budgets (ITU-T G.957, G.959.1, G.984.2, G.Sup39)
 
 Every quantity carries its unit in its name: ``_nm``, ``_km``, ``_db``, ``_dbm``, ``_db_per_km``.

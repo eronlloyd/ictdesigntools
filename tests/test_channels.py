@@ -119,6 +119,15 @@ def test_breakout_and_splice_drawings_render():
         assert "<svg" in to_svg(d) and to_dxf(d)
 
 
+def test_mated_pairs_can_take_an_attenuation_grade():
+    ch = structured()
+    rows = {r.what: r.db for r in ch.loss(850, grade="Bm")}
+    assert rows["Mated pairs, grade Bm, 4 × 0.6 dB"] == pytest.approx(2.4)
+    assert ch.total_loss(850, "Bm") == pytest.approx(ch.total_loss(850) - 4 * (0.75 - 0.6))
+    with pytest.raises(ValueError, match="not a defined attenuation grade"):
+        ch.loss(850, grade="A")
+
+
 def _array_channel(cassette: str, trunk_polarity: str = "B", polish: str = "") -> Channel:
     end = End("mpo", polish, "pinned")
     trunk = replace(TRUNK, polarity=trunk_polarity, a=end, b=end)

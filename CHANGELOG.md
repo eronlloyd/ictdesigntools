@@ -8,6 +8,12 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `optical.components` and `data/components.toml`: connector attenuation grades (B, C, D;
+  Bm, Cm) and return loss grades (1 to 4; 2m) from IEC 61753-1, the ITU-T G.671 limits for
+  1×X and 2×X splitters (insertion loss range, reflectance, directivity, uniformity), and
+  `combined_return_loss_db()` for several reflections together.
+- `cabling.channels.Channel.loss(grade=...)` budgets mated pairs at an attenuation grade's
+  97 % maximum instead of the ANSI/TIA-568.3 0.75 dB.
 - `optical.fibers` and `data/fibers.toml`: optical fibre categories with their published
   limits: ITU-T G.652.B/D, G.653.A/B, G.654.A to E, G.655.C to E, G.656, G.657.A1/A2/B3 and
   G.651.1, and the OM1 to OM5 multimode categories. Each gives the maximum cable attenuation
