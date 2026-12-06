@@ -1,6 +1,6 @@
 """Chromatic dispersion and polarization mode dispersion along a link of fibre spans.
 
-A link is a sequence of ``Span``s, each a length of one ``optical.fibers`` category, with any
+A link is a sequence of ``Span``s, each a length of one ``optical.media`` category, with any
 dispersion compensation (a compensating module, or a coherent receiver's electronic
 compensation) as a negative ``compensation_ps_per_nm``.
 
@@ -27,7 +27,7 @@ True
 import math
 from dataclasses import dataclass
 
-from .fibers import Fiber, FiberError, fiber
+from .media import Fiber, FiberError, fiber
 
 
 class DispersionError(ValueError):

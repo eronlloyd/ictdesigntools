@@ -7,6 +7,10 @@ between, including new data and functions that keep the API compatible.
 
 ## Unreleased
 
+### Changed
+- `optical.fibers` is now `optical.media`, so the copper categories can match it as
+  `copper.media`; nothing has been released under the old name.
+
 ### Added
 - `optical.interfaces` and `data/interfaces.toml`: transceiver interfaces with cited limits
   (ITU-T G.959.1 10G application codes P1S1-2D1, -2D2a, -2D2b, P1L1-2D1, -2D2, and OIF
@@ -14,7 +18,7 @@ between, including new data and functions that keep the API compatible.
   note that an amplified interface is limited by OSNR), chromatic dispersion at each end of
   its wavelength range, and the chance that DGD exceeds its tolerance.
 - `optical.dispersion`: chromatic dispersion and PMD along a link of `Span`s, each a length
-  of an `optical.fibers` category with optional compensation. CD adds linearly as a range
+  of an `optical.media` category with optional compensation. CD adds linearly as a range
   from the category's bounds, PMD in quadrature, and `check()` compares both with a
   receiver's tolerances and gives the CD margin.
 - `optical.components` and `data/components.toml`: connector attenuation grades (B, C, D;
@@ -23,7 +27,7 @@ between, including new data and functions that keep the API compatible.
   `combined_return_loss_db()` for several reflections together.
 - `cabling.channels.Channel.loss(grade=...)` budgets mated pairs at an attenuation grade's
   97 % maximum instead of the ANSI/TIA-568.3 0.75 dB.
-- `optical.fibers` and `data/fibers.toml`: optical fibre categories with their published
+- `optical.media` and `data/fibers.toml`: optical fibre categories with their published
   limits: ITU-T G.652.B/D, G.653.A/B, G.654.A to E, G.655.C to E, G.656, G.657.A1/A2/B3 and
   G.651.1, and the OM1 to OM5 multimode categories. Each gives the maximum cable attenuation
   by wavelength (the narrowest range that holds it), dispersion bounds (from the bounding
