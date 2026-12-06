@@ -8,6 +8,10 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `optical.dispersion`: chromatic dispersion and PMD along a link of `Span`s, each a length
+  of an `optical.fibers` category with optional compensation. CD adds linearly as a range
+  from the category's bounds, PMD in quadrature, and `check()` compares both with a
+  receiver's tolerances and gives the CD margin.
 - `optical.components` and `data/components.toml`: connector attenuation grades (B, C, D;
   Bm, Cm) and return loss grades (1 to 4; 2m) from IEC 61753-1, the ITU-T G.671 limits for
   1×X and 2×X splitters (insertion loss range, reflectance, directivity, uniformity), and
