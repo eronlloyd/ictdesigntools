@@ -23,7 +23,7 @@ optics (vendor datasheets); check each against the module actually used.
 import math
 from dataclasses import dataclass
 
-from .fibers import FiberError, fiber
+from .media import FiberError, fiber
 
 
 class OpticalError(ValueError):
@@ -81,7 +81,7 @@ class LossInput:
     other_loss_db: float = 0.0
     margin_db: float = DEFAULT_MARGIN
     budget_db: float | None = None  # attenuation available from the power budget, if known
-    fiber: str = ""  # an optical.fibers category; its maximum coefficient replaces the default
+    fiber: str = ""  # an optical.media category; its maximum coefficient replaces the default
 
     def __post_init__(self):
         if self.wavelength_nm not in WAVELENGTHS:

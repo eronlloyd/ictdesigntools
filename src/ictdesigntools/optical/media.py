@@ -1,4 +1,6 @@
-"""Optical fibre categories and their limits, from ``data/fibers.toml``.
+"""Optical transmission media: fibre categories and their limits, from ``data/fibers.toml``.
+
+``copper.media`` (planned) holds the copper cable categories the same way.
 
 Single-mode categories follow the ITU-T Recommendations (G.652, G.653, G.654, G.655, G.656 and
 G.657); multimode follows G.651.1 and the ISO/IEC 11801 / TIA OM categories. Each value is the

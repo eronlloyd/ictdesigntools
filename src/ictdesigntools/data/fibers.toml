@@ -1,6 +1,6 @@
 # Optical fibre categories: the limits each ITU-T Recommendation (single-mode, and multimode
 # G.651.1) or ISO/IEC 11801 / TIA category (multimode OM1 to OM5) sets. Read by
-# ictdesigntools.optical.fibers.
+# ictdesigntools.optical.media.
 #
 # Values are the Recommendation's maxima and minima for cabled fibre, not typical product
 # values: a product datasheet is usually better, and a design may use it instead.
@@ -15,7 +15,7 @@
 #
 # Dispersion is given one or both of two ways:
 # * lambda0_nm = [min, max] and s0_max_ps_per_nm2_km: the zero-dispersion wavelength range and
-#   maximum slope there, from which optical.fibers works out the dispersion bounds;
+#   maximum slope there, from which optical.media works out the dispersion bounds;
 # * d_min and d_max: bounding curves for the dispersion coefficient, ps/(nm km), as
 #   [wavelength_nm, value] points joined by straight lines. The Recommendations write them as
 #   straight-line formulas per range; the points here are those formulas' values at the range
