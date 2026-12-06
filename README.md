@@ -40,6 +40,7 @@ the source.
 | `spaces.racks` | Racks and cabinets: placement, space, weight, power and airflow checks, front and rear elevations with ports; NetBox DCIM field names | EIA/ECA-310 |
 | `cabling.cables` | Cable types, cable lines, weights and tension limits | Manufacturer typicals |
 | `cabling.assemblies` | Patch cords, trunks and breakouts with NetBox cable profiles, TIA-568 polarity lane maps, spec sheets, BOMs and drawings | NetBox cable profiles, TIA-568.3-D |
+| `cabling.connections` | Cables between ports with NetBox terminations, cabling checks, lane-by-lane traces through port mappings, duplex polarity | NetBox cable model, TIA-568.3-D |
 | `cabling.connectors` | Connector footprints, port layouts and patch panel faces as drawing components; NetBox port types | Manufacturer cutouts |
 | `cabling.splices` | Fiber colour code, splice plans with splitters, schedules, splice diagram sheets and bedsheets | TIA-598, Splice.me splice diagram proposal |
 | `optical.fiber` | Fibre performance classes, ITU-T recommendations, WDM bands | IEC 60793, ITU-T G.65x |
