@@ -5,6 +5,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Minor versions mark milestones (such as the drawing engine); patch versions carry the work in
 between, including new data and functions that keep the API compatible.
 
+## Unreleased
+
+### Added
+- `draw.graph`: network topologies. `topology()` draws a graph from networkx (read by duck
+  typing; networkx is never imported), node-link JSON (`edges` or the older `links`) or the new
+  `Graph`, with nodes and edges styled by an attribute (`role`, `media`) in colours that follow
+  in turn, labels from templates (`"{speed} · {length_m} m"`), a generated legend and a `Meta`
+  carrying each node's and edge's attributes for the interactive script.
+- Layouts: `layered()` puts nodes in rows by an attribute (`tier`, or a dict of layer → nodes
+  as `networkx.multipartite_layout` takes) and orders each row to reduce crossings; `tree()`
+  spreads a point-to-multipoint network such as GPON from its root; or any networkx `pos`.
+- Edge routing: orthogonal, with each parent's drops sharing a bus and overlapping buses in
+  separate lanes, for trees and sparse layered graphs; straight for meshes such as a Clos
+  fabric (`routing="auto"` picks). Parallel edges merge with a count; directed edges get
+  arrowheads.
+- `Route`: node paths (as `nx.shortest_path` returns) or edge lists drawn over the graph, each
+  in its own colour, with `Meta` kind `route`, e.g. ECMP paths or working and protection.
+
 ## 0.3.2 (unreleased)
 
 ### Added

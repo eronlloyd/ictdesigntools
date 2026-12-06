@@ -45,6 +45,7 @@ the source.
 | `network.subnet` | IPv4 and IPv6 subnets | Python `ipaddress` |
 | `geometry.packing` | Circle packing for cable cross-sections | |
 | `draw` | Drawings described once and written as SVG, PDF (extra) or DXF (extra) | EIA/ECA-310 rack units |
+| `draw.graph` | Network topologies from networkx or node-link JSON: layered and tree layouts, attribute styles, routes | |
 
 ### Drawings
 
