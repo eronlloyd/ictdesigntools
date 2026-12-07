@@ -69,7 +69,7 @@ def test_assess_inputs():
         assess("1000BASE-T")
     with pytest.raises(InterfaceError, match="length of coax"):
         assess("hd-sdi")
-    with pytest.raises(InterfaceError, match="copper.budget"):
+    with pytest.raises(InterfaceError, match=r"copper\.budget"):
         assess("docsis-3.0")
     d = interface("docsis-3.0")
     assert d.rx_dbmv == (-15, 15) and d.tx_max_dbmv == 51
