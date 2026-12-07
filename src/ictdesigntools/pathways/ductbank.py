@@ -10,6 +10,7 @@ Dimensions are in mm, quantities in m, m³ and kg. Conduit sizes are metric desi
 dimensions and bar sizes are published in inches and are converted when this module loads.
 """
 
+import itertools
 import math
 from dataclasses import dataclass, field
 
@@ -460,9 +461,9 @@ def calculate(inp: DuctBankInput) -> DuctBankResult:
             points = [(left, top), (right, top), (left, bottom), (right, bottom)]
         else:
             col_gaps = [(xs[a] + column_widths[a] / 2 + xs[b] - column_widths[b] / 2) / 2
-                        for a, b in zip(used_cols, used_cols[1:], strict=False)]  # fmt: skip
+                        for a, b in itertools.pairwise(used_cols)]  # fmt: skip
             row_gaps = [(ys[a] + row_heights[a] / 2 + ys[b] - row_heights[b] / 2) / 2
-                        for a, b in zip(used_rows, used_rows[1:], strict=False)]  # fmt: skip
+                        for a, b in itertools.pairwise(used_rows)]  # fmt: skip
             across = _pick(left, right, col_gaps, rebar.max_spacing_mm)
             down = _pick(top, bottom, row_gaps, rebar.max_spacing_mm)[1:-1]
             points = [(x, top) for x in across] + [(x, bottom) for x in across]
@@ -479,7 +480,7 @@ def calculate(inp: DuctBankInput) -> DuctBankResult:
                     break
     widest = 0.0
     if bar and rebar.layout == "perimeter":
-        widest = max(max(b - a for a, b in zip(seq, seq[1:], strict=False)) if len(seq) > 1 else 0
+        widest = max(max(b - a for a, b in itertools.pairwise(seq)) if len(seq) > 1 else 0
                      for seq in (across, [top, *down, bottom]))  # fmt: skip
     by_name = {d.name: d for d in ducts}
     fills = [DuctFill(by_name[p], lines) for p, lines in inp.cables]

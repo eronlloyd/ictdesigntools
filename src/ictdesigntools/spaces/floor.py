@@ -646,11 +646,8 @@ class Layout:
             g = fl.tiles
             if g:
                 (ax, ay), _ = p.front_edge
-                if (
-                    p.facing in ("north", "south")
-                    and not g.on_line(ay, 1)
-                    or p.facing in ("east", "west")
-                    and not g.on_line(ax, 0)
+                if (p.facing in ("north", "south") and not g.on_line(ay, 1)) or (
+                    p.facing in ("east", "west") and not g.on_line(ax, 0)
                 ):
                     out.append(Problem("grid", f"{names[i]}: front is not on a tile edge.", (i,)))
             if p.space and not p.space.holds(b):

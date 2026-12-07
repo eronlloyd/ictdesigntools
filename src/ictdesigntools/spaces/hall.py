@@ -295,11 +295,13 @@ def _check_zones(layout: Layout) -> list:
         zk = ZONE_KINDS[z.kind]
         b = z.box
         for w in layout.pathways:
-            if _plan_hits(w, b) and _z_overlap(w.elevation_mm, w.elevation_mm + w.depth_mm,
-                                               z.z_min_mm, z.z_max_mm):  # fmt: skip
-                if w.service not in zk.allows:
-                    out.append(Problem("zone", f"{w.name} ({w.service}) is in {z.name}, "
-                                       f"kept for {zk.label}s."))  # fmt: skip
+            if (
+                w.service not in zk.allows
+                and _plan_hits(w, b)
+                and _z_overlap(w.elevation_mm, w.elevation_mm + w.depth_mm, z.z_min_mm, z.z_max_mm)
+            ):
+                out.append(Problem("zone", f"{w.name} ({w.service}) is in {z.name}, "
+                                   f"kept for {zk.label}s."))  # fmt: skip
         for k in fl.keepouts:
             if k.on_floor or not _overlap(_bbox(k.outline), b):
                 continue

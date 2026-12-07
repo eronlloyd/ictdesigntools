@@ -39,7 +39,7 @@ A catalogue is TOML (or CSV) with a row per SKU. A row is a part number, or the 
 make one, and the part number is worked out for you:
 
 ```pycon
->>> skus = '''
+>>> skus = """
 ... [catalogue]
 ... title = "Single-mode assemblies"
 ... company = "Example Cabling Co."
@@ -62,7 +62,7 @@ make one, and the part number is worked out for you:
 ... fibers = 8
 ... length = 5
 ... leg_length_m = 0.5
-... '''
+... """
 >>> cat = catalogue.read(skus)
 >>> [a.part_number for a in cat.assemblies]
 ['2LCU-2LCU-OS2-3M-B', '2LCU-2LCU-OS2-1.2KM-B', 'MPO8AM-8LCU-OS2-5M-A-L0.5']
@@ -76,12 +76,12 @@ A row that can't be built is reported with its row number and left out, never gu
 end on multimode fiber, or an MPO without pins:
 
 ```pycon
->>> bad = catalogue.read('''
+>>> bad = catalogue.read("""
 ... [[sku]]
 ... part_number = "2LCA-2LCU-OM4-2M-B"
 ... [[sku]]
 ... part_number = "MPO12P-MPO12PF-OM4-15M-B"
-... ''')
+... """)
 >>> for p in bad.problems:
 ...     print(p.row, p.sku, p.message)
 1 2LCA-2LCU-OM4-2M-B End A: APC is for single-mode fiber, not mmf-om4.
@@ -122,13 +122,16 @@ A kit is a channel sold under one part number. List its items in order, by part 
 slug, and the sheet adds its parts list and loss budget:
 
 ```pycon
->>> cat = catalogue.read('''
+>>> cat = catalogue.read(
+...     """
 ... [[kit]]
 ... name = "Building 1 to building 2, OS2"
 ... part_number = "KIT-OS2-1200M"
 ... items = ["2LCU-2LCU-OS2-3M-B", "lc-adapter", "2LCU-2LCU-OS2-1.2KM-B",
 ...          "lc-adapter", "2LCU-2LCU-OS2-3M-B"]
-... ''', catalogue=cat)
+... """,
+...     catalogue=cat,
+... )
 >>> kit = cat.kits[0]
 >>> catalogue.kit_bom(kit)
 [('2LCU-2LCU-OS2-3M-B', '× 2'), ('LC adapter', '× 2'), ('2LCU-2LCU-OS2-1.2KM-B', '× 1')]
