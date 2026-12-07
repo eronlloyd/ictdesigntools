@@ -35,7 +35,7 @@ between, including new data and functions that keep the API compatible.
   modem needs to reach the network (`upstream()`).
 - `copper.interfaces` (#74): BASE-T Ethernet from 100BASE-TX to 40GBASE-T with the
   categories each runs over and how far, DOCSIS 3.0 levels, and SDI from SD to 12G with the
-  loss at half the clock that receivers equalise. `assess()` checks a twisted-pair link (its
+  loss at half the clock that receivers equalize. `assess()` checks a twisted-pair link (its
   category, length and channel limits) or a coax run, and `sdi_reach_m()` gives a cable's
   reach. Data in `data/copper_interfaces.toml`.
 - `cabling.channels` takes twisted pair (#74): copper cords, horizontal `Bulk` cable punched
