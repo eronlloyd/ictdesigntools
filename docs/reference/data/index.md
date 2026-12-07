@@ -13,6 +13,7 @@ Every data file the library reads, generated from the TOML each time the documen
 | [`connectors.toml`](connectors.md) | connector | 7 |  |
 | [`copper_cables.toml`](copper_cables.md) | twisted_pair, temperature, cord, coax | 18 | provisional |
 | [`copper_components.toml`](copper_components.md) | connector, splitter | 13 | provisional |
+| [`copper_interfaces.toml`](copper_interfaces.md) | interface | 13 | provisional |
 | [`copper_links.toml`](copper_links.md) | link | 6 | provisional |
 | [`depth.toml`](depth.md) | requirement | 4 | provisional |
 | [`duraline.toml`](duraline.md) | microduct, round, flat, flex | 75 |  |

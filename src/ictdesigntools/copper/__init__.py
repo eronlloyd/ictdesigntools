@@ -8,6 +8,7 @@ shape.
 * ``transmission``: channel and permanent link limits for Categories 5e, 6 and 6A, and
   ``check()``, whether a planned link of spans meets them
 * ``components``: connecting hardware by category, and coaxial splitters
+* ``interfaces``: BASE-T, DOCSIS and SDI, and whether a link meets them
 * ``poe``: Power over Ethernet: each port's power after cable loss, and a switch's PoE
   budget, supply and heat
 
