@@ -652,8 +652,9 @@ class Layout:
                 out.append(Problem("load", f"{names[i]}: {p.load_kn_m2:.1f} kN/m² over its "
                                    f"footprint is more than the floor's "
                                    f"{fl.structure.distributed_kn_m2:g} kN/m².", (i,)))  # fmt: skip
+            telecom = [w for w in self.pathways if w.service != "power"]
             if self.pathways and not any(
-                _overlap(_grow(b, 50), pb) for w in self.pathways for pb in w.boxes()
+                _overlap(_grow(b, 50), pb) for w in telecom for pb in w.boxes()
             ):
                 out.append(Problem("pathway", f"{names[i]} has no pathway over or under it.",
                                    (i,)))  # fmt: skip
@@ -858,12 +859,14 @@ def _runs(
     while x + step <= x1b + 1e-6:
         cell = (x, band[0], x + step, band[1])
         rack_cell = (x, foot[0], x + step, foot[1])
-        ok = (fl.free(cell) and not any(_overlap(rack_cell, t) for t in taken)
+        # the footprint and its clearances clear of the floor's edge, keepouts and racks
+        ok = (fl.free(cell) and not any(_overlap(cell, t) for t in taken)
               and (space is None or space.holds(rack_cell)))  # fmt: skip
         cells.append((x, ok))
         x += step
     out, run = [], None
-    for x, ok in cells + [(x1b, False)]:
+    end = x  # the end of the last cell checked
+    for x, ok in cells + [(end, False)]:
         if ok and run is None:
             run = x
         elif not ok and run is not None:

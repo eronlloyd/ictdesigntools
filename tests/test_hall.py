@@ -140,7 +140,7 @@ def test_zone_follows_its_space():
 
 def test_zone_checks():
     lay = hall()
-    zone = CoordinationZone("Row A zone", "ict-pathway", 2650, 3050, rect(600, 1500, 3600, 700))
+    zone = CoordinationZone("Row A zone", "ict-pathway", 2650, 3050, rect(300, 1500, 4200, 700))
     lay.zones = [zone]
     assert check_heights(lay) == []
     lay.pathways.append(Pathway("Busway", ((600, 1865), (4200, 1865)), 200, 2600, service="power",
@@ -194,3 +194,37 @@ def test_views():
         row_elevation(lay, "zz")
     with pytest.raises(ValueError):
         row_elevation(lay, "a", "top")
+
+
+def test_elevation_reads_left_to_right_as_seen():
+    lay = Layout(Floor("F", rect(0, 0, 9600, 7200), grids=(Grid(),)))
+    for name, x in (("WEST", 1200), ("EAST", 1800)):
+        lay.place(Rack(rack_type(CAB), name=name), x, 1330, group=RackGroup("a", "A"))
+
+    def order(face):
+        svg = to_svg(row_elevation(lay, "a", face))
+        return "WE" if svg.index(">WEST<") < svg.index(">EAST<") else "EW"
+
+    # south-facing: from the front (standing south, looking north) west is on the left
+    assert (order("front"), order("rear")) == ("WE", "EW")
+
+
+def test_underfloor_zone_and_zones_side_by_side():
+    lay = hall()
+    lay.zones = [CoordinationZone("UF power", "power", -600, 0, rect(0, 0, 12000, 9600))]
+    assert not [p for p in check_heights(lay) if "reaches into" in p.message]
+    lay.zones = [  # two ICT zones that meet at x 2400 hold the tiers between them
+        CoordinationZone("West", "ict-pathway", 2650, 3050, rect(300, 1500, 2100, 700)),
+        CoordinationZone("East", "ict-pathway", 2650, 3050, rect(2400, 1500, 2100, 700)),
+    ]
+    assert check_heights(lay) == []
+    lay.zones = [CoordinationZone("Short", "ict-pathway", 2650, 3050, rect(300, 1500, 2000, 700))]
+    assert len(check_heights(lay)) == 2  # each tier runs out of it
+
+
+def test_containment_must_close_an_aisle_of_its_kind():
+    lay = hall()
+    lay.containment = [Containment("a", "b", "hot"), Containment("x", "y")]
+    msgs = [p.message for p in check_heights(lay)]
+    assert msgs == ["Hot aisle containment (a, b) closes a cold aisle.",
+                    "Cold aisle containment (x, y) has no aisle between its rows."]  # fmt: skip

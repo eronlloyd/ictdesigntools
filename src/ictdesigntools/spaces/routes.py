@@ -43,6 +43,7 @@ class Drop:
     pathway: str
     point: Point
     vertical_mm: float
+    index: int = -1  # the pathway's index into layout.pathways
 
 
 @dataclass(frozen=True, slots=True)
@@ -100,7 +101,7 @@ def drops(layout: Layout) -> list[Drop]:
     for i, p in enumerate(layout.racks):
         x0, y0, x1, y1 = p.box
         c = ((x0 + x1) / 2, (y0 + y1) / 2)
-        for w in layout.pathways:
+        for n, w in enumerate(layout.pathways):
             if w.service == "power":
                 continue
             for (a, b), box in zip(_segments(w), w.boxes(), strict=True):
@@ -109,7 +110,7 @@ def drops(layout: Layout) -> list[Drop]:
                 q = _project(c, a, b)
                 vertical = (w.elevation_mm - _height(p) if w.kind == "overhead"
                             else abs(w.elevation_mm))  # fmt: skip
-                out.append(Drop(i, w.name, q, max(vertical, 0.0)))
+                out.append(Drop(i, w.name, q, max(vertical, 0.0), n))
                 break
     return out
 
@@ -117,7 +118,9 @@ def drops(layout: Layout) -> list[Drop]:
 def _graph(layout: Layout):
     """The pathway network: nodes (point, pathway index) with their neighbours and costs, and
     the drop-outs as extra nodes on their pathways."""
-    ways = [w for w in layout.pathways if w.service != "power"]
+    keep = [n for n, w in enumerate(layout.pathways) if w.service != "power"]
+    ways = [layout.pathways[n] for n in keep]
+    at = {n: i for i, n in enumerate(keep)}  # layout.pathways index -> ways index
     found = drops(layout)
     cuts: dict[tuple[int, int], set[Point]] = {}
     for i, w in enumerate(ways):
@@ -143,9 +146,8 @@ def _graph(layout: Layout):
                         x = (round(x[0], 3), round(x[1], 3))
                         cuts[(i, ka)].add(x)
                         cuts[(j, kb)].add(x)
-    names = {w.name: i for i, w in enumerate(ways)}
     for dr in found:
-        i = names[dr.pathway]
+        i = at[dr.index]
         for k, (a, b) in enumerate(_segments(ways[i])):
             q = _project(dr.point, a, b)
             if abs(q[0] - dr.point[0]) + abs(q[1] - dr.point[1]) < 1:
@@ -168,8 +170,10 @@ def _graph(layout: Layout):
     for q, idx in by_point.items():
         for m, i in enumerate(idx):
             for j in idx[m + 1 :]:
+                if ways[i].kind != ways[j].kind:  # no riser between overhead and underfloor
+                    continue
                 link((q, i), (q, j), abs(ways[i].elevation_mm - ways[j].elevation_mm) * 1.0001)
-    return ways, found, adj
+    return ways, found, adj, at
 
 
 def route(layout: Layout, a: PlacedRack | int, b: PlacedRack | int, slack_m: float = 0.0,
@@ -178,34 +182,40 @@ def route(layout: Layout, a: PlacedRack | int, b: PlacedRack | int, slack_m: flo
     at each end. Raises ValueError when a rack has no pathway or no route joins them."""
     ia = a if isinstance(a, int) else layout.racks.index(a)
     ib = b if isinstance(b, int) else layout.racks.index(b)
-    ways, found, adj = _cache or _graph(layout)
-    names = {w.name: i for i, w in enumerate(ways)}
+    ways, found, adj, at = _cache or _graph(layout)
+
+    def node(d: Drop):
+        return (round(d.point[0], 3), round(d.point[1], 3)), at[d.index]
+
     starts = [d for d in found if d.rack == ia]
-    ends = {(round(d.point[0], 3), round(d.point[1], 3)): d for d in found if d.rack == ib}
+    ends = [d for d in found if d.rack == ib]
     for r, ds in ((ia, starts), (ib, ends)):
         if not ds:
             label = layout.label(layout.racks[r])
             raise ValueError(f"{label} has no pathway over or under it.")
-    targets = {(q, names[d.pathway]): d for q, d in ends.items()}
+    targets = {node(d): d for d in ends}
+    sink = ("sink", -1)  # reached from each target with its drop added, so the end drop counts
     heap: list = []
     best: dict = {}
     prev: dict = {}
     for d in starts:
-        node = ((round(d.point[0], 3), round(d.point[1], 3)), names[d.pathway])
-        best[node] = d.vertical_mm
-        heapq.heappush(heap, (d.vertical_mm, node))
+        best[node(d)] = d.vertical_mm
+        heapq.heappush(heap, (d.vertical_mm, node(d)))
     goal = None
     while heap:
-        cost, node = heapq.heappop(heap)
-        if cost > best.get(node, float("inf")):
-            continue
-        if node in targets:
-            goal = node
+        cost, here = heapq.heappop(heap)
+        if here == sink:
+            goal = prev[sink]
             break
-        for nxt, step in adj.get(node, ()):
+        if cost > best.get(here, float("inf")):
+            continue
+        steps = list(adj.get(here, ()))
+        if here in targets:
+            steps.append((sink, targets[here].vertical_mm))
+        for nxt, step in steps:
             c = cost + step
             if c < best.get(nxt, float("inf")):
-                best[nxt], prev[nxt] = c, node
+                best[nxt], prev[nxt] = c, here
                 heapq.heappush(heap, (c, nxt))
     if goal is None:
         la, lb = layout.label(layout.racks[ia]), layout.label(layout.racks[ib])
@@ -219,8 +229,7 @@ def route(layout: Layout, a: PlacedRack | int, b: PlacedRack | int, slack_m: flo
         for u, v in zip(path, path[1:], strict=False)
         if u[0] == v[0]
     )
-    start = next(d for d in starts if names[d.pathway] == path[0][1]
-                 and (round(d.point[0], 3), round(d.point[1], 3)) == path[0][0])  # fmt: skip
+    start = next(d for d in starts if node(d) == path[0])
     vertical = path_v + start.vertical_mm + targets[goal].vertical_mm
     horizontal = sum(abs(u[0][0] - v[0][0]) + abs(u[0][1] - v[0][1])
                      for u, v in zip(path, path[1:], strict=False))  # fmt: skip

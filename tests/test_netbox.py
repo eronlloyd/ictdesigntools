@@ -41,7 +41,7 @@ def test_to_netbox():
     assert (r["group"], r["role"], r["status"], r["tags"]) == ("row-a", "server", "planned",
                                                                ["pod-1"])  # fmt: skip
     assert r["custom_fields"] == {"plan_x_mm": 3600, "plan_y_mm": 1330, "facing": "south",
-                                  "grid_location": "AG04"}  # fmt: skip
+                                  "grid_location": "AG04", "clearance": None}  # fmt: skip
     assert data["rack_types"][0]["outer_unit"] == "mm"
     d = data["devices"][0]
     assert (d["rack"], d["device_type"], d["position"], d["name"]) == (
@@ -67,3 +67,26 @@ def test_racks_without_a_place_are_left_out():
     data = to_netbox(lay, "hq")
     data["racks"][0]["custom_fields"] = {}
     assert len(from_netbox(data, lay.floor).racks) == 3
+
+
+def test_round_trip_keeps_kinds_heights_names_and_types():
+    from ictdesigntools.spaces.clearances import clearance
+    from ictdesigntools.spaces.racks import RackType
+
+    fl = Floor("Room", rect(0, 0, 6000, 6000))  # no tile grid: racks named by their model
+    er = Space("entrance-room", "ER", rect(0, 0, 3000, 3000), floor_mm=-300, min_area_m2=3)
+    lay = Layout(fl, [er])
+    own = RackType("Own frame", 42, "4-post-frame", slug="")  # not in the library's data
+    lay.place(Rack(rack_type(CAB), [Device(device_type("server-2u"), 10)]), 0, 0, space=er,
+              clearance=clearance("tia-569-equipment-room"))  # fmt: skip
+    lay.place(Rack(rack_type(CAB), [Device(device_type("server-2u"), 20)]), 600, 0)
+    lay.place(Rack(own), 1200, 0)
+    data = to_netbox(lay, "hq")
+    names = [r["name"] for r in data["racks"]]
+    assert len(set(names)) == 3 and names[1].endswith("(2)")
+    back = from_netbox(data, fl)
+    (sp,) = back.spaces
+    assert (sp.kind, sp.floor_mm, sp.min_area_m2) == ("entrance-room", -300, 3)
+    assert [[d.position for d in p.rack.devices] for p in back.racks] == [[10], [20], []]
+    assert back.racks[0].clearance.slug == "tia-569-equipment-room"
+    assert back.racks[2].rack.rack_type.model == "Own frame"

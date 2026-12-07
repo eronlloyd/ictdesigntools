@@ -63,7 +63,7 @@ def hall() -> Layout:
         CoordinationZone("Spine ICT zone", "ict-pathway", 2650, 3050,
                          rect(4100, 1200, 800, 9400)),  # fmt: skip
         *(CoordinationZone(f"Row {n} ICT zone", "ict-pathway", 2650, 3050,
-                           rect(4900, y + 135, 12700, 800)) for n, y in ROWS),
+                           rect(4900, y + 135, 12800, 800)) for n, y in ROWS),
     ]  # fmt: skip
     lay.heights = Heights(between_tiers_mm=100)
     return lay

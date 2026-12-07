@@ -308,3 +308,19 @@ def test_floor_plan_as_dxf():
     lay.row([cab() for _ in range(2)], (1200, 1330), "south", RackGroup("a", "Row A"))
     data = to_dxf(floor_plan(lay, labels="identifier"))
     assert b"1DC.AC04" in data and b"LWPOLYLINE" in data
+
+
+def test_capacity_keeps_clearances_off_placed_racks():
+    lay = Layout(room())
+    lay.place(cab(), 0, 3600)
+    for c in capacity(lay, cab(), COLD):
+        front = (c.x0, c.y, c.x1, c.y + COLD.front_mm)
+        assert not any(front[0] < p.box[2] and p.box[0] < front[2] and front[1] < p.box[3]
+                       and p.box[1] < front[3] for p in lay.racks)  # fmt: skip
+
+
+def test_a_busway_is_not_a_cable_pathway():
+    lay = Layout(room(), pathways=[Pathway("Busway", ((0, 1865), (6000, 1865)), 200, 2400,
+                                           service="power")])  # fmt: skip
+    lay.place(cab(), 1200, 1330)
+    assert [p.kind for p in lay.check()] == ["pathway"]

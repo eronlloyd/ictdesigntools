@@ -241,7 +241,15 @@ def check_heights(layout: Layout, names: list[str] | None = None) -> list:
                 what = "clashes with" if gap < 0 else f"is {gap:g} mm over"
                 want = f"; keep {need:g} mm" if need else ""
                 out.append(Problem("height", f"{w.name} {what} {names[i]}{want}.", (i,)))
+    aisles = {(a, b): kind for a, b, kind, _, _ in layout.aisles()}
     for c in layout.containment:
+        kind = aisles.get((c.a, c.b))
+        if kind is None:
+            out.append(Problem("height", f"{c.label} ({c.a}, {c.b}) has no aisle between its "
+                               "rows."))  # fmt: skip
+            continue
+        if kind != c.kind:
+            out.append(Problem("height", f"{c.label} ({c.a}, {c.b}) closes a {kind} aisle."))
         roof = c.top(layout)
         tall = [i for i, p in enumerate(layout.racks)
                 if p.group and p.group.slug in (c.a, c.b) and top(p) > roof + 1e-6]  # fmt: skip
@@ -285,6 +293,19 @@ def check_heights(layout: Layout, names: list[str] | None = None) -> list:
     return out
 
 
+def _covered(b: Box, boxes: list[Box]) -> bool:
+    """``b`` lies wholly within the union of ``boxes``: every cell of the grid their edges
+    cut ``b`` into is inside one of them."""
+    xs = sorted({b[0], b[2], *(v for o in boxes for v in (o[0], o[2]) if b[0] < v < b[2])})
+    ys = sorted({b[1], b[3], *(v for o in boxes for v in (o[1], o[3]) if b[1] < v < b[3])})
+    for x0, x1 in zip(xs, xs[1:], strict=False):
+        for y0, y1 in zip(ys, ys[1:], strict=False):
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            if not any(o[0] <= cx <= o[2] and o[1] <= cy <= o[3] for o in boxes):
+                return False
+    return True
+
+
 def _check_zones(layout: Layout) -> list:
     from .floor import Problem
 
@@ -308,7 +329,7 @@ def _check_zones(layout: Layout) -> list:
             ):
                 out.append(Problem("zone", f"{k.name} ({k.kind}) intrudes into {z.name}."))
         for i, p in enumerate(layout.racks):
-            if _overlap(p.box, b) and top(p) > z.z_min_mm:
+            if _overlap(p.box, b) and _z_overlap(0.0, top(p), z.z_min_mm, z.z_max_mm):
                 out.append(Problem("zone", f"{layout.label(p)} reaches into {z.name}.", (i,)))
         if z.z_max_mm > fl.ceiling_mm:
             out.append(Problem("zone", f"{z.name} runs above the {fl.ceiling_mm:g} mm ceiling."))
@@ -325,13 +346,9 @@ def _check_zones(layout: Layout) -> list:
         for w in layout.pathways:
             if w.kind != "overhead" or w.service == "power":
                 continue
-            inside = any(
-                all(_overlap(pb, z.box) for pb in w.boxes())
-                and z.z_min_mm <= w.elevation_mm
-                and w.elevation_mm + w.depth_mm <= z.z_max_mm
-                for z in ict
-            )
-            if not inside:
+            lid = w.elevation_mm + w.depth_mm
+            holding = [z.box for z in ict if z.z_min_mm <= w.elevation_mm and lid <= z.z_max_mm]
+            if not all(_covered(pb, holding) for pb in w.boxes()):
                 p = Problem("zone", f"{w.name} is not wholly inside an ICT pathway zone.")
                 out.append(p)
     return out
@@ -432,14 +449,15 @@ def _context(d: Drawing, layout: Layout, v: _View, lo: float, hi: float, cut: Bo
     d.add(Rect(lo, raised, hi - lo, 250, style="slab", title="Slab"))
     if raised:
         d.add(Rect(lo, 0, hi - lo, raised, style="plenum", title="Raised floor"))
-        pitch = st.tile_mm or 600.0
+        g = fl.tiles
+        pitch = st.tile_mm or (g.pitch if g else 600.0)
         u = lo
         while u <= hi + 1:
             d.add(Line(u, 30, u, raised, style="pedestal"))
             u += pitch
-        g = fl.tiles
         for px, py in layout.perforated:
-            tb = (px - pitch / 2, py - pitch / 2, px + pitch / 2, py + pitch / 2)
+            tw, th = (g.pitch, g.py) if g else (pitch, pitch)
+            tb = (px - tw / 2, py - th / 2, px + tw / 2, py + th / 2)
             if g and _overlap(tb, cut):
                 u0, u1 = v.span(tb)
                 d.add(Rect(u0, -10, u1 - u0, 40, style="perforated-tile", title="Perforated tile"))
@@ -526,11 +544,13 @@ def _sheet(d: Drawing, lo: float, hi: float, layout: Layout, title: str) -> Draw
 
 def _flagged(layout: Layout) -> tuple[set[int], set[str]]:
     racks, ways = set(), set()
-    names = {w.name for w in layout.pathways}
+    names = sorted({w.name for w in layout.pathways}, key=len, reverse=True)
     for p in layout.check():
         if p.kind in ("height", "zone", "separation"):
             racks.update(p.racks)
-            ways.update(n for n in names if p.message.startswith(n + " "))
+            hit = next((n for n in names if p.message.startswith(n + " ")), None)
+            if hit:  # the longest name it starts with, so "Route" is not "Route · tier 1"
+                ways.add(hit)
     return racks, ways
 
 
@@ -547,8 +567,9 @@ def row_elevation(layout: Layout, group: str, face: str = "front", problems: boo
         raise ValueError(f"No racks in group “{group}”.")
     facing = racks[0].facing
     fx, fy = _FRONT[facing]
-    # left to right as seen from in front of the row: the front's direction turned clockwise
-    dx, dy = -fy, fx
+    # left to right as seen by someone facing the row's front: the viewer's right hand, the
+    # front's direction turned anticlockwise on the page (south-facing: east is to the right)
+    dx, dy = fy, -fx
     if face == "rear":
         dx, dy = -dx, -dy
     x0 = min(p.box[0] for p in racks)
