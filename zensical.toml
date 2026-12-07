@@ -33,6 +33,7 @@ nav = [
     "howto/index.md",
     { "Check designs in a pipeline with ictutils" = "howto/command-line.md" },
     { "Generate a cable assembly catalogue" = "howto/catalogue.md" },
+    { "Lay out a data hall" = "howto/floor-plan.md" },
     { "Check a wavelength across a ROADM network" = "howto/roadm-path.md" },
   ] },
   # reference: start
@@ -74,6 +75,9 @@ nav = [
     ] },
     { "Spaces" = [
       "reference/spaces/index.md",
+      { "spaces.clearances" = "reference/spaces/clearances.md" },
+      { "spaces.floor" = "reference/spaces/floor.md" },
+      { "spaces.rack_views" = "reference/spaces/rack_views.md" },
       { "spaces.racks" = "reference/spaces/racks.md" },
     ] },
     { "Parts" = [

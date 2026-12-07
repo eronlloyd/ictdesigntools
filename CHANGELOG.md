@@ -8,6 +8,27 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `spaces.floor`: floor plans laid out from code (#109). A `Floor` has an outline, keepouts
+  (columns, electrical gear and its working space, cooling units), a `Structure` load rating,
+  and `Grid`s. A tile grid gives TIA-606 locations (`AJ06`) and a column grid gives bay names
+  (`B-2`). A `Space` marks a TIA-942 or TIA-569 area (MDA, IDA, HDA, ZDA, EDA, entrance room,
+  TR, TE, WA). A `Layout` places racks in rows as NetBox rack groups, with role, status,
+  tenant, tags and facility ID, and holds overhead and underfloor `Pathway`s. `Layout.check`
+  finds racks off the floor, on a keepout or overlapping, blocked clearances, fronts off the
+  tile grid or out of line, racks outside their space, floor overloads, and racks with no
+  pathway. `aisles()` measures hot and cold aisles. `capacity()` and `pack()` find how many
+  racks fit, in hot and cold aisle pairs, before any is placed. `floor_plan()` draws it all
+  with grid labels, a legend, a north arrow and a scale bar. New how-to: "Lay out a data hall",
+  with the example script `examples/floor/data_hall.py`.
+- `spaces.rack_views`: a rack or cabinet in plan, left and right side, front and rear views,
+  and all five on one third-angle sheet (`rack_views`), with door swings and tinted,
+  dimensioned clearance zones (#56). `frame()` gives the outer size and rail positions, with
+  typical values for what a rack type leaves out. `DeviceType.depth_mm`, also in
+  `data/racks.toml`, sets how far a device reaches back from its rail.
+- `spaces.clearances` and `data/clearances.toml`: the TIA-569 front and rear clearances, a
+  generic cold-aisle layout, and NEC 110.26 working space by voltage and condition
+  (`working_space()`), each with its source. `zones()` turns a clearance into rectangles
+  around a footprint.
 - `ictutils`, the command-line utilities (#105), also run as `python -m ictdesigntools`:
   `catalogue` (check a SKU list or build a catalogue), `budget` (an optical power budget for a
   path attenuation), `channel` (a channel's loss budget and checks from TOML, optionally against
