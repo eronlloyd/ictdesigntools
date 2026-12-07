@@ -12,6 +12,7 @@ shape.
 * ``budget``: RF level budgets for coaxial distribution, downstream and upstream
 * ``testing``: certification from field tester readings: accuracy levels, marginal results,
   the 3 dB return loss rule and wire map faults
+* ``pinouts``: T568A and T568B wiring, signals and PoE pins on an RJ45, and their drawing
 * ``poe``: Power over Ethernet: each port's power after cable loss, and a switch's PoE
   budget, supply and heat
 

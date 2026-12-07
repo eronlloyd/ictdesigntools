@@ -15,6 +15,7 @@ Every data file the library reads, generated from the TOML each time the documen
 | [`copper_components.toml`](copper_components.md) | connector, splitter | 13 | provisional |
 | [`copper_interfaces.toml`](copper_interfaces.md) | interface | 13 | provisional |
 | [`copper_links.toml`](copper_links.md) | link | 6 | provisional |
+| [`copper_pinouts.toml`](copper_pinouts.md) | pair, scheme, signal, poe | 11 | provisional |
 | [`copper_testing.toml`](copper_testing.md) | accuracy_level | 6 | provisional |
 | [`depth.toml`](depth.md) | requirement | 4 | provisional |
 | [`duraline.toml`](duraline.md) | microduct, round, flat, flex | 75 |  |

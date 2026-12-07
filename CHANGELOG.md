@@ -24,6 +24,9 @@ between, including new data and functions that keep the API compatible.
   pathway may run through several ICT pathway zones that meet.
 
 ### Added
+- `copper.pinouts` (#74): T568A and T568B wiring on an RJ45's pins, the 10/100BASE-T and
+  1000BASE-T signals and PoE Alternative A, B and 4-pair polarity on each, `crossover()`,
+  and `pinout_drawing()`: each scheme's plug with its wires in order, and a pin table.
 - `copper.testing` (#74): certify a twisted-pair link from a field tester's readings.
   `certify()` grades each worst-case reading against the channel or permanent link limit,
   marking results within the tester's accuracy as `PASS*` or `FAIL*`, applies the 3 dB rule to
