@@ -63,3 +63,36 @@ def test_drawn():
     lay, a, _, c = hall()
     svg = to_svg(floor_plan(lay, routes=[route(lay, a, c)], drops=True))
     assert "Drop-out" in svg and "m</text>" in svg
+
+
+def two_racks():
+    lay = Layout(Floor("F", rect(0, 0, 12000, 9600)))
+    a = lay.place(Rack(rack_type(CAB), name="A"), 1200, 1330)
+    b = lay.place(Rack(rack_type(CAB), name="B"), 6000, 1330)
+    return lay, a, b
+
+
+def test_the_end_drop_counts_when_choosing_the_route():
+    lay, a, b = two_racks()
+    lay.pathways.append(Pathway("T1", ((1500, 1865), (1500, 3000), (6300, 3000), (6300, 1865)),
+                                300, 2700))  # fmt: skip
+    alone = route(lay, a, b).length_m
+    lay.pathways.append(Pathway("T2", ((1500, 2700), (6100, 2700), (6100, 1865)), 300, 3300))
+    assert route(lay, a, b).length_m == alone == 8.47
+
+
+def test_no_riser_between_overhead_and_underfloor():
+    lay, a, b = two_racks()
+    lay.pathways += [
+        Pathway("OH", ((1500, 1865), (4000, 1865)), 300, 2700),
+        Pathway("UF", ((4000, 1865), (9000, 1865)), 300, -600, "underfloor"),
+    ]
+    with pytest.raises(ValueError, match="No pathway route"):
+        route(lay, a, b)
+
+
+def test_pathways_with_the_same_name():
+    lay, a, b = two_racks()
+    lay.pathways += [Pathway("Tray", ((600, 1865), (9000, 1865)), 300, 2700),
+                     Pathway("Tray", ((600, 6000), (9000, 6000)), 300, 2700)]  # fmt: skip
+    assert route(lay, a, b).pathways == ("Tray",)

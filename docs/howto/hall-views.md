@@ -96,10 +96,16 @@ the rear, with each rack's devices and TIA-606 identifier. It also shows:
 - the pathways, lights, sprinklers, zones and containment over the row;
 - level markers above the finished floor.
 
-![The front elevation of row B with its tiers, zone, containment and levels](images/row-b-front.svg)
+Each rack's cable drop from the tray over it is drawn with its waterfall, one for each tier,
+side by side. Pass `drops=False` to leave them out. Containment doors stand at the row's ends.
+
+![The front elevation of row B with its tiers, drops, zone, containment and levels](images/row-b-front.svg)
 
 A `SectionLine` cuts across the plan, and `floor_plan(sections=[...])` marks it with bubbles
-and arrows that show the way it looks:
+and arrows that show the way it looks. An `ElevationMark("1", "row-b", "front", "A-401")`
+marks a row elevation in front of its row with `floor_plan(elevations=[...])`. Give either a
+`sheet`, and its bubble shows the sheet under the name, as construction documents do. Aisle
+containment is outlined in plan with its doors at each end:
 
 ![The hall in plan with its ICT pathway zones, containment and section lines A and B](images/hall-plan.svg)
 

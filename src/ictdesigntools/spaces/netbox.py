@@ -15,7 +15,13 @@ the order they are created:
 
 ``from_netbox(data, floor)`` rebuilds a ``Layout`` on ``floor`` from that data, finding rack
 and device types by slug in the library's data (or in ``rack_types`` and ``device_types``
-passed in). A round trip keeps every rack where it was.
+passed in, or else building rack types from the exported ``rack_types``). A round trip keeps
+each space (kind, outline, heights, minimum area, parent and the space it is cabled from) and
+each rack (place, facing, group, role, status, tenant, tags, facility ID, its clearance when
+the library publishes it, and its devices). Rack names are made unique, as NetBox needs.
+
+The floor, its pathways, perforated tiles, coordination zones and containment are not NetBox
+objects and are not carried: keep them with the design, and pass the floor back in.
 
 This module only shapes data; it does not talk to a NetBox server. Send the lists with
 pynetbox or the REST API, in order.
@@ -64,6 +70,15 @@ def _rack_type(rt: RackType) -> dict[str, Any]:
     return out
 
 
+def _from_rack_type(t: dict[str, Any]) -> RackType:
+    """A rack type from its exported NetBox fields (lengths in mm, weights in kg)."""
+    return RackType(t["model"], t["u_height"], t.get("form_factor", "4-post-cabinet"),
+                    t.get("width", 19), t.get("starting_unit", 1), t.get("desc_units", False),
+                    t.get("outer_width"), t.get("outer_height"), t.get("outer_depth"),
+                    t.get("mounting_depth"), t.get("weight"), t.get("max_weight"),
+                    slug=t["slug"])  # fmt: skip
+
+
 def to_netbox(layout: Layout, site: str, status: str | None = None) -> dict[str, list]:
     """The layout as NetBox objects for ``site`` (a slug). ``status`` overrides every rack's
     status (``planned`` for a design not yet built)."""
@@ -77,8 +92,9 @@ def to_netbox(layout: Layout, site: str, status: str | None = None) -> dict[str,
 
     for sp in layout.spaces:
         parent = location_of(sp.parent) if sp.parent else floor_slug
-        cf: dict[str, Any] = {"outline_mm": [list(pt) for pt in sp.outline],
-                              "space_kind": sp.kind}  # fmt: skip
+        cf: dict[str, Any] = {"space_kind": sp.kind, "outline_mm": [list(pt) for pt in sp.outline],
+                              "floor_mm": sp.floor_mm, "ceiling_mm": sp.ceiling_mm,
+                              "min_area_m2": sp.min_area_m2}  # fmt: skip
         if sp.served_by is not None:
             cf["served_by"] = location_of(sp.served_by)
         locations.append({"name": sp.name, "slug": location_of(sp), "site": site,
@@ -89,6 +105,7 @@ def to_netbox(layout: Layout, site: str, status: str | None = None) -> dict[str,
     groups: dict[str, dict] = {}
     types: dict[str, dict] = {}
     racks, devices = [], []
+    used: dict[str, int] = {}
     for p in layout.racks:
         rt = p.rack.rack_type
         t = _rack_type(rt)
@@ -101,6 +118,9 @@ def to_netbox(layout: Layout, site: str, status: str | None = None) -> dict[str,
                                              "site": site,
                                              "description": p.group.color})  # fmt: skip
         name = p.rack.name or layout.identifier(p) or layout.label(p)
+        used[name] = used.get(name, 0) + 1
+        if used[name] > 1:  # NetBox needs rack names unique in their location
+            name = f"{name} ({used[name]})"
         racks.append({
             "name": name, "site": site,
             "location": location_of(p.space) if p.space else floor_slug,
@@ -111,7 +131,8 @@ def to_netbox(layout: Layout, site: str, status: str | None = None) -> dict[str,
             "rack_type": t["slug"], "u_height": rt.u_height, "width": rt.width,
             "form_factor": rt.form_factor,
             "custom_fields": {"plan_x_mm": p.x, "plan_y_mm": p.y, "facing": p.facing,
-                              "grid_location": layout.location(p)},
+                              "grid_location": layout.location(p),
+                              "clearance": (p.clearance.slug or None) if p.clearance else None},
         })  # fmt: skip
         for dev in p.rack.devices:
             dt = dev.device_type
@@ -133,7 +154,9 @@ def from_netbox(data: dict[str, list], floor: Floor,
     """A layout on ``floor`` from ``to_netbox`` data (or the same lists read from NetBox):
     its spaces from the locations under the floor, and its racks placed by their custom
     fields. Racks without them are left out, as they have no place on the plan."""
-    rts = {**rack_types(), **(rack_types_ or {})}
+    rts = {t["slug"]: _from_rack_type(t) for t in data.get("rack_types", [])}
+    rts.update(rack_types())
+    rts.update(rack_types_ or {})
     dts = {**device_types(), **(device_types_ or {})}
     floor_slug = slugify(floor.name)
     from .floor import SPACE_KINDS, rect
@@ -154,8 +177,11 @@ def from_netbox(data: dict[str, list], floor: Floor,
             # the kind itself, as ER is both an entrance room and an equipment room
             kind = cf.get("space_kind") if cf.get("space_kind") in SPACE_KINDS else None
             spaces[slug] = Space(kind or abbr.get(code, "eda"), loc["name"], outline,
+                                 floor_mm=cf.get("floor_mm") or 0.0,
+                                 ceiling_mm=cf.get("ceiling_mm"),
                                  parent=space(parent) if parent in by_slug else None,
-                                 served_by=space(src) if src in by_slug else None)  # fmt: skip
+                                 served_by=space(src) if src in by_slug else None,
+                                 min_area_m2=cf.get("min_area_m2"))  # fmt: skip
         return spaces[slug]
 
     for loc in locs:
@@ -170,6 +196,9 @@ def from_netbox(data: dict[str, list], floor: Floor,
             by_rack.setdefault(d["rack"], []).append(
                 Device(dts[d["device_type"]], d["position"], d.get("face") or "front",
                        d.get("name") or ""))  # fmt: skip
+    from .clearances import clearances
+
+    published = clearances()
     lay = Layout(floor, list(spaces.values()))
     for r in data.get("racks", []):
         cf = r.get("custom_fields") or {}
@@ -182,6 +211,7 @@ def from_netbox(data: dict[str, list], floor: Floor,
             status=r.get("status") or "planned", tenant=r.get("tenant") or "",
             tags=tuple(r.get("tags") or ()), facility_id=r.get("facility_id") or "",
             space=spaces.get(r.get("location")),
+            clearance=published.get(cf.get("clearance") or ""),
         )  # fmt: skip
         # a name of its own, not the one its place gives it, stays with the rack
         if r["name"] not in (lay.identifier(placed), lay.location(placed)):

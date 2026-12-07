@@ -33,11 +33,13 @@ in mm, with levels above the finished floor; ``floor_plan(sections=...)`` marks 
 (2100, 900)
 """
 
+import itertools
+import math
 from dataclasses import dataclass, field
 from functools import cache
 
 from ..data import LENGTH_MM, rows, value
-from ..draw import INK, MUTED, Dim, Drawing, Group, Line, Rect, Style, Text, translate
+from ..draw import INK, MUTED, Dim, Drawing, Group, Line, Polyline, Rect, Style, Text, translate
 from .floor import Box, Keepout, Layout, Pathway, PlacedRack, Point, Space, _bbox, _overlap
 from .rack_views import STYLES as VIEW_STYLES
 from .rack_views import _face_items, _side_items, frame
@@ -198,8 +200,8 @@ def _covered(b: Box, boxes: list[Box]) -> bool:
     piece's middle is inside one of them."""
     xs = sorted({b[0], b[2], *(v for o in boxes for v in (o[0], o[2]) if b[0] < v < b[2])})
     ys = sorted({b[1], b[3], *(v for o in boxes for v in (o[1], o[3]) if b[1] < v < b[3])})
-    for x0, x1 in zip(xs, xs[1:], strict=False):
-        for y0, y1 in zip(ys, ys[1:], strict=False):
+    for x0, x1 in itertools.pairwise(xs):
+        for y0, y1 in itertools.pairwise(ys):
             cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
             if not any(o[0] <= cx <= o[2] and o[1] <= cy <= o[3] for o in boxes):
                 return False
@@ -265,7 +267,15 @@ def check_heights(layout: Layout, names: list[str] | None = None) -> list:
                 what = "clashes with" if gap < 0 else f"is {gap:g} mm over"
                 want = f"; keep {need:g} mm" if need else ""
                 out.append(Problem("height", f"{w.name} {what} {names[i]}{want}.", (i,)))
+    aisles = {(a, b): kind for a, b, kind, _, _ in layout.aisles()}
     for c in layout.containment:
+        kind = aisles.get((c.a, c.b))
+        if kind is None:
+            out.append(Problem("height", f"{c.label} ({c.a}, {c.b}) has no aisle between its "
+                               "rows."))  # fmt: skip
+            continue
+        if kind != c.kind:
+            out.append(Problem("height", f"{c.label} ({c.a}, {c.b}) closes a {kind} aisle."))
         roof = c.top(layout)
         tall = [i for i, p in enumerate(layout.racks)
                 if p.group and p.group.slug in (c.a, c.b) and top(p) > roof + 1e-6]  # fmt: skip
@@ -309,6 +319,19 @@ def check_heights(layout: Layout, names: list[str] | None = None) -> list:
     return out
 
 
+def _covered(b: Box, boxes: list[Box]) -> bool:
+    """``b`` lies wholly within the union of ``boxes``: every cell of the grid their edges
+    cut ``b`` into is inside one of them."""
+    xs = sorted({b[0], b[2], *(v for o in boxes for v in (o[0], o[2]) if b[0] < v < b[2])})
+    ys = sorted({b[1], b[3], *(v for o in boxes for v in (o[1], o[3]) if b[1] < v < b[3])})
+    for x0, x1 in itertools.pairwise(xs):
+        for y0, y1 in itertools.pairwise(ys):
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            if not any(o[0] <= cx <= o[2] and o[1] <= cy <= o[3] for o in boxes):
+                return False
+    return True
+
+
 def _check_zones(layout: Layout) -> list:
     from .floor import Problem
 
@@ -334,7 +357,7 @@ def _check_zones(layout: Layout) -> list:
             ):
                 out.append(Problem("zone", f"{k.name} ({k.kind}) intrudes into {z.name}."))
         for i, p in enumerate(layout.racks):
-            if _overlap(p.box, b) and top(p) > z.z_min_mm:
+            if _overlap(p.box, b) and _z_overlap(0.0, top(p), z.z_min_mm, z.z_max_mm):
                 out.append(Problem("zone", f"{layout.label(p)} reaches into {z.name}.", (i,)))
         if z.z_max_mm > fl.ceiling_mm:
             out.append(Problem("zone", f"{z.name} runs above the {fl.ceiling_mm:g} mm ceiling."))
@@ -388,6 +411,8 @@ STYLES = {
     "title": Style(color=INK),
     "note": Style(color=MUTED),
     "problem": Style(stroke="#b42318", width=24.0),
+    "drop-line": Style(stroke="#c27c00", width=14.0),
+    "door-leaf": Style(fill="#ffffff", stroke="#1c5aa3", width=8.0),
 }
 
 _FRONT = {"north": (0.0, -1.0), "south": (0.0, 1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
@@ -397,11 +422,13 @@ _FRONT = {"north": (0.0, -1.0), "south": (0.0, 1.0), "east": (1.0, 0.0), "west":
 class SectionLine:
     """A straight cut across the plan from ``start`` to ``end``, along x or y, named ``name``
     (A for section A–A). The section is drawn from ``start`` on the left to ``end`` on the
-    right, so it looks to the left of the way from start to end."""
+    right, so it looks to the left of the way from start to end. ``sheet`` names the sheet
+    the section is drawn on (``A-301``); the plan's bubbles show it under the name."""
 
     name: str
     start: Point
     end: Point
+    sheet: str = ""
 
     def __post_init__(self):
         (x0, y0), (x1, y1) = self.start, self.end
@@ -418,6 +445,21 @@ class SectionLine:
     def look(self) -> Point:
         dx, dy = self.direction
         return dy, -dx
+
+
+@dataclass(frozen=True, slots=True)
+class ElevationMark:
+    """An elevation of rack group ``group`` seen from its ``front`` or ``rear``, marked on the
+    plan as ``name`` (``1``) with the ``sheet`` it is drawn on, pointing at the row."""
+
+    name: str
+    group: str
+    face: str = "front"
+    sheet: str = ""
+
+    def __post_init__(self):
+        if self.face not in ("front", "rear"):
+            raise ValueError(f"Face must be front or rear, not “{self.face}”.")
 
 
 class _View:
@@ -455,14 +497,15 @@ def _context(d: Drawing, layout: Layout, v: _View, lo: float, hi: float, cut: Bo
     d.add(Rect(lo, raised, hi - lo, 250, style="slab", title="Slab"))
     if raised:
         d.add(Rect(lo, 0, hi - lo, raised, style="plenum", title="Raised floor"))
-        pitch = st.tile_mm or 600.0
+        g = fl.tiles
+        pitch = st.tile_mm or (g.pitch if g else 600.0)
         u = lo
         while u <= hi + 1:
             d.add(Line(u, 30, u, raised, style="pedestal"))
             u += pitch
-        g = fl.tiles
         for px, py in layout.perforated:
-            tb = (px - pitch / 2, py - pitch / 2, px + pitch / 2, py + pitch / 2)
+            tw, th = (g.pitch, g.py) if g else (pitch, pitch)
+            tb = (px - tw / 2, py - th / 2, px + tw / 2, py + th / 2)
             if g and _overlap(tb, cut):
                 u0, u1 = v.span(tb)
                 d.add(Rect(u0, -10, u1 - u0, 40, style="perforated-tile", title="Perforated tile"))
@@ -549,20 +592,49 @@ def _sheet(d: Drawing, lo: float, hi: float, layout: Layout, title: str) -> Draw
 
 def _flagged(layout: Layout) -> tuple[set[int], set[str]]:
     racks, ways = set(), set()
-    names = {w.name for w in layout.pathways}
+    names = sorted({w.name for w in layout.pathways}, key=len, reverse=True)
     for p in layout.check():
         if p.kind in ("height", "zone", "separation"):
             racks.update(p.racks)
-            ways.update(n for n in names if p.message.startswith(n + " "))
+            hit = next((n for n in names if p.message.startswith(n + " ")), None)
+            if hit:  # the longest name it starts with, so "Route" is not "Route · tier 1"
+                ways.add(hit)
     return racks, ways
 
 
+def _drops(d: Drawing, layout: Layout, v: _View, racks: list[PlacedRack]) -> None:
+    """Each rack's cable drop from the overhead pathway over it: a waterfall where the cables
+    leave the tray's edge and the drop down to the rack's top, with its length."""
+    from .routes import drops as find_drops
+
+    ways = layout.pathways
+    found = [dr for dr in find_drops(layout) if layout.racks[dr.rack] in racks]
+    tiers_ = sorted({dr.index for dr in found}, key=lambda n: ways[n].elevation_mm)
+    for dr in found:
+        p = layout.racks[dr.rack]
+        w = ways[dr.index]
+        if w.kind != "overhead":
+            continue
+        u = v.u(dr.point)
+        u0, u1 = v.span(p.box)
+        u += (tiers_.index(dr.index) - (len(tiers_) - 1) / 2) * 120  # tiers' drops side by side
+        u = min(max(u, u0 + 80), u1 - 80)
+        z_top, z_tray = top(p), w.elevation_mm
+        r = 90.0  # the waterfall's bend, a quarter circle off the tray's underside
+        pts = [(u - r + r * math.cos(t * math.pi / 12), -z_tray + r * (1 - math.sin(
+            t * math.pi / 12))) for t in range(7)]  # fmt: skip
+        d.add(Polyline(tuple(pts), style="drop-line", title=f"{w.name}: waterfall"))
+        d.add(Line(u, -z_tray + r, u, -z_top, style="drop-line"))
+
+
 def row_elevation(layout: Layout, group: str, face: str = "front", problems: bool = True,
-                  title: str | None = None) -> Drawing:  # fmt: skip
+                  title: str | None = None, drops: bool = True) -> Drawing:  # fmt: skip
     """The racks of rack group ``group`` side by side, seen from the ``front`` or ``rear``,
     with their devices, labels and heights; the raised floor, the ceiling, and the pathways,
     overhead keepouts, coordination zones and containment over them, with levels above the
-    finished floor. Problems from ``check_heights`` are outlined when ``problems``."""
+    finished floor. With ``drops``, each rack's cable drop from the tray over it, with its
+    waterfall; containment doors stand at the row's ends. Problems from ``check_heights`` are
+    outlined when ``problems``."""
     if face not in ("front", "rear"):
         raise ValueError(f"Face must be front or rear, not “{face}”.")
     racks = [p for p in layout.racks if p.group and p.group.slug == group]
@@ -570,8 +642,9 @@ def row_elevation(layout: Layout, group: str, face: str = "front", problems: boo
         raise ValueError(f"No racks in group “{group}”.")
     facing = racks[0].facing
     fx, fy = _FRONT[facing]
-    # left to right as seen from in front of the row: the front's direction turned clockwise
-    dx, dy = -fy, fx
+    # left to right as seen by someone facing the row's front: the viewer's right hand, the
+    # front's direction turned anticlockwise on the page (south-facing: east is to the right)
+    dx, dy = fy, -fx
     if face == "rear":
         dx, dy = -dx, -dy
     x0 = min(p.box[0] for p in racks)
@@ -607,7 +680,13 @@ def row_elevation(layout: Layout, group: str, face: str = "front", problems: boo
             for u in (u0, u1):
                 d.add(Line(u, 0, u, -roof - 40, style=style))
             d.add(Text((u0 + u1) / 2, -roof - 260, c.label, 100, style="containment-label"))
+            if c.doors:  # the doors at each end, standing in the aisle beside the end racks
+                for u, k in ((u0, -1), (u1, 1)):
+                    d.add(Rect(min(u, u + k * 60), -roof, 60, roof, style="door-leaf",
+                               title=f"{c.label}: door"))  # fmt: skip
             levels.append((roof, f"Containment +{roof:g}"))
+    if drops:
+        _drops(d, layout, v, racks)
     u_first = v.span(box)[0]
     tallest = max(top(p) for p in racks)
     d.add(Dim(u_first - 400, 0, u_first - 400, -tallest, f"{tallest:g}", -150, vertical=True))
@@ -626,7 +705,8 @@ def section(layout: Layout, line: SectionLine, problems: bool = True,
     cut = (min(ax, bx) - 1, min(ay, by) - 1, max(ax, bx) + 1, max(ay, by) + 1)
     lo, hi = sorted((v.u(line.start), v.u(line.end)))
     d = Drawing(units="mm", font=110.0, stroke=4.0, styles=dict(STYLES),
-                title=title or f"Section {line.name}–{line.name}",
+                title=title or f"Section {line.name}–{line.name}"
+                + (f" · sheet {line.sheet}" if line.sheet else ""),
                 desc=f"Section {line.name}–{line.name} through {layout.floor.name}.")  # fmt: skip
     flagged, bad_ways = _flagged(layout) if problems else (set(), set())
     levels = _context(d, layout, v, lo, hi, cut, bad_ways)
@@ -674,6 +754,7 @@ __all__ = [
     "ZONE_KINDS",
     "Containment",
     "CoordinationZone",
+    "ElevationMark",
     "Heights",
     "SectionLine",
     "ZoneKind",
