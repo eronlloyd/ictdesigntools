@@ -31,7 +31,6 @@ from ..draw import (
     MUTED,
     Dim,
     Drawing,
-    Line,
     Polyline,
     Rect,
     Style,
@@ -329,9 +328,13 @@ def assembly_drawing(asm: Assembly, detail: str = "detailed") -> Drawing:
 
     # The TIA-598 jacket colour for fiber; otherwise the assembly's own colour, or grey.
     colour = (jacket(asm.type) or ("", f"#{asm.color}" if asm.color else "#5f5e58"))[1]
+    leg_w = cord_b if asm.legs else cord_a
     styles = {
-        "cable": Style(stroke=colour, width=cord_a),
-        "leg": Style(stroke=colour, width=cord_b if asm.legs else cord_a),
+        # Each cord in its colour inside a thin dark outline, as channel drawings draw them.
+        "cable-edge": Style(stroke="#5f5e58", width=cord_a),
+        "cable": Style(stroke=colour, width=max(cord_a - 0.5, cord_a * 0.6)),
+        "leg-edge": Style(stroke="#5f5e58", width=leg_w),
+        "leg": Style(stroke=colour, width=max(leg_w - 0.5, leg_w * 0.6)),
         "boot": Style(fill="#d6d5cf", stroke=MUTED, width=0.35),
         "body": Style(fill="#f1f0ec", stroke=INK, width=0.35),
         "furcation": Style(fill="#3c3b37", stroke=INK, width=0.35),
@@ -403,17 +406,20 @@ def assembly_drawing(asm: Assembly, detail: str = "detailed") -> Drawing:
         join_b = xb
     # Legs and bundled cords leave and arrive level, curving between, as they lie on a bench.
     leg = "leg" if asm.legs else "cable"
+    runs: list[tuple[tuple, str]] = []  # (points, style): outlines first, then the colour
     for y in ys_a if join_a > ea else ():
         bend = join_a - BEND_MM
-        d.add(Polyline((((ea, y),) + tuple(s_curve((bend, y), (join_a, mid)))), style="cable"))
-    d.add(Line(join_a, mid, join_b, mid, style="cable"))
+        runs.append((((ea, y),) + tuple(s_curve((bend, y), (join_a, mid))), "cable"))
+    runs.append((((join_a, mid), (join_b, mid)), "cable"))
     for y in ys_b if join_b < xb else ():
         if asm.legs:  # legs fan out from the furcation all the way to their plugs
-            d.add(Polyline(tuple(s_curve((join_b, mid), (xb, y))), style=leg))
+            runs.append((tuple(s_curve((join_b, mid), (xb, y))), leg))
         else:
             bend = join_b + BEND_MM
-            pts = tuple(s_curve((join_b, mid), (bend, y))) + ((xb, y),)
-            d.add(Polyline(pts, style=leg))
+            runs.append((tuple(s_curve((join_b, mid), (bend, y))) + ((xb, y),), leg))
+    for suffix in ("-edge", ""):
+        for pts, style in runs:
+            d.add(Polyline(pts, style=style + suffix))
     if asm.legs:
         d.add(Rect(join_b - 7, mid - 2.6, 14, 5.2, rx=2.6, style="furcation", title="Furcation"))
         legs = f"Legs {asm.legs.leg_length_m:g} m"

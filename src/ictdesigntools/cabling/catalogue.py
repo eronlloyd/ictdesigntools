@@ -481,14 +481,15 @@ def _table(page: Drawing, x: float, y: float, w: float, title: str,
            rows: list[tuple[str, str]]) -> float:  # fmt: skip
     """A two-column table under a heading; returns the y under it."""
     page.add(Rect(x, y, w, ROW + 1, style="sheet-head"))
-    page.add(Text(x + 2, y + ROW - 0.8, title, 3.0, anchor="start", style="sheet-title"))
+    # Text is placed by its middle, so the middle of the box centres it.
+    page.add(Text(x + 2, y + (ROW + 1) / 2, title, 3.0, anchor="start", style="sheet-title"))
     y += ROW + 1
     key_w = w * 0.42
     for k, v in rows:
         y += ROW
-        page.add(Text(x + 2, y - 1.9, truncate(k, 2.5, key_w - 3), 2.5, anchor="start",
+        page.add(Text(x + 2, y - ROW / 2, truncate(k, 2.5, key_w - 3), 2.5, anchor="start",
                       style="sheet-quiet"))  # fmt: skip
-        page.add(Text(x + key_w, y - 1.9, truncate(v, 2.5, w - key_w - 2), 2.5, anchor="start",
+        page.add(Text(x + key_w, y - ROW / 2, truncate(v, 2.5, w - key_w - 2), 2.5, anchor="start",
                       style="sheet-text"))  # fmt: skip
         page.add(Line(x, y, x + w, y, style="sheet-rule"))
     return y + 4
@@ -509,8 +510,8 @@ def _title_block(page: Drawing, w: float, h: float, cat: Catalogue, title: str, 
     for i, line in enumerate(lines):
         page.add(Text(x + 2, y + 10.5 + i * 4.4, line, 3.4, anchor="start", style="sheet-title"))
     page.add(Line(x, y + 19, x + bw, y + 19, style="sheet-rule"))
-    page.add(Text(x + 2, y + 22.6, "Part number", 2.2, anchor="start", style="sheet-quiet"))
-    page.add(Text(x + 2, y + 28, truncate(pn, 3.6, bw - 4), 3.6, anchor="start",
+    page.add(Text(x + 2, y + 22.2, "Part number", 2.2, anchor="start", style="sheet-quiet"))
+    page.add(Text(x + 2, y + 27, truncate(pn, 3.6, bw - 4), 3.6, anchor="start",
                   style="sheet-title"))  # fmt: skip
     page.add(Line(x, y + 31, x + bw, y + 31, style="sheet-rule"))
     cw = bw / 3
@@ -519,8 +520,8 @@ def _title_block(page: Drawing, w: float, h: float, cat: Catalogue, title: str, 
         cx = x + i * cw
         if i:
             page.add(Line(cx, y + 31, cx, y + BLOCK_H, style="sheet-rule"))
-        page.add(Text(cx + 2, y + 34.6, k, 2.2, anchor="start", style="sheet-quiet"))
-        page.add(Text(cx + 2, y + 40.5, truncate(v, 3.0, cw - 4), 3.0, anchor="start",
+        page.add(Text(cx + 2, y + 34.2, k, 2.2, anchor="start", style="sheet-quiet"))
+        page.add(Text(cx + 2, y + 39.6, truncate(v, 3.0, cw - 4), 3.0, anchor="start",
                       style="sheet-text"))  # fmt: skip
     page.add(Text(MARGIN + 2, h - MARGIN - 2, "Not to scale. Generated with ictdesigntools.",
                   2.2, anchor="start", style="sheet-quiet"))  # fmt: skip
