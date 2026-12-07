@@ -9,7 +9,8 @@ from ictdesigntools.data import DataError, rows, value
 FILES = ["cables", "nema_ve1", "depth", "duraline", "microtrench_cover", "micro_cables",
          "fiber_colors", "connectors", "assemblies", "plugs", "joins", "fibers",
          "components", "interfaces", "inspection", "clearances", "racks",
-         "copper_cables", "copper_links", "poe"]  # fmt: skip
+         "copper_cables", "copper_links", "poe",
+         "copper_components"]  # fmt: skip
 TABLES = [("cables", "cable"), ("depth", "requirement"), ("duraline", "microduct"),
           ("duraline", "round"), ("duraline", "flat"), ("duraline", "flex"),
           ("microtrench_cover", "cover"), ("micro_cables", "micro_cable"),
@@ -21,8 +22,10 @@ TABLES = [("cables", "cable"), ("depth", "requirement"), ("duraline", "microduct
           ("clearances", "clearance"), ("clearances", "working_space"),
           ("copper_cables", "twisted_pair"), ("copper_cables", "temperature"),
           ("copper_cables", "cord"), ("copper_cables", "coax"),
-          ("copper_links", "link"), ("copper_links", "connection"),
-          ("poe", "pse_type"), ("poe", "power_class"), ("poe", "gauge")]  # fmt: skip
+          ("copper_links", "link"), ("copper_components", "connector"),
+          ("copper_components", "splitter"),
+          ("poe", "pse_type"), ("poe", "power_class"), ("poe", "gauge"),
+          ("poe", "nec_ampacity"), ("poe", "bundle_capacity"), ("poe", "installation")]  # fmt: skip
 
 
 @pytest.mark.parametrize("name", FILES)

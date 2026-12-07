@@ -26,6 +26,8 @@ between, including new data and functions that keep the API compatible.
   docs; the coding standard explains the policy.
 
 ### Fixed
+- `cabling.channels`: `loss()` at a wavelength no longer counts RJ45 couplers and jacks as
+  fiber mated pairs.
 - `spaces.hall.row_elevation` drew rows mirrored: it now reads left to right as seen from the
   face drawn.
 - `spaces.routes.route` counts the drop at the far end when it picks the shortest route,
@@ -40,6 +42,22 @@ between, including new data and functions that keep the API compatible.
   pathway may run through several ICT pathway zones that meet.
 
 ### Added
+- `cabling.channels` takes twisted pair (#74): copper cords, horizontal `Bulk` cable punched
+  down on the new Category 5e, 6 and 6A jacks (`parts.joins`, kind `jack`), and couplers.
+  `problems()` checks categories (a channel performs at its weakest part), lengths and
+  connections; `copper_check()` checks the channel or permanent link limits;
+  `loss(mhz=...)` and `channel_drawing(mhz=...)` give its insertion loss at a frequency.
+- `copper.components` (#74): twisted-pair connecting hardware by category (the IEC 60603-7
+  or IEC 61076-3 part unscreened and screened, frequency, insertion loss per connection,
+  untwist limit), `mated_category()` for the weakest of mated parts, and six coaxial
+  splitters with insertion loss by port and band, return loss and isolation. Data in
+  `data/copper_components.toml`; the connection losses move there from `copper_links.toml`.
+- `copper.poe` bundles (#135): `bundle()` works out the temperature rise at the center of a
+  powered bundle in open air, tray or conduit, from each cable's I²R loss and a thermal
+  resistance calibrated to TSB-184-A, and checks it against the 15 °C rise, the cable's
+  rating and NEC Table 725.144 (with the 0.3 A exemption, the two-pair factor and the LP cable
+  to use instead). `max_bundle()` finds the most cables that pass, and
+  `derated_horizontal_m()` how far the heat shortens a link.
 - `copper.media`, the first part of copper cabling (#74): twisted-pair Categories 5e, 6 and
   6A with their ANSI/TIA-568.2-D limits across frequency (insertion loss, NEXT, PSNEXT, ACRF,
   PSACRF, return loss, delay, skew and DC resistance), derated for length, temperature and
@@ -476,7 +494,7 @@ between, including new data and functions that keep the API compatible.
   unchanged). No new dependency: `tomllib` is in the standard library.
 - `pathways.pull`: bends take an optional radius (`Section.bend(90, radius_m=0.6)`) and are
   checked for sidewall bearing pressure (one cable, two, three cradled, or a group) and the
-  cables' least bend radius while pulled; `PullResult.bend_checks()`, `.utilisation`,
+  cables' least bend radius while pulled; `PullResult.bend_checks()`, `.utilization`,
   `.governing` (pulling tension, sidewall pressure or bend radius) and `.passes_all`.
   `PullSummary.passes` now covers all three limits.
 - `CableLine` and `CableType`: optional `min_bend_radius_mm` and `max_swbp_n_per_m`.

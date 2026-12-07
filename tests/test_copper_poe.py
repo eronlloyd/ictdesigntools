@@ -158,3 +158,111 @@ def test_budget_inputs():
         "cam: A Type 2 PSE assigns classes up to 4, not 5.",
         "cam: Class 5 needs four-pair power; a Type 2 PSE powers two pairs.",
     )
+
+
+# --- bundles ------------------------------------------------------------------------------------
+
+from ictdesigntools.copper.poe import (  # noqa: E402 (grouped with the bundle tests)
+    bundle,
+    derated_horizontal_m,
+    installation,
+    max_bundle,
+    nec_ampacity_a,
+    nec_applies,
+)
+from ictdesigntools.data import rows  # noqa: E402 (grouped with the bundle tests)
+
+
+def test_nec_table():
+    assert nec_ampacity_a(24, 1) == 2.0
+    assert nec_ampacity_a(24, 7, 75) == 1.4
+    assert nec_ampacity_a(23, 100, 90) == 0.6
+    assert nec_ampacity_a(22, 61) == 0.6
+    assert nec_ampacity_a(26, 92) == 0  # not allowed
+    assert nec_ampacity_a(24, 193) == 0
+    assert nec_ampacity_a(24, 50, half_conductors=True) == 0.7  # 0.5 x 1.4
+    with pytest.raises(PoEError, match="rated 60, 75 or 90"):
+        nec_ampacity_a(24, 10, 70)
+    with pytest.raises(PoEError, match="covers 22, 23, 24, 26"):
+        nec_ampacity_a(28, 10)
+    with pytest.raises(PoEError, match="at least one"):
+        nec_ampacity_a(24, 0)
+    # every gauge's ampacity falls (or holds) as bundles grow and rises with the rating
+    for awg in (22, 23, 24, 26):
+        for rating in (60, 75, 90):
+            amps = [nec_ampacity_a(awg, n, rating) for n in (1, 5, 10, 30, 50, 80, 150)]
+            assert amps == sorted(amps, reverse=True), (awg, rating)
+        assert nec_ampacity_a(awg, 30, 60) <= nec_ampacity_a(awg, 30, 90)
+
+
+def test_nec_exemption():
+    assert not nec_applies(24, 0.3)
+    assert nec_applies(24, 0.31)
+    assert nec_applies(26, 0.2)  # thinner than 24 AWG: always
+    assert bundle(300, 0.6, awg=24).nec_limit_a is None  # 0.3 A per conductor
+
+
+def test_the_model_meets_its_calibration_points():
+    assert bundle(61, 1.0, 24, "air", 20).rise_c == pytest.approx(15, abs=0.1)
+    assert bundle(37, 1.0, 24, "conduit", 20).rise_c == pytest.approx(15, abs=0.1)
+
+
+@pytest.mark.parametrize("row", rows("poe", "bundle_capacity"), ids=lambda r: r["slug"])
+def test_the_model_gives_the_published_100_cable_capacities_within_10_percent(row):
+    for ambient, amps in zip(row["ambient_c"], row["a_per_pair"], strict=True):
+        rise = bundle(100, amps, row["awg"], "air", ambient).rise_c
+        # the current that brings the center to the cable's 60 °C rating
+        assert rise == pytest.approx(60 - ambient, rel=0.1), (row["slug"], ambient)
+
+
+def test_bundle_rise_scales_with_cables_and_current():
+    base = bundle(24, 0.6, awg=24)
+    assert bundle(48, 0.6, awg=24).rise_c == pytest.approx(2 * base.rise_c, rel=0.02)
+    assert bundle(24, 1.2, awg=24).rise_c > 4 * base.rise_c  # I², and hotter copper
+    assert bundle(24, 0.6, awg=24, powered_pairs=2).rise_c == pytest.approx(
+        base.rise_c / 2, rel=0.02
+    )
+    assert bundle(24, 0.6, 24, "conduit").rise_c > base.rise_c
+    assert bundle(24, 0.6, awg=22).rise_c < base.rise_c
+    assert bundle(10, 0.0).rise_c == 0
+
+
+def test_bundle_failures():
+    hot = bundle(96, 0.96, awg=23, ambient_c=30)
+    assert len(hot.failures) == 2
+    assert "LP-0.5A" in hot.failures[1]
+    over = bundle(150, 0.96, awg=23, ambient_c=45)
+    assert any("over its 60 °C rating" in f for f in over.failures)
+    banned = bundle(100, 0.5, awg=26)
+    assert "not allowed at 60 °C" in banned.failures[-1]
+    assert bundle(24, 0.6, awg=24).passes
+
+
+def test_max_bundle():
+    n = max_bundle(0.96, awg=23)
+    assert bundle(n, 0.96, awg=23).passes and not bundle(n + 1, 0.96, awg=23).passes
+    assert max_bundle(0.96, awg=23, installed_in="conduit") < n
+    assert max_bundle(0.96, awg=23, ambient_c=45) < n
+    assert max_bundle(0.96, awg=23, rating_c=75) >= n
+    assert max_bundle(5.0, awg=26) == 0
+    assert max_bundle(0.1, awg=24) == 1000  # exempt from the NEC table and barely warm
+
+
+def test_bundle_inputs():
+    with pytest.raises(PoEError, match="not an installation"):
+        installation("buried")
+    assert installation("Conduit").name == "conduit"
+    with pytest.raises(PoEError, match="at least one"):
+        bundle(0, 0.5)
+    with pytest.raises(PoEError, match="Two or four"):
+        bundle(10, 0.5, powered_pairs=3)
+    with pytest.raises(PoEError, match="negative"):
+        bundle(10, -0.5)
+
+
+def test_derated_length():
+    assert derated_horizontal_m(20) == 90
+    assert derated_horizontal_m(40) == pytest.approx(90 / 1.08, abs=0.05)
+    assert derated_horizontal_m(40, screened=True) > derated_horizontal_m(40)
+    with pytest.raises(PoEError, match="up to 60"):
+        derated_horizontal_m(70)

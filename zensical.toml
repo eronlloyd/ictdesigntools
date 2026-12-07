@@ -76,6 +76,7 @@ nav = [
     ] },
     { "Copper links" = [
       "reference/copper/index.md",
+      { "copper.components" = "reference/copper/components.md" },
       { "copper.media" = "reference/copper/media.md" },
       { "copper.poe" = "reference/copper/poe.md" },
       { "copper.transmission" = "reference/copper/transmission.md" },
@@ -131,6 +132,7 @@ nav = [
       { "components.toml" = "reference/data/components.md" },
       { "connectors.toml" = "reference/data/connectors.md" },
       { "copper_cables.toml" = "reference/data/copper_cables.md" },
+      { "copper_components.toml" = "reference/data/copper_components.md" },
       { "copper_links.toml" = "reference/data/copper_links.md" },
       { "depth.toml" = "reference/data/depth.md" },
       { "duraline.toml" = "reference/data/duraline.md" },

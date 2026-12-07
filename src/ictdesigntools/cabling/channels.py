@@ -30,10 +30,35 @@ dimension line (``dims``), and the channel's total is dimensioned under them.
 ([], 4.022)
 >>> [(r.what, round(r.db, 3)) for r in ch.loss(850)]
 [('Fiber, 4 m', 0.014), ('Mated pairs, 1 × 0.75 dB', 0.75)]
+
+Twisted pair takes the same items: cords are assemblies, horizontal cable is ``Bulk`` with
+bare wire at its ends, punched down on a jack (a ``Part`` of kind ``jack``) in a panel or an
+outlet. ``problems()`` then also checks the channel's categories (a jack or cord below the
+cable, or a cable below the others: a channel performs at its weakest part), its lengths and
+its connections, and ``copper_check()`` checks it against its category's channel or
+permanent link limits through ``copper.transmission``. ``loss(mhz=...)`` gives its insertion
+loss at a frequency, cable, cords and connections:
+
+>>> cord = assembly("cat6a-8p8c-3m")
+>>> cu = Channel((Equipment("Switch", "8p8c"), cord, Part("cat6a-jack", panel="AD02-01"),
+...               Bulk("Horizontal", "cat6a", 85), Part("cat6-jack", label="Outlet"),
+...               cord, Equipment("PC", "8p8c")))
+>>> [p.message for p in cu.problems()]
+['Item 5 is Category 6, below the Category 6A cable: a channel performs at its weakest part.']
+>>> for r in cu.loss(mhz=250):
+...     print(f"{r.what}: {r.db:.2f} dB")
+Cords, Category 6A, 6 m: 2.24 dB
+Cable, Category 6A, 85 m: 26.41 dB
+Connections, 2 × 0.32 dB: 0.63 dB
+>>> check = cu.copper_check()
+>>> check.passes, check.connections
+(True, 2)
 """
 
 from dataclasses import dataclass
 
+from ..copper import media as copper_media
+from ..copper import transmission as tx
 from ..draw import (
     INK,
     MUTED,
@@ -65,6 +90,8 @@ ATTENUATION_DB_PER_KM = {
     for f, nm in [("mmf", 850), ("mmf", 1300), ("smf", 1310), ("smf", 1550),
                   ("smf-osp", 1310), ("smf-osp", 1550)]
 }  # fmt: skip
+COPPER_CONNECTORS = ("8p8c",)  # the twisted-pair connectors a channel's checks count
+CORD_AWG = 24  # a copper assembly's conductors, as TIA's channel model takes them
 EQUIPMENT_MM = 36.0  # drawn width of an equipment port block
 EQUIPMENT_DEPTH_MM = 8.0  # how far a plug's face sits inside an equipment port
 COIL_R_MM = 12.0
@@ -119,7 +146,7 @@ Item = Equipment | Assembly | Bulk | Part
 
 @dataclass(frozen=True, slots=True)
 class Problem:
-    kind: str  # "mating", "connector", "count", "polish" or "splice"
+    kind: str  # "mating", "connector", "count", "polish", "splice", "media" or "copper"
     message: str
     items: tuple[int, ...] = ()
 
@@ -133,10 +160,23 @@ class LossRow:
 
 @dataclass(frozen=True, slots=True)
 class _Side:
-    role: str  # "plug", "socket" or "fiber"
+    role: str  # "plug", "socket" or "bare" (fiber or wire, connector says which)
     connector: str
     count: int
     polish: str = ""
+
+
+def _twisted_pair(cable_type: str) -> copper_media.TwistedPair | None:
+    """The twisted-pair category a NetBox cable type names, or None for any other cable."""
+    try:
+        found = copper_media.cable(cable_type)
+    except copper_media.CableError:
+        return None
+    return found if isinstance(found, copper_media.TwistedPair) else None
+
+
+def _copper_part(it) -> bool:
+    return isinstance(it, Part) and bool({it.join.a, it.join.b} & set(COPPER_CONNECTORS))
 
 
 def _length_m(item: Item) -> float:
@@ -179,15 +219,19 @@ class Channel:
         if isinstance(it, Bulk):
             end = it.a if side == "a" else it.b
             if end is None:
-                return _Side("fiber", "fiber", 1)
+                bare = "wire" if _twisted_pair(it.type) else "fiber"
+                return _Side("bare", bare, 1)
             return _Side("plug", end.connector, 1, end.polish)
         j, k = it.join, self.count(i)
         if self.flipped(i):
             side = "b" if side == "a" else "a"
         ports = (j.a_ports if side == "a" else j.b_ports) * k
         if j.splice:
-            return _Side("fiber", "fiber", ports)
-        return _Side("socket", j.a if side == "a" else j.b, ports)
+            return _Side("bare", "fiber", ports)
+        connector = j.a if side == "a" else j.b
+        if connector == "wire":  # the punch-down at a jack's back
+            return _Side("bare", "wire", ports)
+        return _Side("socket", connector, ports)
 
     def flipped(self, i: int) -> bool:
         """Whether part ``i`` is turned round, its B side facing left."""
@@ -215,10 +259,17 @@ class Channel:
                 out.append(Problem("mating", f"Two sockets meet at {pair}: join them with a "
                                    "cord.", where))  # fmt: skip
                 continue
-            if "fiber" in (left.role, right.role):
-                if left.role != right.role:
+            if "bare" in (left.role, right.role):
+                bare = left if left.role == "bare" else right
+                if left.role != right.role and bare.connector == "wire":
+                    out.append(Problem("splice", f"Bare cable meets a connector at {pair}: "
+                                       "punch it down on a jack.", where))  # fmt: skip
+                elif left.role != right.role:
                     out.append(Problem("splice", f"Bare fiber meets a connector at {pair}: "
                                        "splice fiber to fiber.", where))  # fmt: skip
+                elif left.connector != right.connector:
+                    out.append(Problem("splice", f"Fiber meets copper wire at {pair}.",
+                                       where))  # fmt: skip
                 continue
             if left.connector != right.connector:
                 out.append(Problem("connector", f"A {left.connector} meets a "
@@ -237,9 +288,61 @@ class Channel:
                     flat = b if a == "apc" else a
                     msg = f"Item {i + 1}: an APC plug meets a {flat.upper()} one."
                     out.append(Problem("polish", msg, (i - 1, i, i + 1)))
+        out += self._copper_problems()
         if not out and (chain := self.polarity()):
             out += [Problem(p.kind, f"Polarity: {p.message}") for p in chain.problems()]
         return out
+
+    def _copper_problems(self) -> list[Problem]:
+        spans = self.copper_spans()
+        if not spans:
+            return []
+        out = []
+        cables = [i for i, it in enumerate(self.items) if isinstance(it, (Assembly, Bulk))]
+        others = [i for i in cables if not _twisted_pair(self.items[i].type)]
+        if others:
+            which = ", ".join(str(i + 1) for i in others)
+            msg = f"Twisted pair and other cable in one channel: items {which}."
+            out.append(Problem("media", msg, tuple(others)))
+        try:
+            chk = self.copper_check()
+        except tx.TransmissionError as e:
+            return [*out, Problem("copper", str(e))]
+        out += [Problem("copper", m) for m in chk.problems]
+        low = chk.category
+        for i, it in enumerate(self.items):
+            cat = _twisted_pair(it.join.category) if isinstance(it, Part) else None
+            if cat and tx.weakest([cat, low]) is cat and cat is not low:
+                out.append(Problem("copper", f"Item {i + 1} is {cat.name}, below the "
+                                   f"{low.name} cable: a channel performs at its weakest "
+                                   "part.", (i,)))  # fmt: skip
+        return out
+
+    def copper_spans(self) -> tuple[tx.Span, ...]:
+        """The twisted-pair cable as ``copper.transmission`` spans: assemblies as stranded
+        cords of ``CORD_AWG``, bulk cable as solid horizontal cable."""
+        out = []
+        for it in self.items:
+            if isinstance(it, (Assembly, Bulk)) and _twisted_pair(it.type):
+                awg = CORD_AWG if isinstance(it, Assembly) else None
+                out.append(tx.Span(it.type, _length_m(it), cord_awg=awg))
+        return tuple(out)
+
+    @property
+    def copper_connections(self) -> int:
+        """The mated twisted-pair connections inside the channel: its jacks and couplers, not
+        the equipment's own ports."""
+        return sum(it.join.connections for it in self.items if _copper_part(it))
+
+    def copper_check(self, link: str = "", target: str = "") -> tx.Check:
+        """The twisted-pair channel against its category's limits (``copper.transmission``):
+        a ``channel`` when it has cords, else a ``permanent-link``, or ``link``. ``target`` is
+        the category it must meet; by default its weakest cable's."""
+        spans = self.copper_spans()
+        if not spans:
+            raise tx.TransmissionError("The channel has no twisted-pair cable.")
+        link = link or ("channel" if any(s.is_cord for s in spans) else "permanent-link")
+        return tx.check(spans, link, self.copper_connections, target)
 
     def polarity(self) -> pol.Channel | None:
         """The channel as ``cabling.polarity`` parts, to trace lanes and check transmit meets
@@ -303,13 +406,17 @@ class Channel:
                      if isinstance(it, Part) and not it.join.splice)  # fmt: skip
         return round(total, 6)
 
-    def loss(self, wavelength_nm: int = 1310, grade: str = "") -> list[LossRow]:
+    def loss(self, wavelength_nm: int = 1310, grade: str = "",
+             mhz: float | None = None) -> list[LossRow]:  # fmt: skip
         """The loss along one fiber path of the channel, row by row: fiber by type and
         length, the mated pairs inside the channel (not the equipment's own ports), splices,
         and splitters. Parts side by side (the two adapters of a duplex port) are crossed once.
         Mated pairs take the ANSI/TIA-568.3 maximum, or with ``grade`` an IEC 61753-1
         attenuation grade's 97 % maximum (``optical.components``: B, C or D; Bm or Cm for
-        multimode)."""
+        multimode). With ``mhz``, the insertion loss of the twisted-pair channel instead, from
+        each category's limits (``copper.transmission``)."""
+        if mhz is not None:
+            return self._copper_loss(mhz)
         mated_db = components.grade(grade).max_db if grade else CONNECTION_LOSS_DB
         rows: dict[str, list] = {}
         fiber_km = 0.0
@@ -330,7 +437,7 @@ class Channel:
         if cables:
             out.append(LossRow(f"Fiber, {fiber_km * 1000:g} m", fiber_db, tuple(cables)))
         for i, it in enumerate(self.items):
-            if not isinstance(it, Part):
+            if not isinstance(it, Part) or _copper_part(it):
                 continue
             # One fiber path crosses one of the parts side by side (one adapter of a duplex
             # pair), so only the part's own connections and splices count, not its count.
@@ -352,8 +459,30 @@ class Channel:
         # Put the fiber first, then parts in the order they add up.
         return out[:1] + sorted(out[1:], key=lambda r: r.what.startswith("PLC"))
 
-    def total_loss(self, wavelength_nm: int = 1310, grade: str = "") -> float:
-        return sum(r.db for r in self.loss(wavelength_nm, grade))
+    def _copper_loss(self, mhz: float) -> list[LossRow]:
+        out = []
+        groups: dict[tuple[str, bool], list[int]] = {}
+        for i, it in enumerate(self.items):
+            if isinstance(it, (Assembly, Bulk)) and _twisted_pair(it.type):
+                groups.setdefault((it.type, isinstance(it, Assembly)), []).append(i)
+        if not groups:
+            raise tx.TransmissionError("The channel has no twisted-pair cable.")
+        spans = self.copper_spans()
+        for (ctype, cord), idx in groups.items():
+            m = sum(_length_m(self.items[i]) for i in idx)
+            span = tx.Span(ctype, m, cord_awg=CORD_AWG if cord else None)
+            what = f"{'Cords' if cord else 'Cable'}, {span.category.name}, {m:g} m"
+            out.append(LossRow(what, span.insertion_loss_db(mhz), tuple(idx)))
+        if n := self.copper_connections:
+            low = tx.weakest(s.category for s in spans)
+            each = tx.connection_loss_db(low.slug, mhz)
+            items = tuple(i for i, it in enumerate(self.items) if _copper_part(it))
+            out.append(LossRow(f"Connections, {n} × {each:.2f} dB", n * each, items))
+        return out
+
+    def total_loss(self, wavelength_nm: int = 1310, grade: str = "",
+                   mhz: float | None = None) -> float:  # fmt: skip
+        return sum(r.db for r in self.loss(wavelength_nm, grade, mhz))
 
 
 # --- drawing ------------------------------------------------------------------------------------
@@ -378,7 +507,7 @@ def _fmt_m(m: float) -> str:
 
 def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
                     dims: str | set[int] = "cables", wavelength_nm: int | None = None,
-                    title: str = "") -> Drawing:  # fmt: skip
+                    title: str = "", mhz: float | None = None) -> Drawing:  # fmt: skip
     """The channel from the side, left to right.
 
     ``scale`` is millimeters of drawing per meter of cable (20: 1:50). A run longer than
@@ -389,7 +518,8 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
     which items get a dimension line of their own: ``"cables"`` (assemblies and bulk cable),
     ``"all"``, ``"none"``, or a set of item indexes; the channel's total length is always
     dimensioned.
-    ``wavelength_nm`` adds the loss budget under the drawing."""
+    ``wavelength_nm`` adds the loss budget under the drawing, or for twisted pair ``mhz`` the
+    insertion loss at that frequency."""
     items = ch.items
     used = {e.connector for it in items if isinstance(it, Assembly) for e in (it.a, it.b)}
     used |= {e.connector for it in items if isinstance(it, Bulk) for e in (it.a, it.b) if e}
@@ -514,6 +644,8 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
                 # An adapter mounts at its flange; a cassette or splitter at its front (B) face.
                 if j.kind == "adapter":
                     px = x + j.length_mm / 2
+                elif j.kind == "jack":  # at its flange, from whichever side it faces
+                    px = x + j.length_mm * 0.5
                 else:
                     px = x + (9.0 if turned else j.length_mm - 9.0)
                 bottom = max(a_ys + b_ys) + j.height_mm / 2
@@ -608,16 +740,18 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
     d.add(Dim(x_first, y + 6, x_last, y + 6, f"Channel {_fmt_m(ch.length_m)}", -3))
     d.add(Text(x_last, y + 13, "Not to scale", 2.4, anchor="end", style="quiet"))
     y += 16
-    if wavelength_nm:
-        d.add(Text(x_first, y, f"Loss at {wavelength_nm} nm (TIA-568.3 maxima)", 3.0,
-                   anchor="start", style="label"))  # fmt: skip
-        for r in ch.loss(wavelength_nm):
+    if wavelength_nm or mhz:
+        head = (f"Insertion loss at {mhz:g} MHz (TIA-568.2-D limits)" if mhz
+                else f"Loss at {wavelength_nm} nm (TIA-568.3 maxima)")  # fmt: skip
+        budget = ch.loss(wavelength_nm or 1310, mhz=mhz)
+        d.add(Text(x_first, y, head, 3.0, anchor="start", style="label"))
+        for r in budget:
             y += 5
             d.add(Text(x_first, y, r.what, 2.6, anchor="start", style="quiet"))
             d.add(Text(x_first + 90, y, f"{r.db:.2f} dB", 2.6, anchor="end", style="quiet"))
         y += 5
         d.add(Text(x_first, y, "Total", 2.6, anchor="start", style="label"))
-        d.add(Text(x_first + 90, y, f"{ch.total_loss(wavelength_nm):.2f} dB", 2.6,
+        d.add(Text(x_first + 90, y, f"{sum(r.db for r in budget):.2f} dB", 2.6,
                    anchor="end", style="label"))  # fmt: skip
         y += 6
     if title or ch.name:
