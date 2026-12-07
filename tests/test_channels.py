@@ -44,7 +44,7 @@ def spliced() -> Channel:
 
 
 def test_join_library():
-    assert {"adapter", "cassette", "splitter", "fusion-splice", "mechanical-splice"} == {
+    assert {"adapter", "cassette", "splitter", "fusion-splice", "mechanical-splice", "jack"} == {
         j.kind for j in joins().values()
     }
     for j in joins().values():
@@ -176,3 +176,91 @@ def test_cables_take_their_jacket_colour():
     used = {it.style for it in d.items if isinstance(it, (Line, Polyline))}
     assert "cable-smf-os2" in used and d.styles["cable-smf-os2"].stroke == jacket("smf-os2")[1]
     assert jacket("mmf-om3")[0] == "Aqua" and jacket("cat6") is None
+
+
+# --- twisted pair ------------------------------------------------------------------------------
+
+CU_CORD = assembly("cat6a-8p8c-3m")
+
+
+def copper(horizontal="cat6a", length_m=85, outlet="cat6a-jack") -> Channel:
+    return Channel((
+        Equipment("Switch", "8p8c"),
+        CU_CORD,
+        Part("cat6a-jack", panel="AD02-01"),
+        Bulk("Horizontal", horizontal, length_m),
+        Part(outlet, label="Outlet"),
+        CU_CORD,
+        Equipment("PC", "8p8c"),
+    ))  # fmt: skip
+
+
+def test_a_copper_channel_mates_through_its_jacks():
+    ch = copper()
+    assert ch.problems() == []
+    assert ch.flipped(4) and not ch.flipped(2)  # the outlet's socket faces the cord
+    assert ch.copper_connections == 2
+    assert [s.is_cord for s in ch.copper_spans()] == [True, False, True]
+
+
+def test_copper_check_picks_channel_or_permanent_link():
+    check = copper().copper_check()
+    assert check.limits.link == "channel" and check.passes
+    pl = Channel((Part("cat6a-jack"), Bulk("H", "cat6a", 80), Part("cat6a-jack")))
+    assert pl.problems() == []
+    assert pl.copper_check().limits.link == "permanent-link"
+    assert pl.copper_check().connections == 2
+    with pytest.raises(ValueError, match="no twisted-pair"):
+        structured().copper_check()
+
+
+def test_copper_problems_weakest_part_and_length():
+    assert [p.message for p in copper(outlet="cat5e-jack").problems()] == [
+        "Item 5 is Category 5e, below the Category 6A cable: a channel performs at its "
+        "weakest part."]  # fmt: skip
+    assert [p.message for p in copper(length_m=95).problems()] == [
+        "Horizontal cable is 95 m; at most 90 m."]  # fmt: skip
+    # Cat 6 horizontal with Cat 6A cords: the check is at the weakest cable's category
+    assert copper(horizontal="cat6").copper_check().category.name == "Category 6"
+    assert copper(horizontal="cat6").problems() == []  # a Category 6 channel, made well
+    short = copper(horizontal="cat6").copper_check(target="Cat 6A").failures
+    assert short[0] == "Category 6 is below Category 6A: a channel performs at its weakest part."
+
+
+def test_bare_wire_must_be_punched_down():
+    ch = Channel((Equipment("S", "8p8c"), CU_CORD, Part("rj45-coupler"), Bulk("H", "cat6a", 20)))
+    loose = Channel((Equipment("S", "8p8c"), CU_CORD, Bulk("H", "cat6a", 20)))
+    assert ch.problems()[0].kind == "splice" and "punch it down" in ch.problems()[0].message
+    assert "Two plugs" not in loose.problems()[0].message
+    assert "punch it down" in loose.problems()[0].message
+
+
+def test_fiber_and_copper_do_not_mix():
+    ch = Channel((Equipment("S", "lc", ports=2), LC, Part("rj45-coupler"), CU_CORD))
+    assert "media" in {p.kind for p in ch.problems()}
+
+
+def test_copper_loss_by_frequency_and_fiber_loss_skips_copper_parts():
+    ch = copper()
+    rows = ch.loss(mhz=500)
+    assert [r.items for r in rows] == [(1, 5), (3,), (2, 4)]
+    assert round(ch.total_loss(mhz=500), 2) == round(sum(r.db for r in rows), 2)
+    assert ch.loss(1310) == []  # no fiber, and its jacks are not fiber mated pairs
+    with pytest.raises(ValueError, match="no twisted-pair"):
+        structured().loss(mhz=100)
+
+
+def test_copper_channel_drawing():
+    d = channel_drawing(copper(), mhz=500)
+    texts = [t.text for t in d.items if isinstance(t, Text)]
+    assert "Insertion loss at 500 MHz (TIA-568.2-D limits)" in texts
+    assert "Connections, 2 × 0.45 dB" in texts
+    assert "<svg" in to_svg(d)
+
+
+def test_jacks_are_copper_joins():
+    for slug in ("cat5e-jack", "cat6-jack", "cat6a-jack"):
+        j = join(slug)
+        assert (j.kind, j.a, j.b, j.connections) == ("jack", "8p8c", "wire", 1)
+        assert j.category == slug.removesuffix("-jack")
+        assert join_side(slug, (0.0,), (0.0,)).items
