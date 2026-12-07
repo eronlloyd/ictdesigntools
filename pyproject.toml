@@ -25,6 +25,9 @@ classifiers = [
 pdf = ["reportlab>=4.4"]
 dxf = ["ezdxf>=1.4"]
 
+[project.scripts]
+ictutils = "ictdesigntools.cli:run"
+
 [project.urls]
 Homepage = "https://github.com/eronlloyd/ictdesigntools"
 Documentation = "https://docs.ictdesign.tools"

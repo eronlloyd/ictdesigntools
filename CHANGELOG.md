@@ -8,6 +8,14 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `ictutils`, the command-line utilities (#105), also run as `python -m ictdesigntools`:
+  `catalogue` (check a SKU list or build a catalogue), `budget` (an optical power budget for a
+  path attenuation), `channel` (a channel's loss budget and checks from TOML, optionally against
+  equipment) and `grid` (DWDM and CWDM channels). Every command takes `--json` and `-` for
+  standard input, and exits 0 on a pass, 1 on a failed check and 2 on bad input, for pipelines
+  and CI. `cabling.catalogue.channel()` builds a channel from part numbers and join slugs. New
+  pages: a generated command-line reference and the how-to "Check designs in a pipeline with
+  `ictutils`"; an example channel in `examples/channel/link.toml`.
 - `cabling.catalogue`: catalogues of cable assemblies and channel kits from code (#103).
   `part_number()` and `from_part_number()` encode every field of an assembly in a part number
   (`2LCU-2LCU-OS2-3M-B`, `MPO8AM-8LCU-OS2-5M-A-L0.5`) and parse it back; `read()` builds a

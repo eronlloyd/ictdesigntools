@@ -31,12 +31,14 @@ nav = [
   ] },
   { "How-to guides" = [
     "howto/index.md",
+    { "Check designs in a pipeline with ictutils" = "howto/command-line.md" },
     { "Generate a cable assembly catalogue" = "howto/catalogue.md" },
     { "Check a wavelength across a ROADM network" = "howto/roadm-path.md" },
   ] },
   # reference: start
   { "Reference" = [
     "reference/index.md",
+    { "Command line (ictutils)" = "reference/commands.md" },
     { "Pathways" = [
       "reference/pathways/index.md",
       { "pathways.conduit" = "reference/pathways/conduit.md" },
@@ -104,6 +106,7 @@ nav = [
       "reference/geometry/index.md",
       { "geometry.packing" = "reference/geometry/packing.md" },
     ] },
+    { "cli" = "reference/cli.md" },
     { "identifiers" = "reference/identifiers.md" },
     { "units" = "reference/units.md" },
   ] },

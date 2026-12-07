@@ -1,0 +1,7 @@
+# A point-to-point OS2 channel for `ictutils channel`: the tutorial's 10GBASE-LR link.
+# items are in order from end A: part numbers, generic assembly slugs or join slugs.
+name = "Building 1 to building 2"
+items = ["2LCU-2LCU-OS2-3M-B", "lc-adapter", "2LCU-2LCU-OS2-1.2KM-B", "lc-adapter",
+         "2LCU-2LCU-OS2-3M-B"]
+wavelengths_nm = [1310, 1550]
+preset = "10gbase-lr"

@@ -360,26 +360,32 @@ def read(text: str, format: str = "toml", catalogue: Catalogue | None = None) ->
     return cat
 
 
-def _kit(r: dict, cat: Catalogue) -> Kit:
-    known = {a.part_number: a for a in cat.assemblies}
-    items = []
-    for ref in r["items"]:
+def channel(items, name: str = "", catalogue: Catalogue | None = None) -> Channel:
+    """A channel from its items in order, each a part number (from ``catalogue`` first, else
+    parsed and checked), a generic assembly slug or a join slug (``lc-adapter``)."""
+    known = {a.part_number: a for a in catalogue.assemblies} if catalogue else {}
+    out = []
+    for ref in items:
         if ref in known:
-            items.append(known[ref])
+            out.append(known[ref])
         elif ref in assemblies():
-            items.append(assemblies()[ref])
+            out.append(assemblies()[ref])
         elif ref in joins():
-            items.append(Part(ref))
+            out.append(Part(ref))
         else:
             asm = from_part_number(ref)  # raises ValueError when it is none of these
             found = check(asm)
             if found:
                 raise ValueError(f"{ref}: {found[0]}")
-            items.append(asm)
+            out.append(asm)
+    return Channel(tuple(out), name=name)
+
+
+def _kit(r: dict, cat: Catalogue) -> Kit:
     if not r.get("part_number"):
         raise ValueError("A kit needs a part number.")
     waves = tuple(int(w) for w in r.get("wavelengths_nm", (1310, 1550)))
-    return Kit(r["name"], r["part_number"], Channel(tuple(items), name=r["name"]), waves)
+    return Kit(r["name"], r["part_number"], channel(r["items"], r["name"], cat), waves)
 
 
 # --- performance -------------------------------------------------------------------------------
@@ -655,6 +661,7 @@ def write(cat: Catalogue, folder: str | Path, page: str = "Letter",
 
 __all__ = [
     "CODES", "HOUSING_COLOURS", "INDEX_HEADER", "PAGES", "Catalogue", "Kit", "Problem",
-    "check", "from_part_number", "index", "index_csv", "index_html", "kit_bom", "kit_sheet",
-    "media_code", "part_number", "performance", "read", "sheets", "spec_sheet", "write",
+    "channel", "check", "from_part_number", "index", "index_csv", "index_html", "kit_bom",
+    "kit_sheet", "media_code", "part_number", "performance", "read", "sheets", "spec_sheet",
+    "write",
 ]  # fmt: skip
