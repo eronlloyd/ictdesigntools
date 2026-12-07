@@ -25,7 +25,8 @@ between, including new data and functions that keep the API compatible.
 - Docs: a blog with a post for each milestone (0.1, 0.2, 0.3 and 0.4 so far), each with its
   objectives, what it added, sample code run as tests, and drawings made with the library
   (`examples/blog/milestones.py`); a *New features* post on splice diagrams, with a PDF
-  (`examples/blog/splice_diagrams.py`); and a roadmap page, tracked in #149. The contributing
+  (`examples/blog/splice_diagrams.py`); a living *New features* post on `ictutils`, whose
+  console examples are run as tests; and a roadmap page, tracked in #149. The contributing
   guide and `AGENTS.md` ask for a post and a roadmap update at the end of every milestone, and
   describe feature posts. `scripts/docs_images.py` also writes the PDFs the docs link to.
 - `copper.media`, the first part of copper cabling (#74): twisted-pair Categories 5e, 6 and

@@ -141,7 +141,7 @@ def test_posts_have_an_author_an_excerpt_code_and_a_category(post):
     assert names, "Name the post's authors in its front matter"
     assert all(f"\n  {n}:" in authors for n in names), "Add the author to docs/blog/.authors.yml"
     assert "<!-- more -->" in text, "Mark the end of the excerpt with <!-- more -->"
-    assert "```pycon" in text, "Show sample code as a pycon session"
+    assert "```pycon" in text or "```console\n$ ictutils" in text, "Show sample code that runs"
     assert re.search(r"^  - (Milestones|New features)$", front, re.M), "Categorize the post"
 
 
@@ -162,6 +162,43 @@ def test_feature_posts_link_to_the_documentation(post):
     assert "\n## Learn more\n" in text, "End with a 'Learn more' section"
     learn = text.split("\n## Learn more\n")[1]
     assert re.search(r"\]\(\.\./\.\./reference/", learn), "Link to the reference documentation"
+
+
+CONSOLE = re.compile(r"```console\n(.*?)```", re.S)
+
+
+@pytest.mark.parametrize("post", [p for p in POSTS if "```console" in p.read_text()],
+                         ids=lambda p: p.name)  # fmt: skip
+def test_commands_in_the_posts_print_what_they_show(post, monkeypatch):
+    """Each `$ ictutils ...` in a post's console blocks prints what the post shows (``...``
+    stands for lines left out), and `$ echo $?` gives its exit code."""
+    import contextlib
+    import io
+    import shlex
+
+    from ictdesigntools.cli import main
+
+    monkeypatch.chdir(ROOT)
+    monkeypatch.setenv("COLUMNS", "100")
+    checker = doctest.OutputChecker()
+    code = None
+    for block in CONSOLE.findall(post.read_text()):
+        for command in re.split(r"^(?=\$ )", block, flags=re.M):
+            if not command.strip():
+                continue
+            line, _, expected = command.partition("\n")
+            argv = shlex.split(line.removeprefix("$ "))
+            if argv == ["echo", "$?"]:
+                got = f"{code}\n"
+            else:
+                assert argv[0] == "ictutils", f"Only ictutils commands are run: {line}"
+                out, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    code = main(argv[1:], out=out, err=err)
+                got = out.getvalue() + err.getvalue()
+            assert checker.check_output(expected, got, doctest.ELLIPSIS), (
+                f"{line}\n--- expected ---\n{expected}--- got ---\n{got}"
+            )
 
 
 def test_every_milestone_has_a_post():

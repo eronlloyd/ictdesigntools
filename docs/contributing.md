@@ -133,6 +133,15 @@ what the feature is for, and enough code and output for a reader to understand i
   listed in `scripts/docs_images.py`, and any PDF it makes, written by the same script into
   `docs/blog/files/`.
 - End with a **Learn more** section linking to the reference pages and guides for it.
+- Show command-line use as `console` blocks: each `$ ictutils ...` line is run as a test and
+  must print what the block shows (`...` stands for lines left out), and `$ echo $?` shows
+  the exit code.
+
+A feature that keeps growing, such as `ictutils`, gets a *living post*: one post updated as
+the feature grows, rather than a new post each time. Give it `date: created:` and `updated:`
+in its front matter, say near the top that it's kept up to date, and end it with an
+**Updates** list, newest first, noting what was added and when. Bump `updated` with each
+change.
 
 ## Releases
 
