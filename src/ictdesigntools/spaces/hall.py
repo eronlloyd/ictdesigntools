@@ -193,6 +193,30 @@ def _z_overlap(a0: float, a1: float, b0: float, b1: float) -> bool:
     return min(a1, b1) - max(a0, b0) > 1e-6
 
 
+def _covered(b: Box, boxes: list[Box]) -> bool:
+    """``b`` lies wholly within the union of ``boxes``: cut it at their edges, and every
+    piece's middle is inside one of them."""
+    xs = sorted({b[0], b[2], *(v for o in boxes for v in (o[0], o[2]) if b[0] < v < b[2])})
+    ys = sorted({b[1], b[3], *(v for o in boxes for v in (o[1], o[3]) if b[1] < v < b[3])})
+    for x0, x1 in zip(xs, xs[1:], strict=False):
+        for y0, y1 in zip(ys, ys[1:], strict=False):
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            if not any(o[0] <= cx <= o[2] and o[1] <= cy <= o[3] for o in boxes):
+                return False
+    return True
+
+
+def _run_boxes(w: Pathway) -> list[Box]:
+    """A pathway's segments as boxes grown across the run but not past its ends (``boxes()``
+    also grows them along it, to close the corners)."""
+    h = w.width_mm / 2
+    out = []
+    for (x1, y1), (x2, y2) in zip(w.points, w.points[1:], strict=False):
+        dx, dy = (0.0, h) if y1 == y2 else (h, 0.0)
+        out.append((min(x1, x2) - dx, min(y1, y2) - dy, max(x1, x2) + dx, max(y1, y2) + dy))
+    return out
+
+
 def _plan_hits(w: Pathway, b: Box) -> bool:
     return any(_overlap(pb, b) for pb in w.boxes())
 
@@ -327,12 +351,9 @@ def _check_zones(layout: Layout) -> list:
         for w in layout.pathways:
             if w.kind != "overhead" or w.service == "power":
                 continue
-            inside = any(
-                all(_overlap(pb, z.box) for pb in w.boxes())
-                and z.z_min_mm <= w.elevation_mm
-                and w.elevation_mm + w.depth_mm <= z.z_max_mm
-                for z in ict
-            )
+            fits = [z.box for z in ict if z.z_min_mm <= w.elevation_mm
+                    and w.elevation_mm + w.depth_mm <= z.z_max_mm]  # fmt: skip
+            inside = all(_covered(pb, fits) for pb in _run_boxes(w))
             if not inside:
                 p = Problem("zone", f"{w.name} is not wholly inside an ICT pathway zone.")
                 out.append(p)

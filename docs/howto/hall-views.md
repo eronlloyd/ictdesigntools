@@ -75,8 +75,8 @@ stays linked, so when the space moves or changes shape, the zone follows:
 - in a coordination zone: anything its kind keeps out, racks reaching up into it, and a zone
   above the ceiling;
 - zones of different kinds that overlap;
-- a telecommunications pathway that is not wholly inside an ICT pathway zone, when there are
-  any.
+- a telecommunications pathway that is not wholly inside the ICT pathway zones (one, or
+  several side by side), when there are any.
 
 The distances default to `data/clearances.toml`, with their sources:
 

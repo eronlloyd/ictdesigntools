@@ -166,7 +166,9 @@ class Grid:
         return _letters(self.first + i) if self.kind == "tiles" else str(i + 1)
 
     def y_label(self, j: int) -> str:
-        return f"{j + 1:02d}" if self.kind == "tiles" else _letters(j)[1]
+        if self.kind == "tiles":
+            return f"{j + 1:02d}"
+        return chr(65 + j) if j < 26 else _letters(j - 26)  # A … Z, then AA, AB …
 
     def location(self, x: float, y: float) -> str:
         """The grid location of a point: ``AB03`` for tiles (column AB, row 3), ``B-3`` for a
