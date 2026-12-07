@@ -17,7 +17,8 @@ jetting fill ratio) and ``microtrench_cover.toml`` (cover examples from publishe
 splitters and splices that join assemblies in a channel), ``fibers.toml`` (optical fibre
 categories and their ITU-T, ISO/IEC and TIA limits), ``components.toml`` (connector grades
 and splitter limits), ``interfaces.toml`` (optical transceiver interfaces) and
-``inspection.toml`` (connector end-face inspection criteria).
+``inspection.toml`` (connector end-face inspection criteria) and ``clearances.toml``
+(clearances around racks and NEC 110.26 working space).
 """
 
 import tomllib

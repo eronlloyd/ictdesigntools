@@ -5,7 +5,8 @@
 #   rack_type:   form_factor (2-post-frame, 4-post-frame, 4-post-cabinet, wall-frame,
 #                wall-cabinet), width (rail-to-rail standard, inches: 10, 19, 21 or 23),
 #                u_height, starting_unit, outer_width/height/depth, mounting_depth, max_weight.
-#   device_type: u_height (whole or half units), is_full_depth, airflow, weight,
+#   device_type: u_height (whole or half units), is_full_depth, depth (body depth behind
+#                the mounting rail, for the plan and side views), airflow, weight,
 #                maximum_draw and allocated_draw (watts, as on a NetBox power port),
 #                exclude_from_utilization, role, and front_ports and rear_ports: port
 #                templates as NetBox has them: a type (a NetBox port type slug, drawn when
@@ -128,6 +129,7 @@ source = "Generic: EIA/ECA-310 19 in rails; common wall cabinet size and load ra
 slug = "blank-1u"
 model = "Blanking panel, 1U"
 u_height = 1
+depth_mm = 20
 is_full_depth = false
 weight_kg = 0.3
 airflow = "passive"
@@ -139,6 +141,7 @@ source = "Generic"
 slug = "blank-2u"
 model = "Blanking panel, 2U"
 u_height = 2
+depth_mm = 20
 is_full_depth = false
 weight_kg = 0.5
 airflow = "passive"
@@ -150,6 +153,7 @@ source = "Generic"
 slug = "patch-panel-24-1u"
 model = "Patch panel, 24-port copper, 1U"
 u_height = 1
+depth_mm = 120
 is_full_depth = false
 weight_kg = 1.2
 airflow = "passive"
@@ -162,6 +166,7 @@ rear_ports = [{ type = "110-punch", count = 24 }]
 slug = "patch-panel-48-2u"
 model = "Patch panel, 48-port copper, 2U"
 u_height = 2
+depth_mm = 120
 is_full_depth = false
 weight_kg = 2.3
 airflow = "passive"
@@ -174,6 +179,7 @@ rear_ports = [{ type = "110-punch", count = 48 }]
 slug = "fiber-enclosure-1u"
 model = "Fiber enclosure, 1U"
 u_height = 1
+depth_mm = 430
 is_full_depth = false
 weight_kg = 2.5
 airflow = "passive"
@@ -186,6 +192,7 @@ rear_ports = [{ type = "mpo", count = 4, positions = 12, name = "MPO {n}" }]
 slug = "fiber-enclosure-4u"
 model = "Fiber enclosure, 4U"
 u_height = 4
+depth_mm = 430
 is_full_depth = false
 weight_kg = 9.0
 airflow = "passive"
@@ -198,6 +205,7 @@ rear_ports = [{ type = "mpo", count = 12, positions = 12, name = "MPO {n}" }]
 slug = "cable-manager-1u"
 model = "Horizontal cable manager, 1U"
 u_height = 1
+depth_mm = 100
 is_full_depth = false
 weight_kg = 1.0
 airflow = "passive"
@@ -209,6 +217,7 @@ source = "Generic"
 slug = "cable-manager-2u"
 model = "Horizontal cable manager, 2U"
 u_height = 2
+depth_mm = 100
 is_full_depth = false
 weight_kg = 1.8
 airflow = "passive"
@@ -219,6 +228,7 @@ source = "Generic"
 slug = "shelf-1u"
 model = "Shelf, 1U, vented"
 u_height = 1
+depth_mm = 650
 is_full_depth = true
 weight_kg = 3.0
 airflow = "passive"
@@ -229,6 +239,7 @@ source = "Generic"
 slug = "switch-48-1u"
 model = "Switch, 48-port, 1U"
 u_height = 1
+depth_mm = 450
 is_full_depth = false
 weight_kg = 6.0
 airflow = "front-to-rear"
@@ -241,6 +252,7 @@ source = "Generic: typical 48-port access switch without PoE load"
 slug = "switch-48-poe-1u"
 model = "Switch, 48-port PoE, 1U"
 u_height = 1
+depth_mm = 450
 is_full_depth = false
 weight_kg = 7.5
 airflow = "front-to-rear"
@@ -253,6 +265,7 @@ source = "Generic: typical 48-port PoE access switch at a planned PoE budget"
 slug = "server-1u"
 model = "Server, 1U"
 u_height = 1
+depth_mm = 750
 is_full_depth = true
 weight_kg = 18
 airflow = "front-to-rear"
@@ -265,6 +278,7 @@ source = "Generic: typical 1U two-socket server"
 slug = "server-2u"
 model = "Server, 2U"
 u_height = 2
+depth_mm = 750
 is_full_depth = true
 weight_kg = 27
 airflow = "front-to-rear"
@@ -277,6 +291,7 @@ source = "Generic: typical 2U two-socket server"
 slug = "ups-2u"
 model = "UPS, 2U, 1500 VA"
 u_height = 2
+depth_mm = 600
 is_full_depth = true
 weight_kg = 28
 airflow = "front-to-rear"
@@ -289,6 +304,7 @@ source = "Generic: typical 1500 VA line-interactive rack UPS (own losses)"
 slug = "pdu-1u"
 model = "PDU, horizontal, 1U"
 u_height = 1
+depth_mm = 200
 is_full_depth = false
 weight_kg = 2.0
 airflow = "passive"

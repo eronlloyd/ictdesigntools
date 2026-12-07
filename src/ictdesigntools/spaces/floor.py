@@ -1,0 +1,993 @@
+"""Floor plans: the floor, its grids and spaces, and racks placed on it in rows.
+
+A ``Floor`` comes first, before any rack: its outline, what nothing may stand on (``Keepout``:
+columns, shafts, door swings, electrical gear), how much load it carries (``Structure``), its
+heights, and its ``Grid``\\s: a raised-floor tile grid lettered and numbered as TIA-606 locates
+racks (``AJ05``), and the building's column grid. ``Floor.area_m2`` and ``net_area_m2`` give the
+areas, and ``capacity`` finds the rows a rack type fits in, with its clearances, before any
+rack is placed.
+
+``Space`` marks a functional area as TIA-942 and TIA-569 name them (an MDA, HDA, ZDA or EDA,
+an entrance room, a telecommunications room or enclosure, a work area): an outline on the
+floor, with heights for a volume. ``RackGroup`` and ``RackRole`` organise racks as NetBox does,
+with its status, tenant, tags and facility ID on each ``PlacedRack``.
+
+A ``Layout`` holds the floor, its spaces, its pathways and the placed racks. ``Layout.row``
+places a row of racks side by side, facing one way, as one rack group; ``Layout.check`` finds
+racks off the floor, on a keepout, overlapping, in another's clearance, off the tile grid, out
+of line with their row, outside their space, over the floor's load rating or with no pathway
+over them; ``floor_plan`` draws it all.
+
+Plan coordinates are mm, x to the east and y to the south (down the page, as in SVG), with
+north up. Racks face north, south, east or west.
+
+>>> floor = Floor("Computer room", rect(0, 0, 9600, 7200), grids=(Grid(),))
+>>> floor.area_m2
+69.12
+>>> floor.grids[0].location(650, 1250)
+'AB03'
+"""
+
+from dataclasses import dataclass, field
+from math import floor as _floor
+from math import isclose
+
+from ..draw import (
+    INK,
+    MUTED,
+    Circle,
+    Dim,
+    Drawing,
+    Line,
+    Polygon,
+    Rect,
+    Style,
+    Text,
+    fit_size,
+    text_width,
+)
+from .clearances import Clearance, zones
+from .rack_views import frame
+from .racks import Rack, check
+
+Point = tuple[float, float]
+Box = tuple[float, float, float, float]  # x0, y0, x1, y1
+
+FACINGS = {"north": (0.0, -1.0), "south": (0.0, 1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
+STATUSES = ("planned", "reserved", "available", "active", "deprecated")  # NetBox rack status
+G = 9.80665
+
+
+def rect(x: float, y: float, w: float, h: float) -> tuple[Point, ...]:
+    """A rectangle as an outline (clockwise on the page)."""
+    return ((x, y), (x + w, y), (x + w, y + h), (x, y + h))
+
+
+def polygon_area(points) -> float:
+    """Area of a simple polygon in the units squared (shoelace)."""
+    s = 0.0
+    for (x1, y1), (x2, y2) in zip(points, points[1:] + points[:1], strict=True):
+        s += x1 * y2 - x2 * y1
+    return abs(s) / 2
+
+
+def _inside(p: Point, poly) -> bool:
+    """Point in polygon (even-odd), points on an edge counted inside."""
+    x, y = p
+    n = len(poly)
+    hit = False
+    for i in range(n):
+        (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % n]
+        if (
+            min(x1, x2) - 1e-6 <= x <= max(x1, x2) + 1e-6
+            and min(y1, y2) - 1e-6 <= y <= max(y1, y2) + 1e-6
+            and isclose((x2 - x1) * (y - y1), (y2 - y1) * (x - x1), abs_tol=1e-3)
+        ):
+            return True  # on the edge  # fmt: skip
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            hit = not hit
+    return hit
+
+
+def _bbox(points) -> Box:
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _overlap(a: Box, b: Box, tol: float = 1e-6) -> bool:
+    return a[0] < b[2] - tol and b[0] < a[2] - tol and a[1] < b[3] - tol and b[1] < a[3] - tol
+
+
+def _box_in(b: Box, poly) -> bool:
+    """A box wholly inside a polygon: its corners and middle inside, and no polygon corner
+    strictly inside it (enough for the orthogonal outlines of rooms)."""
+    x0, y0, x1, y1 = b
+    pts = ((x0, y0), (x1, y0), (x1, y1), (x0, y1), ((x0 + x1) / 2, (y0 + y1) / 2))
+    if not all(_inside(p, poly) for p in pts):
+        return False
+    return not any(x0 + 1e-6 < px < x1 - 1e-6 and y0 + 1e-6 < py < y1 - 1e-6 for px, py in poly)
+
+
+def _cut(poly, v: float, vertical: bool) -> list[tuple[float, float]]:
+    """The spans of the line x = ``v`` (``vertical``) or y = ``v`` inside a polygon."""
+    hits = []
+    n = len(poly)
+    for i in range(n):
+        (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % n]
+        a1, b1, a2, b2 = (x1, y1, x2, y2) if vertical else (y1, x1, y2, x2)
+        if (a1 <= v < a2) or (a2 <= v < a1):
+            hits.append(b1 + (v - a1) * (b2 - b1) / (a2 - a1))
+    hits.sort()
+    return list(zip(hits[::2], hits[1::2], strict=False))
+
+
+# --- the floor -----------------------------------------------------------------------------
+
+
+def _letters(n: int) -> str:
+    """0 -> AA, 1 -> AB, 25 -> AZ, 26 -> BA: two letters, as TIA-606 grids are lettered."""
+    if not 0 <= n < 26 * 26:
+        raise ValueError("A grid has at most 676 lettered lines.")
+    return chr(65 + n // 26) + chr(65 + n % 26)
+
+
+@dataclass(frozen=True, slots=True)
+class Grid:
+    """A rectangular grid on the floor from ``origin``, ``pitch`` apart (``pitch_y`` across,
+    if different). ``kind`` ``"tiles"`` is a raised-floor or planning grid, lettered along x
+    from ``first`` (``AA``) and numbered along y from 1, as TIA-606 locates a rack by the tile
+    under its front right corner; ``"columns"`` is a building column grid, numbered along x and
+    lettered A, B, C … along y."""
+
+    name: str = "Floor tiles"
+    origin: Point = (0.0, 0.0)
+    pitch: float = 600.0
+    pitch_y: float | None = None
+    kind: str = "tiles"
+    first: int = 0  # index of the first lettered line: 0 is AA
+
+    def __post_init__(self):
+        if self.pitch <= 0 or (self.pitch_y is not None and self.pitch_y <= 0):
+            raise ValueError("A grid's pitch must be positive.")
+        if self.kind not in ("tiles", "columns"):
+            raise ValueError("A grid's kind is tiles or columns.")
+
+    @property
+    def py(self) -> float:
+        return self.pitch_y or self.pitch
+
+    def cell(self, x: float, y: float) -> tuple[int, int]:
+        """The cell (column, row) holding a point, from 0."""
+        return (_floor((x - self.origin[0]) / self.pitch + 1e-9),
+                _floor((y - self.origin[1]) / self.py + 1e-9))  # fmt: skip
+
+    def x_label(self, i: int) -> str:
+        return _letters(self.first + i) if self.kind == "tiles" else str(i + 1)
+
+    def y_label(self, j: int) -> str:
+        return f"{j + 1:02d}" if self.kind == "tiles" else _letters(j)[1]
+
+    def location(self, x: float, y: float) -> str:
+        """The grid location of a point: ``AB03`` for tiles (column AB, row 3), ``B-3`` for a
+        column grid (the bay south-east of column line 3 and grid line B)."""
+        i, j = self.cell(x, y)
+        if self.kind == "tiles":
+            return f"{self.x_label(i)}{self.y_label(j)}"
+        return f"{self.y_label(j)}-{self.x_label(i)}"
+
+    def point(self, location: str) -> Point:
+        """The north-west corner of a tile, from its location (``AB03``)."""
+        if self.kind != "tiles" or len(location) < 3 or not location[:2].isalpha():
+            raise ValueError(f"“{location}” is not a tile location such as AB03.")
+        a, b = (ord(c) - 65 for c in location[:2].upper())
+        i = a * 26 + b - self.first
+        j = int(location[2:]) - 1
+        return self.origin[0] + i * self.pitch, self.origin[1] + j * self.py
+
+    def snap(self, v: float, axis: int = 0) -> float:
+        """The nearest grid line to ``v`` along x (``axis`` 0) or y (1)."""
+        o, p = (self.origin[0], self.pitch) if axis == 0 else (self.origin[1], self.py)
+        return o + round((v - o) / p) * p
+
+    def on_line(self, v: float, axis: int = 0, tol: float = 1.0) -> bool:
+        return abs(self.snap(v, axis) - v) <= tol
+
+    def lines(self, box: Box) -> tuple[list[tuple[int, float]], list[tuple[int, float]]]:
+        """The grid lines crossing ``box``: (index, x) and (index, y)."""
+        x0, y0, x1, y1 = box
+        i0, j0 = self.cell(x0, y0)
+        i1, j1 = self.cell(x1, y1)
+        xs = [(i, self.origin[0] + i * self.pitch) for i in range(i0, i1 + 2)]
+        ys = [(j, self.origin[1] + j * self.py) for j in range(j0, j1 + 2)]
+        return ([(i, x) for i, x in xs if x0 - 1e-6 <= x <= x1 + 1e-6],
+                [(j, y) for j, y in ys if y0 - 1e-6 <= y <= y1 + 1e-6])  # fmt: skip
+
+
+@dataclass(frozen=True, slots=True)
+class Keepout:
+    """Where nothing may stand: a ``column``, ``shaft``, ``door`` swing, ``electrical`` gear,
+    the ``working-space`` in front of it (``clearances.working_space``), cooling ``equipment``,
+    or anything ``other``."""
+
+    name: str
+    outline: tuple[Point, ...]
+    kind: str = "other"
+
+
+@dataclass(frozen=True, slots=True)
+class Structure:
+    """What the floor carries: a uniformly distributed load (kN/m²), and for a raised floor its
+    concentrated load per point (kN), height and tile size."""
+
+    distributed_kn_m2: float = 7.2  # 150 lb/ft², a common rating for equipment rooms
+    concentrated_kn: float | None = None
+    raised_floor_mm: float | None = None
+    tile_mm: float | None = None
+    source: str = ""
+
+
+@dataclass
+class Floor:
+    """A floor (a NetBox location): its ``outline``, ``keepouts``, ``structure``, the clear
+    ``ceiling_mm`` above the finished floor, and its ``grids`` (the first is the tile grid)."""
+
+    name: str
+    outline: tuple[Point, ...]
+    keepouts: list[Keepout] = field(default_factory=list)
+    structure: Structure = field(default_factory=Structure)
+    ceiling_mm: float = 3000.0
+    grids: tuple[Grid, ...] = ()
+
+    @property
+    def area_m2(self) -> float:
+        return round(polygon_area(self.outline) / 1e6, 3)
+
+    @property
+    def net_area_m2(self) -> float:
+        """The area less the keepouts on it."""
+        kept = sum(polygon_area(k.outline) for k in self.keepouts)
+        return round((polygon_area(self.outline) - kept) / 1e6, 3)
+
+    @property
+    def bounds(self) -> Box:
+        return _bbox(self.outline)
+
+    @property
+    def tiles(self) -> Grid | None:
+        return next((g for g in self.grids if g.kind == "tiles"), None)
+
+    def free(self, b: Box) -> bool:
+        """``b`` is on the floor and clear of every keepout."""
+        return _box_in(b, self.outline) and not any(
+            _overlap(b, _bbox(k.outline)) for k in self.keepouts
+        )
+
+
+# --- spaces and rack organisation ----------------------------------------------------------
+
+SPACE_KINDS = {
+    "entrance-room": ("ER", "Entrance room", "#f6e7c8"),
+    "mda": ("MDA", "Main distribution area", "#dbe9f8"),
+    "ida": ("IDA", "Intermediate distribution area", "#dcefe9"),
+    "hda": ("HDA", "Horizontal distribution area", "#e6e1f6"),
+    "zda": ("ZDA", "Zone distribution area", "#f7e1e9"),
+    "eda": ("EDA", "Equipment distribution area", "#edf3dc"),
+    "equipment-room": ("ER", "Equipment room", "#f6e7c8"),
+    "telecommunications-room": ("TR", "Telecommunications room", "#dbe9f8"),
+    "telecommunications-enclosure": ("TE", "Telecommunications enclosure", "#e6e1f6"),
+    "work-area": ("WA", "Work area", "#eeeeea"),
+}  # TIA-942 data centre areas, then TIA-568/569 premises spaces
+
+
+@dataclass
+class Space:
+    """A functional area: ``kind`` one of ``SPACE_KINDS``, an ``outline`` on the floor, and
+    the volume from ``floor_mm`` to ``ceiling_mm`` above the finished floor (``None``: the
+    floor's ceiling). ``parent`` nests it (an MDA inside a computer room)."""
+
+    kind: str
+    name: str
+    outline: tuple[Point, ...]
+    floor_mm: float = 0.0
+    ceiling_mm: float | None = None
+    parent: Space | None = None
+
+    def __post_init__(self):
+        if self.kind not in SPACE_KINDS:
+            raise ValueError(f"Unknown space kind “{self.kind}”; one of {', '.join(SPACE_KINDS)}.")
+
+    @property
+    def abbreviation(self) -> str:
+        return SPACE_KINDS[self.kind][0]
+
+    @property
+    def area_m2(self) -> float:
+        return round(polygon_area(self.outline) / 1e6, 3)
+
+    def holds(self, b: Box) -> bool:
+        return _box_in(b, self.outline)
+
+
+@dataclass(frozen=True, slots=True)
+class RackGroup:
+    """A NetBox rack group: racks placed together, such as a row or lineup."""
+
+    slug: str
+    name: str
+    color: str = "#898781"
+
+
+@dataclass(frozen=True, slots=True)
+class RackRole:
+    """A NetBox rack role: what the rack is for."""
+
+    slug: str
+    name: str
+    color: str = "#898781"
+
+
+@dataclass
+class PlacedRack:
+    """A rack on the floor: the north-west corner of its footprint at (``x``, ``y``), its
+    front to ``facing``, and the NetBox fields that organise it."""
+
+    rack: Rack
+    x: float
+    y: float
+    facing: str = "south"
+    group: RackGroup | None = None
+    role: RackRole | None = None
+    status: str = "planned"
+    tenant: str = ""
+    tags: tuple[str, ...] = ()
+    facility_id: str = ""
+    space: Space | None = None
+    clearance: Clearance | None = None
+
+    def __post_init__(self):
+        if self.facing not in FACINGS:
+            raise ValueError(f"Facing must be one of {', '.join(FACINGS)}, not “{self.facing}”.")
+        if self.status not in STATUSES:
+            raise ValueError(f"Status must be one of {', '.join(STATUSES)}.")
+
+    @property
+    def size(self) -> tuple[float, float]:
+        """The footprint's extent along x and y."""
+        f = frame(self.rack.rack_type)
+        return (f.width, f.depth) if self.facing in ("north", "south") else (f.depth, f.width)
+
+    @property
+    def box(self) -> Box:
+        w, h = self.size
+        return self.x, self.y, self.x + w, self.y + h
+
+    def _axes(self) -> tuple[Point, Point, Point]:
+        """Front-left corner, the direction to the rack's right and to its rear, as seen
+        from in front of it."""
+        fx, fy = FACINGS[self.facing]
+        right = {
+            "south": (1.0, 0.0),
+            "north": (-1.0, 0.0),
+            "east": (0.0, -1.0),
+            "west": (0.0, 1.0),
+        }[self.facing]  # viewer's right, looking at the front
+        x0, y0, x1, y1 = self.box
+        corners = ((x0, y0), (x1, y0), (x1, y1), (x0, y1))
+        fl = max(
+            corners,
+            key=lambda c: (c[0] * fx + c[1] * fy) * 1e6 - (c[0] * right[0] + c[1] * right[1]),
+        )
+        return fl, right, (-fx, -fy)
+
+    def local(self, u: float, t: float) -> Point:
+        """Plan point ``u`` mm to the rack's right of its front-left corner and ``t`` mm back."""
+        (x, y), r, b = self._axes()
+        return x + u * r[0] + t * b[0], y + u * r[1] + t * b[1]
+
+    @property
+    def front_right(self) -> Point:
+        f = frame(self.rack.rack_type)
+        return self.local(f.width, 0.0)
+
+    @property
+    def front_edge(self) -> tuple[Point, Point]:
+        f = frame(self.rack.rack_type)
+        return self.local(0.0, 0.0), self.local(f.width, 0.0)
+
+    def zones(self) -> list[tuple[str, Box]]:
+        """The clearance zones in plan, by side."""
+        if not self.clearance:
+            return []
+        f = frame(self.rack.rack_type)
+        out = []
+        for z in zones(f.width, f.depth, self.clearance):
+            a, b = self.local(z.x, z.y), self.local(z.x + z.w, z.y + z.h)
+            out.append((z.side, (min(a[0], b[0]), min(a[1], b[1]),
+                                 max(a[0], b[0]), max(a[1], b[1]))))  # fmt: skip
+        return out
+
+    @property
+    def weight_kg(self) -> float:
+        return check(self.rack).weight_kg + (self.rack.rack_type.weight_kg or 0.0)
+
+    @property
+    def load_kn_m2(self) -> float:
+        """The rack's weight spread over its footprint."""
+        w, h = self.size
+        return self.weight_kg * G / 1000 / (w * h / 1e6)
+
+
+@dataclass(frozen=True, slots=True)
+class Pathway:
+    """A cable pathway over or under the floor: a run of ``points`` (its centreline, square
+    turns), ``width_mm`` wide, its underside ``elevation_mm`` above the finished floor (negative
+    under a raised floor). ``kind`` is ``overhead`` or ``underfloor``."""
+
+    name: str
+    points: tuple[Point, ...]
+    width_mm: float = 300.0
+    elevation_mm: float = 2700.0
+    kind: str = "overhead"
+
+    def boxes(self) -> list[Box]:
+        h = self.width_mm / 2
+        out = []
+        for (x1, y1), (x2, y2) in zip(self.points, self.points[1:], strict=False):
+            out.append((min(x1, x2) - h, min(y1, y2) - h, max(x1, x2) + h, max(y1, y2) + h))
+        return out
+
+
+@dataclass(frozen=True, slots=True)
+class Problem:
+    kind: str  # floor, keepout, overlap, clearance, grid, alignment, space, load, pathway
+    message: str
+    racks: tuple[int, ...] = ()
+
+    @property
+    def warning(self) -> bool:
+        return self.kind in ("grid", "pathway")
+
+
+@dataclass
+class Layout:
+    floor: Floor
+    spaces: list[Space] = field(default_factory=list)
+    racks: list[PlacedRack] = field(default_factory=list)
+    pathways: list[Pathway] = field(default_factory=list)
+    name: str = ""
+
+    def place(self, rack: Rack, x: float, y: float, **kw) -> PlacedRack:
+        p = PlacedRack(rack, x, y, **kw)
+        self.racks.append(p)
+        return p
+
+    def row(
+        self,
+        racks: list[Rack],
+        start: Point,
+        facing: str = "south",
+        group: RackGroup | None = None,
+        gap: float = 0.0,
+        **kw,
+    ) -> list[PlacedRack]:
+        """Racks side by side from ``start`` (the north-west corner of the row's footprint),
+        eastward for a row facing north or south and southward for one facing east or west,
+        ``gap`` mm apart; each takes ``group`` and the other ``PlacedRack`` fields in ``kw``."""
+        x, y = start
+        out = []
+        for rack in racks:
+            p = self.place(rack, x, y, facing=facing, group=group, **kw)
+            w, h = p.size
+            if facing in ("north", "south"):
+                x += w + gap
+            else:
+                y += h + gap
+            out.append(p)
+        return out
+
+    def select(
+        self,
+        group: str | None = None,
+        role: str | None = None,
+        status: str | None = None,
+        tag: str | None = None,
+        space: str | None = None,
+    ) -> list[PlacedRack]:
+        """Racks by group, role, status, tag or space (slugs and names)."""
+
+        def ok(p: PlacedRack) -> bool:
+            return ((group is None or (p.group and group in (p.group.slug, p.group.name)))
+                    and (role is None or (p.role and role in (p.role.slug, p.role.name)))
+                    and (status is None or p.status == status)
+                    and (tag is None or tag in p.tags)
+                    and (space is None or (p.space and space == p.space.name)))  # fmt: skip
+
+        return [p for p in self.racks if ok(p)]
+
+    def location(self, p: PlacedRack) -> str:
+        """The rack's TIA-606 grid location: the tile under its front right corner."""
+        g = self.floor.tiles
+        if not g:
+            return ""
+        # the tile the corner rests on: a hair inside the footprint from the corner
+        x, y = p.local(frame(p.rack.rack_type).width - 1, 1)
+        return g.location(x, y)
+
+    def label(self, p: PlacedRack) -> str:
+        return p.rack.name or self.location(p) or p.rack.label
+
+    def check(self) -> list[Problem]:
+        """Everything that does not fit or line up; ``Problem.warning`` marks advice."""
+        fl = self.floor
+        out: list[Problem] = []
+        names = [self.label(p) for p in self.racks]
+        for i, p in enumerate(self.racks):
+            b = p.box
+            if not _box_in(b, fl.outline):
+                out.append(Problem("floor", f"{names[i]} is not wholly on the floor.", (i,)))
+            for k in fl.keepouts:
+                if _overlap(b, _bbox(k.outline)):
+                    out.append(Problem("keepout", f"{names[i]} stands on {k.name}.", (i,)))
+            for j in range(i + 1, len(self.racks)):
+                if _overlap(b, self.racks[j].box):
+                    out.append(Problem("overlap", f"{names[i]} overlaps {names[j]}.", (i, j)))
+            for side, z in p.zones():
+                hits = [names[j] for j, q in enumerate(self.racks) if j != i
+                        and _overlap(z, q.box)]  # fmt: skip
+                hits += [k.name for k in fl.keepouts if _overlap(z, _bbox(k.outline))]
+                if hits:
+                    out.append(Problem("clearance", f"{names[i]}: {side} clearance is blocked "
+                                       f"by {', '.join(hits)}.", (i,)))  # fmt: skip
+                elif not _box_in(z, fl.outline):
+                    out.append(Problem("clearance", f"{names[i]}: {side} clearance runs past "
+                                       "the floor's edge.", (i,)))  # fmt: skip
+            g = fl.tiles
+            if g:
+                (ax, ay), _ = p.front_edge
+                if (
+                    p.facing in ("north", "south")
+                    and not g.on_line(ay, 1)
+                    or p.facing in ("east", "west")
+                    and not g.on_line(ax, 0)
+                ):
+                    out.append(Problem("grid", f"{names[i]}: front is not on a tile edge.", (i,)))
+            if p.space and not p.space.holds(b):
+                out.append(Problem("space", f"{names[i]} is not wholly in {p.space.name}.", (i,)))
+            if p.load_kn_m2 > fl.structure.distributed_kn_m2:
+                out.append(Problem("load", f"{names[i]}: {p.load_kn_m2:.1f} kN/m² over its "
+                                   f"footprint is more than the floor's "
+                                   f"{fl.structure.distributed_kn_m2:g} kN/m².", (i,)))  # fmt: skip
+            if self.pathways and not any(
+                _overlap(_grow(b, 50), pb) for w in self.pathways for pb in w.boxes()
+            ):
+                out.append(Problem("pathway", f"{names[i]} has no pathway over or under it.",
+                                   (i,)))  # fmt: skip
+        groups: dict[str, list[int]] = {}
+        for i, p in enumerate(self.racks):
+            if p.group:
+                groups.setdefault(p.group.slug, []).append(i)
+        for slug, idx in groups.items():
+            fronts = {round(self.racks[i].front_edge[0][1 if self.racks[i].facing in
+                                                         ("north", "south") else 0])
+                      for i in idx}  # fmt: skip
+            facings = {self.racks[i].facing for i in idx}
+            if len(fronts) > 1 or len(facings) > 1:
+                out.append(Problem("alignment", f"Row {slug}: fronts are not in one line.",
+                                   tuple(idx)))  # fmt: skip
+        return out
+
+    def aisles(self) -> list[tuple[str, str, str, float, Box]]:
+        """Aisles between neighbouring rows that face north and south: the two groups (north
+        one first), ``cold`` where their fronts face each other and ``hot`` where their rears
+        do, the aisle's width and its extent."""
+        out = []
+        rows: dict[str, list[PlacedRack]] = {}
+        for p in self.racks:
+            if p.group and p.facing in ("north", "south"):
+                rows.setdefault(p.group.slug, []).append(p)
+        kinds = {("south", "north"): "cold", ("north", "south"): "hot"}
+        for a, ra in rows.items():
+            for b, rb in rows.items():
+                kind = kinds.get((ra[0].facing, rb[0].facing))
+                if not kind:
+                    continue
+                ya = max(p.box[3] for p in ra)
+                yb = min(p.box[1] for p in rb)
+                x0 = max(min(p.box[0] for p in ra), min(p.box[0] for p in rb))
+                x1 = min(max(p.box[2] for p in ra), max(p.box[2] for p in rb))
+                if yb <= ya or x1 <= x0:
+                    continue
+                if not any(_overlap(p.box, (x0, ya, x1, yb)) for p in self.racks):
+                    out.append((a, b, kind, yb - ya, (x0, ya, x1, yb)))
+        return out
+
+
+def _grow(b: Box, d: float) -> Box:
+    return b[0] - d, b[1] - d, b[2] + d, b[3] + d
+
+
+# --- analysis before placing ------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class Candidate:
+    """A row a rack type fits in: its front edge at ``y`` (facing ``facing``), from ``x0`` to
+    ``x1``, holding ``count`` racks ``width`` × ``depth`` mm."""
+
+    facing: str
+    y: float
+    x0: float
+    x1: float
+    count: int
+    width: float = 600.0
+    depth: float = 1070.0
+
+    def boxes(self) -> list[Box]:
+        """The rack footprints the row holds."""
+        y0 = self.y - self.depth if self.facing == "south" else self.y
+        return [(self.x0 + k * self.width, y0, self.x0 + (k + 1) * self.width, y0 + self.depth)
+                for k in range(self.count)]  # fmt: skip
+
+
+def _runs(
+    layout: Layout,
+    rack: Rack,
+    c: Clearance,
+    facing: str,
+    y: float,
+    step: float,
+    space: Space | None = None,
+) -> list[Candidate]:
+    """The runs of floor a row facing ``facing`` with its front at ``y`` fits in."""
+    fl = layout.floor
+    f = frame(rack.rack_type)
+    x0b, y0b, x1b, y1b = fl.bounds
+    if facing == "south":
+        band, foot = (y - f.depth - c.rear_mm, y + c.front_mm), (y - f.depth, y)
+    else:
+        band, foot = (y - c.front_mm, y + f.depth + c.rear_mm), (y, y + f.depth)
+    if band[0] < y0b - 1e-6 or band[1] > y1b + 1e-6:
+        return []
+    g = fl.tiles
+    taken = [p.box for p in layout.racks]
+    cells = []
+    x = x0b
+    while x + step <= x1b + 1e-6:
+        cell = (x, band[0], x + step, band[1])
+        rack_cell = (x, foot[0], x + step, foot[1])
+        ok = (fl.free(cell) and not any(_overlap(rack_cell, t) for t in taken)
+              and (space is None or space.holds(rack_cell)))  # fmt: skip
+        cells.append((x, ok))
+        x += step
+    out, run = [], None
+    for x, ok in cells + [(x1b, False)]:
+        if ok and run is None:
+            run = x
+        elif not ok and run is not None:
+            start = run
+            if g:  # the first rack on a tile edge
+                start = g.snap(run, 0)
+                start = start if start >= run - 1e-6 else start + g.pitch
+            n = int((x - start + 1e-6) // f.width)
+            if n:
+                out.append(Candidate(facing, y, start, start + n * f.width, n, f.width, f.depth))
+            run = None
+    return out
+
+
+def _check_facing(facing: str):
+    if facing not in ("north", "south"):
+        raise ValueError("Rows are found facing north or south.")
+
+
+def capacity(
+    layout: Layout,
+    rack: Rack,
+    clearance: Clearance | None = None,
+    facing: str = "south",
+    step: float = 50.0,
+    space: Space | None = None,
+) -> list[Candidate]:
+    """Every row a rack fits in with its front on a tile edge (or every ``step`` mm without a
+    tile grid), its footprint and front and rear clearance on the floor and clear of keepouts
+    and racks already placed: the runs at each, and how many racks each holds, the first on a
+    tile edge. Rows face north or south; with ``space``, only racks inside it."""
+    _check_facing(facing)
+    fl = layout.floor
+    g = fl.tiles
+    pitch = g.py if g else step
+    y0b, y1b = fl.bounds[1], fl.bounds[3]
+    y = g.snap(y0b, 1) if g else y0b
+    out = []
+    while y <= y1b + 1e-6:
+        out += _runs(layout, rack, clearance or Clearance(), facing, y, step, space)
+        y += pitch
+    return out
+
+
+def pack(
+    layout: Layout,
+    rack: Rack,
+    clearance: Clearance | None = None,
+    step: float = 50.0,
+    space: Space | None = None,
+) -> list[Candidate]:
+    """Rows packed from north to south in hot and cold aisle pairs: a row facing south, a cold
+    aisle as wide as the front clearance, a row facing north, a hot aisle as wide as the rear
+    clearance, and again, each row's front on a tile edge. Where a row does not fit at its
+    place it moves south a tile at a time. With ``space``, only racks inside it. A first study
+    of how many racks the floor (or the space) holds."""
+    fl = layout.floor
+    c = clearance or Clearance()
+    f = frame(rack.rack_type)
+    g = fl.tiles
+    pitch = g.py if g else step
+
+    def up(v: float) -> float:
+        if not g:
+            return v
+        s = g.snap(v, 1)
+        return s if s >= v - 1e-6 else s + g.py
+
+    y0b, y1b = fl.bounds[1], fl.bounds[3]
+    y = up(y0b + c.rear_mm + f.depth)  # first row's front, facing south
+    facing = "south"
+    out: list[Candidate] = []
+    while y <= y1b + 1e-6:
+        runs = _runs(layout, rack, c, facing, y, step, space)
+        if not runs:
+            y += pitch
+            continue
+        out += runs
+        if facing == "south":  # across the cold aisle, a row facing north
+            y, facing = up(y + c.front_mm), "north"
+        else:  # across the hot aisle, a row facing south
+            y, facing = up(y + 2 * f.depth + c.rear_mm), "south"
+    return out
+
+
+# --- drawing -------------------------------------------------------------------------------
+
+PLAN_STYLES = {
+    "floor": Style(fill="#ffffff", stroke=INK, width=60.0),
+    "keepout": Style(fill="#c3c2b7", stroke="#52514e", width=8.0),
+    "keepout-label": Style(color="#52514e"),
+    "keepout-working-space": Style(fill="#fdeee0", stroke="#d9480f", width=10.0, dash=True),
+    "keepout-equipment": Style(fill="#d6e4ea", stroke="#52514e", width=8.0),
+    "tile": Style(stroke="#e3e3df", width=4.0),
+    "tile-label": Style(color=MUTED),
+    "column-grid": Style(stroke="#9b9a93", width=6.0, dash=True),
+    "column-bubble": Style(fill="#ffffff", stroke="#52514e", width=6.0),
+    "space-label": Style(color="#3d3c39"),
+    "clearance": Style(fill="#e6f0fb", stroke="#2a78d6", width=6.0, dash=True),
+    "cold-aisle-label": Style(color="#1c5aa3"),
+    "hot-aisle-label": Style(color="#b42318"),
+    "row-label": Style(color=INK),
+    "rack": Style(fill="#898781", stroke=INK, width=10.0),
+    "rack-front": Style(stroke=INK, width=30.0),
+    "rack-label": Style(color="#ffffff"),
+    "problem": Style(stroke="#b42318", width=40.0),
+    "candidate": Style(fill="#eef7ee", stroke="#1baf7a", width=8.0, dash=True),
+    "candidate-label": Style(color="#127a55"),
+    "candidate-front": Style(stroke="#127a55", width=30.0),
+    "overhead": Style(stroke="#c27c00", width=14.0, dash=True),
+    "underfloor": Style(fill="#f1ecfb", stroke="#6250d6", width=10.0, dash=True),
+    "pathway-label": Style(color="#7a4e00"),
+    "pathway-tag": Style(fill="#fffaf0", stroke="#c27c00", width=6.0),
+    "title": Style(color=INK),
+    "note": Style(color=MUTED),
+    "north": Style(fill=INK),
+    "scale-dark": Style(fill=INK),
+    "scale-light": Style(fill="#ffffff", stroke=INK, width=6.0),
+}
+
+
+_STATUS_COLORS = {
+    "planned": "#a5c8f0",
+    "reserved": "#eda100",
+    "available": "#c3c2b7",
+    "active": "#1baf7a",
+    "deprecated": "#e34948",
+}
+
+
+def floor_plan(
+    layout: Layout,
+    color_by: str = "role",
+    clearances: bool = True,
+    candidates: list[Candidate] | None = None,
+    show: list[PlacedRack] | None = None,
+    problems: bool = True,
+) -> Drawing:
+    """The floor plan at full size: the floor and keepouts, the tile and column grids with
+    their labels, spaces tinted and labelled, overhead and underfloor pathways, clearance zones,
+    racks coloured by ``role``, ``group`` or ``status`` with their front marked and their grid
+    location, aisle widths, ``candidates`` from ``capacity``, problems outlined, a north arrow
+    and a scale bar. ``show`` limits the racks drawn (``layout.select(...)``)."""
+    fl = layout.floor
+    x0, y0, x1, y1 = fl.bounds
+    font = 180.0
+    d = Drawing(units="mm", font=font, stroke=6.0, styles=dict(PLAN_STYLES),
+                title=layout.name or fl.name,
+                desc=f"Floor plan of {fl.name}: {len(layout.racks)} racks.")  # fmt: skip
+    d.add(Polygon(fl.outline, style="floor"))
+    for s in layout.spaces:
+        key = f"space-{s.kind}"
+        d.styles[key] = Style(fill=SPACE_KINDS[s.kind][2], stroke="#9b9a93", width=10.0,
+                              dash=True)  # fmt: skip
+        d.add(Polygon(s.outline, style=key, title=f"{s.abbreviation} {s.name}"))
+    for g in fl.grids:
+        xs, ys = g.lines(fl.bounds)
+        if g.kind == "tiles":
+            for _, x in xs:
+                for a, b in _cut(fl.outline, x, True):
+                    d.add(Line(x, a, x, b, style="tile"))
+            for _, y in ys:
+                for a, b in _cut(fl.outline, y, False):
+                    d.add(Line(a, y, b, y, style="tile"))
+            for i, x in xs[:-1]:
+                d.add(Text(x + g.pitch / 2, y0 - 250, g.x_label(i), 140, style="tile-label"))
+            for j, y in ys[:-1]:
+                d.add(Text(x0 - 250, y + g.py / 2, g.y_label(j), 140, style="tile-label"))
+    for s in layout.spaces:
+        bx = _bbox(s.outline)
+        d.add(Text(bx[0] + 150, bx[1] + 220, f"{s.abbreviation} · {s.name}", 200, anchor="start",
+                   style="space-label"))  # fmt: skip
+        d.add(Text(bx[0] + 150, bx[1] + 470, f"{s.area_m2:g} m²", 160, anchor="start",
+                   style="note"))  # fmt: skip
+    racks = layout.racks if show is None else show
+    if clearances:
+        for p in racks:
+            for _, z in p.zones():
+                d.add(Rect(z[0], z[1], z[2] - z[0], z[3] - z[1], style="clearance"))
+    for w in layout.pathways:
+        if w.kind == "underfloor":
+            for b in w.boxes():
+                d.add(Rect(b[0], b[1], b[2] - b[0], b[3] - b[1], style=w.kind, title=w.name))
+    for k in fl.keepouts:
+        style = f"keepout-{k.kind}" if f"keepout-{k.kind}" in d.styles else "keepout"
+        d.add(Polygon(k.outline, style=style, title=k.name))
+        bx = _bbox(k.outline)
+        w, h = bx[2] - bx[0], bx[3] - bx[1]
+        size = fit_size(k.name, 150, max(w, h) * 0.9, smallest=70)
+        if size and min(w, h) > size * 1.4:
+            d.add(Text((bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2, k.name, size,
+                       rotate=90.0 if h > w else 0.0, style="keepout-label"))  # fmt: skip
+    for g in fl.grids:
+        if g.kind != "columns":
+            continue
+        xs, ys = g.lines(fl.bounds)
+        for i, x in xs:
+            d.add(Line(x, y0 - 900, x, y1, style="column-grid"))
+            d.add(Circle(x, y0 - 1150, 250, style="column-bubble"))
+            d.add(Text(x, y0 - 1150, g.x_label(i), 220, style="title"))
+        for j, y in ys:
+            d.add(Line(x0 - 900, y, x1, y, style="column-grid"))
+            d.add(Circle(x0 - 1150, y, 250, style="column-bubble"))
+            d.add(Text(x0 - 1150, y, g.y_label(j), 220, style="title"))
+    for c in candidates or ():
+        for b in c.boxes():
+            d.add(Rect(b[0], b[1], b[2] - b[0], b[3] - b[1], style="candidate"))
+        d.add(Line(c.x0, c.y, c.x1, c.y, style="candidate-front"))
+        ty = c.y - c.depth / 2 if c.facing == "south" else c.y + c.depth / 2
+        d.add(Text(c.x1 + 150, ty, f"{c.count} × {c.facing}", 150, anchor="start",
+                   style="candidate-label"))  # fmt: skip
+    flagged = (
+        {i for pr in layout.check() if not pr.warning for i in pr.racks} if problems else set()
+    )
+    for i, p in enumerate(layout.racks):
+        if show is not None and p not in show:
+            continue
+        b = p.box
+        color = None
+        tag = {"role": p.role, "group": p.group}.get(color_by)
+        if tag:
+            color = tag.color
+        elif color_by == "status":
+            color = _STATUS_COLORS[p.status]
+        key = f"rack-{color.lstrip('#')}" if color else "rack"
+        if color:
+            d.styles[key] = Style(fill=color, stroke=INK, width=10.0)
+        label = layout.label(p)
+        d.add(Rect(b[0], b[1], b[2] - b[0], b[3] - b[1], style=key,
+                   title=f"{label} · {p.rack.rack_type.model} · {p.status}"))  # fmt: skip
+        (ax, ay), (bx_, by_) = p.front_edge
+        d.add(Line(ax, ay, bx_, by_, style="rack-front"))
+        if i in flagged:
+            d.add(Rect(b[0], b[1], b[2] - b[0], b[3] - b[1], style="problem"))
+        w, h = b[2] - b[0], b[3] - b[1]
+        size = fit_size(label, 150, min(w, h) * 0.9 if w < h else w * 0.9, smallest=60)
+        rot = 90.0 if h > w else 0.0
+        if size:
+            d.add(Text((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, label, size, rotate=rot,
+                       style="rack-label"))  # fmt: skip
+    for w in layout.pathways:  # overhead ones over the racks, outlined; every one labelled
+        if w.kind == "overhead":
+            for b in w.boxes():
+                d.add(Rect(b[0], b[1], b[2] - b[0], b[3] - b[1], style="overhead", title=w.name))
+        (ax, ay), (bx_, by_) = w.points[-2], w.points[-1]
+        text = f"{w.name} · {w.width_mm:g} wide · {w.elevation_mm:g} AFF"
+        tw, th = text_width(text, 120) + 120, 220
+        if ay == by_:  # along x: a tag over the band, at its end
+            tx = bx_ - tw if bx_ >= ax else bx_
+            d.add(Rect(tx, by_ - th / 2, tw, th, rx=40, style="pathway-tag"))
+            d.add(Text(tx + 60, by_, text, 120, anchor="start", style="pathway-label"))
+        else:  # along y: a tag over the band, at its end, read upward
+            ty = by_ if by_ >= ay else by_ + tw
+            d.add(Rect(bx_ - th / 2, ty - tw, th, tw, rx=40, style="pathway-tag"))
+            d.add(Text(bx_, ty - 60, text, 120, anchor="start", rotate=90.0,
+                       style="pathway-label"))  # fmt: skip
+    for _, _, kind, width, box in layout.aisles():
+        d.add(Dim(box[2] + 400, box[1], box[2] + 400, box[3], f"{width:g}", 0, vertical=True))
+        d.add(Text((box[0] + box[2]) / 2, (box[1] + box[3]) / 2,
+                   f"{kind.upper()} AISLE · {width / 1000:g} m", 170,
+                   style=f"{kind}-aisle-label"))  # fmt: skip
+    groups: dict[str, list[PlacedRack]] = {}
+    for p in racks:
+        if p.group:
+            groups.setdefault(p.group.name, []).append(p)
+    for name, ps in groups.items():
+        bx = (min(p.box[0] for p in ps), min(p.box[1] for p in ps),
+              max(p.box[2] for p in ps), max(p.box[3] for p in ps))  # fmt: skip
+        if bx[2] - bx[0] >= bx[3] - bx[1]:
+            d.add(Text(bx[0] - 120, (bx[1] + bx[3]) / 2, name, 170, anchor="end",
+                       style="row-label"))  # fmt: skip
+        else:
+            d.add(Text((bx[0] + bx[2]) / 2, bx[1] - 160, name, 170, style="row-label"))
+    # dimensions, north arrow, scale bar and title
+    d.add(Dim(x0, y1, x1, y1, f"{x1 - x0:g}", -900))
+    d.add(Dim(x1, y0, x1, y1, f"{y1 - y0:g}", 900, vertical=True))
+    nx, ny = x1 + 1600, y0 + 300
+    d.add(Polygon(((nx, ny - 450), (nx + 220, ny + 250), (nx, ny + 120), (nx - 220, ny + 250)),
+                  style="north"))  # fmt: skip
+    d.add(Text(nx, ny + 500, "N", 260, style="title"))
+    # legend, under the north arrow
+    keys: list[tuple[str, str]] = []
+    seen = set()
+    for p in racks:
+        tag = {"role": p.role, "group": p.group}.get(color_by)
+        if tag and tag.name not in seen:
+            seen.add(tag.name)
+            keys.append((f"rack-{tag.color.lstrip('#')}", tag.name))
+        elif color_by == "status" and p.status not in seen:
+            seen.add(p.status)
+            keys.append((f"rack-{_STATUS_COLORS[p.status].lstrip('#')}", p.status.capitalize()))
+    if clearances and any(p.clearance for p in racks):
+        keys.append(("clearance", "Clearance"))
+    kinds = {w.kind for w in layout.pathways}
+    keys += [(k, f"{k.capitalize()} pathway") for k in ("overhead", "underfloor") if k in kinds]
+    if any(k.kind == "working-space" for k in fl.keepouts):
+        keys.append(("keepout-working-space", "Electrical working space"))
+    if fl.keepouts:
+        keys.append(("keepout", "Keepout"))
+    if candidates:
+        keys.append(("candidate", "Possible rack position"))
+    if flagged:
+        keys.append(("problem", "Problem (see check)"))
+    ly = y0 + 1400
+    for style, name in keys:
+        d.add(Rect(nx - 220, ly, 440, 260, style=style))
+        d.add(Text(nx + 380, ly + 130, name, 150, anchor="start", style="note"))
+        ly += 420
+    sx, sy = x0, y1 + 1700
+    for k in range(5):
+        d.add(Rect(sx + k * 1000, sy, 1000, 120, style="scale-dark" if k % 2 == 0 else
+                   "scale-light"))  # fmt: skip
+        d.add(Text(sx + k * 1000, sy + 300, f"{k}", 140, style="note"))
+    d.add(Text(sx + 5000, sy + 300, "5 m", 140, style="note"))
+    d.add(Text(x0, y0 - 1900 if any(g.kind == "columns" for g in fl.grids) else y0 - 700,
+               f"{layout.name or fl.name}", 320, anchor="start", style="title"))  # fmt: skip
+    st = fl.structure
+    info = (f"Floor {fl.area_m2:g} m² gross, {fl.net_area_m2:g} m² net · rated "
+            f"{st.distributed_kn_m2:g} kN/m²"
+            + (f" · raised floor {st.raised_floor_mm:g} mm" if st.raised_floor_mm else "")
+            + f" · ceiling {fl.ceiling_mm:g} mm")  # fmt: skip
+    d.add(Text(x0 + 6000, y1 + 1760, info, 150, anchor="start", style="note"))
+    return d.fit(300)
+
+
+__all__ = [
+    "FACINGS", "SPACE_KINDS", "STATUSES", "Candidate", "Floor", "Grid", "Keepout", "Layout",
+    "Pathway", "PlacedRack", "Problem", "RackGroup", "RackRole", "Space", "Structure",
+    "capacity", "floor_plan", "pack", "polygon_area", "rect",
+]  # fmt: skip

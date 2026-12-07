@@ -144,6 +144,7 @@ class DeviceType:
     u_height: float = 1.0
     is_full_depth: bool = True
     airflow: str | None = None
+    depth_mm: float | None = None  # body depth behind the mounting rail; None: a typical one
     weight_kg: float | None = None
     maximum_draw: float | None = None  # watts
     allocated_draw: float | None = None  # watts
@@ -377,7 +378,8 @@ def device_types() -> dict[str, DeviceType]:
     for r in rows("racks", "device_type"):
         out[r["slug"]] = DeviceType(
             model=r["model"], u_height=r["u_height"], is_full_depth=r.get("is_full_depth", True),
-            airflow=r.get("airflow"), weight_kg=value(r, "weight", WEIGHT_KG),
+            airflow=r.get("airflow"), depth_mm=_length(r, "depth"),
+            weight_kg=value(r, "weight", WEIGHT_KG),
             maximum_draw=r.get("maximum_draw"), allocated_draw=r.get("allocated_draw"),
             exclude_from_utilization=r.get("exclude_from_utilization", False),
             role=known[r["role"]] if r.get("role") else None,

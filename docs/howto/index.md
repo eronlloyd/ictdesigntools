@@ -7,6 +7,8 @@ the [tutorial](../intro/tutorial01.md).
   checks and catalogue builds from the command line, and in CI.
 - [Generate a cable assembly catalogue](catalogue.md): part numbers, spec sheets, channel
   kits and a PDF catalogue from a list of SKUs.
+- [Lay out a data hall](floor-plan.md): the floor and its grids, spaces, a capacity study,
+  rows of cabinets with their clearances checked, and a cabinet's plan, side and front views.
 - [Check a wavelength across a ROADM network](roadm-path.md): DWDM slots, filter narrowing,
   OSNR and latency (advanced).
 
