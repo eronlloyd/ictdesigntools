@@ -34,6 +34,11 @@ between, including new data and functions that keep the API compatible.
   its parts and checks insertion loss, delay, skew, length, cords, connections and that every
   part meets the target category. `combined_cord_length_m()` gives the MUTOA cord length.
   Data in `data/copper_links.toml`.
+- `copper.poe`, the first part of PoE power planning (#135): PSE Types 1 to 4 and PD
+  Classes 0 to 8, the PSE power that delivers a device's power over its real cable (gauge,
+  length, temperature, cords, two or four pairs), with current per pair set, voltage at the
+  device and cable loss; and a switch's budget by class allocation or by draw, with the ports
+  it would deny by priority, the supply's AC input, UPS VA and heat. Data in `data/poe.toml`.
 - A coding standard for people and agents in the contributing guide, with `AGENTS.md` pointing
   to it. CI now runs `ruff check` and `ruff format --check`, with more rules: comprehensions,
   simplifications, naming, pytest style, no `print()` in the library, and no module-level import
