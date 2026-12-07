@@ -12,7 +12,7 @@
 # (tx_max_dbmv).
 #
 # sdi: the bit rate, and the most cable loss at half the clock frequency that receivers are
-# designed to equalise (max_db_at_half_clock); half the clock is gbps × 500 MHz.
+# designed to equalize (max_db_at_half_clock); half the clock is gbps × 500 MHz.
 #
 # IEEE 802.3, SMPTE and CableLabs texts are free to read only after registering, if at all; the
 # summaries cited are tracked for checking against them in a needs-validation issue.
@@ -103,7 +103,7 @@ downstream_mhz = [54, 1002]
 upstream_mhz = [5, 42]
 rx_dbmv = [-15, 15]
 tx_max_dbmv = 51
-source = "Downstream level window and upstream transmit limit (with three or more upstream channels) as summarised by ARRIS (CommScope), SB6182 cable signal levels; North American bands; needs validation against CM-SP-PHYv3.0"
+source = "Downstream level window and upstream transmit limit (with three or more upstream channels) as summarized by ARRIS (CommScope), SB6182 cable signal levels; North American bands; needs validation against CM-SP-PHYv3.0"
 
 [[interface]]
 slug = "sd-sdi"

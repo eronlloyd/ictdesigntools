@@ -9,7 +9,7 @@ Three families:
 * **DOCSIS** cable modems: the downstream level window and the most upstream transmit power,
   which ``copper.budget`` checks an RF level budget against.
 * **SDI** video over coax: the most cable loss at half the clock frequency a receiver is
-  designed to equalise, which gives each cable's reach.
+  designed to equalize, which gives each cable's reach.
 
 >>> from ictdesigntools.copper.transmission import Span
 >>> a = assess("10GBASE-T", [Span("Cat 6", 50), Span("Cat 6", 5, cord_awg=24)])
@@ -144,7 +144,7 @@ def _coax(name: str) -> Coax:
 
 def sdi_reach_m(iface: str | Interface, coax: str) -> float:
     """How far an SDI signal runs over ``coax`` before its loss at half the clock frequency
-    reaches what receivers are designed to equalise."""
+    reaches what receivers are designed to equalize."""
     i = iface if isinstance(iface, Interface) else interface(iface)
     if i.family != "sdi":
         raise InterfaceError(f"{i.name} is not an SDI interface.")

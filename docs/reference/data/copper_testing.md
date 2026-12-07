@@ -32,8 +32,8 @@ for Levels IIe and III, cited from a study guide, are tracked in a needs-validat
 
 **Sources**
 
-1. ANSI/TIA-1152-A Level IIe for Category 5e, as summarised by open-exam-prep.com, BICSI RCDD study guide, Copper field testing
-2. ANSI/TIA-1152-A Level III for Category 6, as summarised by open-exam-prep.com, BICSI RCDD study guide, Copper field testing
+1. ANSI/TIA-1152-A Level IIe for Category 5e, as summarized by open-exam-prep.com, BICSI RCDD study guide, Copper field testing
+2. ANSI/TIA-1152-A Level III for Category 6, as summarized by open-exam-prep.com, BICSI RCDD study guide, Copper field testing
 3. Fluke Networks knowledge base, ANSI/TIA-1152-A Requirements for Field Test Instruments for Twisted-Pair Cabling: Level IIIe is used for Category 6A
 4. Fluke Networks knowledge base, ANSI/TIA-1152-A article: IEC 61935-1 Level IV for Class F to 600 MHz
 5. Fluke Networks knowledge base, ANSI/TIA-1152-A article: IEC 61935-1 Level V for Class FA (1000 MHz) and Classes I and II (2000 MHz)

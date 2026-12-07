@@ -21,7 +21,7 @@ docsis: the band each way ([from_mhz, to_mhz]), the downstream level a modem mus
 (tx_max_dbmv).
 
 sdi: the bit rate, and the most cable loss at half the clock frequency that receivers are
-designed to equalise (max_db_at_half_clock); half the clock is gbps × 500 MHz.
+designed to equalize (max_db_at_half_clock); half the clock is gbps × 500 MHz.
 
 IEEE 802.3, SMPTE and CableLabs texts are free to read only after registering, if at all; the
 summaries cited are tracked for checking against them in a needs-validation issue.
@@ -56,7 +56,7 @@ summaries cited are tracked for checking against them in a needs-validation issu
 5. Wikipedia, Ethernet over twisted pair, table of variants (10GBASE-T: Category 6A 100 m, Category 6 up to 55 m, 800 MBd); IEEE 802.3an public file 0705_clause55-link, Table 55-11; needs validation
 6. Wikipedia, Ethernet over twisted pair, table of variants (25GBASE-T: Category 8, 30 m, 2000 MBd); needs validation
 7. Wikipedia, Ethernet over twisted pair, table of variants (40GBASE-T: Category 8, 30 m, 3200 MBd); needs validation
-8. Downstream level window and upstream transmit limit (with three or more upstream channels) as summarised by ARRIS (CommScope), SB6182 cable signal levels; North American bands; needs validation against CM-SP-PHYv3.0
+8. Downstream level window and upstream transmit limit (with three or more upstream channels) as summarized by ARRIS (CommScope), SB6182 cable signal levels; North American bands; needs validation against CM-SP-PHYv3.0
 9. Canford, Maximum transmission distances (serial digital interconnect loss at half the clock frequency); needs validation against SMPTE ST 259
 10. Canford, Maximum transmission distances; needs validation against SMPTE ST 292-1
 11. Canford, Maximum transmission distances; needs validation against SMPTE ST 424

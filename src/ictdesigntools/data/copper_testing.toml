@@ -13,7 +13,7 @@ level = "IIe"
 categories = ["cat5e"]
 classes = ["D"]
 max_mhz = 100
-source = "ANSI/TIA-1152-A Level IIe for Category 5e, as summarised by open-exam-prep.com, BICSI RCDD study guide, Copper field testing"
+source = "ANSI/TIA-1152-A Level IIe for Category 5e, as summarized by open-exam-prep.com, BICSI RCDD study guide, Copper field testing"
 
 [[accuracy_level]]
 slug = "iii"
@@ -21,7 +21,7 @@ level = "III"
 categories = ["cat6"]
 classes = ["E"]
 max_mhz = 250
-source = "ANSI/TIA-1152-A Level III for Category 6, as summarised by open-exam-prep.com, BICSI RCDD study guide, Copper field testing"
+source = "ANSI/TIA-1152-A Level III for Category 6, as summarized by open-exam-prep.com, BICSI RCDD study guide, Copper field testing"
 
 [[accuracy_level]]
 slug = "iiie"
