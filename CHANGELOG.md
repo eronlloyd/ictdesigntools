@@ -22,6 +22,11 @@ between, including new data and functions that keep the API compatible.
   pathway may run through several ICT pathway zones that meet.
 
 ### Added
+- `copper.testing` (#74): certify a twisted-pair link from a field tester's readings.
+  `certify()` grades each worst-case reading against the channel or permanent link limit,
+  marking results within the tester's accuracy as `PASS*` or `FAIL*`, applies the 3 dB rule to
+  return loss, finds opens, shorts, reversed and crossed pairs in a wire map (`wire_map()`),
+  and checks the tester's TIA-1152-A accuracy level (`accuracy_level()`, `can_certify()`).
 - `copper.budget` (#74): RF level budgets for coaxial distribution. A chain of `Run`s,
   `Split`s, `Loss`es and `Gain`s gives the level at the outlet across the band and its tilt,
   checked against a DOCSIS modem's receive window (`downstream()`), and the transmit level a

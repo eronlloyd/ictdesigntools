@@ -10,6 +10,8 @@ shape.
 * ``components``: connecting hardware by category, and coaxial splitters
 * ``interfaces``: BASE-T, DOCSIS and SDI, and whether a link meets them
 * ``budget``: RF level budgets for coaxial distribution, downstream and upstream
+* ``testing``: certification from field tester readings: accuracy levels, marginal results,
+  the 3 dB return loss rule and wire map faults
 * ``poe``: Power over Ethernet: each port's power after cable loss, and a switch's PoE
   budget, supply and heat
 
