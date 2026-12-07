@@ -43,6 +43,7 @@ the source.
 | `spaces.rack_views` | A rack or cabinet in plan, side, front and rear views on one third-angle sheet, with door swings and clearance zones | |
 | `spaces.clearances` | Clearances around racks and electrical working space, as zones to draw and check | ANSI/TIA-569-E, NFPA 70 (NEC) 110.26 |
 | `spaces.floor` | Floor plans: floors with keepouts, load ratings and tile and column grids, functional spaces and their cabling hierarchy, rows of racks with NetBox groups and roles, perforated tiles, layout checks, capacity studies and plan drawings | ANSI/TIA-942, ANSI/TIA-606 |
+| `spaces.hall` | The data hall in height: coordination zones linked to their spaces, aisle containment, pathway tiers, overhead obstructions, height checks, row elevations and sections | NFPA 13 |
 | `spaces.routes` | Cable routes through a layout's pathways: drop-outs, shortest routes and their lengths | |
 | `spaces.netbox` | A layout as NetBox locations, rack groups, roles, types, racks and devices, and back | |
 | `identifiers` | Names for spaces, racks, panels, ports, cables and cords, parsed and formatted | ANSI/TIA-606-B |

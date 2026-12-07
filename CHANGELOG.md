@@ -37,6 +37,20 @@ between, including new data and functions that keep the API compatible.
   telecom too close to power, and rows across an aisle that do not line up. `capacity` takes
   rows facing east and west, and `pack(axis="y")` packs them. `floor_plan` adds `routes`,
   `drops`, `dimensions`, `hierarchy`, `labels="identifier"` and `title`.
+- `spaces.hall`: the data hall in height (#113). `CoordinationZone` keeps a volume for one
+  trade, its kind (`ZONE_KINDS`: ICT pathway, power, sprinkler, lighting, ductwork,
+  structure, clearance) setting what may be inside; `CoordinationZone.over(space, ...)`
+  takes its outline from a space and follows it when the space moves. `Containment` closes a
+  hot or cold aisle. `tiers` stacks pathways over one route. `Keepout` gains `z_min_mm` and
+  `z_max_mm` for lights, sprinklers, ducts and beams; overhead keepouts no longer keep racks
+  off the floor. `check_heights`, part of `Layout.check`, finds racks over the clear height
+  or their containment, pathways clashing with racks, crowding the ceiling, a light or a
+  sprinkler, tiers too close, and zones holding what they keep out, with defaults and their
+  sources in `data/clearances.toml` (`[[overhead]]`) and the rest set on `Heights`.
+  `row_elevation` and `section` draw a row front or rear and a cut across the hall with the
+  raised floor, pathways in section, zones, containment and levels; `floor_plan(sections=...)`
+  marks the cuts and draws zones and containment. New how-to: "Coordinate a data hall in
+  height", with `examples/floor/hall_views.py`.
 - `spaces.routes`: where racks drop out of their pathways (`drops`), the shortest cable route
   between two racks through the pathway network with its horizontal and vertical length
   (`route`), and the route from every rack to one (`lengths`).

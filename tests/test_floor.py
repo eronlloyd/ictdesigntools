@@ -150,8 +150,8 @@ class TestCheck:
         lay.place(cab(), 6000, 100, clearance=COLD, space=mda)  # rear clearance off the floor
         lay.row([cab(), cab()], (8000, 5000), "south", RackGroup("r", "R"))
         lay.place(cab(), 9200, 5050, group=RackGroup("r", "R"))  # out of line, off grid
-        assert self.kinds(lay) == ["alignment", "clearance", "floor", "grid", "keepout", "load",
-                                   "overlap", "pathway", "space"]  # fmt: skip
+        assert self.kinds(lay) == ["alignment", "clearance", "floor", "grid", "height", "keepout",
+                                   "load", "overlap", "pathway", "space"]  # fmt: skip
         assert any(p.warning for p in lay.check())
 
     def test_loads_per_caster(self):
@@ -203,7 +203,7 @@ class TestCheck:
             Layout(room(grids=())).perforate()
 
     def test_power_separation(self):
-        lay = Layout(room(), power_separation_mm=300, pathways=[
+        lay = Layout(room(ceiling_mm=3600), power_separation_mm=300, pathways=[
             Pathway("Ladder", ((0, 1000), (6000, 1000)), 400, 2700),
             Pathway("Busway", ((0, 1400), (6000, 1400)), 200, 2700, service="power"),
             Pathway("Busway 2", ((0, 1000), (6000, 1000)), 200, 3200, service="power"),

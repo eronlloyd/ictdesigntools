@@ -208,11 +208,20 @@ class Grid:
 class Keepout:
     """Where nothing may stand: a ``column``, ``shaft``, ``door`` swing, ``electrical`` gear,
     the ``working-space`` in front of it (``clearances.working_space``), cooling ``equipment``,
-    or anything ``other``."""
+    or anything ``other``. With a height range above the finished floor it is overhead (or
+    under the floor): a ``lighting`` fixture, a ``sprinkler`` head (``z_min_mm`` at its
+    deflector), a ``duct``, a ``beam``, ``plumbing``. Only keepouts that start at the floor
+    keep racks off it; the others are checked against pathways and coordination zones."""
 
     name: str
     outline: tuple[Point, ...]
     kind: str = "other"
+    z_min_mm: float = 0.0
+    z_max_mm: float | None = None  # None: up to the ceiling
+
+    @property
+    def on_floor(self) -> bool:
+        return self.z_min_mm <= 0 and (self.z_max_mm is None or self.z_max_mm > 0)
 
 
 @dataclass(frozen=True, slots=True)
@@ -251,7 +260,7 @@ class Floor:
     @property
     def net_area_m2(self) -> float:
         """The area less the keepouts on it."""
-        kept = sum(polygon_area(k.outline) for k in self.keepouts)
+        kept = sum(polygon_area(k.outline) for k in self.keepouts if k.on_floor)
         return round((polygon_area(self.outline) - kept) / 1e6, 3)
 
     @property
@@ -265,7 +274,7 @@ class Floor:
     def free(self, b: Box) -> bool:
         """``b`` is on the floor and clear of every keepout."""
         return _box_in(b, self.outline) and not any(
-            _overlap(b, _bbox(k.outline)) for k in self.keepouts
+            _overlap(b, _bbox(k.outline)) for k in self.keepouts if k.on_floor
         )
 
 
@@ -497,6 +506,9 @@ class Layout:
     name: str = ""
     perforated: list[Point] = field(default_factory=list)  # perforated tiles, by a point on each
     power_separation_mm: float | None = None  # least gap between power and telecom pathways
+    containment: list = field(default_factory=list)  # spaces.hall.Containment
+    zones: list = field(default_factory=list)  # spaces.hall.CoordinationZone
+    heights: object = None  # spaces.hall.Heights; None: its defaults
 
     def place(self, rack: Rack, x: float, y: float, **kw) -> PlacedRack:
         p = PlacedRack(rack, x, y, **kw)
@@ -608,7 +620,7 @@ class Layout:
             if not _box_in(b, fl.outline):
                 out.append(Problem("floor", f"{names[i]} is not wholly on the floor.", (i,)))
             for k in fl.keepouts:
-                if _overlap(b, _bbox(k.outline)):
+                if k.on_floor and _overlap(b, _bbox(k.outline)):
                     out.append(Problem("keepout", f"{names[i]} stands on {k.name}.", (i,)))
             for j in range(i + 1, len(self.racks)):
                 if _overlap(b, self.racks[j].box):
@@ -616,7 +628,8 @@ class Layout:
             for side, z in p.zones():
                 hits = [names[j] for j, q in enumerate(self.racks) if j != i
                         and _overlap(z, q.box)]  # fmt: skip
-                hits += [k.name for k in fl.keepouts if _overlap(z, _bbox(k.outline))]
+                hits += [k.name for k in fl.keepouts
+                         if k.on_floor and _overlap(z, _bbox(k.outline))]  # fmt: skip
                 if hits:
                     out.append(Problem("clearance", f"{names[i]}: {side} clearance is blocked "
                                        f"by {', '.join(hits)}.", (i,)))  # fmt: skip
@@ -645,6 +658,9 @@ class Layout:
                 out.append(Problem("pathway", f"{names[i]} has no pathway over or under it.",
                                    (i,)))  # fmt: skip
         out += self._check_more(names)
+        from .hall import check_heights
+
+        out += check_heights(self, names)
         groups: dict[str, list[int]] = {}
         for i, p in enumerate(self.racks):
             if p.group:
@@ -1015,6 +1031,15 @@ PLAN_STYLES = {
     "perforated": Style(fill="#d4e8fb", stroke="#2a78d6", width=6.0),
     "perforation": Style(fill="#2a78d6"),
     "power": Style(fill="#e34948", opacity=0.10, stroke="#a61e4d", width=14.0, dash=True),
+    "keepout-overhead": Style(
+        fill="#868e96", opacity=0.12, stroke="#495057", width=8.0, dash=True
+    ),  # fmt: skip
+    "containment": Style(fill="#2a78d6", opacity=0.06, stroke="#1c5aa3", width=24.0),
+    "containment-hot": Style(fill="#e34948", opacity=0.06, stroke="#b42318", width=24.0),
+    "section-line": Style(stroke=INK, width=24.0, dash=True),
+    "section-bubble": Style(fill="#ffffff", stroke=INK, width=14.0),
+    "section-arrow": Style(fill=INK),
+    "zone-label": Style(color="#3d3c39"),
     "drop": Style(fill="#ffffff", stroke="#c27c00", width=12.0),
     "route-label": Style(color=INK),
     "hierarchy": Style(stroke="#3d3c39", width=30.0),
@@ -1036,6 +1061,45 @@ _STATUS_COLORS = {
 }
 
 
+def _zone_label(kind: str) -> str:
+    from .hall import ZONE_KINDS
+
+    return ZONE_KINDS[kind].label
+
+
+def _coordination(d: Drawing, layout: Layout, sections) -> None:
+    """Coordination zones tinted, aisle containment outlined and section lines marked."""
+    if layout.zones:
+        from .hall import ZONE_KINDS
+    for z in layout.zones:
+        color = ZONE_KINDS[z.kind].color
+        d.styles[f"zone-{z.kind}"] = Style(fill=color, opacity=0.14, stroke=color, width=12.0,
+                                           dash=True)  # fmt: skip
+        band = f"{z.z_min_mm:g}–{z.z_max_mm:g} AFF"
+        d.add(Polygon(z.shape, style=f"zone-{z.kind}", title=f"{z.name} · {band}"))
+        bx = _bbox(z.shape)
+        d.add(Text(bx[0] + 80, bx[1] + 110, f"{z.name} · {band}", 110, anchor="start",
+                   style="zone-label"))  # fmt: skip
+    for c in layout.containment:
+        b = c.box(layout)
+        if b:
+            d.add(Rect(b[0], b[1], b[2] - b[0], b[3] - b[1],
+                       style="containment-hot" if c.kind == "hot" else "containment",
+                       title=c.label))  # fmt: skip
+    for sl in sections:
+        (ax, ay), (bx_, by_) = sl.start, sl.end
+        ux, uy = sl.direction
+        lx, ly = sl.look
+        d.add(Line(ax, ay, bx_, by_, style="section-line"))
+        for (px, py), k in ((sl.start, -1), (sl.end, 1)):
+            cx, cy = px + k * ux * 400, py + k * uy * 400
+            d.add(Circle(cx, cy, 260, style="section-bubble"))
+            d.add(Text(cx, cy, sl.name, 220, style="title"))
+            tx, ty = cx + lx * 430, cy + ly * 430
+            d.add(Polygon(((tx + lx * 200, ty + ly * 200), (tx - ly * 170, ty + lx * 170),
+                           (tx + ly * 170, ty - lx * 170)), style="section-arrow"))  # fmt: skip
+
+
 def floor_plan(
     layout: Layout,
     color_by: str = "role",
@@ -1049,6 +1113,7 @@ def floor_plan(
     hierarchy: bool = False,
     labels: str = "location",
     title: str | None = None,
+    sections: list | None = None,
 ) -> Drawing:
     """The floor plan at full size: the floor and keepouts, the tile and column grids with
     their labels, spaces tinted and labelled, overhead and underfloor pathways, clearance zones,
@@ -1061,7 +1126,9 @@ def floor_plan(
     pathways, ``dimensions`` places each row from the walls, ``hierarchy`` draws an arrow from
     each space to the space it is cabled from, and ``labels`` ``"identifier"`` names racks by
     their TIA-606 identifier (``1DC.AJ06``) instead of the grid location. ``title`` replaces
-    the layout's name as the drawing's title."""
+    the layout's name as the drawing's title. ``sections`` marks section lines, each a
+    ``spaces.hall.SectionLine``, with bubbles and arrows the way it looks. Coordination zones
+    and aisle containment are drawn when the layout has them."""
     fl = layout.floor
     x0, y0, x1, y1 = fl.bounds
     font = 180.0
@@ -1114,7 +1181,11 @@ def floor_plan(
                 d.add(Rect(b[0], b[1], b[2] - b[0], b[3] - b[1], style=style, title=w.name))
     for k in fl.keepouts:
         style = f"keepout-{k.kind}" if f"keepout-{k.kind}" in d.styles else "keepout"
+        if not k.on_floor:
+            style = "keepout-overhead"
         d.add(Polygon(k.outline, style=style, title=k.name))
+        if not k.on_floor:
+            continue
         bx = _bbox(k.outline)
         w, h = bx[2] - bx[0], bx[3] - bx[1]
         size = fit_size(k.name, 150, max(w, h) * 0.9, smallest=70)
@@ -1213,6 +1284,7 @@ def floor_plan(
         d.styles[f"{key}-tag"] = Style(fill="#ffffff", stroke=ROUTE_COLORS[n % len(ROUTE_COLORS)],
                                        width=14.0)  # fmt: skip
         d.add(Text(cx, ty, text, 130, style="route-label"))
+    _coordination(d, layout, sections or ())
     if hierarchy:
         for sp in layout.spaces:
             if sp.served_by is None:
@@ -1293,8 +1365,14 @@ def floor_plan(
     keys += [(k, f"{k.capitalize()} pathway") for k in ("overhead", "underfloor") if k in kinds]
     if any(k.kind == "working-space" for k in fl.keepouts):
         keys.append(("keepout-working-space", "Electrical working space"))
-    if fl.keepouts:
+    if any(k.on_floor for k in fl.keepouts):
         keys.append(("keepout", "Keepout"))
+    if any(not k.on_floor for k in fl.keepouts):
+        keys.append(("keepout-overhead", "Overhead keepout"))
+    for kind in dict.fromkeys(z.kind for z in layout.zones):
+        keys.append((f"zone-{kind}", f"{_zone_label(kind)} zone"))
+    if layout.containment:
+        keys.append(("containment", "Aisle containment"))
     if candidates:
         keys.append(("candidate", "Possible rack position"))
     if layout.perforated:
