@@ -156,3 +156,296 @@ slug = "28awg"
 awg = 28
 ohm_per_kft = 64.90
 source = "NBS Handbook 100, Copper Wire Tables (1966), Table 2: annealed copper at 20 °C"
+
+# --- bundles ------------------------------------------------------------------------------------
+#
+# [[nec_ampacity]]: NFPA 70 Table 725.144, the most current per conductor of a 4-pair Class 2
+# or Class 3 data cable carrying power, by conductor gauge and the number of cables in the
+# bundle (bundle = [fewest, most]), for cable rated 60, 75 and 90 °C, at 30 °C ambient. No row
+# means "not allowed" (26 AWG over 91 cables). The NEC lets the values rise by 1.4 when only
+# half the conductors in each cable carry current, and doesn't apply the table to 24 AWG or
+# larger conductors at no more than 0.3 A each.
+
+[[nec_ampacity]]
+slug = "26awg-1"
+awg = 26
+bundle = [1, 1]
+a_60c = 1.0
+a_75c = 1.0
+a_90c = 1.0
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "26awg-2-7"
+awg = 26
+bundle = [2, 7]
+a_60c = 1.0
+a_75c = 1.0
+a_90c = 1.0
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "26awg-8-19"
+awg = 26
+bundle = [8, 19]
+a_60c = 0.7
+a_75c = 0.8
+a_90c = 1.0
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "26awg-20-37"
+awg = 26
+bundle = [20, 37]
+a_60c = 0.5
+a_75c = 0.6
+a_90c = 0.7
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "26awg-38-61"
+awg = 26
+bundle = [38, 61]
+a_60c = 0.4
+a_75c = 0.5
+a_90c = 0.6
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "26awg-62-91"
+awg = 26
+bundle = [62, 91]
+a_60c = 0.4
+a_75c = 0.5
+a_90c = 0.6
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "24awg-1"
+awg = 24
+bundle = [1, 1]
+a_60c = 2.0
+a_75c = 2.0
+a_90c = 2.0
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "24awg-2-7"
+awg = 24
+bundle = [2, 7]
+a_60c = 1.0
+a_75c = 1.4
+a_90c = 1.6
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "24awg-8-19"
+awg = 24
+bundle = [8, 19]
+a_60c = 0.8
+a_75c = 1.0
+a_90c = 1.1
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "24awg-20-37"
+awg = 24
+bundle = [20, 37]
+a_60c = 0.6
+a_75c = 0.7
+a_90c = 0.9
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "24awg-38-61"
+awg = 24
+bundle = [38, 61]
+a_60c = 0.5
+a_75c = 0.6
+a_90c = 0.7
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "24awg-62-91"
+awg = 24
+bundle = [62, 91]
+a_60c = 0.4
+a_75c = 0.5
+a_90c = 0.6
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "24awg-92-192"
+awg = 24
+bundle = [92, 192]
+a_60c = 0.3
+a_75c = 0.4
+a_90c = 0.5
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "23awg-1"
+awg = 23
+bundle = [1, 1]
+a_60c = 2.5
+a_75c = 2.5
+a_90c = 2.5
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "23awg-2-7"
+awg = 23
+bundle = [2, 7]
+a_60c = 1.2
+a_75c = 1.5
+a_90c = 1.7
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "23awg-8-19"
+awg = 23
+bundle = [8, 19]
+a_60c = 0.8
+a_75c = 1.1
+a_90c = 1.2
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "23awg-20-37"
+awg = 23
+bundle = [20, 37]
+a_60c = 0.6
+a_75c = 0.8
+a_90c = 0.9
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "23awg-38-61"
+awg = 23
+bundle = [38, 61]
+a_60c = 0.5
+a_75c = 0.7
+a_90c = 0.8
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "23awg-62-91"
+awg = 23
+bundle = [62, 91]
+a_60c = 0.5
+a_75c = 0.7
+a_90c = 0.8
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "23awg-92-192"
+awg = 23
+bundle = [92, 192]
+a_60c = 0.4
+a_75c = 0.5
+a_90c = 0.6
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "22awg-1"
+awg = 22
+bundle = [1, 1]
+a_60c = 3.0
+a_75c = 3.0
+a_90c = 3.0
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "22awg-2-7"
+awg = 22
+bundle = [2, 7]
+a_60c = 1.4
+a_75c = 1.8
+a_90c = 2.1
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "22awg-8-19"
+awg = 22
+bundle = [8, 19]
+a_60c = 1.0
+a_75c = 1.2
+a_90c = 1.4
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "22awg-20-37"
+awg = 22
+bundle = [20, 37]
+a_60c = 0.7
+a_75c = 0.9
+a_90c = 1.1
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "22awg-38-61"
+awg = 22
+bundle = [38, 61]
+a_60c = 0.6
+a_75c = 0.8
+a_90c = 0.9
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "22awg-62-91"
+awg = 22
+bundle = [62, 91]
+a_60c = 0.6
+a_75c = 0.7
+a_90c = 0.8
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+[[nec_ampacity]]
+slug = "22awg-92-192"
+awg = 22
+bundle = [92, 192]
+a_60c = 0.5
+a_75c = 0.6
+a_90c = 0.7
+source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
+
+# [[bundle_capacity]]: the most current per pair, with all four pairs powered, that keeps the
+# centre of a 100-cable bundle at or below a 60 °C cable rating, by category and ambient (a
+# 15 °C rise at 45 °C ambient). copper.poe's tests check its model against these.
+[[bundle_capacity]]
+slug = "cat5e"
+ambient_c = [25, 30, 35, 40, 45]
+a_per_pair = [1.12273, 1.03945, 0.94888, 0.84870, 0.735]
+awg = 24
+source = "DiMinico, IEEE 802.3bt public file 3714_diminico_802.3bt-4PPOE-TSB-184, 'Current capacity per pair - 100 cable bundle' (TIA TSB-184 work); needs validation"
+
+[[bundle_capacity]]
+slug = "cat6"
+ambient_c = [25, 30, 35, 40, 45]
+a_per_pair = [1.22966, 1.13844, 1.03925, 0.92953, 0.805]
+awg = 23
+source = "DiMinico, IEEE 802.3bt public file 3714_diminico_802.3bt-4PPOE-TSB-184, 'Current capacity per pair - 100 cable bundle' (TIA TSB-184 work); needs validation"
+
+[[bundle_capacity]]
+slug = "cat6a"
+ambient_c = [25, 30, 35, 40, 45]
+a_per_pair = [1.32131, 1.22329, 1.11671, 0.99882, 0.865]
+awg = 23
+source = "DiMinico, IEEE 802.3bt public file 3714_diminico_802.3bt-4PPOE-TSB-184, 'Current capacity per pair - 100 cable bundle' (TIA TSB-184 work); needs validation"
+
+# [[installation]]: the thermal resistance of a round bundle, from the heat each metre of cable
+# gives off to the rise at the bundle's centre: rise = k × cables × watts per metre per cable.
+# k is calibrated, not published: to the rise of 15 °C at 1 A per pair for 61 Category 5e
+# cables in open air and 37 in conduit at 20 °C ambient that TSB-184 reports. It gives the
+# 100-cable capacities above to within about 10 %.
+[[installation]]
+slug = "air"
+name = "open air or tray"
+k_c_m_per_w = 1.38
+source = "Calibrated to TSB-184 as reported in Cabling Installation & Maintenance, 'A practical approach to implementing power delivery over structured cabling' (61 Category 5e cables, 1 A per pair, 15 °C rise); needs validation"
+
+[[installation]]
+slug = "conduit"
+name = "conduit"
+k_c_m_per_w = 2.27
+source = "Calibrated to TSB-184 as reported in Cabling Installation & Maintenance, 'A practical approach to implementing power delivery over structured cabling' (37 Category 5e cables in conduit, 1 A per pair, 15 °C rise); needs validation"

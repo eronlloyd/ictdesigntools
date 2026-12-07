@@ -46,10 +46,31 @@ supply: AC input from the PSU's efficiency, VA for a UPS, and the heat left in t
 >>> b2.passes, b2.demand_w, b2.ac_input_w, b2.ups_va, b2.heat_btu_per_h
 (True, 391.02, 501.13, 527.51, 375.7)
 
+**Bundles.** Power heats each cable by its I²R loss, and a bundle holds the heat in: the rise
+at its centre grows with the number of cables. ``bundle()`` works it out for open air or tray
+and for conduit, checks it against TSB-184-A's 15 °C and the cable's rating, and checks NEC
+Table 725.144 for the bundle's gauge and size; ``max_bundle()`` finds the most cables that
+pass, and ``derated_horizontal_m()`` how far the heat shortens a link:
+
+>>> hot = bundle(96, 0.96, awg=23, ambient_c=30)  # Type 4 on every cable
+>>> hot.rise_c, hot.conductor_c
+(18.11, 48.1)
+>>> hot.current_per_conductor_a, hot.nec_limit_a, hot.nec_allowed
+(0.48, 0.4, False)
+>>> print(hot.failures[0])
+The bundle's centre rises 18.11 °C; TSB-184-A recommends at most 15 °C.
+>>> max_bundle(0.96, awg=23), max_bundle(0.96, awg=23, installed_in="conduit")
+(80, 48)
+>>> derated_horizontal_m(hot.conductor_c)
+79.7
+
+The bundle model is a simple one, calibrated to the rises TSB-184-A reports, and it gives the
+published 100-cable capacities to within about 10 %; TSB-184-A's own tables, and the maker's
+data for a particular cable, are better where they are to hand.
+
 The voltage, current and class values come from the Ethernet Alliance's free 802.3bt overview
-and are tracked for checking against IEEE 802.3 in a needs-validation issue. Conductor
-resistance is from the NBS copper wire tables. Bundle heating (TSB-184-A) and the NEC limits
-for power over communications cable are still to come (#135).
+and are tracked for checking against IEEE 802.3 in a needs-validation issue, as are the NEC
+and TSB-184-A values. Conductor resistance is from the NBS copper wire tables.
 """
 
 import math
@@ -378,3 +399,202 @@ def budget(switch: Switch, ports, method: str = "class") -> BudgetResult:
         denied.append(r.port.name)
         left -= need(r)
     return BudgetResult(switch, method, results, demand, tuple(denied))
+
+
+# --- bundles ------------------------------------------------------------------------------------
+
+TEMPERATURE_RISE_LIMIT_C = 15.0  # TIA TSB-184-A's recommended most rise above ambient
+NEC_EXEMPT_A = 0.3  # 24 AWG or larger at no more than this per conductor: no Table 725.144
+NEC_HALF_CONDUCTORS = 1.4  # Table 725.144 may rise by this when half the conductors carry current
+NEC_RATINGS_C = (60, 75, 90)
+NEC_AMBIENT_C = 30.0
+MAX_BUNDLE = 1000
+
+
+@dataclass(frozen=True, slots=True)
+class Installation:
+    """How a bundle is installed, and its calibrated thermal resistance (see the data file)."""
+
+    slug: str
+    name: str
+    k_c_m_per_w: float
+    source: str
+
+
+@cache
+def _installations() -> dict[str, Installation]:
+    return {r["slug"]: Installation(**r) for r in rows("poe", "installation")}
+
+
+def installation(name: str) -> Installation:
+    """``"air"`` (open air or tray) or ``"conduit"``."""
+    found = _installations().get(name.strip().lower())
+    if found is None:
+        raise PoEError(f"“{name}” is not an installation (use {', '.join(_installations())}).")
+    return found
+
+
+@dataclass(frozen=True, slots=True)
+class BundleResult:
+    """A powered bundle: the rise at its centre, the conductor temperature there, and the NEC
+    Table 725.144 limit for its gauge, size and cable rating."""
+
+    cables: int
+    current_per_pair_a: float
+    powered_pairs: int
+    awg: int
+    installation: Installation
+    ambient_c: float
+    rating_c: int
+    rise_c: float
+    watts_per_m: float  # given off by each cable
+    nec_limit_a: float | None  # per conductor; None when the NEC table doesn't apply
+    nec_allowed: bool
+
+    @property
+    def current_per_conductor_a(self) -> float:
+        return self.current_per_pair_a / 2
+
+    @property
+    def conductor_c(self) -> float:
+        """The temperature at the bundle's centre."""
+        return round(self.ambient_c + self.rise_c, 1)
+
+    @property
+    def failures(self) -> tuple[str, ...]:
+        out = []
+        if self.rise_c > TEMPERATURE_RISE_LIMIT_C:
+            out.append(
+                f"The bundle's centre rises {self.rise_c:g} °C; TSB-184-A recommends at most "
+                f"{TEMPERATURE_RISE_LIMIT_C:g} °C."
+            )
+        if self.conductor_c > self.rating_c:
+            out.append(
+                f"The cable reaches {self.conductor_c:g} °C, over its {self.rating_c} °C rating."
+            )
+        if not self.nec_allowed:
+            limit = "not allowed" if self.nec_limit_a == 0 else f"{self.nec_limit_a:g} A"
+            out.append(
+                f"{self.current_per_conductor_a:g} A per conductor in {self.cables} cables of "
+                f"{self.awg} AWG is over NEC Table 725.144 ({limit} at {self.rating_c} °C); "
+                f"use smaller bundles or LP-rated cable (LP-{_lp(self.current_per_conductor_a)})."
+            )
+        return tuple(out)
+
+    @property
+    def passes(self) -> bool:
+        return not self.failures
+
+
+def _lp(amps: float) -> str:
+    return f"{math.ceil(amps * 10 - 1e-9) / 10:.1f}A"
+
+
+@cache
+def _nec() -> tuple[dict, ...]:
+    return tuple(rows("poe", "nec_ampacity"))
+
+
+def nec_ampacity_a(awg: int, cables: int, rating_c: int = 60,
+                   half_conductors: bool = False) -> float:  # fmt: skip
+    """NEC Table 725.144: the most current per conductor for ``cables`` 4-pair cables of
+    ``awg`` in a bundle, rated ``rating_c`` (60, 75 or 90 °C). 0 where the table doesn't allow
+    the bundle (over 192 cables, or 26 AWG over 91). ``half_conductors`` applies the 1.4
+    factor for cables with only two pairs powered. The table is for 30 °C ambient; a correction
+    for hotter spaces isn't applied."""
+    if rating_c not in NEC_RATINGS_C:
+        raise PoEError(f"Cable is rated 60, 75 or 90 °C in Table 725.144, not {rating_c}.")
+    if cables < 1:
+        raise PoEError("A bundle has at least one cable.")
+    gauges = {r["awg"] for r in _nec()}
+    if awg not in gauges:
+        raise PoEError(f"Table 725.144 covers {', '.join(map(str, sorted(gauges)))} AWG.")
+    for r in _nec():
+        if r["awg"] == awg and r["bundle"][0] <= cables <= r["bundle"][1]:
+            a = r[f"a_{rating_c}c"]
+            return round(a * NEC_HALF_CONDUCTORS, 2) if half_conductors else a
+    return 0.0
+
+
+def nec_applies(awg: int, current_per_conductor_a: float) -> bool:
+    """Whether Table 725.144 limits the bundle: not for 24 AWG or larger conductors carrying at
+    most 0.3 A each."""
+    return not (awg <= 24 and current_per_conductor_a <= NEC_EXEMPT_A)
+
+
+def _cable_watts_per_m(current_per_pair_a: float, powered_pairs: int, awg: int,
+                       conductor_c: float) -> float:  # fmt: skip
+    per_conductor = current_per_pair_a / 2
+    r = conductor_resistance_ohm(awg, 1.0, conductor_c)
+    return 2 * powered_pairs * per_conductor**2 * r
+
+
+def bundle(
+    cables: int,
+    current_per_pair_a: float,
+    awg: int = 24,
+    installed_in: str = "air",
+    ambient_c: float = 30.0,
+    powered_pairs: int = 4,
+    rating_c: int = 60,
+) -> BundleResult:
+    """The temperature rise at the centre of a bundle of ``cables``, each with
+    ``current_per_pair_a`` on ``powered_pairs`` pairs (2 or 4): ``k × cables × P``, with ``P``
+    each cable's I²R loss per metre at the conductor's own (raised) temperature and ``k`` the
+    installation's calibrated thermal resistance. Also checks NEC Table 725.144 for the
+    bundle, at the cable's ``rating_c``."""
+    if cables < 1:
+        raise PoEError("A bundle has at least one cable.")
+    if powered_pairs not in (2, 4):
+        raise PoEError("Two or four pairs carry power.")
+    if current_per_pair_a < 0:
+        raise PoEError("A current cannot be negative.")
+    inst = installation(installed_in)
+    rise = 0.0
+    for _ in range(50):  # resistance rises with temperature: settle the two together
+        p = _cable_watts_per_m(current_per_pair_a, powered_pairs, awg, ambient_c + rise)
+        new = inst.k_c_m_per_w * cables * p
+        if abs(new - rise) < 1e-6:
+            break
+        rise = new
+    per_conductor = current_per_pair_a / 2
+    limit = None
+    allowed = True
+    if nec_applies(awg, per_conductor):
+        limit = nec_ampacity_a(awg, cables, rating_c, half_conductors=powered_pairs == 2)
+        allowed = per_conductor <= limit + 1e-9
+    return BundleResult(cables, current_per_pair_a, powered_pairs, awg, inst, ambient_c,
+                        rating_c, round(rise, 2), round(p, 4), limit, allowed)  # fmt: skip
+
+
+def max_bundle(
+    current_per_pair_a: float,
+    awg: int = 24,
+    installed_in: str = "air",
+    ambient_c: float = 30.0,
+    powered_pairs: int = 4,
+    rating_c: int = 60,
+) -> int:
+    """The most cables a bundle may hold and still pass ``bundle()``: within the 15 °C rise,
+    the cable's rating and NEC Table 725.144, counting up to ``MAX_BUNDLE``. 0 when even one
+    cable fails."""
+    n = 0
+    for cables in range(1, MAX_BUNDLE + 1):
+        if not bundle(cables, current_per_pair_a, awg, installed_in, ambient_c, powered_pairs,
+                      rating_c).passes:  # fmt: skip
+            break
+        n = cables
+    return n
+
+
+def derated_horizontal_m(conductor_c: float, screened: bool = False,
+                         horizontal_m: float = 90.0) -> float:  # fmt: skip
+    """The horizontal cable length that has the insertion loss of ``horizontal_m`` at 20 °C
+    when its conductors run at ``conductor_c``, from the TIA-568.2-D temperature derating:
+    how far a hot bundle shortens the link."""
+    from .media import CableError, temperature_factor
+
+    try:
+        return round(horizontal_m / temperature_factor(conductor_c, screened), 1)
+    except CableError as e:
+        raise PoEError(str(e)) from None
