@@ -56,6 +56,8 @@ _OPPOSITE = {"front-to-rear": "rear-to-front", "rear-to-front": "front-to-rear"}
 
 @dataclass(frozen=True, slots=True)
 class Role:
+    """A device role, as NetBox names one: its slug, name and colour."""
+
     slug: str
     name: str
     color: str = "#898781"
@@ -63,6 +65,9 @@ class Role:
 
 @dataclass(frozen=True, slots=True)
 class RackType:
+    """A rack or cabinet model with NetBox DCIM field names: height in units, form factor,
+    rail width, unit numbering, outer size, mounting depth and weights."""
+
     model: str
     u_height: int
     form_factor: str = "4-post-cabinet"
@@ -140,6 +145,9 @@ def port_map(front: tuple[PortTemplate, ...], rear: tuple[PortTemplate, ...]) ->
 
 @dataclass(frozen=True, slots=True)
 class DeviceType:
+    """A rack-mounted device model with NetBox DCIM field names: height in units, depth,
+    airflow, weight, power draw, role and port templates."""
+
     model: str
     u_height: float = 1.0
     is_full_depth: bool = True
@@ -219,6 +227,8 @@ class Device:
 
 @dataclass
 class Rack:
+    """A rack of a ``RackType`` with its devices, a name and an optional power budget."""
+
     rack_type: RackType
     devices: list[Device] = field(default_factory=list)
     name: str = ""
@@ -234,6 +244,8 @@ class Rack:
 
 @dataclass(frozen=True, slots=True)
 class Problem:
+    """Something wrong in a rack: its ``kind``, a ``message`` and the devices concerned."""
+
     kind: str  # "range", "overlap", "depth", "weight", "power" or "airflow"
     message: str
     devices: tuple[int, ...] = ()  # indexes into rack.devices
@@ -241,6 +253,8 @@ class Problem:
 
 @dataclass(frozen=True, slots=True)
 class RackReport:
+    """What ``check`` finds in a rack: space used and free, weight and power, and problems."""
+
     u_total: int
     u_used: float  # units taken on either face, by devices that count towards utilization
     largest_free: dict[str, float]  # longest run of free units on each face
@@ -392,6 +406,7 @@ def device_types() -> dict[str, DeviceType]:
 
 
 def rack_type(slug: str) -> RackType:
+    """The rack type ``slug`` from ``data/racks.toml``."""
     try:
         return rack_types()[slug]
     except KeyError:
@@ -399,6 +414,7 @@ def rack_type(slug: str) -> RackType:
 
 
 def device_type(slug: str) -> DeviceType:
+    """The device type ``slug`` from ``data/racks.toml``."""
     try:
         return device_types()[slug]
     except KeyError:
