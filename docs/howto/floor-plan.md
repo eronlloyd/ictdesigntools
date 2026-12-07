@@ -16,10 +16,13 @@ rack's location reads as TIA-606 gives it: the tile under the rack's front right
 
 ```pycon
 >>> from ictdesigntools.spaces.floor import Floor, Grid, Keepout, Structure, rect
->>> floor = Floor("Data hall 1", rect(0, 0, 19200, 13200),
-...               keepouts=[Keepout("Column B-2", rect(6900, 6300, 600, 600), "column")],
-...               structure=Structure(12.0, raised_floor_mm=600, tile_mm=600),
-...               grids=(Grid(), Grid("Columns", pitch=7200, pitch_y=6600, kind="columns")))
+>>> floor = Floor(
+...     "Data hall 1",
+...     rect(0, 0, 19200, 13200),
+...     keepouts=[Keepout("Column B-2", rect(6900, 6300, 600, 600), "column")],
+...     structure=Structure(12.0, raised_floor_mm=600, tile_mm=600),
+...     grids=(Grid(), Grid("Columns", pitch=7200, pitch_y=6600, kind="columns")),
+... )
 >>> floor.area_m2, floor.net_area_m2
 (253.44, 253.08)
 >>> floor.grids[0].location(650, 1250), floor.grids[1].location(8000, 7000)
@@ -67,17 +70,30 @@ carry a clearance. `check` reports:
 - a rack off the floor, on a keepout, or overlapping another rack;
 - a clearance blocked by a rack or keepout, or running off the floor;
 - a front not on a tile edge, or a row whose fronts are out of line;
-- a rack outside its space;
-- a rack heavier than the floor's rating over its footprint;
-- a rack with no pathway over or under it.
+- a rack outside its space, or one that straddles a tile seam;
+- a rack heavier than the floor's rating over its footprint, or than a tile's concentrated or
+  rolling load on each caster;
+- a rack with no pathway over or under it;
+- spaces that overlap without one nested in the other, or are smaller than `min_area_m2`;
+- a space cabled from the wrong kind of space, or from none (the TIA-942 hierarchy);
+- a perforated tile outside a cold aisle;
+- a telecom pathway closer to a power pathway than `power_separation_mm`;
+- rows across an aisle that do not start and end together.
+
+`Problem.warning` marks advice, such as a tile seam, rather than a mistake.
 
 ```pycon
 >>> from ictdesigntools.spaces.floor import RackGroup, RackRole
 >>> layout = Layout(floor, [eda])
 >>> cold = clearance("generic-cold-aisle")
->>> row_a = layout.row([Rack(rack_type("generic-cabinet-42u-600x1070")) for _ in range(20)],
-...                    (5400, 2530), "south", RackGroup("row-a", "Row A"),
-...                    role=RackRole("server", "Server", "#6250d6"), clearance=cold)
+>>> row_a = layout.row(
+...     [Rack(rack_type("generic-cabinet-42u-600x1070")) for _ in range(20)],
+...     (5400, 2530),
+...     "south",
+...     RackGroup("row-a", "Row A"),
+...     role=RackRole("server", "Server", "#6250d6"),
+...     clearance=cold,
+... )
 >>> layout.location(row_a[0]), layout.check()
 ('AJ06', [])
 ```
@@ -90,7 +106,93 @@ red:
 ![A data hall floor plan with spaces, rows, aisles, pathways and clearances](images/data-hall.svg)
 
 `floor_plan(layout, color_by="status")` colours racks by status instead of role, and
-`show=layout.select(group="row-a")` draws only some of them.
+`show=layout.select(group="row-a")` draws only some of them. `labels="identifier"` names each
+rack by its TIA-606 identifier, the floor's `code` and the grid location, such as `1DC.AJ06`.
+
+The example also lays the same hall out with one mistake for each check: a ZDA cabled from the
+entrance room, a perforated tile in a hot aisle, a busway 90 mm from a cable ladder, a battery
+cabinet over the floor's ratings and a cabinet moved off the tile lines.
+
+![The data hall with a mistake for each check, the racks concerned outlined in red](images/checks.svg)
+
+## Spaces and the cabling hierarchy
+
+A space's `served_by` names the space its cabling comes from, as TIA-942 arranges them: an EDA
+from an HDA, a ZDA or the MDA; an HDA from the MDA or an IDA; the MDA from the entrance room.
+`SERVED_BY` lists them. A space inside another, such as a ZDA in the EDA, gives it as `parent`.
+`floor_plan(hierarchy=True)` draws an arrow from each space to the ones it serves:
+
+```pycon
+>>> er = Space("entrance-room", "Entrance room", rect(0, 0, 4800, 3000))
+>>> mda = Space("mda", "Main distribution area", rect(0, 3000, 4800, 7200), served_by=er)
+>>> zda = Space("zda", "Zone 1", rect(9000, 600, 1200, 1200), parent=eda, served_by=er)
+>>> [p.message for p in Layout(floor, [er, mda, eda, zda]).check()]  # doctest: +NORMALIZE_WHITESPACE
+['Equipment distribution area (EDA) has no space it is cabled from.',
+ 'Zone 1 (ZDA) is cabled from Entrance room (ER), but ZDAs are cabled from HDA or MDA or IDA.']
+```
+
+![The spaces of the data hall, with arrows from the entrance room to the MDA and the MDA to the EDA](images/spaces.svg)
+
+## Floor tiles, loads and airflow
+
+`Structure` takes the slab's distributed rating and the access floor tiles' concentrated and
+rolling loads, from their data sheets. `check` spreads each rack's weight (its rack type's and
+its devices') over its casters and compares it with both tile ratings. `Layout.perforate()`
+places perforated tiles in every cold aisle, in front of each rack, and `check` warns about any
+that end up elsewhere.
+
+## Pathways and cable routes
+
+A `Pathway` is `overhead` or `underfloor`, and its `service` is `telecom` or `power`. Set
+`layout.power_separation_mm` to the separation your design keeps between them, and `check`
+measures the gap in plan and in height. TIA-569 asks for separation but leaves the distance to
+the design and the electrical code, so the library has no default.
+
+`spaces.routes` treats the telecom pathways as a network. `drops(layout)` finds where each rack
+meets a pathway. `route(layout, a, b)` finds the shortest route between two racks with its
+horizontal and vertical lengths, and `lengths(layout, to)` gives the route from every rack to
+one, such as the MDA's, for a first estimate of cable lengths:
+
+```pycon
+>>> from ictdesigntools.spaces.floor import Pathway
+>>> from ictdesigntools.spaces.routes import route
+>>> lay = Layout(Floor("Room", rect(0, 0, 12000, 9600), grids=(Grid(),)))
+>>> a = lay.place(cabinet, 1200, 1330)
+>>> b = lay.place(cabinet, 6000, 1330)
+>>> lay.pathways.append(Pathway("Tray", ((600, 1865), (9000, 1865)), 300, 2700))
+>>> r = route(lay, a, b, slack_m=3)
+>>> r.horizontal_m, r.vertical_m, r.length_m
+(4.8, 1.4, 12.2)
+```
+
+`floor_plan(routes=..., drops=True)` draws them, each with its length:
+
+![Cable routes from the end of each row to MDA-01 through the ladders and the spine tray](images/routes.svg)
+
+## Setting out
+
+`floor_plan(dimensions=True)` dimensions each row from the west and north walls, for setting it
+out on site:
+
+![The data hall with each row dimensioned from the walls](images/dimensions.svg)
+
+## Rows facing east and west
+
+`capacity(facing="east")` finds rows that run north to south, and `pack(axis="y")` packs them
+in hot and cold aisle pairs. Compare the two to choose the orientation of a hall:
+
+![A capacity study with the rows running north to south](images/capacity-east-west.svg)
+
+## To NetBox, and to CAD
+
+`spaces.netbox.to_netbox(layout, site)` gives the layout as NetBox objects, ready for JSON:
+locations for the floor and its spaces, rack roles, rack groups, rack types, racks and their
+devices. Each rack keeps its place on the plan in custom fields (`plan_x_mm`, `plan_y_mm`,
+`facing` and `grid_location`), and each location its outline and the space it is cabled from.
+`from_netbox(data, floor)` builds the layout again. The module only shapes data, so send it
+with pynetbox or the REST API.
+
+`draw.dxf.to_dxf(floor_plan(layout))` writes the plan as DXF, with the `dxf` extra.
 
 ## One cabinet, every view
 

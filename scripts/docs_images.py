@@ -63,6 +63,10 @@ def images() -> dict[Path, Drawing]:
     }  # fmt: skip
     for name, d in example("floor/data_hall.py").drawings().items():
         out[ROOT / "docs/howto/images" / name] = d
+    views = example("floor/hall_views.py").drawings()
+    for name in ("hall-plan.svg", "row-b-front.svg", "section-a.svg", "section-b.svg",
+                 "section-checks.svg"):  # fmt: skip
+        out[ROOT / "docs/howto/images" / name] = views[name]
     return out
 
 

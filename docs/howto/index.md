@@ -9,6 +9,9 @@ the [tutorial](../intro/tutorial01.md).
   kits and a PDF catalogue from a list of SKUs.
 - [Lay out a data hall](floor-plan.md): the floor and its grids, spaces, a capacity study,
   rows of cabinets with their clearances checked, and a cabinet's plan, side and front views.
+- [Coordinate a data hall in height](hall-views.md): pathway tiers, lights and sprinklers,
+  aisle containment, coordination zones that follow their spaces, height checks, row
+  elevations and sections.
 - [Check a wavelength across a ROADM network](roadm-path.md): DWDM slots, filter narrowing,
   OSNR and latency (advanced).
 

@@ -27,6 +27,36 @@ between, including new data and functions that keep the API compatible.
   racks fit, in hot and cold aisle pairs, before any is placed. `floor_plan()` draws it all
   with grid labels, a legend, a north arrow and a scale bar. New how-to: "Lay out a data hall",
   with the example script `examples/floor/data_hall.py`.
+- `spaces.floor`, more of #109: `Structure` takes the access floor's concentrated and rolling
+  loads, checked per caster. A floor's `code` gives TIA-606 rack identifiers
+  (`Layout.identifier`, `1DC.AJ06`). `Space.served_by` and `SERVED_BY` follow the TIA-942
+  cabling hierarchy, `Space.parent` nests one space in another and `min_area_m2` sets a size.
+  `Layout.perforate()` places perforated tiles in cold aisles. A `Pathway`'s `service` is
+  telecom or power, kept `Layout.power_separation_mm` apart. `check` also finds tile seams,
+  overlapping or small spaces, the wrong source space, perforated tiles outside cold aisles,
+  telecom too close to power, and rows across an aisle that do not line up. `capacity` takes
+  rows facing east and west, and `pack(axis="y")` packs them. `floor_plan` adds `routes`,
+  `drops`, `dimensions`, `hierarchy`, `labels="identifier"` and `title`.
+- `spaces.hall`: the data hall in height (#113). `CoordinationZone` keeps a volume for one
+  trade, its kind (`ZONE_KINDS`: ICT pathway, power, sprinkler, lighting, ductwork,
+  structure, clearance) setting what may be inside; `CoordinationZone.over(space, ...)`
+  takes its outline from a space and follows it when the space moves. `Containment` closes a
+  hot or cold aisle. `tiers` stacks pathways over one route. `Keepout` gains `z_min_mm` and
+  `z_max_mm` for lights, sprinklers, ducts and beams; overhead keepouts no longer keep racks
+  off the floor. `check_heights`, part of `Layout.check`, finds racks over the clear height
+  or their containment, pathways clashing with racks, crowding the ceiling, a light or a
+  sprinkler, tiers too close, and zones holding what they keep out, with defaults and their
+  sources in `data/clearances.toml` (`[[overhead]]`) and the rest set on `Heights`.
+  `row_elevation` and `section` draw a row front or rear and a cut across the hall with the
+  raised floor, pathways in section, zones, containment and levels; `floor_plan(sections=...)`
+  marks the cuts and draws zones and containment. New how-to: "Coordinate a data hall in
+  height", with `examples/floor/hall_views.py`.
+- `spaces.routes`: where racks drop out of their pathways (`drops`), the shortest cable route
+  between two racks through the pathway network with its horizontal and vertical length
+  (`route`), and the route from every rack to one (`lengths`).
+- `spaces.netbox`: a layout as NetBox locations, rack roles, rack groups, rack types, racks and
+  devices (`to_netbox`), with each rack's place on the plan in custom fields, and back again
+  (`from_netbox`).
 - `spaces.rack_views`: a rack or cabinet in plan, left and right side, front and rear views,
   and all five on one third-angle sheet (`rack_views`), with door swings and tinted,
   dimensioned clearance zones (#56). `frame()` gives the outer size and rail positions, with

@@ -150,9 +150,79 @@ class TestCheck:
         lay.place(cab(), 6000, 100, clearance=COLD, space=mda)  # rear clearance off the floor
         lay.row([cab(), cab()], (8000, 5000), "south", RackGroup("r", "R"))
         lay.place(cab(), 9200, 5050, group=RackGroup("r", "R"))  # out of line, off grid
-        assert self.kinds(lay) == ["alignment", "clearance", "floor", "grid", "keepout", "load",
-                                   "overlap", "pathway", "space"]  # fmt: skip
+        assert self.kinds(lay) == ["alignment", "clearance", "floor", "grid", "height", "keepout",
+                                   "load", "overlap", "pathway", "space"]  # fmt: skip
         assert any(p.warning for p in lay.check())
+
+    def test_loads_per_caster(self):
+        heavy = Rack(rack_type(CAB), [Device(device_type("ups-2u"), u) for u in range(1, 40, 2)])
+        lay = Layout(room(structure=Structure(50.0, concentrated_kn=1.0, rolling_kn=1.0)))
+        lay.place(heavy, 1200, 1200)
+        msgs = [p.message for p in lay.check() if p.kind == "load"]
+        assert len(msgs) == 2 and "concentrated" in msgs[0] and "rolling" in msgs[1]
+
+    def test_tile_seam(self):
+        lay = Layout(room())
+        lay.place(cab(), 1500, 1330)  # front on a tile edge, sides off the tile lines
+        assert [p.kind for p in lay.check()] == ["grid"]
+        assert lay.check()[0].warning
+
+    def test_spaces_and_hierarchy(self):
+        er = Space("entrance-room", "ER", rect(0, 0, 3000, 3000))
+        mda = Space("mda", "MDA", rect(3000, 0, 3000, 3000), served_by=er)
+        eda = Space("eda", "EDA", rect(6000, 0, 6000, 9600), served_by=mda, min_area_m2=80)
+        zda = Space("zda", "ZDA", rect(9000, 0, 1200, 1200), parent=eda, served_by=er)
+        hda = Space("hda", "HDA", rect(2400, 2400, 1200, 1200), served_by=mda)
+        lay = Layout(room(), [er, mda, eda, zda, hda])
+        msgs = [p.message for p in lay.check()]
+        assert "EDA is 57.6 m², less than the 80 m² it needs." in msgs
+        assert any(m.startswith("ZDA (ZDA) is cabled from ER (ER)") for m in msgs)
+        assert sum("overlap" in m for m in msgs) == 2  # the HDA overlaps the ER and the MDA
+        assert not any("EDA and ZDA" in m for m in msgs)  # nested
+
+    def test_a_missing_source(self):
+        lay = Layout(room(), [Space("entrance-room", "ER", rect(0, 0, 3000, 3000)),
+                              Space("mda", "MDA", rect(3000, 0, 3000, 3000))])  # fmt: skip
+        (p,) = lay.check()
+        assert p.kind == "hierarchy" and "has no space it is cabled from" in p.message
+
+    def test_perforated_tiles(self):
+        lay = Layout(room())
+        lay.row([cab() for _ in range(4)], (1200, 1330), "south", RackGroup("a", "A"),
+                clearance=COLD)  # fmt: skip
+        lay.row([cab() for _ in range(4)], (1200, 3600), "north", RackGroup("b", "B"),
+                clearance=COLD)  # fmt: skip
+        tiles = lay.perforate()
+        assert len(tiles) == 8  # one row of tiles in front of each row of four
+        assert all(2400 < y < 3600 for _, y in tiles)
+        assert lay.check() == []
+        lay.perforated.append((1500, 5000))
+        (p,) = lay.check()
+        assert p.kind == "airflow" and "AC09" in p.message and p.warning
+        with pytest.raises(ValueError):
+            Layout(room(grids=())).perforate()
+
+    def test_power_separation(self):
+        lay = Layout(room(ceiling_mm=3600), power_separation_mm=300, pathways=[
+            Pathway("Ladder", ((0, 1000), (6000, 1000)), 400, 2700),
+            Pathway("Busway", ((0, 1400), (6000, 1400)), 200, 2700, service="power"),
+            Pathway("Busway 2", ((0, 1000), (6000, 1000)), 200, 3200, service="power"),
+        ])  # fmt: skip
+        msgs = [p.message for p in lay.check()]
+        assert msgs == ["Ladder is 100 mm from Busway; keep 300 mm between telecom and power."]
+
+    def test_row_ends_across_an_aisle(self):
+        lay = Layout(room())
+        lay.row([cab() for _ in range(4)], (1200, 1330), "south", RackGroup("a", "A"))
+        lay.row([cab() for _ in range(3)], (1200, 3600), "north", RackGroup("b", "B"))
+        assert self.kinds(lay) == ["alignment"]
+
+    def test_identifiers(self):
+        lay = Layout(room(code="1DC"))
+        p = lay.place(cab(), 1200, 1330)
+        assert (lay.location(p), lay.identifier(p)) == ("AC04", "1DC.AC04")
+        assert Layout(room()).identifier(p) == "AC04"
+        assert Layout(room(grids=())).identifier(p) == ""
 
     def test_clearance_blocked_by_a_rack(self):
         lay = Layout(room())
@@ -187,9 +257,18 @@ class TestCapacity:
         rows = pack(lay, cab(), COLD, space=eda)
         assert rows and all(r.x0 >= 6000 for r in rows)
 
-    def test_only_rows_facing_north_or_south(self):
+    def test_rows_facing_east_and_west(self):
+        lay = Layout(room())
+        found = capacity(lay, cab(), COLD, facing="east")
+        assert found and all(c.facing == "east" and c.axis == "y" for c in found)
+        assert {c.count for c in found} == {16}  # 9600 / 600
+        rows = pack(lay, cab(), COLD, axis="y")
+        assert [r.facing for r in rows][:2] == ["east", "west"]
+        assert all(b[3] <= 9600 for r in rows for b in r.boxes())
+
+    def test_bad_facing(self):
         with pytest.raises(ValueError):
-            capacity(Layout(room()), cab(), facing="east")
+            capacity(Layout(room()), cab(), facing="up")
 
 
 def test_floor_plan_draws_everything():
@@ -214,4 +293,18 @@ def test_floor_plan_draws_everything():
     ):
         assert text in svg, text
     assert to_svg(floor_plan(lay, color_by="status", show=lay.select(group="a")))
+    lay.perforate()
+    svg = to_svg(floor_plan(lay, dimensions=True, labels="identifier", title="Setting out"))
+    for text in ("Setting out", "Perforated tile", "1200"):
+        assert text in svg, text
     assert clearance("generic-cold-aisle").front_mm == 1200
+
+
+def test_floor_plan_as_dxf():
+    pytest.importorskip("ezdxf")
+    from ictdesigntools.draw.dxf import to_dxf
+
+    lay = Layout(room(code="1DC"))
+    lay.row([cab() for _ in range(2)], (1200, 1330), "south", RackGroup("a", "Row A"))
+    data = to_dxf(floor_plan(lay, labels="identifier"))
+    assert b"1DC.AC04" in data and b"LWPOLYLINE" in data
