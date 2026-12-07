@@ -174,6 +174,10 @@ between, including new data and functions that keep the API compatible.
 - The empty `cabling/twistedpair.py`; twisted pair will be part of the `copper` package.
 
 ### Changed
+- `cabling.splices.splice_diagram` and `bedsheet` draw cable faces, headers and page borders in
+  neutral grays only (pure black text, a gray header fill), so the faces are black and white as
+  the Splice.me proposal's rule 4.7 asks; the headers had a warm tint and some labels a warm
+  gray. Tests now check rules 4.5 and 4.7 on every sheet.
 - Clearance zones in the rack views and floor plans are semi-transparent red, the usual
   convention. Electrical working space is semi-transparent orange.
 - The ANSI/TIA-568.3 cabled-fibre attenuation maxima that `cabling.channels` budgets with now
