@@ -1042,6 +1042,7 @@ PLAN_STYLES = {
     "section-line": Style(stroke=INK, width=24.0, dash=True),
     "section-bubble": Style(fill="#ffffff", stroke=INK, width=14.0),
     "section-arrow": Style(fill=INK),
+    "containment-door": Style(fill="#ffffff", stroke="#1c5aa3", width=12.0),
     "zone-label": Style(color="#3d3c39"),
     "drop": Style(fill="#ffffff", stroke="#c27c00", width=12.0),
     "route-label": Style(color=INK),
@@ -1070,7 +1071,7 @@ def _zone_label(kind: str) -> str:
     return ZONE_KINDS[kind].label
 
 
-def _coordination(d: Drawing, layout: Layout, sections) -> None:
+def _coordination(d: Drawing, layout: Layout, sections, elevations=()) -> None:
     """Coordination zones tinted, aisle containment outlined and section lines marked."""
     if layout.zones:
         from .hall import ZONE_KINDS
@@ -1086,21 +1087,52 @@ def _coordination(d: Drawing, layout: Layout, sections) -> None:
     for c in layout.containment:
         b = c.box(layout)
         if b:
-            d.add(Rect(b[0], b[1], b[2] - b[0], b[3] - b[1],
-                       style="containment-hot" if c.kind == "hot" else "containment",
-                       title=c.label))  # fmt: skip
+            style = "containment-hot" if c.kind == "hot" else "containment"
+            d.add(Rect(b[0], b[1], b[2] - b[0], b[3] - b[1], style=style, title=c.label))
+            if c.doors:  # sliding doors across each end of the aisle, in two leaves
+                for x in (b[0], b[2]):
+                    mid = (b[1] + b[3]) / 2
+                    for y0, y1 in ((b[1], mid - 20), (mid + 20, b[3])):
+                        d.add(Rect(x - 40, y0, 80, y1 - y0, style="containment-door",
+                                   title=f"{c.label}: door"))  # fmt: skip
     for sl in sections:
         (ax, ay), (bx_, by_) = sl.start, sl.end
         ux, uy = sl.direction
         lx, ly = sl.look
         d.add(Line(ax, ay, bx_, by_, style="section-line"))
         for (px, py), k in ((sl.start, -1), (sl.end, 1)):
-            cx, cy = px + k * ux * 400, py + k * uy * 400
-            d.add(Circle(cx, cy, 260, style="section-bubble"))
-            d.add(Text(cx, cy, sl.name, 220, style="title"))
-            tx, ty = cx + lx * 430, cy + ly * 430
-            d.add(Polygon(((tx + lx * 200, ty + ly * 200), (tx - ly * 170, ty + lx * 170),
-                           (tx + ly * 170, ty - lx * 170)), style="section-arrow"))  # fmt: skip
+            _bubble(d, px + k * ux * 400, py + k * uy * 400, sl.name, sl.sheet, (lx, ly))
+    for em in elevations:
+        racks = [p for p in layout.racks if p.group and p.group.slug == em.group]
+        if not racks:
+            raise ValueError(f"No racks in group “{em.group}”.")
+        b = (min(p.box[0] for p in racks), min(p.box[1] for p in racks),
+             max(p.box[2] for p in racks), max(p.box[3] for p in racks))  # fmt: skip
+        fx, fy = FACINGS[racks[0].facing]
+        if em.face == "rear":
+            fx, fy = -fx, -fy
+        # a quarter of the way along the row, clear of the aisle's label at its middle
+        cx = b[0] + (b[2] - b[0]) * (0.25 if fy else 0.5)
+        cy = b[1] + (b[3] - b[1]) * (0.25 if fx else 0.5)
+        half = ((b[2] - b[0]) * abs(fx) + (b[3] - b[1]) * abs(fy)) / 2
+        mx, my = cx + fx * (half + 900), cy + fy * (half + 900)
+        _bubble(d, mx, my, em.name, em.sheet, (-fx, -fy))
+
+
+def _bubble(d: Drawing, cx: float, cy: float, name: str, sheet: str, look: Point) -> None:
+    """A view marker: a bubble with the view's name (over its sheet, split by a line) and an
+    arrow the way it looks."""
+    lx, ly = look
+    d.add(Circle(cx, cy, 260, style="section-bubble"))
+    if sheet:
+        d.add(Line(cx - 260, cy, cx + 260, cy, style="section-bubble"))
+        d.add(Text(cx, cy - 115, name, 170, style="title"))
+        d.add(Text(cx, cy + 120, sheet, 110, style="title"))
+    else:
+        d.add(Text(cx, cy, name, 220, style="title"))
+    tx, ty = cx + lx * 430, cy + ly * 430
+    d.add(Polygon(((tx + lx * 200, ty + ly * 200), (tx - ly * 170, ty + lx * 170),
+                   (tx + ly * 170, ty - lx * 170)), style="section-arrow"))  # fmt: skip
 
 
 def floor_plan(
@@ -1117,6 +1149,7 @@ def floor_plan(
     labels: str = "location",
     title: str | None = None,
     sections: list | None = None,
+    elevations: list | None = None,
 ) -> Drawing:
     """The floor plan at full size: the floor and keepouts, the tile and column grids with
     their labels, spaces tinted and labelled, overhead and underfloor pathways, clearance zones,
@@ -1130,8 +1163,10 @@ def floor_plan(
     each space to the space it is cabled from, and ``labels`` ``"identifier"`` names racks by
     their TIA-606 identifier (``1DC.AJ06``) instead of the grid location. ``title`` replaces
     the layout's name as the drawing's title. ``sections`` marks section lines, each a
-    ``spaces.hall.SectionLine``, with bubbles and arrows the way it looks. Coordination zones
-    and aisle containment are drawn when the layout has them."""
+    ``spaces.hall.SectionLine``, with bubbles and arrows the way it looks, and ``elevations``
+    marks row elevations (``spaces.hall.ElevationMark``) in front of (or behind) their rows.
+    Coordination zones and aisle containment (with its doors) are drawn when the layout has
+    them."""
     fl = layout.floor
     x0, y0, x1, y1 = fl.bounds
     font = 180.0
@@ -1287,7 +1322,7 @@ def floor_plan(
         d.styles[f"{key}-tag"] = Style(fill="#ffffff", stroke=ROUTE_COLORS[n % len(ROUTE_COLORS)],
                                        width=14.0)  # fmt: skip
         d.add(Text(cx, ty, text, 130, style="route-label"))
-    _coordination(d, layout, sections or ())
+    _coordination(d, layout, sections or (), elevations or ())
     if hierarchy:
         for sp in layout.spaces:
             if sp.served_by is None:

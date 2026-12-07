@@ -7,6 +7,20 @@ between, including new data and functions that keep the API compatible.
 
 ## Unreleased
 
+### Fixed
+- `spaces.hall.row_elevation` drew rows mirrored: it now reads left to right as seen from the
+  face drawn.
+- `spaces.routes.route` counts the drop at the far end when it picks the shortest route,
+  no longer joins overhead and underfloor pathways at a shared point, and works with
+  pathways that share a name (`Drop.index`).
+- `spaces.netbox`: a round trip keeps each space's kind (an entrance room no longer comes back
+  as an equipment room), heights and minimum area, each rack's clearance, and rack types the
+  library does not publish; rack names are made unique, so racks no longer share devices.
+- `spaces.floor.capacity` keeps a row's clearances off racks already placed, and a power
+  pathway no longer counts as the cable pathway over a rack.
+- `spaces.hall`: an underfloor zone no longer catches the racks over it, and a telecom
+  pathway may run through several ICT pathway zones that meet.
+
 ### Added
 - `examples/` has an index (`examples/README.md`) and a script for every drawing in the docs:
   `channel/draw_channel.py` (the tutorial's channel), `racks/cabinet_views.py` (a cabinet's
@@ -51,6 +65,12 @@ between, including new data and functions that keep the API compatible.
   raised floor, pathways in section, zones, containment and levels; `floor_plan(sections=...)`
   marks the cuts and draws zones and containment. New how-to: "Coordinate a data hall in
   height", with `examples/floor/hall_views.py`.
+- `spaces.hall`, more of #113: `row_elevation` draws each rack's cable drops and their
+  waterfalls from the tiers over it (`drops=True`) and the containment's doors;
+  `ElevationMark` and `floor_plan(elevations=...)` mark row elevations on the plan, and
+  `SectionLine.sheet` and `ElevationMark.sheet` put sheet references in the bubbles; the plan
+  draws containment doors. `check_heights` also finds containment with no aisle between its
+  rows or on an aisle of the other kind.
 - `spaces.routes`: where racks drop out of their pathways (`drops`), the shortest cable route
   between two racks through the pathway network with its horizontal and vertical length
   (`route`), and the route from every rack to one (`lengths`).

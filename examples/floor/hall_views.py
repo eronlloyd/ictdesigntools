@@ -19,6 +19,7 @@ from ictdesigntools.spaces.floor import Keepout, Layout, Pathway, floor_plan, re
 from ictdesigntools.spaces.hall import (
     Containment,
     CoordinationZone,
+    ElevationMark,
     Heights,
     SectionLine,
     row_elevation,
@@ -30,8 +31,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import data_hall  # noqa: E402  (the hall, its rows and its pathways)
 
 ROWS = [("A", 2530), ("B", 4800), ("C", 7330), ("D", 9600)]
-A = SectionLine("A", (9900, 0), (9900, 13200))  # north to south, looking east
-B = SectionLine("B", (0, 7865), (19200, 7865))  # west to east along row C, looking north
+A = SectionLine("A", (9900, 0), (9900, 13200), sheet="A-301")  # north to south, looking east
+B = SectionLine("B", (0, 7865), (19200, 7865), sheet="A-302")  # along row C, looking north
+ELEVATIONS = [ElevationMark("1", "row-b", "front", "A-401"), ElevationMark("2", "row-b", "rear",
+                                                                           "A-401")]  # fmt: skip
 
 
 def hall() -> Layout:
@@ -94,7 +97,9 @@ def drawings() -> dict[str, Drawing]:
     lay = hall()
     bad = mistakes()
     return {
-        "hall-plan.svg": floor_plan(lay, clearances=False, sections=[A, B], labels="identifier"),
+        "hall-plan.svg": floor_plan(
+            lay, clearances=False, sections=[A, B], elevations=ELEVATIONS, labels="identifier"
+        ),
         "row-b-front.svg": row_elevation(lay, "row-b", "front"),
         "row-b-rear.svg": row_elevation(lay, "row-b", "rear"),
         "section-a.svg": section(lay, A),

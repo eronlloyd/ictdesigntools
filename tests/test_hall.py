@@ -228,3 +228,24 @@ def test_containment_must_close_an_aisle_of_its_kind():
     msgs = [p.message for p in check_heights(lay)]
     assert msgs == ["Hot aisle containment (a, b) closes a cold aisle.",
                     "Cold aisle containment (x, y) has no aisle between its rows."]  # fmt: skip
+
+
+def test_markers_doors_and_drops():
+    from ictdesigntools.spaces.hall import ElevationMark
+
+    lay = hall()
+    lay.containment = [Containment("a", "b", "cold")]
+    a = SectionLine("A", (1500, 0), (1500, 9600), sheet="A-301")
+    marks = [ElevationMark("1", "a", "front", "A-401"), ElevationMark("2", "b", "rear")]
+    plan = to_svg(floor_plan(lay, sections=[a], elevations=marks))
+    for text in ("A-301", "A-401", ">1<", ">2<", "Cold aisle containment: door"):
+        assert text in plan, text
+    assert "Section A–A · sheet A-301" in to_svg(section(lay, a))
+    el = to_svg(row_elevation(lay, "a"))
+    assert el.count("waterfall") == 8  # each of four racks drops from both tiers
+    assert "Cold aisle containment: door" in el
+    assert "waterfall" not in to_svg(row_elevation(lay, "a", drops=False))
+    with pytest.raises(ValueError):
+        ElevationMark("3", "a", "top")
+    with pytest.raises(ValueError):
+        floor_plan(lay, elevations=[ElevationMark("4", "zz")])

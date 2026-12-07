@@ -33,11 +33,12 @@ in mm, with levels above the finished floor; ``floor_plan(sections=...)`` marks 
 (2100, 900)
 """
 
+import math
 from dataclasses import dataclass, field
 from functools import cache
 
 from ..data import LENGTH_MM, rows, value
-from ..draw import INK, MUTED, Dim, Drawing, Group, Line, Rect, Style, Text, translate
+from ..draw import INK, MUTED, Dim, Drawing, Group, Line, Polyline, Rect, Style, Text, translate
 from .floor import Box, Keepout, Layout, Pathway, PlacedRack, Point, Space, _bbox, _overlap
 from .rack_views import STYLES as VIEW_STYLES
 from .rack_views import _face_items, _side_items, frame
@@ -382,6 +383,8 @@ STYLES = {
     "title": Style(color=INK),
     "note": Style(color=MUTED),
     "problem": Style(stroke="#b42318", width=24.0),
+    "drop-line": Style(stroke="#c27c00", width=14.0),
+    "door-leaf": Style(fill="#ffffff", stroke="#1c5aa3", width=8.0),
 }
 
 _FRONT = {"north": (0.0, -1.0), "south": (0.0, 1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
@@ -391,11 +394,13 @@ _FRONT = {"north": (0.0, -1.0), "south": (0.0, 1.0), "east": (1.0, 0.0), "west":
 class SectionLine:
     """A straight cut across the plan from ``start`` to ``end``, along x or y, named ``name``
     (A for section A–A). The section is drawn from ``start`` on the left to ``end`` on the
-    right, so it looks to the left of the way from start to end."""
+    right, so it looks to the left of the way from start to end. ``sheet`` names the sheet
+    the section is drawn on (``A-301``); the plan's bubbles show it under the name."""
 
     name: str
     start: Point
     end: Point
+    sheet: str = ""
 
     def __post_init__(self):
         (x0, y0), (x1, y1) = self.start, self.end
@@ -412,6 +417,21 @@ class SectionLine:
     def look(self) -> Point:
         dx, dy = self.direction
         return dy, -dx
+
+
+@dataclass(frozen=True, slots=True)
+class ElevationMark:
+    """An elevation of rack group ``group`` seen from its ``front`` or ``rear``, marked on the
+    plan as ``name`` (``1``) with the ``sheet`` it is drawn on, pointing at the row."""
+
+    name: str
+    group: str
+    face: str = "front"
+    sheet: str = ""
+
+    def __post_init__(self):
+        if self.face not in ("front", "rear"):
+            raise ValueError(f"Face must be front or rear, not “{self.face}”.")
 
 
 class _View:
@@ -554,12 +574,39 @@ def _flagged(layout: Layout) -> tuple[set[int], set[str]]:
     return racks, ways
 
 
+def _drops(d: Drawing, layout: Layout, v: _View, racks: list[PlacedRack]) -> None:
+    """Each rack's cable drop from the overhead pathway over it: a waterfall where the cables
+    leave the tray's edge and the drop down to the rack's top, with its length."""
+    from .routes import drops as find_drops
+
+    ways = layout.pathways
+    found = [dr for dr in find_drops(layout) if layout.racks[dr.rack] in racks]
+    tiers_ = sorted({dr.index for dr in found}, key=lambda n: ways[n].elevation_mm)
+    for dr in found:
+        p = layout.racks[dr.rack]
+        w = ways[dr.index]
+        if w.kind != "overhead":
+            continue
+        u = v.u(dr.point)
+        u0, u1 = v.span(p.box)
+        u += (tiers_.index(dr.index) - (len(tiers_) - 1) / 2) * 120  # tiers' drops side by side
+        u = min(max(u, u0 + 80), u1 - 80)
+        z_top, z_tray = top(p), w.elevation_mm
+        r = 90.0  # the waterfall's bend, a quarter circle off the tray's underside
+        pts = [(u - r + r * math.cos(t * math.pi / 12), -z_tray + r * (1 - math.sin(
+            t * math.pi / 12))) for t in range(7)]  # fmt: skip
+        d.add(Polyline(tuple(pts), style="drop-line", title=f"{w.name}: waterfall"))
+        d.add(Line(u, -z_tray + r, u, -z_top, style="drop-line"))
+
+
 def row_elevation(layout: Layout, group: str, face: str = "front", problems: bool = True,
-                  title: str | None = None) -> Drawing:  # fmt: skip
+                  title: str | None = None, drops: bool = True) -> Drawing:  # fmt: skip
     """The racks of rack group ``group`` side by side, seen from the ``front`` or ``rear``,
     with their devices, labels and heights; the raised floor, the ceiling, and the pathways,
     overhead keepouts, coordination zones and containment over them, with levels above the
-    finished floor. Problems from ``check_heights`` are outlined when ``problems``."""
+    finished floor. With ``drops``, each rack's cable drop from the tray over it, with its
+    waterfall; containment doors stand at the row's ends. Problems from ``check_heights`` are
+    outlined when ``problems``."""
     if face not in ("front", "rear"):
         raise ValueError(f"Face must be front or rear, not “{face}”.")
     racks = [p for p in layout.racks if p.group and p.group.slug == group]
@@ -605,7 +652,13 @@ def row_elevation(layout: Layout, group: str, face: str = "front", problems: boo
             for u in (u0, u1):
                 d.add(Line(u, 0, u, -roof - 40, style=style))
             d.add(Text((u0 + u1) / 2, -roof - 260, c.label, 100, style="containment-label"))
+            if c.doors:  # the doors at each end, standing in the aisle beside the end racks
+                for u, k in ((u0, -1), (u1, 1)):
+                    d.add(Rect(min(u, u + k * 60), -roof, 60, roof, style="door-leaf",
+                               title=f"{c.label}: door"))  # fmt: skip
             levels.append((roof, f"Containment +{roof:g}"))
+    if drops:
+        _drops(d, layout, v, racks)
     u_first = v.span(box)[0]
     tallest = max(top(p) for p in racks)
     d.add(Dim(u_first - 400, 0, u_first - 400, -tallest, f"{tallest:g}", -150, vertical=True))
@@ -624,7 +677,8 @@ def section(layout: Layout, line: SectionLine, problems: bool = True,
     cut = (min(ax, bx) - 1, min(ay, by) - 1, max(ax, bx) + 1, max(ay, by) + 1)
     lo, hi = sorted((v.u(line.start), v.u(line.end)))
     d = Drawing(units="mm", font=110.0, stroke=4.0, styles=dict(STYLES),
-                title=title or f"Section {line.name}–{line.name}",
+                title=title or f"Section {line.name}–{line.name}"
+                + (f" · sheet {line.sheet}" if line.sheet else ""),
                 desc=f"Section {line.name}–{line.name} through {layout.floor.name}.")  # fmt: skip
     flagged, bad_ways = _flagged(layout) if problems else (set(), set())
     levels = _context(d, layout, v, lo, hi, cut, bad_ways)
@@ -672,6 +726,7 @@ __all__ = [
     "ZONE_KINDS",
     "Containment",
     "CoordinationZone",
+    "ElevationMark",
     "Heights",
     "SectionLine",
     "ZoneKind",
