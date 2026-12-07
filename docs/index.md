@@ -10,10 +10,10 @@ a public standard or data sheet for every value it uses.
 New to the library? Start here.
 
 - **From scratch:** [Overview](intro/overview.md) · [Installation](intro/install.md)
-- **Tutorial:** [Design a point-to-point fibre link](intro/tutorial01.md): transceivers, cords
+- **Tutorial:** [Design a point-to-point fiber link](intro/tutorial01.md): transceivers, cords
   and a permanent link, then the loss and power budgets.
 
-## How the documentation is organised
+## How the documentation is organized
 
 The documentation has four kinds of page, each with its own job:
 
@@ -39,7 +39,7 @@ The documentation has four kinds of page, each with its own job:
 - **Cabling:** [channels](reference/cabling/channels.md) ·
   [assemblies](reference/cabling/assemblies.md) · [polarity](reference/cabling/polarity.md) ·
   [splices](reference/cabling/splices.md) · [connectors](reference/cabling/connectors.md)
-- **Optical links:** [fibre categories](reference/optical/media.md) ·
+- **Optical links:** [fiber categories](reference/optical/media.md) ·
   [loss budgets](reference/optical/budget.md) · [dispersion](reference/optical/dispersion.md) ·
   [transceivers](reference/optical/interfaces.md) · [OSNR](reference/optical/osnr.md) ·
   [WDM grids](reference/optical/grid.md) · [filters](reference/optical/filters.md) ·

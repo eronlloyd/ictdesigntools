@@ -21,7 +21,7 @@ boot_mm = 18
 cable_mm = 2.0
 latch = "latch"
 schematic = ["housing_w_mm", "housing_h_mm", "body_mm", "boot_mm"]
-source = "1.25 mm ferrule: IEC 61754-20 (LC family), as summarised in Wikipedia, Optical fiber connector, connector table"
+source = "1.25 mm ferrule: IEC 61754-20 (LC family), as summarized in Wikipedia, Optical fiber connector, connector table"
 
 [[plug]]
 slug = "sc"
@@ -35,7 +35,7 @@ boot_mm = 20
 cable_mm = 3.0
 latch = "grip"
 schematic = ["housing_w_mm", "housing_h_mm", "body_mm", "boot_mm"]
-source = "2.5 mm ferrule: IEC 61754-4 (SC family), as summarised in Wikipedia, Optical fiber connector, connector table"
+source = "2.5 mm ferrule: IEC 61754-4 (SC family), as summarized in Wikipedia, Optical fiber connector, connector table"
 
 [[plug]]
 slug = "sn"

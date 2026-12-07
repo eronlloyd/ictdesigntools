@@ -28,7 +28,7 @@ UNITS = ("mm", "in")
 
 
 def hex6(color: str) -> str:
-    """A CSS hex colour as ``#rrggbb`` (``#abc`` is expanded), for outputs that need six digits."""
+    """A CSS hex color as ``#rrggbb`` (``#abc`` is expanded), for outputs that need six digits."""
     c = color.lstrip("#")
     if len(c) in (3, 4):
         c = "".join(ch * 2 for ch in c[:3])
@@ -37,7 +37,7 @@ def hex6(color: str) -> str:
 
 @dataclass(frozen=True, slots=True)
 class Layer:
-    """A CAD layer: an AutoCAD colour index and an optional linetype."""
+    """A CAD layer: an AutoCAD color index and an optional linetype."""
 
     color: int = 7
     linetype: str = ""

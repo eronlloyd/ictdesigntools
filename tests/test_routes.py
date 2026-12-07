@@ -44,7 +44,7 @@ def test_route_through_a_junction_with_a_rise():
     assert r.pathways == ("Row 1", "Spine", "Row 2")
     assert r.horizontal_m == pytest.approx((9000 - 1500 + 4800 + 9000 - 6300) / 1000)
     assert r.vertical_m == pytest.approx(1.4 + 0.4)  # up 200 into the spine and down again
-    assert (r.points[0], r.points[-1]) == ((1500, 1865), (6300, 6665))  # the racks' centres
+    assert (r.points[0], r.points[-1]) == ((1500, 1865), (6300, 6665))  # the racks' centers
 
 
 def test_lengths_and_errors():

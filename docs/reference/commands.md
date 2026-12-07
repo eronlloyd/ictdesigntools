@@ -12,9 +12,9 @@ Run it as `ictutils` once the package is installed, or as `python -m ictdesignto
 | 1 | A check failed: a SKU that can't be built, a channel over budget or that doesn't mate |
 | 2 | Bad usage or input: an unknown option, a file that can't be read or parsed |
 
-## `ictutils catalogue`
+## `ictutils catalog`
 
-Build a cable assembly catalogue from a SKU list.
+Build a cable assembly catalog from a SKU list.
 
 | Argument | Description |
 |---|---|

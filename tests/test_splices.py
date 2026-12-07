@@ -20,8 +20,8 @@ from ictdesigntools.draw import to_svg
 from ictdesigntools.draw.dxf import to_dxf
 
 
-class TestColourCode:
-    def test_twelve_colours_in_tia_598_order(self):
+class TestColorCode:
+    def test_twelve_colors_in_tia_598_order(self):
         names = [c[0] for c in colors()]
         assert names == ["Blue", "Orange", "Green", "Brown", "Slate", "White", "Red", "Black",
                          "Yellow", "Violet", "Rose", "Aqua"]  # fmt: skip
@@ -153,7 +153,7 @@ class TestDiagram:
             assert pts[0][1] == pts[1][1] and pts[-1][1] == pts[-2][1]  # 4.5: level at faces
             stroke = d.styles[line.style].stroke.lower()
             assert stroke in SPLICE_COLORS and stroke not in code  # 4.7
-        # 4.7: labels are black and white; 4.1: a centred title block on top.
+        # 4.7: labels are black and white; 4.1: a centered title block on top.
         texts = [i for i in d.items if isinstance(i, Text)]
         assert all(d.styles[t.style].color in ("#000000", "#555555") for t in texts)
         title = texts[0]
@@ -180,7 +180,7 @@ def splitter_plan():
 
 
 class TestSplitters:
-    def test_ports_and_colours(self):
+    def test_ports_and_colors(self):
         from ictdesigntools.cabling.splices import Splitter
 
         sp = Splitter("SP1", 32)

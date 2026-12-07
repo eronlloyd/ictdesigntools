@@ -410,7 +410,7 @@ a_90c = 0.7
 source = "NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation"
 
 # [[bundle_capacity]]: the most current per pair, with all four pairs powered, that keeps the
-# centre of a 100-cable bundle at or below a 60 °C cable rating, by category and ambient (a
+# center of a 100-cable bundle at or below a 60 °C cable rating, by category and ambient (a
 # 15 °C rise at 45 °C ambient). copper.poe's tests check its model against these.
 [[bundle_capacity]]
 slug = "cat5e"
@@ -433,8 +433,8 @@ a_per_pair = [1.32131, 1.22329, 1.11671, 0.99882, 0.865]
 awg = 23
 source = "DiMinico, IEEE 802.3bt public file 3714_diminico_802.3bt-4PPOE-TSB-184, 'Current capacity per pair - 100 cable bundle' (TIA TSB-184 work); needs validation"
 
-# [[installation]]: the thermal resistance of a round bundle, from the heat each metre of cable
-# gives off to the rise at the bundle's centre: rise = k × cables × watts per metre per cable.
+# [[installation]]: the thermal resistance of a round bundle, from the heat each meter of cable
+# gives off to the rise at the bundle's center: rise = k × cables × watts per meter per cable.
 # k is calibrated, not published: to the rise of 15 °C at 1 A per pair for 61 Category 5e
 # cables in open air and 37 in conduit at 20 °C ambient that TSB-184 reports. It gives the
 # 100-cable capacities above to within about 10 %.

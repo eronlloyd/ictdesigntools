@@ -39,7 +39,7 @@ def intersections(x0, y0, r0, x1, y1, r1):
 
 @dataclass(frozen=True, slots=True)
 class CircleContainer:
-    """A round bore centred on the origin."""
+    """A round bore centered on the origin."""
 
     radius: float
 
@@ -94,7 +94,7 @@ class RectContainer:
 
 
 class _Grid:
-    """Uniform grid over placed circles, for neighbour lookups in roughly constant time."""
+    """Uniform grid over placed circles, for neighbor lookups in roughly constant time."""
 
     def __init__(self, cell: float):
         self.cell = cell

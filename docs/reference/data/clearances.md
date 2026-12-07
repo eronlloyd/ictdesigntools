@@ -30,11 +30,11 @@ the equipment's installation manual govern.
 |---|---|---|---|---|---|---|
 | tia-569-equipment-room | Equipment room or telecommunications room (TIA-569) | 900 | 600 |  |  | [1] |
 | tia-569-rack-access | Rack open on both sides for cabling (TIA-569) | 900 | 600 | 600 | 600 | [2] |
-| generic-cold-aisle | Data centre row, 1.2 m cold aisle | 1200 | 900 |  |  | [3] |
+| generic-cold-aisle | Data center row, 1.2 m cold aisle | 1200 | 900 |  |  | [3] |
 
 **Sources**
 
-1. ANSI/TIA-569-E: 0.9 m (3 ft) in front of equipment and 0.6 m (2 ft) behind it, as summarised at https://neworleansiti.github.io/networkstandards/ethernet/equipment-mounting-standards.html
+1. ANSI/TIA-569-E: 0.9 m (3 ft) in front of equipment and 0.6 m (2 ft) behind it, as summarized at https://neworleansiti.github.io/networkstandards/ethernet/equipment-mounting-standards.html
 2. Generic: the TIA-569-E front and rear clearances, with 0.6 m beside a free-standing rack so its vertical managers can be reached; replace with the design's own
 3. Generic: a cold aisle two 600 mm floor tiles wide in front and 0.9 m behind, a common planning layout; check TIA-942 and the equipment's service clearances
 
@@ -50,7 +50,7 @@ the equipment's installation manual govern.
 
 **Sources**
 
-1. NFPA 70 (NEC) 2020, 110.26(A)(1)-(3), as summarised in IAEI Magazine, July-August 2020, https://iaeimagazine.org/issue/july-august-2020/working-space-requirements-for-electrical-panelboards/
+1. NFPA 70 (NEC) 2020, 110.26(A)(1)-(3), as summarized in IAEI Magazine, July-August 2020, https://iaeimagazine.org/issue/july-august-2020/working-space-requirements-for-electrical-panelboards/
 
 ## `[[overhead]]`
 
@@ -65,5 +65,5 @@ the equipment's installation manual govern.
 **Sources**
 
 1. 12 in. of vertical clearance above all cable tray for cable installation, as owner standards specify, for example City of Houston 27 05 28 Interior Pathways for Communications Systems 1.3.C.5 and 3.2.AA, https://houstontx.gov/sites/default/files/migrated/hits/dc-standards/270528-INTERIOR-PATHWAYS-FOR-COMMUNICATIONS-SYSTEMS.pdf
-2. NFPA 13: an 18 in. clear plane below sprinkler heads so the spray is not obstructed, as summarised by The Joint Commission, https://jointcommission.org/standards/standard-faqs/home-care/life-safety-ls/000001345; obstructions such as trays under sprinklers follow NFPA 13's obstruction rules: check with the fire protection engineer
+2. NFPA 13: an 18 in. clear plane below sprinkler heads so the spray is not obstructed, as summarized by The Joint Commission, https://jointcommission.org/standards/standard-faqs/home-care/life-safety-ls/000001345; obstructions such as trays under sprinklers follow NFPA 13's obstruction rules: check with the fire protection engineer
 3. 5 in. from fluorescent light fixtures, City of Houston 27 05 28 Interior Pathways for Communications Systems 1.3.C.3, https://houstontx.gov/sites/default/files/migrated/hits/dc-standards/270528-INTERIOR-PATHWAYS-FOR-COMMUNICATIONS-SYSTEMS.pdf

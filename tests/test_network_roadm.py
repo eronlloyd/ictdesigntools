@@ -41,7 +41,7 @@ def test_filter_chain_and_loss_without_amplifiers():
     assert kinds == ["mux", "wss", "wss", "wss", "wss", "demux"]
     assert p.filter_loss_db == 4 + 6 + 12 + 6 + 4
     per_km = fiber("G.652.D").attenuation_db_per_km(1550)
-    assert p.fibre_loss_db == pytest.approx(150 * per_km)
+    assert p.fiber_loss_db == pytest.approx(150 * per_km)
     assert p.osnr is None
     assert p.received_dbm == pytest.approx(-p.total_loss_db)
     assert p.passband_ghz == pytest.approx(75 * 4 ** (-1 / 6))

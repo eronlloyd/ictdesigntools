@@ -169,7 +169,7 @@ def test_a_duplex_path_crosses_one_adapter_of_each_pair():
     assert rows["Mated pairs, 2 × 0.75 dB"] == 1.5
 
 
-def test_cables_take_their_jacket_colour():
+def test_cables_take_their_jacket_color():
     from ictdesigntools.cabling.splices import jacket
 
     d = channel_drawing(Channel((assembly("lc-lc-duplex-os2-3m"),)))

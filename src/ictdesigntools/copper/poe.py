@@ -47,7 +47,7 @@ supply: AC input from the PSU's efficiency, VA for a UPS, and the heat left in t
 (True, 391.02, 501.13, 527.51, 375.7)
 
 **Bundles.** Power heats each cable by its I²R loss, and a bundle holds the heat in: the rise
-at its centre grows with the number of cables. ``bundle()`` works it out for open air or tray
+at its center grows with the number of cables. ``bundle()`` works it out for open air or tray
 and for conduit, checks it against TSB-184-A's 15 °C and the cable's rating, and checks NEC
 Table 725.144 for the bundle's gauge and size; ``max_bundle()`` finds the most cables that
 pass, and ``derated_horizontal_m()`` how far the heat shortens a link:
@@ -58,7 +58,7 @@ pass, and ``derated_horizontal_m()`` how far the heat shortens a link:
 >>> hot.current_per_conductor_a, hot.nec_limit_a, hot.nec_allowed
 (0.48, 0.4, False)
 >>> print(hot.failures[0])
-The bundle's centre rises 18.11 °C; TSB-184-A recommends at most 15 °C.
+The bundle's center rises 18.11 °C; TSB-184-A recommends at most 15 °C.
 >>> max_bundle(0.96, awg=23), max_bundle(0.96, awg=23, installed_in="conduit")
 (80, 48)
 >>> derated_horizontal_m(hot.conductor_c)
@@ -436,7 +436,7 @@ def installation(name: str) -> Installation:
 
 @dataclass(frozen=True, slots=True)
 class BundleResult:
-    """A powered bundle: the rise at its centre, the conductor temperature there, and the NEC
+    """A powered bundle: the rise at its center, the conductor temperature there, and the NEC
     Table 725.144 limit for its gauge, size and cable rating."""
 
     cables: int
@@ -457,7 +457,7 @@ class BundleResult:
 
     @property
     def conductor_c(self) -> float:
-        """The temperature at the bundle's centre."""
+        """The temperature at the bundle's center."""
         return round(self.ambient_c + self.rise_c, 1)
 
     @property
@@ -465,7 +465,7 @@ class BundleResult:
         out = []
         if self.rise_c > TEMPERATURE_RISE_LIMIT_C:
             out.append(
-                f"The bundle's centre rises {self.rise_c:g} °C; TSB-184-A recommends at most "
+                f"The bundle's center rises {self.rise_c:g} °C; TSB-184-A recommends at most "
                 f"{TEMPERATURE_RISE_LIMIT_C:g} °C."
             )
         if self.conductor_c > self.rating_c:
@@ -538,9 +538,9 @@ def bundle(
     powered_pairs: int = 4,
     rating_c: int = 60,
 ) -> BundleResult:
-    """The temperature rise at the centre of a bundle of ``cables``, each with
+    """The temperature rise at the center of a bundle of ``cables``, each with
     ``current_per_pair_a`` on ``powered_pairs`` pairs (2 or 4): ``k × cables × P``, with ``P``
-    each cable's I²R loss per metre at the conductor's own (raised) temperature and ``k`` the
+    each cable's I²R loss per meter at the conductor's own (raised) temperature and ``k`` the
     installation's calibrated thermal resistance. Also checks NEC Table 725.144 for the
     bundle, at the cable's ``rating_c``."""
     if cables < 1:

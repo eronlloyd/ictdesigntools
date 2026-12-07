@@ -16,7 +16,7 @@ frequency, written as the standard writes them:
 >>> cable("Class E") is cable("cat-6"), cable("cat6a").iso_class
 (True, 'EA')
 
-A finer-gauge cord loses more per metre than horizontal cable, by the cord's derating factor:
+A finer-gauge cord loses more per meter than horizontal cable, by the cord's derating factor:
 
 >>> cable("Cat 6").insertion_loss_db(250, length_m=5, cord_awg=26)
 2.46
@@ -269,9 +269,9 @@ class Coax:
         return round(length_m / (0.299792458 * self.velocity_pct / 100), 2)
 
     def loop_resistance_ohm(self, length_m: float, temperature_c: float = 20.0) -> float:
-        """The DC loop resistance, centre conductor out and shield back, at ``temperature_c``.
+        """The DC loop resistance, center conductor out and shield back, at ``temperature_c``.
         The copper temperature coefficient is used for every conductor, which slightly
-        understates it for copper-clad steel and aluminium."""
+        understates it for copper-clad steel and aluminum."""
         if not (self.conductor_dcr_ohm_per_kft and self.shield_dcr_ohm_per_kft):
             raise CableError(f"{self.name} has no published DC resistance.")
         per_kft = self.conductor_dcr_ohm_per_kft + self.shield_dcr_ohm_per_kft

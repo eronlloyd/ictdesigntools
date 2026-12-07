@@ -6,7 +6,7 @@ from ictdesigntools.draw.dxf import to_dxf
 from ictdesigntools.draw.pdf import to_reportlab
 from ictdesigntools.parts.plugs import (
     TONES,
-    catalogue,
+    catalog,
     fiber_positions,
     plug,
     plug_face,
@@ -74,8 +74,8 @@ def test_side_views_are_components_named_by_tone():
     assert a.name != b.name and plug_side("lc", "smf-upc") is a  # cached per tone
 
 
-def test_catalogue_renders_everywhere():
-    d = catalogue()
+def test_catalog_renders_everywhere():
+    d = catalog()
     assert "<svg" in to_svg(d)
     assert to_dxf(d)
     assert to_reportlab(d, 500, 700) is not None

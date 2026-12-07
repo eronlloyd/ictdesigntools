@@ -50,6 +50,20 @@ Prefer fixing the code. When a finding is wrong for one line, add `# noqa: CODE`
 reason after it, such as `# noqa: B008 (the default is immutable)`. Never a bare `# noqa`, and never
 a file-wide one. Hand-aligned tables may keep a trailing `# fmt: skip`.
 
+### American spelling
+
+Write American English everywhere: names, docstrings, comments, error messages, data files and
+the documentation. One spelling keeps the key terms consistent and searchable, so it is always
+*fiber* (not *fibre*), *meter*, *liter*, *center*, *color*, *gray*, *aluminum*, *catalog*,
+*neighbor*, *modeled*, *labeled*, and *-ize* verbs (*summarize*, *utilization*).
+
+Ruff has no spelling rule, so `tests/test_spelling.py` checks it with the rest of the tests. It
+reads every tracked text file, splits identifiers into words (`fibre_loss_db` and `FibreError`
+both give *fibre*) and fails on any British spelling it knows, with the American one to use.
+When a British spelling must stay as written, such as the exact title of a published standard
+or a name defined by another project, add the line to `ALLOWED` in that test with the reason.
+Add a word to its lists when you find one it misses.
+
 ### Conventions ruff can't check
 
 These are how the library is already written. Reviewers check them.

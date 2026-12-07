@@ -35,8 +35,8 @@ a standard, and the drawings say so.
 
 **Sources**
 
-1. 1.25 mm ferrule: IEC 61754-20 (LC family), as summarised in Wikipedia, Optical fiber connector, connector table
-2. 2.5 mm ferrule: IEC 61754-4 (SC family), as summarised in Wikipedia, Optical fiber connector, connector table
+1. 1.25 mm ferrule: IEC 61754-20 (LC family), as summarized in Wikipedia, Optical fiber connector, connector table
+2. 2.5 mm ferrule: IEC 61754-4 (SC family), as summarized in Wikipedia, Optical fiber connector, connector table
 3. Two 1.25 mm ferrules: Senko, VSFF Innovation Brief (2023) and SN connector product pages, senko.com
 4. MT ferrule 6.4 × 2.5 mm, 0.25 mm fiber pitch, 0.5 mm row pitch for 24F, 4.6 mm guide hole pitch: Furukawa Review No. 23 (2003), High-density MT ferrules; 0.7 mm guide pins: Iupizeta (MGC), What are MT ferrules and MPO connectors?
 5. TMT ferrule 6.33 × 1.83 mm: Wikipedia, Optical fiber connector, connector table (MMC); 0.25 mm fiber pitch as MT: US Conec MMC brochure, usconec.com

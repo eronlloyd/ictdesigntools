@@ -211,7 +211,7 @@ def test_the_model_meets_its_calibration_points():
 def test_the_model_gives_the_published_100_cable_capacities_within_10_percent(row):
     for ambient, amps in zip(row["ambient_c"], row["a_per_pair"], strict=True):
         rise = bundle(100, amps, row["awg"], "air", ambient).rise_c
-        # the current that brings the centre to the cable's 60 °C rating
+        # the current that brings the center to the cable's 60 °C rating
         assert rise == pytest.approx(60 - ambient, rel=0.1), (row["slug"], ambient)
 
 

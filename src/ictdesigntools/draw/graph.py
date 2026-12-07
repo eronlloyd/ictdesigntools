@@ -6,9 +6,9 @@ Nodes are placed by a given ``pos`` (any networkx layout) or by a layout here: `
 nodes in rows by an attribute (``tier``, ``subset``) and orders each row to reduce crossings,
 as for Clos and leaf-spine fabrics; ``tree`` spreads a point-to-multipoint network such as GPON
 from its root. ``topology`` turns it into a ``Drawing``: nodes and edges styled by an attribute
-(``role`` → colour, ``media`` → line), labels from templates (``"{name}"``, ``"{speed}"``),
+(``role`` → color, ``media`` → line), labels from templates (``"{name}"``, ``"{speed}"``),
 edges straight or orthogonal with separate lanes, routes (node paths, as ``nx.shortest_path``
-returns) drawn over the graph in their own colours, and a legend. Every node, edge and route
+returns) drawn over the graph in their own colors, and a legend. Every node, edge and route
 carries a ``Meta`` with its attributes for ``to_svg(interactive=True)``.
 
 >>> g = Graph()
@@ -33,7 +33,7 @@ from .drawing import INK, MUTED, Drawing
 from .shapes import Circle, Group, Line, Meta, Polyline, Rect, Style, Text
 from .text import fit_size, truncate
 
-# Categorical colours for attribute values, in order of first use (CVD-checked series).
+# Categorical colors for attribute values, in order of first use (CVD-checked series).
 PALETTE = ("#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948")
 OTHER = "#898781"
 ROUTE_COLORS = ("#d6338a", "#0b7285", "#e8590c", "#5f3dc4")
@@ -68,7 +68,7 @@ class Graph:
         self.add_node(v)
         self.edges.append(Edge(u, v, key, dict(attrs)))
 
-    def neighbours(self) -> dict[Hashable, set[Hashable]]:
+    def neighbors(self) -> dict[Hashable, set[Hashable]]:
         out: dict[Hashable, set[Hashable]] = {n: set() for n in self.nodes}
         for e in self.edges:
             out[e.u].add(e.v)
@@ -150,7 +150,7 @@ def as_graph(obj) -> Graph:
 
 # --- layouts -----------------------------------------------------------------------------------
 # A layout gives each node a (column, row) in grid units: rows are layers, columns positions
-# within a row. ``topology`` turns grid units into millimetres.
+# within a row. ``topology`` turns grid units into millimeters.
 
 
 def _layer_of(g: Graph, key) -> dict[Hashable, Any]:
@@ -180,11 +180,11 @@ def layered(g: Graph, key="tier", order: Sequence[Any] | None = None,
             sweeps: int = 8) -> dict[Hashable, tuple[float, float]]:  # fmt: skip
     """Rows by the attribute ``key`` (or a dict of layer → nodes, or a function of node and
     attributes), in ``order`` or sorted; each row ordered to reduce crossings by alternating
-    barycentre sweeps, and centred on the widest row."""
+    barycenter sweeps, and centered on the widest row."""
     layer = _layer_of(g, key)
     layers = _sort_layers(layer.values(), order)
     rows: list[list[Hashable]] = [[n for n in g.nodes if layer[n] == lv] for lv in layers]
-    nbrs = g.neighbours()
+    nbrs = g.neighbors()
     row_of = {n: i for i, row in enumerate(rows) for n in row}
 
     def reorder(i: int, ref: list[int]) -> None:
@@ -196,7 +196,7 @@ def layered(g: Graph, key="tier", order: Sequence[Any] | None = None,
 
         current = {n: k for k, n in enumerate(rows[i])}
         scored = [(bary(n), current[n], n) for n in rows[i]]
-        # Nodes with no neighbour in the reference rows keep their place.
+        # Nodes with no neighbor in the reference rows keep their place.
         fixed = sorted(s for s in scored if s[0] is None)
         moving = sorted((s for s in scored if s[0] is not None), key=lambda s: (s[0], s[1]))
         out: list = [None] * len(scored)
@@ -236,9 +236,9 @@ def crossings(rows, nbrs, row_of) -> int:
 
 def tree(g: Graph, root: Hashable | Sequence[Hashable]) -> dict[Hashable, tuple[float, float]]:
     """A tree spread from ``root`` (or several roots side by side): each leaf its own column,
-    each parent centred over its children, rows by distance from the root."""
+    each parent centered over its children, rows by distance from the root."""
     roots = [root] if root in g.nodes else list(root)
-    nbrs = g.neighbours()
+    nbrs = g.neighbors()
     depth: dict[Hashable, int] = {}
     children: dict[Hashable, list[Hashable]] = defaultdict(list)
     for r in roots:
@@ -299,7 +299,7 @@ def _natural(n) -> tuple:
 @dataclass(frozen=True, slots=True)
 class Route:
     """A path to highlight: nodes in order (``nx.shortest_path``), or edges as (u, v) or
-    (u, v, key). ``style`` names a drawing style; left empty, routes take colours in turn."""
+    (u, v, key). ``style`` names a drawing style; left empty, routes take colors in turn."""
 
     path: Sequence[Hashable] | Sequence[tuple]
     name: str = ""
@@ -338,7 +338,7 @@ def _key(v: str) -> str:
 
 
 def _clip_rect(cx, cy, hw, hh, tx, ty) -> tuple[float, float]:
-    """Where the line from a box's centre towards (tx, ty) leaves the box."""
+    """Where the line from a box's center towards (tx, ty) leaves the box."""
     dx, dy = tx - cx, ty - cy
     if dx == 0 and dy == 0:
         return cx, cy
@@ -353,7 +353,7 @@ def _clip_circle(cx, cy, r, tx, ty) -> tuple[float, float]:
 
 def _lanes(spans: list[tuple[float, float, int]]) -> dict[int, int]:
     """Lane index for each horizontal span (lo, hi, id), so overlapping spans get separate lanes
-    (greedy interval colouring, longest first so trunks sit in the outer lanes)."""
+    (greedy interval coloring, longest first so trunks sit in the outer lanes)."""
     lanes: list[list[tuple[float, float]]] = []
     out = {}
     for lo, hi, i in sorted(spans, key=lambda s: (s[0], -(s[1] - s[0]))):
@@ -377,7 +377,7 @@ def topology(graph, pos: Mapping[Hashable, tuple[float, float]] | None = None, *
              routing: str = "auto", merge_parallel: bool = True,
              routes: Sequence[Route] = (), styles: Mapping[str, Style] | None = None,
              legend: bool = True, title: str = "", flip_y: bool = True) -> Drawing:  # fmt: skip
-    """A drawing of a graph in millimetres.
+    """A drawing of a graph in millimeters.
 
     Placement: ``pos`` from any networkx layout (y up, flipped unless ``flip_y`` is False), else
     ``layout``: ``"layered"`` by ``layer_key`` (default ``tier``), ``"tree"`` from ``root``, or a
@@ -385,7 +385,7 @@ def topology(graph, pos: Mapping[Hashable, tuple[float, float]] | None = None, *
 
     Look: ``node_style`` / ``edge_style`` name an attribute (or a function) whose value picks
     the style ``node-<value>`` / ``edge-<value>``; values without a style in ``styles`` get
-    colours in turn. ``node_shape`` maps those values to ``"rect"`` or ``"circle"``.
+    colors in turn. ``node_shape`` maps those values to ``"rect"`` or ``"circle"``.
     ``edge_width(edge, attrs)`` sets a line width in mm. ``node_label`` and ``edge_label`` are
     templates (``"{name}"``, ``"{speed} · {length_m:g} m"``) or functions.
 
@@ -393,7 +393,7 @@ def topology(graph, pos: Mapping[Hashable, tuple[float, float]] | None = None, *
     lanes; for layered and tree layouts) or ``"straight"``; parallel edges are drawn once with a
     count unless ``merge_parallel`` is False. Directed graphs get arrowheads.
 
-    ``routes`` are drawn over the graph, each in its own colour, with ``Meta`` kind ``route``."""
+    ``routes`` are drawn over the graph, each in its own color, with ``Meta`` kind ``route``."""
     g = as_graph(graph)
     nw, nh = node_size
     gx, gy = gap
@@ -409,7 +409,7 @@ def topology(graph, pos: Mapping[Hashable, tuple[float, float]] | None = None, *
                        for b in list(pts.values())[i + 1:]), default=spread) or spread  # fmt: skip
         k = max(nw + gx, nh + gy) * 1.15 / nearest
         k = min(k, 12 * max(nw, nh) * math.sqrt(len(pts)) / spread)
-        centre = {n: ((x - min(xs)) * k, (y - min(ys)) * k) for n, (x, y) in pts.items()}
+        center = {n: ((x - min(xs)) * k, (y - min(ys)) * k) for n, (x, y) in pts.items()}
         grid = None
         routing = "straight"
     else:
@@ -421,7 +421,7 @@ def topology(graph, pos: Mapping[Hashable, tuple[float, float]] | None = None, *
             grid = tree(g, root)
         else:
             grid = layered(g, layer_key, layer_order)
-        centre = {n: (c * (across + gx), r * (along + gy)) for n, (c, r) in grid.items()}
+        center = {n: (c * (across + gx), r * (along + gy)) for n, (c, r) in grid.items()}
 
     def frame(x, y):
         return (x, y) if direction == "down" else (y, x)
@@ -499,14 +499,14 @@ def topology(graph, pos: Mapping[Hashable, tuple[float, float]] | None = None, *
             if rank[u] == rank[v]:
                 continue
             plan[gi] = (u, v)
-            arrivals[v].append((centre[u][0], gi))
+            arrivals[v].append((center[u][0], gi))
         port: dict[int, float] = {}
         for v, items in arrivals.items():
             items.sort()
             span = (min(nw, nh) if shape_of[v] == "circle" else across) * 0.6
             for k, (_x, gi) in enumerate(items):
                 off = 0.0 if len(items) == 1 else -span / 2 + span * k / (len(items) - 1)
-                port[gi] = centre[v][0] + off
+                port[gi] = center[v][0] + off
         # One bus per (parent, gap row), in lanes so that buses that overlap don't touch.
         buses: dict[tuple[Hashable, int], list[int]] = defaultdict(list)
         for gi, (u, v) in plan.items():
@@ -514,7 +514,7 @@ def topology(graph, pos: Mapping[Hashable, tuple[float, float]] | None = None, *
         by_gap: dict[int, list[tuple[float, float, int]]] = defaultdict(list)
         bus_ids = list(buses)
         for b_i, (u, gap_row) in enumerate(bus_ids):
-            xs_ = [centre[u][0]] + [port[gi] for gi in buses[u, gap_row]]
+            xs_ = [center[u][0]] + [port[gi] for gi in buses[u, gap_row]]
             by_gap[gap_row].append((min(xs_), max(xs_), b_i))
         lane_of: dict[int, tuple[int, int]] = {}
         for spans in by_gap.values():
@@ -525,14 +525,14 @@ def topology(graph, pos: Mapping[Hashable, tuple[float, float]] | None = None, *
         for b_i, (u, gap_row) in enumerate(bus_ids):
             k, count = lane_of[b_i]
             y_mid = gap_row * (along + gy) + along / 2 + gy * (k + 1) / (count + 1)
-            x1 = centre[u][0]
+            x1 = center[u][0]
             for gi in buses[u, gap_row]:
                 v = plan[gi][1]
                 x2 = port[gi]
-                pts = [(x1, centre[u][1] + along / 2)]
+                pts = [(x1, center[u][1] + along / 2)]
                 if abs(x1 - x2) > 1e-6:
                     pts += [(x1, y_mid), (x2, y_mid)]
-                pts.append((x2, centre[v][1] - along / 2))
+                pts.append((x2, center[v][1] - along / 2))
                 e = g.edges[drawn[gi][0]]
                 if (e.u, e.v) != (u, v):
                     pts.reverse()
@@ -541,7 +541,7 @@ def topology(graph, pos: Mapping[Hashable, tuple[float, float]] | None = None, *
         if gi in paths:
             continue
         e = g.edges[idx[0]]
-        (ux, uy), (vx, vy) = centre[e.u], centre[e.v]
+        (ux, uy), (vx, vy) = center[e.u], center[e.v]
         ends = []
         for (cx, cy), (tx, ty), n in (((ux, uy), (vx, vy), e.u), ((vx, vy), (ux, uy), e.v)):
             hw, hh = (across / 2, along / 2)
@@ -552,8 +552,8 @@ def topology(graph, pos: Mapping[Hashable, tuple[float, float]] | None = None, *
         paths[gi] = ends
 
     # Bounds and drawing.
-    xs = [p[0] for p in centre.values()]
-    ys = [p[1] for p in centre.values()]
+    xs = [p[0] for p in center.values()]
+    ys = [p[1] for p in center.values()]
     margin = 6.0
     lo_x, hi_x = min(xs, default=0) - across / 2 - margin, max(xs, default=0) + across / 2 + margin
     lo_y, hi_y = min(ys, default=0) - along / 2 - margin, max(ys, default=0) + along / 2 + margin
@@ -668,7 +668,7 @@ def topology(graph, pos: Mapping[Hashable, tuple[float, float]] | None = None, *
 
     # Nodes on top.
     for n, a in g.nodes.items():
-        cx, cy = frame(*centre[n])
+        cx, cy = frame(*center[n])
         name = node_kind[n]
         data = {k: v for k, v in a.items() if isinstance(v, str | int | float | bool)}
         meta = Meta.of(id=f"node-{n}", kind="node", node=n, **data)

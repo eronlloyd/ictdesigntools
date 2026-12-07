@@ -56,7 +56,7 @@ def test_amplified_interfaces_skip_the_power_budget():
 def test_dgd_outage_follows_the_maxwellian():
     assert dgd_exceed_probability(3, 1) == pytest.approx(4.2e-5, rel=0.01)
     assert dgd_exceed_probability(1, 0) == 0.0
-    # 30 ps tolerance over a very high-PMD old fibre: mean 12 ps fails.
+    # 30 ps tolerance over a very high-PMD old fiber: mean 12 ps fails.
     link = [Span("G.657.B3", 576)]  # PMDQ 0.5: 0.5 * sqrt(576) = 12 ps
     pmd = next(r for r in assess("p1l1-2d2", link).results if r.what.startswith("PMD"))
     assert pmd.value == pytest.approx(12) and not pmd.passes

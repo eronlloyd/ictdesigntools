@@ -85,7 +85,7 @@ CUSTOM_SUBDUCTS = {SOLID: "Solid (polymer), custom size", MESH: "Mesh fabric, cu
 
 @dataclass(frozen=True, slots=True)
 class SubductSpec:
-    """A subduct, modelled as a round tube of the given inside and outside diameters.
+    """A subduct, modeled as a round tube of the given inside and outside diameters.
 
     Mesh fabric ducts (for example MaxCell) are flat when empty and open as cables are pulled
     in, so the inside diameter is the size the loaded duct is expected to open to; their

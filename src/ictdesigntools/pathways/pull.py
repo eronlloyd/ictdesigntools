@@ -1,7 +1,7 @@
 """Cable pulling tension through a conduit run.
 
 A run is a list of sections from end A to end B: straight horizontal lengths, bends, and
-vertical rises or drops. Lengths are in metres, tensions in newtons and cable weights in kg/m.
+vertical rises or drops. Lengths are in meters, tensions in newtons and cable weights in kg/m.
 
 The tension is built up section by section with the usual cable-pulling equations (as in IEEE
 1185 and cable manufacturers' guides):
@@ -67,7 +67,7 @@ TURNS = (BEND, SHEAVE)  # sections with an angle rather than a length
 @dataclass(frozen=True, slots=True)
 class Section:
     """A straight, up or down section of ``length_m``, or a bend of ``angle_deg``, with its
-    centreline radius ``radius_m`` when known (for the sidewall pressure check)."""
+    centerline radius ``radius_m`` when known (for the sidewall pressure check)."""
 
     kind: str  # a key of KINDS
     length_m: float = 0.0
@@ -214,7 +214,7 @@ def swbp_factor(lines: Sequence[CableLine], w: float) -> float:
 
 
 def sidewall_pressure(tension_n: float, radius_m: float, factor: float = 1.0) -> float:
-    """Sidewall bearing pressure, N per metre of bend radius."""
+    """Sidewall bearing pressure, N per meter of bend radius."""
     return factor * tension_n / radius_m
 
 
@@ -300,7 +300,7 @@ class PullResult:
         ]
 
     @property
-    def utilisation(self) -> dict[str, float]:
+    def utilization(self) -> dict[str, float]:
         """Each checked limit, as a percentage of what it allows, in the better direction."""
         out = {}
         if self.pct is not None:
@@ -317,13 +317,13 @@ class PullResult:
     @property
     def governing(self) -> str | None:
         """The limit closest to (or furthest past) its maximum, or None when none is checked."""
-        u = self.utilisation
+        u = self.utilization
         return max(u, key=u.get) if u else None  # type: ignore[arg-type]
 
     @property
     def passes_all(self) -> bool | None:
         """Tension, sidewall pressure and bend radius all within their limits."""
-        u = self.utilisation
+        u = self.utilization
         return None if not u else all(p <= 100 + 1e-7 for p in u.values())
 
 

@@ -22,7 +22,7 @@ def rack(*devices, **kw):
     return Rack(rack_type(CAB), list(devices), **kw)
 
 
-class TestCatalogue:
+class TestCatalog:
     def test_every_row_loads_with_netbox_fields(self):
         assert rack_types() and device_types() and roles()
         for rt in rack_types().values():

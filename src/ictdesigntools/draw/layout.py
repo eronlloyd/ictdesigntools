@@ -23,8 +23,8 @@ def stack(sizes: list[float], gap: float = 0.0, start: float = 0.0) -> list[floa
     return out
 
 
-def centred(sizes: list[float], gap: float, span: float, start: float = 0.0) -> list[float]:
-    """Like ``stack``, with the run centred in ``span``."""
+def centered(sizes: list[float], gap: float, span: float, start: float = 0.0) -> list[float]:
+    """Like ``stack``, with the run centered in ``span``."""
     used = sum(sizes) + gap * max(len(sizes) - 1, 0)
     return stack(sizes, gap, start + (span - used) / 2)
 

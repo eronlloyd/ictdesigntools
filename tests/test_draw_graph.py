@@ -98,7 +98,7 @@ class TestLayouts:
         pos = layered(g, key={"top": ["spine1", "spine2"], "bottom": ["leaf1", "leaf2", "leaf3"]},
                       order=["top", "bottom"])  # fmt: skip
         assert {pos[n][1] for n in ("spine1", "spine2")} == {0}
-        assert pos["spine1"][0] == 0.5  # centred over three leaves
+        assert pos["spine1"][0] == 0.5  # centered over three leaves
 
     def test_missing_layer_is_named(self):
         g = Graph()
@@ -107,7 +107,7 @@ class TestLayouts:
         with pytest.raises(ValueError, match="b"):
             layered(g)
 
-    def test_tree_centres_parents_over_children(self):
+    def test_tree_centers_parents_over_children(self):
         pos = tree(from_networkx(gpon()), "olt")
         assert pos["olt"][1] == 0 and pos["ont0"][1] == 2
         assert pos["s1-0"][0] == (pos["ont0"][0] + pos["ont3"][0]) / 2

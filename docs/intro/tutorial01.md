@@ -1,6 +1,6 @@
-# Tutorial: design a point-to-point fibre link
+# Tutorial: design a point-to-point fiber link
 
-In this tutorial you'll design a 10 Gb/s fibre link between switches in two buildings, then
+In this tutorial you'll design a 10 Gb/s fiber link between switches in two buildings, then
 check that it works. You'll describe the cabling as it will be installed, budget its loss, run
 the transceivers' power budget against it, and look at what the results tell you.
 
@@ -9,7 +9,7 @@ so the output shown here is what you'll see.
 
 ## What we're building
 
-Switch A in building 1 connects to switch B in building 2 over single-mode fibre:
+Switch A in building 1 connects to switch B in building 2 over single-mode fiber:
 
 - an **equipment cord** from switch A to a patch panel in building 1's main cross-connect;
 - a **permanent link**: the installed cable, 1.2 km of OS2, from that panel to a panel in
@@ -72,7 +72,7 @@ adapters the light passes through.
 
 ## Budget the loss
 
-`loss()` adds up the worst-case loss along one fibre of the channel at a wavelength, using the
+`loss()` adds up the worst-case loss along one fiber of the channel at a wavelength, using the
 ANSI/TIA-568.3 maxima: 1.0 dB/km for indoor single-mode cable at 1310 nm, and 0.75 dB for each
 mated pair of connectors inside the channel. The switches' own ports aren't counted: they're
 part of the transceivers' budget.
@@ -87,7 +87,7 @@ Mated pairs, 2 × 0.75 dB: 1.50 dB
 2.71
 ```
 
-There are two mated pairs on each fibre's path: one in each patch panel.
+There are two mated pairs on each fiber's path: one in each patch panel.
 
 ## Run the power budget
 
@@ -106,13 +106,13 @@ own module's). `calculate_power()` works out the budget against our channel's lo
 (3.49, 44)
 ```
 
-## Analyse the results
+## Analyze the results
 
 The link works. The receiver sees at least −10.91 dBm, 3.49 dB above its sensitivity, and the
 channel uses 44 % of the 6.2 dB the transceivers allow. The minimum attenuation is 0 dB, so the
 receiver can't be overloaded however short the link is.
 
-What uses the budget? The two mated pairs cost more than the 1.2 km of fibre. That's typical
+What uses the budget? The two mated pairs cost more than the 1.2 km of fiber. That's typical
 of short links: connectors, not distance, use most of the budget.
 
 **What if the buildings were 5 km apart?** Try it:

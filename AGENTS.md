@@ -21,4 +21,6 @@ uv run pytest -q
   each package it shows ([package tags](docs/contributing.md#package-tags)).
 - Cross link: the first mention of a module, data file, guide or post links to it, and related
   posts link both ways ([cross linking](docs/contributing.md#cross-linking)).
+- Use American spelling in code, data and docs (*fiber*, *meter*, *color*, *catalog*);
+  `tests/test_spelling.py` enforces it.
 - Don't silence a ruff finding without a reason: `# noqa: CODE (why)`.

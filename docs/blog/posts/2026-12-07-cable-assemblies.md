@@ -111,16 +111,16 @@ An assembly's part number encodes every field, and parses back into the assembly
 eight LCs with a UPC polish (`8LCU`); OS2 fiber, 5 m, polarity type A, and half-meter legs:
 
 ```pycon
->>> from ictdesigntools.cabling import catalogue
->>> catalogue.part_number(breakout)
+>>> from ictdesigntools.cabling import catalog
+>>> catalog.part_number(breakout)
 'MPO8AM-8LCU-OS2-5M-A-L0.5'
->>> made = catalogue.from_part_number("MPO8AM-8LCU-OS2-5M-A-L0.5")
+>>> made = catalog.from_part_number("MPO8AM-8LCU-OS2-5M-A-L0.5")
 >>> made.name, made.profile.slug
 ('MPO-8/APC/pinned to 8 × LC/UPC breakout, OS2, 5 m', 'breakout-1c8p-8c1p')
 ```
 
 That is what lets a list of part numbers become a whole catalog: the
-[catalog how-to](../../howto/catalogue.md) builds one in Python, and
+[catalog how-to](../../howto/catalog.md) builds one in Python, and
 [`ictutils`](2026-12-07-ictutils.md#check-and-build-a-cable-assembly-catalog) checks and
 builds one from the command line.
 
@@ -174,7 +174,7 @@ their joins and scaled lengths (#62).
 - [`assemblies.toml`](../../reference/data/assemblies.md): the generic assemblies and their
   sources; [`connectors.toml`](../../reference/data/connectors.md) and
   [`plugs.toml`](../../reference/data/plugs.md): the connectors and plug drawings.
-- [Generate a cable assembly catalog](../../howto/catalogue.md): part numbers, spec sheets,
+- [Generate a cable assembly catalog](../../howto/catalog.md): part numbers, spec sheets,
   channel kits and a PDF.
 - [`ictutils`](2026-12-07-ictutils.md): check and build a catalog from the command line.
 - [`cabling.polarity`](../../reference/cabling/polarity.md) and

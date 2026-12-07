@@ -15,42 +15,42 @@ L_PER_US_GAL = 3.785411784
 
 
 def in_to_mm(value: float) -> float:
-    """Inches to millimetres."""
+    """Inches to millimeters."""
     return value * MM_PER_IN
 
 
 def mm_to_in(value: float) -> float:
-    """Millimetres to inches."""
+    """Millimeters to inches."""
     return value / MM_PER_IN
 
 
 def in2_to_mm2(value: float) -> float:
-    """Square inches to square millimetres."""
+    """Square inches to square millimeters."""
     return value * MM_PER_IN**2
 
 
 def mm2_to_in2(value: float) -> float:
-    """Square millimetres to square inches."""
+    """Square millimeters to square inches."""
     return value / MM_PER_IN**2
 
 
 def ft_to_m(value: float) -> float:
-    """Feet to metres."""
+    """Feet to meters."""
     return value * M_PER_FT
 
 
 def m_to_ft(value: float) -> float:
-    """Metres to feet."""
+    """Meters to feet."""
     return value / M_PER_FT
 
 
 def lb_per_ft_to_kg_per_m(value: float) -> float:
-    """Pounds per foot to kilograms per metre."""
+    """Pounds per foot to kilograms per meter."""
     return value * KG_PER_M_PER_LB_PER_FT
 
 
 def kg_per_m_to_lb_per_ft(value: float) -> float:
-    """Kilograms per metre to pounds per foot."""
+    """Kilograms per meter to pounds per foot."""
     return value / KG_PER_M_PER_LB_PER_FT
 
 
@@ -75,10 +75,10 @@ def lb_to_kg(value: float) -> float:
 
 
 def m3_to_yd3(value: float) -> float:
-    """Cubic metres to cubic yards."""
+    """Cubic meters to cubic yards."""
     return value / M3_PER_YD3
 
 
 def l_to_us_gal(value: float) -> float:
-    """Litres to US gallons."""
+    """Liters to US gallons."""
     return value / L_PER_US_GAL

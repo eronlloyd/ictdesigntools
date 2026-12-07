@@ -2,7 +2,7 @@
 
 ## Metric first
 
-The library works in metric units: millimetres and metres for lengths, mm² for areas, kg/m
+The library works in metric units: millimeters and meters for lengths, mm² for areas, kg/m
 for cable weights and newtons for forces. Optical quantities use nm, THz, GHz, km, dB and
 dBm. Imperial units are a translation layer at the edges, for input and display, through
 [`units`](../reference/units.md).
@@ -26,7 +26,7 @@ Every quantity carries its unit in its name, so a value can't be read in the wro
 | `_mm`, `_m`, `_km` | length | `od_mm`, `length_km` |
 | `_mm2` | area | `area_mm2` |
 | `_n` | force | `tension_n` |
-| `_nm`, `_thz`, `_ghz` | wavelength, frequency | `centre_nm`, `width_ghz` |
+| `_nm`, `_thz`, `_ghz` | wavelength, frequency | `center_nm`, `width_ghz` |
 | `_db` | ratio (loss, gain, margin) | `loss_db`, `osnr_db` |
 | `_dbm` | power relative to 1 mW | `launch_dbm` |
 | `_db_per_km` | attenuation coefficient | `attenuation_db_per_km` |

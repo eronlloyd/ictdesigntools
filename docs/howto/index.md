@@ -4,9 +4,9 @@ How-to guides are short recipes for a particular task. They assume you know the 
 the [tutorial](../intro/tutorial01.md).
 
 - [Check designs in a pipeline with `ictutils`](command-line.md): channel budgets, SKU
-  checks and catalogue builds from the command line, and in CI.
-- [Generate a cable assembly catalogue](catalogue.md): part numbers, spec sheets, channel
-  kits and a PDF catalogue from a list of SKUs.
+  checks and catalog builds from the command line, and in CI.
+- [Generate a cable assembly catalog](catalog.md): part numbers, spec sheets, channel
+  kits and a PDF catalog from a list of SKUs.
 - [Lay out a data hall](floor-plan.md): the floor and its grids, spaces, a capacity study,
   rows of cabinets with their clearances checked, and a cabinet's plan, side and front views.
 - [Coordinate a data hall in height](hall-views.md): pathway tiers, lights and sprinklers,

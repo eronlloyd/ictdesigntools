@@ -1,8 +1,8 @@
-# Generate a cable assembly catalogue
+# Generate a cable assembly catalog
 
-This guide turns a list of SKUs into a catalogue: a spec sheet per assembly, a sheet per
+This guide turns a list of SKUs into a catalog: a spec sheet per assembly, a sheet per
 channel kit, an index, and one PDF. It builds on the [tutorial](../intro/tutorial01.md) and
-uses [`cabling.catalogue`](../reference/cabling/catalogue.md). PDF output needs reportlab:
+uses [`cabling.catalog`](../reference/cabling/catalog.md). PDF output needs reportlab:
 `pip install ictdesigntools[pdf]`. The
 [cable assemblies](../blog/posts/2026-12-07-cable-assemblies.md) post on the blog explains the
 assemblies a catalog is made of.
@@ -14,8 +14,8 @@ Each code block is run as a test, so the output shown here is what you'll see.
 Every assembly has a part number that encodes its fields, and parses back:
 
 ```pycon
->>> from ictdesigntools.cabling import catalogue
->>> cord = catalogue.from_part_number("2LCU-2LCU-OS2-3M-B")
+>>> from ictdesigntools.cabling import catalog
+>>> cord = catalog.from_part_number("2LCU-2LCU-OS2-3M-B")
 >>> cord.name
 'LC/UPC–LC/UPC duplex cord, OS2, 3 m'
 >>> cord.profile.slug, cord.type, cord.polarity
@@ -27,23 +27,23 @@ on OS2 fiber, 3 m long, TIA-568 polarity type B. A multi-fiber plug adds its pos
 pins, and a breakout adds its legs:
 
 ```pycon
->>> fanout = catalogue.from_part_number("MPO8AM-8LCU-OS2-5M-A-L0.5")
+>>> fanout = catalog.from_part_number("MPO8AM-8LCU-OS2-5M-A-L0.5")
 >>> fanout.name
 'MPO-8/APC/pinned to 8 × LC/UPC breakout, OS2, 5 m'
 >>> fanout.legs.leg_length_m
 0.5
 ```
 
-`A` is APC, `M` is pinned (male) and `F` unpinned (female); `L0.5` is half-metre legs.
+`A` is APC, `M` is pinned (male) and `F` unpinned (female); `L0.5` is half-meter legs.
 
 ## List the SKUs
 
-A catalogue is TOML (or CSV) with a row per SKU. A row is a part number, or the fields that
+A catalog is TOML (or CSV) with a row per SKU. A row is a part number, or the fields that
 make one, and the part number is worked out for you:
 
 ```pycon
 >>> skus = """
-... [catalogue]
+... [catalog]
 ... title = "Single-mode assemblies"
 ... company = "Example Cabling Co."
 ... date = "2026-12-06"
@@ -66,7 +66,7 @@ make one, and the part number is worked out for you:
 ... length = 5
 ... leg_length_m = 0.5
 ... """
->>> cat = catalogue.read(skus)
+>>> cat = catalog.read(skus)
 >>> [a.part_number for a in cat.assemblies]
 ['2LCU-2LCU-OS2-3M-B', '2LCU-2LCU-OS2-1.2KM-B', 'MPO8AM-8LCU-OS2-5M-A-L0.5']
 >>> cat.problems
@@ -79,7 +79,7 @@ A row that can't be built is reported with its row number and left out, never gu
 end on multimode fiber, or an MPO without pins:
 
 ```pycon
->>> bad = catalogue.read("""
+>>> bad = catalog.read("""
 ... [[sku]]
 ... part_number = "2LCA-2LCU-OM4-2M-B"
 ... [[sku]]
@@ -98,25 +98,25 @@ end on multimode fiber, or an MPO without pins:
 `spec_sheet()` draws a landscape page: the assembly at the left, its specification and
 performance at the right, and a title block. Performance comes from the standards the library
 carries: connector grades (IEC 61753-1), cabled attenuation (TIA-568.3), and the TIA-598 jacket
-and TIA-568 housing colours:
+and TIA-568 housing colors:
 
 ```pycon
->>> for row in catalogue.performance(fanout):
+>>> for row in catalog.performance(fanout):
 ...     print(*row, sep=": ")
 Insertion loss, per mated pair: ≤ 0.50 dB, mean ≤ 0.25 dB (grade C)
 Return loss, end A: ≥ 60 dB (grade 1)
 Return loss, end B: ≥ 45 dB (grade 2)
 Cable attenuation: 1 dB/km at 1310 and 1550 nm
-Jacket colour: Yellow
+Jacket color: Yellow
 Connector housing: Green / Blue
->>> sheet = catalogue.spec_sheet(cat.assemblies[2], cat, sheet="3 of 4")
+>>> sheet = catalog.spec_sheet(cat.assemblies[2], cat, sheet="3 of 4")
 >>> sheet.view
 (0, 0, 279.4, 215.9)
 ```
 
 ![A spec sheet for an MPO-8 breakout](images/spec-sheet.svg)
 
-The sheet is a drawing like any other, in millimetres: `svg_file()` writes it as SVG, and
+The sheet is a drawing like any other, in millimeters: `svg_file()` writes it as SVG, and
 `draw.pdf.pdf_pages()` as a PDF page at 1:1.
 
 ## Add a channel kit
@@ -125,7 +125,7 @@ A kit is a channel sold under one part number. List its items in order, by part 
 slug, and the sheet adds its parts list and loss budget:
 
 ```pycon
->>> cat = catalogue.read(
+>>> cat = catalog.read(
 ...     """
 ... [[kit]]
 ... name = "Building 1 to building 2, OS2"
@@ -133,41 +133,41 @@ slug, and the sheet adds its parts list and loss budget:
 ... items = ["2LCU-2LCU-OS2-3M-B", "lc-adapter", "2LCU-2LCU-OS2-1.2KM-B",
 ...          "lc-adapter", "2LCU-2LCU-OS2-3M-B"]
 ... """,
-...     catalogue=cat,
+...     catalog=cat,
 ... )
 >>> kit = cat.kits[0]
->>> catalogue.kit_bom(kit)
+>>> catalog.kit_bom(kit)
 [('2LCU-2LCU-OS2-3M-B', '× 2'), ('LC adapter', '× 2'), ('2LCU-2LCU-OS2-1.2KM-B', '× 1')]
 >>> round(kit.channel.total_loss(1310), 2)
 2.71
 ```
 
-## Write the catalogue
+## Write the catalog
 
 `write()` puts everything in a folder: an index as CSV and HTML, an SVG per sheet, and the
-whole catalogue as one PDF:
+whole catalog as one PDF:
 
 ```pycon
 >>> import tempfile
 >>> from pathlib import Path
 >>> folder = Path(tempfile.mkdtemp())
->>> files = catalogue.write(cat, folder)
+>>> files = catalog.write(cat, folder)
 >>> sorted(p.relative_to(folder).as_posix() for p in files)  # doctest: +NORMALIZE_WHITESPACE
-['catalogue.pdf', 'index.csv', 'index.html', 'sheets/2LCU-2LCU-OS2-1.2KM-B.svg',
+['catalog.pdf', 'index.csv', 'index.html', 'sheets/2LCU-2LCU-OS2-1.2KM-B.svg',
  'sheets/2LCU-2LCU-OS2-3M-B.svg', 'sheets/KIT-OS2-1200M.svg',
  'sheets/MPO8AM-8LCU-OS2-5M-A-L0.5.svg']
->>> print(catalogue.index_csv(cat).splitlines()[1])
+>>> print(catalog.index_csv(cat).splitlines()[1])
 2LCU-2LCU-OS2-3M-B,"LC/UPC–LC/UPC duplex cord, OS2, 3 m",smf-os2,trunk-2c1p,2 × LC/UPC,2 × LC/UPC,3 m,B
 ```
 
-Sheets are numbered through the catalogue, so the PDF reads as one document. Change a row and
+Sheets are numbered through the catalog, so the PDF reads as one document. Change a row and
 run it again, and every sheet, the index and the PDF change with it.
 
 The whole flow, as a script you can run on your own SKU list, is
-[`examples/catalogue/make_catalogue.py`](https://github.com/eronlloyd/ictdesigntools/tree/main/examples/catalogue),
+[`examples/catalog/make_catalog.py`](https://github.com/eronlloyd/ictdesigntools/tree/main/examples/catalog),
 with an example `skus.toml`:
 
 ```console
-$ python examples/catalogue/make_catalogue.py skus.toml catalogue --page A4
-Assemblies: 5, kits: 1, problems: 0. 9 files written to catalogue/
+$ python examples/catalog/make_catalog.py skus.toml catalog --page A4
+Assemblies: 5, kits: 1, problems: 0. 9 files written to catalog/
 ```

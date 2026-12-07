@@ -6,7 +6,7 @@
   reference zeroes the meter through a single launch cord, so the reading includes the
   connections at both ends of the link. Two cords leave one end connection in, and three cords
   leave neither.
-* **Expected OTDR events** (``otdr_events``): where along the fibre each connection, splice
+* **Expected OTDR events** (``otdr_events``): where along the fiber each connection, splice
   and splitter sits, the loss each should show, and its reflectance limit when a return loss
   grade is given. A splice's true loss is the average of the two directions' readings
   (``bidirectional_loss_db``), because a mismatch in backscatter makes one direction read high
@@ -83,7 +83,7 @@ def loss_limit(ch: chn.Channel, wavelength_nm: int, method: str = "one-cord",
 
 @dataclass(frozen=True, slots=True)
 class Event:
-    position_m: float  # along the fibre from the channel's A end
+    position_m: float  # along the fiber from the channel's A end
     item: int  # index of the part in the channel
     kind: str  # "connection", "splice" or "splitter"
     name: str
@@ -116,7 +116,7 @@ def otdr_events(ch: chn.Channel, wavelength_nm: int, grade: str = "",
 
 def bidirectional_loss_db(a_to_b_db: float, b_to_a_db: float) -> float:
     """An event's true loss from the readings in each direction: their mean. One direction
-    can read a gain when the fibre after the event backscatters more than the fibre before."""
+    can read a gain when the fiber after the event backscatters more than the fiber before."""
     return (a_to_b_db + b_to_a_db) / 2
 
 
@@ -268,7 +268,7 @@ def acceptance(ch: chn.Channel, wavelengths=(1310, 1550), method: str = "one-cor
                inspection: str = "") -> Acceptance:  # fmt: skip
     """Everything a channel must meet when it is tested: a loss limit per wavelength, the
     OTDR events at the first wavelength, and the end-face criteria (``inspection``, by default
-    multimode or single-mode PC at 35 dB as the channel's fibre suggests)."""
+    multimode or single-mode PC at 35 dB as the channel's fiber suggests)."""
     wavelengths = tuple(wavelengths)
     if not wavelengths:
         raise AcceptanceError("Give at least one wavelength.")

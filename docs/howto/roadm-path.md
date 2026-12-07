@@ -12,19 +12,19 @@ Each code block is run as a test, so the output shown here is what you'll see.
 ## Choose a channel
 
 DWDM channels sit on the ITU-T G.694.1 grid, anchored at 193.1 THz. A 400ZR signal needs a
-75 GHz flexible-grid slot. `slot_at()` checks that a centre and width fall on the grid:
+75 GHz flexible-grid slot. `slot_at()` checks that a center and width fall on the grid:
 
 ```pycon
 >>> from ictdesigntools.optical import grid
 >>> slot = grid.slot_at(193.1, 75)
 >>> slot
 Slot(n=0, m=6)
->>> round(slot.centre_nm, 2), grid.band(slot.centre_nm)
+>>> round(slot.center_nm, 2), grid.band(slot.center_nm)
 (1552.52, 'C')
 ```
 
 A slot is `n` steps of 6.25 GHz from the anchor, and `m` steps of 12.5 GHz wide. Before you
-add a neighbour, check the plan for overlaps:
+add a neighbor, check the plan for overlaps:
 
 ```pycon
 >>> grid.check_plan([slot, grid.slot_at(193.175, 75)])
@@ -36,7 +36,7 @@ add a neighbour, check the plan for overlaps:
 ## Build the network
 
 Four route-and-select ROADMs, A to D, joined in a ring. Each has a pre-amplifier on its input
-degrees and a booster on its outputs, with a 5.5 dB noise figure. Each link is G.652.D fibre
+degrees and a booster on its outputs, with a 5.5 dB noise figure. Each link is G.652.D fiber
 with 1.5 dB allowed for connections and splices:
 
 ```pycon
@@ -62,14 +62,14 @@ The shortest route by length runs through B and C (105 km) rather than over the 
 `path()` follows the channel from A's add port to D's drop port:
 
 ```pycon
->>> path = net.path("A", "D", wavelength_nm=slot.centre_nm)
->>> path.length_km, round(path.fibre_loss_db, 1), path.filter_loss_db
+>>> path = net.path("A", "D", wavelength_nm=slot.center_nm)
+>>> path.length_km, round(path.fiber_loss_db, 1), path.filter_loss_db
 (105.0, 36.0, 44.0)
 >>> round(path.latency_us), round(path.osnr.osnr_db, 1), path.received_dbm
 (514, 32.9, -10.0)
 ```
 
-The fibre loss uses the G.652.D maximum attenuation at the channel's wavelength. The filter
+The fiber loss uses the G.652.D maximum attenuation at the channel's wavelength. The filter
 loss is every WSS and mux pass on the way. The amplifiers make up both, and the OSNR adds up
 the noise each one contributes.
 
@@ -104,7 +104,7 @@ A wider slot fixes it. Rebuild the nodes with 87.5 GHz passbands and check again
 ```pycon
 >>> for name in ["A", "B", "C", "D"]:
 ...     net.add(route_and_select(name, passband_ghz=87.5, preamp=amp, booster=amp))
->>> wide = net.path("A", "D", wavelength_nm=grid.slot_at(193.1, 87.5).centre_nm)
+>>> wide = net.path("A", "D", wavelength_nm=grid.slot_at(193.1, 87.5).center_nm)
 >>> fit = check_passband(wide.filters, signal_ghz=60)
 >>> fit.passes, round(fit.passband_ghz, 1)
 (True, 64.9)

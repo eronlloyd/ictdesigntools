@@ -19,7 +19,7 @@ and highest wavelength of nm, [at lowest, at highest] (the same number twice whe
 change), and cd_min_ps_per_nm the most negative dispersion allowed (absent: -max). dgd_max_ps
 is the largest instantaneous differential group delay the receiver tolerates.
 osnr_db is the required optical signal-to-noise ratio in a 0.1 nm (12.5 GHz) reference band,
-for amplified (DWDM) applications. fiber names the fibre the code is specified over.
+for amplified (DWDM) applications. fiber names the fiber the code is specified over.
 
 Plain-text copies of G.959.1 drop the minus signs of some values; every G.959.1 row below was
 checked against the code's own power budget (launch_min - sensitivity - path_penalty equals

@@ -59,7 +59,7 @@ def test_docs_images_are_up_to_date():
         "channel/draw_channel.py",
         "racks/cabinet_views.py",
         "floor/data_hall.py",
-        "catalogue/make_catalogue.py",
+        "catalog/make_catalog.py",
         "blog/milestones.py",
         "blog/splice_diagrams.py",
         "blog/assemblies.py",
@@ -72,8 +72,8 @@ def test_examples_run(script, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     out = tmp_path / "out"
     argv = [script, str(out / "channel.svg")] if "channel" in script else [script, str(out)]
-    if "catalogue" in script:
-        argv = [script, str(ROOT / "examples/catalogue/skus.toml"), str(out)]
+    if "catalog" in script:
+        argv = [script, str(ROOT / "examples/catalog/skus.toml"), str(out)]
     out.mkdir()
     monkeypatch.setattr("sys.argv", argv)
     code = None

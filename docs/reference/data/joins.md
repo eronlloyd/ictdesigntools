@@ -54,7 +54,7 @@ taken from a standard, and the drawings say so.
 
 **Sources**
 
-1. One mated pair per adapter: ANSI/TIA-568.3 connection loss, 0.75 dB maximum, as summarised by the FOA, Loss budget estimates (thefoa.org/tech/loss-est.htm)
+1. One mated pair per adapter: ANSI/TIA-568.3 connection loss, 0.75 dB maximum, as summarized by the FOA, Loss budget estimates (thefoa.org/tech/loss-est.htm)
 2. One mated pair per adapter: ANSI/TIA-568.3, 0.75 dB maximum (FOA, Loss budget estimates)
 3. Type-A array adapter (TIA-568.3-E); one mated pair, 0.75 dB maximum for multifiber connectors (FOA, Loss budget estimates)
 4. Type-B array adapter (TIA-568.3-E); one mated pair, 0.75 dB maximum for multifiber connectors (FOA, Loss budget estimates)
@@ -65,5 +65,5 @@ taken from a standard, and the drawings say so.
 9. Two mated pairs at 0.75 dB each maximum (FOA, Loss budget estimates); Type-U1 transition (TIA-568.3-E, universal polarity)
 10. Splitter loss: typical maximum for planar splitters, as in optical.budget.SPLITTERS; SC adapters on the input and outputs
 11. Splitter loss: typical maximum for planar splitters, as in optical.budget.SPLITTERS
-12. Splice loss 0.3 dB maximum: ANSI/TIA-568.3, as summarised by the FOA, Loss budget estimates; 40 and 60 mm heat-shrink protection sleeves are the common lengths
+12. Splice loss 0.3 dB maximum: ANSI/TIA-568.3, as summarized by the FOA, Loss budget estimates; 40 and 60 mm heat-shrink protection sleeves are the common lengths
 13. Splice loss 0.3 dB maximum: ANSI/TIA-568.3 (FOA, Loss budget estimates)

@@ -25,11 +25,11 @@ floor (AFF), a width and a depth:
 ...     for w in tiers(
 ...         "Row A",
 ...         ((4500, 3065), (17400, 3065)),
-...         ("fibre", 2700, 300, 100),
+...         ("fiber", 2700, 300, 100),
 ...         ("copper", 2900, 450, 100),
 ...     )
 ... ]
-['Row A · tier 1 fibre', 'Row A · tier 2 copper']
+['Row A · tier 1 fiber', 'Row A · tier 2 copper']
 ```
 
 Lights, sprinkler heads, ducts and beams are a `Keepout` with a height range (`z_min_mm`,

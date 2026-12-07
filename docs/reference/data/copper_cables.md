@@ -96,11 +96,11 @@ itself in a needs-validation issue.
 
 | `slug` | `name` | `family` | `impedance_ohm` | `velocity_pct` | `conductor` | `conductor_awg` | `shield` | `od_in` | `attenuation_basis` | `attenuation` | `conductor_dcr_ohm_per_kft` | `shield_dcr_ohm_per_kft` | `conductor_in` | Source |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| rg6-ccs | RG-6 drop, copper-clad steel (CommScope F660BV) | RG-6 | 75 | 85 | copper-clad steel | 18 | bonded APA tape, 60 % aluminium braid | 0.272 | maximum | [[5, 0.58], [55, 1.6], [83, 1.95], [187, 2.85], [211, 3.05], [250, 3.3], [300… |  |  |  | [1] |
+| rg6-ccs | RG-6 drop, copper-clad steel (CommScope F660BV) | RG-6 | 75 | 85 | copper-clad steel | 18 | bonded APA tape, 60 % aluminum braid | 0.272 | maximum | [[5, 0.58], [55, 1.6], [83, 1.95], [187, 2.85], [211, 3.05], [250, 3.3], [300… |  |  |  | [1] |
 | rg6-bc | RG-6 precision video, solid copper (Belden 1694A) | RG-6 | 75 | 82 | bare copper | 18 | Duofoil tape 100 %, tinned copper braid 95 % | 0.274 | nominal | [[1, 0.24], [3.58, 0.44], [5, 0.52], [10, 0.71], [25, 1.08], [67.5, 1.65], [1… | 6.4 | 3.8 |  | [2] |
 | rg59-bc | RG-59 precision video, solid copper (Belden 1505A) | RG-59 | 75 | 82 | bare copper | 20 | Duofoil tape 100 %, tinned copper braid 95 % | 0.233 | nominal | [[1, 0.3], [3.6, 0.6], [5, 0.63], [10, 0.9], [25, 1.3], [67.5, 2.05], [100, 2… | 10 | 3.8 |  | [3] |
-| rg11-ccs | RG-11 drop, copper-clad steel (CommScope F1160BVV) | RG-11 | 75 | 85 | copper-clad steel | 14 | bonded APA tape, 60 % aluminium braid | 0.4 | maximum | [[5, 0.38], [55, 0.96], [83, 1.18], [187, 1.75], [211, 1.9], [250, 2.05], [30… | 12.5 | 7 |  | [4] |
-| lmr400 | LMR-400, 50 ohm low loss | LMR-400 | 50 | 85 | copper-clad aluminium |  | aluminium tape, tinned copper braid | 0.405 | nominal | [[50, 0.9], [150, 1.5], [220, 1.9], [450, 2.7], [900, 3.9], [1500, 5.1], [180… | 1.39 | 1.65 | 0.108 | [5] |
+| rg11-ccs | RG-11 drop, copper-clad steel (CommScope F1160BVV) | RG-11 | 75 | 85 | copper-clad steel | 14 | bonded APA tape, 60 % aluminum braid | 0.4 | maximum | [[5, 0.38], [55, 0.96], [83, 1.18], [187, 1.75], [211, 1.9], [250, 2.05], [30… | 12.5 | 7 |  | [4] |
+| lmr400 | LMR-400, 50 ohm low loss | LMR-400 | 50 | 85 | copper-clad aluminum |  | aluminum tape, tinned copper braid | 0.405 | nominal | [[50, 0.9], [150, 1.5], [220, 1.9], [450, 2.7], [900, 3.9], [1500, 5.1], [180… | 1.39 | 1.65 | 0.108 | [5] |
 
 **Sources**
 

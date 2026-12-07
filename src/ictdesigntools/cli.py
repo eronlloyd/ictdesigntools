@@ -71,17 +71,17 @@ def _table(rows: list[tuple], header: tuple) -> str:
     return "\n".join(lines)
 
 
-# --- catalogue ---------------------------------------------------------------------------------
+# --- catalog ---------------------------------------------------------------------------------
 
 
 def _write_atomic(cat, out: Path, page: str, pdf: bool | None) -> list[Path]:
-    """Write the catalogue to a temporary folder beside ``out``, then move each file into
-    place, so a failure never leaves half a catalogue."""
-    from .cabling import catalogue
+    """Write the catalog to a temporary folder beside ``out``, then move each file into
+    place, so a failure never leaves half a catalog."""
+    from .cabling import catalog
 
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent, prefix=f".{out.name}-") as tmp:
-        written = catalogue.write(cat, tmp, page=page, pdf=pdf)
+        written = catalog.write(cat, tmp, page=page, pdf=pdf)
         final = []
         for f in written:
             dest = out / f.relative_to(tmp)
@@ -91,12 +91,12 @@ def _write_atomic(cat, out: Path, page: str, pdf: bool | None) -> list[Path]:
     return final
 
 
-def cmd_catalogue(args, out, err, stdin) -> int:
-    from .cabling import catalogue
+def cmd_catalog(args, out, err, stdin) -> int:
+    from .cabling import catalog
 
     fmt = args.format or ("csv" if args.skus.lower().endswith(".csv") else "toml")
     try:
-        cat = catalogue.read(_read(args.skus, stdin), format=fmt)
+        cat = catalog.read(_read(args.skus, stdin), format=fmt)
     except tomllib.TOMLDecodeError as e:
         raise InputError(f"{args.skus} is not valid TOML: {e}") from None
     for p in cat.problems:
@@ -115,7 +115,7 @@ def cmd_catalogue(args, out, err, stdin) -> int:
         "problems": [{"row": p.row, "sku": p.sku, "message": p.message} for p in cat.problems],
         "files": files,
     }  # fmt: skip
-    rows = [r[:3] + r[6:7] for r in catalogue.index(cat)]
+    rows = [r[:3] + r[6:7] for r in catalog.index(cat)]
     text = _table(rows, ("Part number", "Description", "Type", "Length"))
     text += (
         f"\n\n{_count(len(cat.assemblies), 'assembly', 'assemblies')}, "
@@ -192,7 +192,7 @@ def cmd_budget(args, out, err, stdin) -> int:
 
 
 def cmd_channel(args, out, err, stdin) -> int:
-    from .cabling.catalogue import channel, wavelengths_for
+    from .cabling.catalog import channel, wavelengths_for
 
     spec = _toml(_read(args.file, stdin), args.file)
     if "items" not in spec:
@@ -277,14 +277,14 @@ def parser() -> argparse.ArgumentParser:
         p.add_argument("--json", action="store_true", help="print JSON instead of text")
         return p
 
-    p = command("catalogue", "Build a cable assembly catalogue from a SKU list.")
+    p = command("catalog", "Build a cable assembly catalog from a SKU list.")
     p.add_argument("skus", help="the SKU list, TOML or CSV (- for standard input)")
     p.add_argument("-o", "--out", help="folder to write the index, sheets and PDF to")
     p.add_argument("--format", choices=("toml", "csv"), help="input format (default: by name)")
     p.add_argument("--page", choices=("Letter", "A4"), default="Letter", help="sheet size")
     p.add_argument("--no-pdf", action="store_true", help="write no PDF")
     p.add_argument("--check", action="store_true", help="only check the SKUs; write nothing")
-    p.set_defaults(run=cmd_catalogue)
+    p.set_defaults(run=cmd_catalog)
 
     p = command("budget", "Check an optical power budget for a path attenuation.")
     p.add_argument("--preset", help="equipment preset, such as 10gbase-lr (see --list)")

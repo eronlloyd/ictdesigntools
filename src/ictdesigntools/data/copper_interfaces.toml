@@ -1,0 +1,151 @@
+# Copper interfaces and what each needs from its link. Read by ictdesigntools.copper.interfaces.
+#
+# family is "base-t" (Ethernet over twisted pair), "docsis" (cable modems) or "sdi" (serial
+# digital video over coax).
+#
+# base-t: gbps, the pairs it uses, its Nyquist frequency (half the symbol rate, where most of
+# its signal lies), and reach: the categories it runs over and the longest link on each,
+# [{ category, max_m }], lowest category first.
+#
+# docsis: the band each way ([from_mhz, to_mhz]), the downstream level a modem must accept per
+# 6 MHz channel (rx_dbmv = [lowest, highest]), and the most an upstream transmitter sends
+# (tx_max_dbmv).
+#
+# sdi: the bit rate, and the most cable loss at half the clock frequency that receivers are
+# designed to equalize (max_db_at_half_clock); half the clock is gbps × 500 MHz.
+#
+# IEEE 802.3, SMPTE and CableLabs texts are free to read only after registering, if at all; the
+# summaries cited are tracked for checking against them in a needs-validation issue.
+
+[[interface]]
+slug = "100base-tx"
+name = "100BASE-TX"
+family = "base-t"
+clause = "IEEE 802.3 Clause 25"
+gbps = 0.1
+pairs = 2
+nyquist_mhz = 31.25
+reach = [{ category = "cat5e", max_m = 100 }]
+source = "Wikipedia, Ethernet over twisted pair, table of variants (100BASE-TX: Category 5, 100 m, two pairs); needs validation"
+
+[[interface]]
+slug = "1000base-t"
+name = "1000BASE-T"
+family = "base-t"
+clause = "IEEE 802.3 Clause 40"
+gbps = 1
+pairs = 4
+nyquist_mhz = 62.5
+reach = [{ category = "cat5e", max_m = 100 }]
+source = "Wikipedia, Ethernet over twisted pair, table of variants (1000BASE-T: Category 5, 100 m, four pairs, 125 MBd); needs validation"
+
+[[interface]]
+slug = "2.5gbase-t"
+name = "2.5GBASE-T"
+family = "base-t"
+clause = "IEEE 802.3 Clause 126"
+gbps = 2.5
+pairs = 4
+nyquist_mhz = 100
+reach = [{ category = "cat5e", max_m = 100 }]
+source = "Wikipedia, Ethernet over twisted pair, table of variants (2.5GBASE-T: Category 5e, 100 m, 200 MBd); needs validation"
+
+[[interface]]
+slug = "5gbase-t"
+name = "5GBASE-T"
+family = "base-t"
+clause = "IEEE 802.3 Clause 126"
+gbps = 5
+pairs = 4
+nyquist_mhz = 200
+reach = [{ category = "cat6", max_m = 100 }]
+source = "Wikipedia, Ethernet over twisted pair, table of variants (5GBASE-T: Category 6, 100 m, 400 MBd; Category 5e may work but isn't assured); needs validation"
+
+[[interface]]
+slug = "10gbase-t"
+name = "10GBASE-T"
+family = "base-t"
+clause = "IEEE 802.3 Clause 55"
+gbps = 10
+pairs = 4
+nyquist_mhz = 400
+reach = [{ category = "cat6", max_m = 55 }, { category = "cat6a", max_m = 100 }]
+source = "Wikipedia, Ethernet over twisted pair, table of variants (10GBASE-T: Category 6A 100 m, Category 6 up to 55 m, 800 MBd); IEEE 802.3an public file 0705_clause55-link, Table 55-11; needs validation"
+
+[[interface]]
+slug = "25gbase-t"
+name = "25GBASE-T"
+family = "base-t"
+clause = "IEEE 802.3 Clause 113"
+gbps = 25
+pairs = 4
+nyquist_mhz = 1000
+reach = [{ category = "cat8", max_m = 30 }]
+source = "Wikipedia, Ethernet over twisted pair, table of variants (25GBASE-T: Category 8, 30 m, 2000 MBd); needs validation"
+
+[[interface]]
+slug = "40gbase-t"
+name = "40GBASE-T"
+family = "base-t"
+clause = "IEEE 802.3 Clause 113"
+gbps = 40
+pairs = 4
+nyquist_mhz = 1600
+reach = [{ category = "cat8", max_m = 30 }]
+source = "Wikipedia, Ethernet over twisted pair, table of variants (40GBASE-T: Category 8, 30 m, 3200 MBd); needs validation"
+
+[[interface]]
+slug = "docsis-3.0"
+name = "DOCSIS 3.0 cable modem"
+family = "docsis"
+clause = "CableLabs CM-SP-PHYv3.0"
+downstream_mhz = [54, 1002]
+upstream_mhz = [5, 42]
+rx_dbmv = [-15, 15]
+tx_max_dbmv = 51
+source = "Downstream level window and upstream transmit limit (with three or more upstream channels) as summarized by ARRIS (CommScope), SB6182 cable signal levels; North American bands; needs validation against CM-SP-PHYv3.0"
+
+[[interface]]
+slug = "sd-sdi"
+name = "SD-SDI (270 Mb/s)"
+family = "sdi"
+clause = "SMPTE ST 259"
+gbps = 0.27
+max_db_at_half_clock = 30
+source = "Canford, Maximum transmission distances (serial digital interconnect loss at half the clock frequency); needs validation against SMPTE ST 259"
+
+[[interface]]
+slug = "hd-sdi"
+name = "HD-SDI (1.485 Gb/s)"
+family = "sdi"
+clause = "SMPTE ST 292-1"
+gbps = 1.485
+max_db_at_half_clock = 20
+source = "Canford, Maximum transmission distances; needs validation against SMPTE ST 292-1"
+
+[[interface]]
+slug = "3g-sdi"
+name = "3G-SDI (2.97 Gb/s)"
+family = "sdi"
+clause = "SMPTE ST 424"
+gbps = 2.97
+max_db_at_half_clock = 20
+source = "Canford, Maximum transmission distances; needs validation against SMPTE ST 424"
+
+[[interface]]
+slug = "6g-sdi"
+name = "6G-SDI (5.94 Gb/s)"
+family = "sdi"
+clause = "SMPTE ST 2081-1"
+gbps = 5.94
+max_db_at_half_clock = 40
+source = "Canford, Maximum transmission distances; needs validation against SMPTE ST 2081-1"
+
+[[interface]]
+slug = "12g-sdi"
+name = "12G-SDI (11.88 Gb/s)"
+family = "sdi"
+clause = "SMPTE ST 2082-1"
+gbps = 11.88
+max_db_at_half_clock = 40
+source = "Canford, Maximum transmission distances; needs validation against SMPTE ST 2082-1"

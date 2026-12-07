@@ -1,6 +1,6 @@
-"""Catalogues of cable assemblies and channel kits, generated from code.
+"""Catalogs of cable assemblies and channel kits, generated from code.
 
-A catalogue starts as a list of SKUs, one row each, in TOML or CSV. A row is either a part
+A catalog starts as a list of SKUs, one row each, in TOML or CSV. A row is either a part
 number or the fields that make one: the connectors on each end, their polish and pins, the cable
 type, the fiber count, the length, the polarity and, for a breakout, the legs. ``read`` builds
 an ``Assembly`` from each row and checks it (``check``): an APC end on multimode fiber, a polish
@@ -16,12 +16,12 @@ Part numbers encode every field and parse back (``part_number``, ``from_part_num
 An end is ``[count]CODE[positions][polish][pins]``: the count of plugs when more than one; the
 connector code; the positions of a multi-fiber (MT) plug; ``U`` UPC, ``A`` APC, ``P`` PC; ``M``
 pinned (male), ``F`` unpinned (female). Then the cable type (``OS2``, ``OM4``, ``C6A``), the
-length and unit, the TIA-568 polarity type and, for a breakout, ``L`` leg length in metres with
+length and unit, the TIA-568 polarity type and, for a breakout, ``L`` leg length in meters with
 an optional ``S`` stagger.
 
 ``spec_sheet`` draws one page per SKU: the assembly drawing, its specification and performance,
 and a title block; ``kit_sheet`` does the same for a channel kit. ``write`` puts a whole
-catalogue in a folder: an index (CSV and HTML), an SVG per sheet and, with reportlab installed,
+catalog in a folder: an index (CSV and HTML), an SVG per sheet and, with reportlab installed,
 one multi-page PDF.
 
 >>> asm = from_part_number("2LCU-2LCU-OS2-3M-B")
@@ -85,8 +85,8 @@ _PINS = {"pinned": "M", "unpinned": "F", "": ""}
 _END = re.compile(r"^(\d+)?(RJ45|MPO|MMC|LC|SC|SN|F)(\d+)?([UAP])?([MF])?$")
 _LENGTH = re.compile(r"^(\d+(?:\.\d+)?)(KM|CM|MI|FT|IN|M)$")
 _LEGS = re.compile(r"^L(\d+(?:\.\d+)?)(?:S(\d+(?:\.\d+)?))?$")
-# TIA-568 connector housing colours, by parts.plugs tone.
-HOUSING_COLOURS = {"smf-upc": "Blue", "smf-apc": "Green", "mmf": "Beige", "mmf-om3": "Aqua",
+# TIA-568 connector housing colors, by parts.plugs tone.
+HOUSING_COLORS = {"smf-upc": "Blue", "smf-apc": "Green", "mmf": "Beige", "mmf-om3": "Aqua",
                    "mmf-om4": "Aqua", "mmf-om5": "Lime green", "copper": "Clear"}  # fmt: skip
 
 
@@ -238,7 +238,7 @@ def check(asm: Assembly) -> list[str]:
 
 @dataclass(frozen=True, slots=True)
 class Problem:
-    """A row that could not become a catalogue entry, and why."""
+    """A row that could not become a catalog entry, and why."""
 
     row: int  # from 1, in its table
     sku: str  # its part number or what identifies it
@@ -267,8 +267,8 @@ def wavelengths_for(ch: Channel) -> tuple[int, ...]:
 
 
 @dataclass
-class Catalogue:
-    title: str = "Cable assembly catalogue"
+class Catalog:
+    title: str = "Cable assembly catalog"
     company: str = ""
     revision: str = "A"
     date: str = ""
@@ -319,14 +319,14 @@ def _assembly_of(r: dict) -> Assembly:
 def _rows(text: str, fmt: str) -> tuple[dict, list[dict], list[dict]]:
     if fmt == "toml":
         data = tomllib.loads(text)
-        return data.get("catalogue", {}), data.get("sku", []), data.get("kit", [])
+        return data.get("catalog", {}), data.get("sku", []), data.get("kit", [])
     if fmt == "csv":
         return {}, list(csv.DictReader(io.StringIO(text.strip()))), []
     raise ValueError("format is toml or csv.")
 
 
-def read(text: str, format: str = "toml", catalogue: Catalogue | None = None) -> Catalogue:
-    """A catalogue from TOML (``[catalogue]`` with title, company, revision, date; ``[[sku]]``
+def read(text: str, format: str = "toml", catalog: Catalog | None = None) -> Catalog:
+    """A catalog from TOML (``[catalog]`` with title, company, revision, date; ``[[sku]]``
     rows; ``[[kit]]`` rows) or CSV (SKU rows, one per line, the fields as columns).
 
     A SKU row is a ``part_number``, or the fields: ``a`` and ``b`` (connector slugs),
@@ -340,7 +340,7 @@ def read(text: str, format: str = "toml", catalogue: Catalogue | None = None) ->
 
     Rows that fail become ``problems``; the rest are kept, duplicates once."""
     head, skus, kits = _rows(text, format)
-    cat = catalogue or Catalogue()
+    cat = catalog or Catalog()
     for k in ("title", "company", "revision", "date"):
         if k in head:
             setattr(cat, k, str(head[k]))
@@ -372,10 +372,10 @@ def read(text: str, format: str = "toml", catalogue: Catalogue | None = None) ->
     return cat
 
 
-def channel(items, name: str = "", catalogue: Catalogue | None = None) -> Channel:
-    """A channel from its items in order, each a part number (from ``catalogue`` first, else
+def channel(items, name: str = "", catalog: Catalog | None = None) -> Channel:
+    """A channel from its items in order, each a part number (from ``catalog`` first, else
     parsed and checked), a generic assembly slug or a join slug (``lc-adapter``)."""
-    known = {a.part_number: a for a in catalogue.assemblies} if catalogue else {}
+    known = {a.part_number: a for a in catalog.assemblies} if catalog else {}
     out = []
     for ref in items:
         if ref in known:
@@ -393,7 +393,7 @@ def channel(items, name: str = "", catalogue: Catalogue | None = None) -> Channe
     return Channel(tuple(out), name=name)
 
 
-def _kit(r: dict, cat: Catalogue) -> Kit:
+def _kit(r: dict, cat: Catalog) -> Kit:
     if not r.get("part_number"):
         raise ValueError("A kit needs a part number.")
     waves = tuple(int(w) for w in r.get("wavelengths_nm", ()))
@@ -412,7 +412,7 @@ def performance(asm: Assembly, grade: str = "", rl_grade: str = "") -> list[tupl
     connector grade (IEC 61753-1; by default C for single-mode, Cm for multimode, and return
     loss grade 1 for APC, 2 for single-mode PC and UPC, 2m for multimode), the cabled fiber
     attenuation it is budgeted with (TIA-568.3), the TIA-598 jacket and TIA-568 housing
-    colours, and the cable's diameter and bend radius when ``cable`` names one."""
+    colors, and the cable's diameter and bend radius when ``cable`` names one."""
     out = []
     if asm.type.startswith(("smf", "mmf")):
         sm = asm.type.startswith("smf")
@@ -440,9 +440,9 @@ def performance(asm: Assembly, grade: str = "", rl_grade: str = "") -> list[tupl
         out.append(("Cable attenuation", text))
         j = jacket(asm.type)
         if j:
-            out.append(("Jacket colour", j[0]))
+            out.append(("Jacket color", j[0]))
         tones = {tone_for(asm.type, e.polish) for e in (asm.a, asm.b)}
-        out.append(("Connector housing", " / ".join(HOUSING_COLOURS[t] for t in sorted(tones))))
+        out.append(("Connector housing", " / ".join(HOUSING_COLORS[t] for t in sorted(tones))))
     if asm.cable in CABLE_TYPES:
         c = CABLE_TYPES[asm.cable]
         out.append(("Cable diameter", f"{c.od_mm:g} mm"))
@@ -478,7 +478,7 @@ def _page(title: str, page: str) -> tuple[Drawing, float, float]:
 
 
 def _place(page: Drawing, d: Drawing, x: float, y: float, w: float, h: float) -> float:
-    """Draw ``d`` fitted in the box, centred; returns its scale."""
+    """Draw ``d`` fitted in the box, centered; returns its scale."""
     vx, vy, vw, vh = d.view
     k = min(w / vw, h / vh)
     ox, oy = x + (w - vw * k) / 2, y + (h - vh * k) / 2
@@ -493,7 +493,7 @@ def _table(page: Drawing, x: float, y: float, w: float, title: str,
            rows: list[tuple[str, str]]) -> float:  # fmt: skip
     """A two-column table under a heading; returns the y under it."""
     page.add(Rect(x, y, w, ROW + 1, style="sheet-head"))
-    # Text is placed by its middle, so the middle of the box centres it.
+    # Text is placed by its middle, so the middle of the box centers it.
     page.add(Text(x + 2, y + (ROW + 1) / 2, title, 3.0, anchor="start", style="sheet-title"))
     y += ROW + 1
     key_w = w * 0.42
@@ -507,7 +507,7 @@ def _table(page: Drawing, x: float, y: float, w: float, title: str,
     return y + 4
 
 
-def _title_block(page: Drawing, w: float, h: float, cat: Catalogue, title: str, pn: str,
+def _title_block(page: Drawing, w: float, h: float, cat: Catalog, title: str, pn: str,
                  sheet: str) -> None:  # fmt: skip
     """The title block, bottom right: company, title (two lines at most), part number, then
     revision, date and sheet."""
@@ -539,11 +539,11 @@ def _title_block(page: Drawing, w: float, h: float, cat: Catalogue, title: str, 
                   2.2, anchor="start", style="sheet-quiet"))  # fmt: skip
 
 
-def spec_sheet(asm: Assembly, catalogue: Catalogue | None = None, sheet: str = "1 of 1",
+def spec_sheet(asm: Assembly, catalog: Catalog | None = None, sheet: str = "1 of 1",
                page: str = "Letter", grade: str = "", rl_grade: str = "") -> Drawing:  # fmt: skip
     """One landscape page for an assembly: its drawing on the left, its specification and
     performance (``spec``, ``performance``) on the right, and the title block."""
-    cat = catalogue or Catalogue()
+    cat = catalog or Catalog()
     d, w, h = _page(asm.part_number or asm.name, page)
     tx = w - MARGIN - TABLE_W
     _place(d, assembly_drawing(asm), MARGIN + 6, MARGIN + 6, tx - MARGIN - 12,
@@ -566,11 +566,11 @@ def kit_bom(kit: Kit) -> list[tuple[str, str]]:
     return [(k, f"× {n}") for k, n in counts.items()]
 
 
-def kit_sheet(kit: Kit, catalogue: Catalogue | None = None, sheet: str = "1 of 1",
+def kit_sheet(kit: Kit, catalog: Catalog | None = None, sheet: str = "1 of 1",
               page: str = "Letter") -> Drawing:  # fmt: skip
     """One landscape page for a channel kit: the channel drawing, its parts, its length and
     its loss budget at each wavelength (TIA-568.3 maxima), and the title block."""
-    cat = catalogue or Catalogue()
+    cat = catalog or Catalog()
     ch = kit.channel
     d, w, h = _page(kit.part_number, page)
     tx = w - MARGIN - TABLE_W
@@ -587,8 +587,8 @@ def kit_sheet(kit: Kit, catalogue: Catalogue | None = None, sheet: str = "1 of 1
     return d
 
 
-def sheets(cat: Catalogue, page: str = "Letter") -> list[Drawing]:
-    """A sheet for every assembly, then every kit, numbered through the catalogue."""
+def sheets(cat: Catalog, page: str = "Letter") -> list[Drawing]:
+    """A sheet for every assembly, then every kit, numbered through the catalog."""
     n = len(cat.assemblies) + len(cat.kits)
     out = [spec_sheet(a, cat, f"{i} of {n}", page) for i, a in enumerate(cat.assemblies, 1)]
     k0 = len(cat.assemblies)
@@ -600,7 +600,7 @@ INDEX_HEADER = ("Part number", "Description", "Cable type", "Profile", "End A", 
                 "Length", "Polarity")  # fmt: skip
 
 
-def index(cat: Catalogue) -> list[tuple]:
+def index(cat: Catalog) -> list[tuple]:
     """A row per assembly and kit (see ``INDEX_HEADER``)."""
     out = [(a.part_number, a.name, a.type, a.profile.slug, a.end_label("A"), a.end_label("B"),
             f"{_num(a.length)} {a.length_unit}", a.polarity) for a in cat.assemblies]  # fmt: skip
@@ -609,7 +609,7 @@ def index(cat: Catalogue) -> list[tuple]:
     return out
 
 
-def index_csv(cat: Catalogue) -> str:
+def index_csv(cat: Catalog) -> str:
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(INDEX_HEADER)
@@ -617,8 +617,8 @@ def index_csv(cat: Catalogue) -> str:
     return buf.getvalue()
 
 
-def index_html(cat: Catalogue, sheet_path: str = "sheets/{}.svg") -> str:
-    """A self-contained HTML page listing the catalogue, each part number linking to its
+def index_html(cat: Catalog, sheet_path: str = "sheets/{}.svg") -> str:
+    """A self-contained HTML page listing the catalog, each part number linking to its
     sheet."""
     e = html.escape
     head = "".join(f"<th>{e(h)}</th>" for h in INDEX_HEADER)
@@ -640,10 +640,10 @@ text-align:left}}th{{background:#eceae4}}</style></head>
 """
 
 
-def write(cat: Catalogue, folder: str | Path, page: str = "Letter",
+def write(cat: Catalog, folder: str | Path, page: str = "Letter",
           pdf: bool | None = None) -> list[Path]:  # fmt: skip
-    """Write the catalogue to ``folder``: ``index.csv``, ``index.html``, ``sheets/<part
-    number>.svg`` and ``catalogue.pdf`` (with reportlab; ``pdf=None`` writes it when reportlab
+    """Write the catalog to ``folder``: ``index.csv``, ``index.html``, ``sheets/<part
+    number>.svg`` and ``catalog.pdf`` (with reportlab; ``pdf=None`` writes it when reportlab
     is installed). Returns the files written."""
     folder = Path(folder)
     (folder / "sheets").mkdir(parents=True, exist_ok=True)
@@ -666,14 +666,14 @@ def write(cat: Catalogue, folder: str | Path, page: str = "Letter",
     if pdf:
         from ..draw.pdf import pdf_pages
 
-        p = folder / "catalogue.pdf"
+        p = folder / "catalog.pdf"
         p.write_bytes(pdf_pages(pages, title=cat.title))
         out.append(p)
     return out
 
 
 __all__ = [
-    "CODES", "HOUSING_COLOURS", "INDEX_HEADER", "PAGES", "Catalogue", "Kit", "Problem",
+    "CODES", "HOUSING_COLORS", "INDEX_HEADER", "PAGES", "Catalog", "Kit", "Problem",
     "channel", "check", "from_part_number", "index", "index_csv", "index_html", "kit_bom",
     "kit_sheet", "media_code", "part_number", "performance", "read", "sheets", "spec_sheet",
     "write",
