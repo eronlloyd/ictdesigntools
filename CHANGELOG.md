@@ -16,7 +16,8 @@ between, including new data and functions that keep the API compatible.
   100 m); `spec_sheet()` and `kit_sheet()` draw a landscape page per SKU with the drawing, the
   specification, performance from IEC 61753-1 grades and TIA-568.3 attenuation, and a title
   block; `write()` puts an index (CSV, HTML), an SVG per sheet and a multi-page PDF in a folder.
-  New how-to: "Generate a cable assembly catalogue".
+  New how-to: "Generate a cable assembly catalogue", and an example script with a SKU list,
+  `examples/catalogue/make_catalogue.py`.
 - `draw.pdf.pdf_pages()`: a multi-page PDF of page-sized drawings, each at 1:1.
 - A `GitHub release` workflow publishes a GitHub release for every version tag, with that
   version's changelog section as its notes (`scripts/release_notes.py`). It can be run by hand

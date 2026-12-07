@@ -156,3 +156,12 @@ whole catalogue as one PDF:
 
 Sheets are numbered through the catalogue, so the PDF reads as one document. Change a row and
 run it again, and every sheet, the index and the PDF change with it.
+
+The whole flow, as a script you can run on your own SKU list, is
+[`examples/catalogue/make_catalogue.py`](https://github.com/eronlloyd/ictdesigntools/tree/main/examples/catalogue),
+with an example `skus.toml`:
+
+```console
+$ python examples/catalogue/make_catalogue.py skus.toml catalogue --page A4
+Assemblies: 5, kits: 1, problems: 0. 9 files written to catalogue/
+```

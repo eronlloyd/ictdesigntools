@@ -1,0 +1,34 @@
+# An example SKU list for make_catalogue.py: five assemblies and one channel kit.
+# A row is a part number, or the fields that make one (see cabling.catalogue.read).
+
+[catalogue]
+title = "Fiber assemblies"
+company = "Example Cabling Co."
+revision = "A"
+date = "2026-12-06"
+
+[[sku]]
+part_number = "2LCU-2LCU-OS2-3M-B"
+
+[[sku]]
+a = "lc"
+b = "sc"
+polish = "upc"
+type = "mmf-om4"
+fibers = 2
+length = 2
+
+[[sku]]
+part_number = "MPO12PF-MPO12PF-OM4-15M-B"
+
+[[sku]]
+part_number = "MPO8AM-8LCU-OS2-5M-A-L0.5"
+
+[[sku]]
+part_number = "RJ45-RJ45-C6A-3M-A"
+cable = "cat6a"
+
+[[kit]]
+name = "Building 1 to building 2, OS2"
+part_number = "KIT-OS2-1200M"
+items = ["2LCU-2LCU-OS2-3M-B", "lc-adapter", "2LCU-2LCU-OS2-1.2KM-B", "lc-adapter", "2LCU-2LCU-OS2-3M-B"]

@@ -217,3 +217,16 @@ def test_write_puts_the_catalogue_in_a_folder(tmp_path):
     pdf = (tmp_path / "catalogue.pdf").read_bytes()
     assert pdf.startswith(b"%PDF") and pdf.count(b"/Type /Page\n") + pdf.count(b"/Type /Page ") >= 1
     assert write(read(SKUS), tmp_path / "plain", pdf=False)[-1].suffix == ".svg"
+
+
+def test_the_example_script_builds_its_catalogue(tmp_path):
+    import importlib.util
+    from pathlib import Path
+
+    folder = Path(__file__).resolve().parent.parent / "examples" / "catalogue"
+    spec = importlib.util.spec_from_file_location("make_catalogue", folder / "make_catalogue.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.main([str(folder / "skus.toml"), str(tmp_path)]) == 0
+    assert (tmp_path / "index.html").exists()
+    assert len(list((tmp_path / "sheets").glob("*.svg"))) == 6
