@@ -1,8 +1,8 @@
-"""ROADM networks: nodes, the fibre links between them, and what a wavelength path through them
+"""ROADM networks: nodes, the fiber links between them, and what a wavelength path through them
 sees: loss, filter narrowing, OSNR and latency.
 
 A reconfigurable optical add/drop multiplexer (ROADM, ITU-T G.672) has one *degree* for each
-fibre pair to a neighbouring node. A channel enters the network at one node's add port, is
+fiber pair to a neighboring node. A channel enters the network at one node's add port, is
 *expressed* from degree to degree through each node it passes, and leaves at the far node's
 drop port. Each of those is a chain of filter passes (``optical.filters``): in a
 route-and-select node a wavelength selective switch (WSS) at the input degree and another at
@@ -13,7 +13,7 @@ the output, so an express path crosses two WSSs.
 
 * the filter chain (add, then each express, then drop): its insertion loss and narrowed
   passband, ready for ``filters.check_passband``;
-* the fibre loss of each link at the wavelength, from its fibre category (``optical.media``);
+* the fiber loss of each link at the wavelength, from its fiber category (``optical.media``);
 * the OSNR, when every node after the first has a pre-amplifier on its input degrees. A
   node's booster, where it has one, makes up the loss of the add or express filters before
   the link; each pre-amplifier makes up the link (and any filter loss no booster made up).
@@ -21,8 +21,8 @@ the output, so an express path crosses two WSSs.
   power the channel had at the add port;
 * the channel's power after every filter, amplifier and link (``levels``), which
   ``path_drawing`` draws as a span diagram over a power-level chart;
-* the received power at the drop port, and the latency: the fibre's group delay at a
-  group index of 1.4682 (typical of G.652 fibre at 1550 nm; Corning SMF-28 Ultra data
+* the received power at the drop port, and the latency: the fiber's group delay at a
+  group index of 1.4682 (typical of G.652 fiber at 1550 nm; Corning SMF-28 Ultra data
   sheet), about 4.9 µs/km, plus any delay a node adds.
 
 >>> net = Network()
@@ -97,8 +97,8 @@ def route_and_select(name: str, wss_loss_db: float = 6.0, passband_ghz: float | 
 
 @dataclass(frozen=True, slots=True)
 class Link:
-    """A fibre pair between two nodes: ``length_km`` of one fibre category, plus
-    ``extra_loss_db`` for its connections, splices and ageing."""
+    """A fiber pair between two nodes: ``length_km`` of one fiber category, plus
+    ``extra_loss_db`` for its connections, splices and aging."""
 
     fiber: str
     length_km: float
@@ -133,7 +133,7 @@ class PathResult:
     filters: tuple[Filter, ...]  # add, every express, drop, in order
     filter_loss_db: float
     passband_ghz: float | None  # the chain's 3 dB width, when the filters give their shapes
-    fibre_loss_db: float
+    fiber_loss_db: float
     length_km: float
     latency_us: float
     received_dbm: float  # per channel, at the drop port
@@ -144,7 +144,7 @@ class PathResult:
 
     @property
     def total_loss_db(self) -> float:
-        return self.filter_loss_db + self.fibre_loss_db
+        return self.filter_loss_db + self.fiber_loss_db
 
 
 @dataclass
@@ -171,15 +171,15 @@ class Network:
         except KeyError:
             raise RoadmError(f"No link between {a!r} and {b!r}.") from None
 
-    def neighbours(self, n: Hashable) -> list[Hashable]:
+    def neighbors(self, n: Hashable) -> list[Hashable]:
         return [m for pair in self.links if n in pair for m in pair if m != n]
 
     def degree(self, n: Hashable) -> int:
         """The node's number of line degrees: one per link."""
-        return len(self.neighbours(n))
+        return len(self.neighbors(n))
 
     def route(self, a: Hashable, b: Hashable) -> tuple[Hashable, ...]:
-        """The shortest route from ``a`` to ``b`` by fibre length."""
+        """The shortest route from ``a`` to ``b`` by fiber length."""
         for n in (a, b):
             if n not in self.nodes:
                 raise RoadmError(f"No node {n!r}.")
@@ -193,7 +193,7 @@ class Network:
                 break
             if d > best[n]:
                 continue
-            for m in self.neighbours(n):
+            for m in self.neighbors(n):
                 nd = d + self.between(n, m).length_km
                 if nd < best.get(m, math.inf):
                     best[m], prev[m] = nd, n
@@ -219,7 +219,7 @@ class Network:
         before = [nodes[0].add, *(n.express for n in nodes[1:-1])]  # the filters before each link
         chain = tuple(f for group in (*before, nodes[-1].drop) for f in group)
         shaped = any(f.passband_ghz is not None for f in chain)
-        fibre = sum(lk.loss_db(wavelength_nm) for lk in links)
+        fiber = sum(lk.loss_db(wavelength_nm) for lk in links)
         drop_loss = cascade_loss_db(nodes[-1].drop)
 
         amplified = all(n.preamp is not None for n in nodes[1:])
@@ -261,7 +261,7 @@ class Network:
             filters=chain,
             filter_loss_db=cascade_loss_db(chain),
             passband_ghz=cascade_passband_ghz(chain) if shaped else None,
-            fibre_loss_db=round(fibre, 6),
+            fiber_loss_db=round(fiber, 6),
             length_km=float(sum(lk.length_km for lk in links)),
             latency_us=sum(lk.latency_us for lk in links) + sum(n.latency_us for n in nodes),
             received_dbm=received,
@@ -290,7 +290,7 @@ _NODE_W, _NODE_H, _AMP = 12.0, 9.0, 4.0  # mm
 
 
 def _amp_shape(x: float, y: float, title: str) -> Polygon:
-    """An amplifier: a triangle pointing along the path, centred on (x, y)."""
+    """An amplifier: a triangle pointing along the path, centered on (x, y)."""
     h = _AMP / 2
     return Polygon(((x - h, y - h), (x + h, y), (x - h, y + h)), style="amp", title=title)
 
@@ -315,7 +315,7 @@ def path_drawing(p: PathResult, width_mm: float = 240.0, title: str = "") -> Dra
         return left + km / total * width_mm
 
     head = title or f"{p.route[0]} to {p.route[-1]}"
-    summary = [f"{p.length_km:g} km", f"fibre {p.fibre_loss_db:.1f} dB",
+    summary = [f"{p.length_km:g} km", f"fiber {p.fiber_loss_db:.1f} dB",
                f"filters {p.filter_loss_db:.1f} dB", f"{p.latency_us:.0f} µs",
                f"received {p.received_dbm:.1f} dBm"]  # fmt: skip
     if p.osnr is not None:

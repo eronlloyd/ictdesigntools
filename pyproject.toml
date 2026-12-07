@@ -88,7 +88,7 @@ ignore = [
     "RUF001", "RUF002", "RUF003",  # ×, ², µ, – and the like are written on purpose
     "RUF005",  # concatenation or unpacking: either reads well
     "RUF022",  # __all__ is grouped by topic, not sorted
-    "RUF028",  # the formatter does honour the trailing `# fmt: skip` on hand-aligned tables
+    "RUF028",  # the formatter does honor the trailing `# fmt: skip` on hand-aligned tables
     "SIM300",  # 1 <= u reads as a range, and pytest.approx belongs on the right
     "TID252",  # relative imports within the package are the house style
     "PT011", "PT018",  # broad pytest.raises and compound asserts: to tighten later

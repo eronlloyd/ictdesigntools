@@ -103,7 +103,7 @@ def test_cable_fields_are_netboxs():
     with pytest.raises(ValueError):
         Cable((t1,), (t2,), status="live")
     with pytest.raises(ValueError):
-        Cable((t1,), (t2,), type="fibre")
+        Cable((t1,), (t2,), type="fiber")
     with pytest.raises(ValueError):
         Cable((t1,), (t1,))
     with pytest.raises(ValueError):

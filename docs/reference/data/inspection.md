@@ -24,7 +24,7 @@ sample pages and are not given here.
 | `slug` | `name` | `zones` | Source |
 |---|---|---|---|
 | mm-pc-apc | Multimode, PC and APC | [{zone = A, name = core, inner_um = 0, outer_um = 65, defects = [{lt_um = 2},… | [1] |
-| sm-pc-26 | Single-mode PC, return loss 26 dB or more (and fibre-stub transceivers) | [{zone = A, name = core, inner_um = 0, outer_um = 25, defects = [{lt_um = 2},… | [2] |
+| sm-pc-26 | Single-mode PC, return loss 26 dB or more (and fiber-stub transceivers) | [{zone = A, name = core, inner_um = 0, outer_um = 25, defects = [{lt_um = 2},… | [2] |
 | sm-pc-35 | Single-mode PC, return loss 35 dB or more | [{zone = A, name = core, inner_um = 0, outer_um = 25, defects = [{lt_um = 2},… | [3] |
 
 **Sources**

@@ -22,7 +22,7 @@ nav = [
     "intro/index.md",
     { "Overview" = "intro/overview.md" },
     { "Installation" = "intro/install.md" },
-    { "Tutorial: a point-to-point fibre link" = "intro/tutorial01.md" },
+    { "Tutorial: a point-to-point fiber link" = "intro/tutorial01.md" },
   ] },
   { "Topic guides" = [
     "topics/index.md",
@@ -32,7 +32,7 @@ nav = [
   { "How-to guides" = [
     "howto/index.md",
     { "Check designs in a pipeline with ictutils" = "howto/command-line.md" },
-    { "Generate a cable assembly catalogue" = "howto/catalogue.md" },
+    { "Generate a cable assembly catalog" = "howto/catalog.md" },
     { "Lay out a data hall" = "howto/floor-plan.md" },
     { "Coordinate a data hall in height" = "howto/hall-views.md" },
     { "Check a wavelength across a ROADM network" = "howto/roadm-path.md" },
@@ -54,7 +54,7 @@ nav = [
       "reference/cabling/index.md",
       { "cabling.assemblies" = "reference/cabling/assemblies.md" },
       { "cabling.cables" = "reference/cabling/cables.md" },
-      { "cabling.catalogue" = "reference/cabling/catalogue.md" },
+      { "cabling.catalog" = "reference/cabling/catalog.md" },
       { "cabling.channels" = "reference/cabling/channels.md" },
       { "cabling.connections" = "reference/cabling/connections.md" },
       { "cabling.connectors" = "reference/cabling/connectors.md" },

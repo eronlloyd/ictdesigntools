@@ -1,8 +1,8 @@
-# Optical fibre categories: the limits each ITU-T Recommendation (single-mode, and multimode
+# Optical fiber categories: the limits each ITU-T Recommendation (single-mode, and multimode
 # G.651.1) or ISO/IEC 11801 / TIA category (multimode OM1 to OM5) sets. Read by
 # ictdesigntools.optical.media.
 #
-# Values are the Recommendation's maxima and minima for cabled fibre, not typical product
+# Values are the Recommendation's maxima and minima for cabled fiber, not typical product
 # values: a product datasheet is usually better, and a design may use it instead.
 #
 # mode is "single" or "multi". mfd_um is the nominal mode field diameter range at mfd_nm, with
@@ -422,9 +422,9 @@ source = "ISO/IEC 11801 and ANSI/TIA-568.3-D categories, as tabulated by Fluke N
 
 # --- cabling design maxima ---------------------------------------------------------------------
 #
-# [[cabling]]: the maximum cabled-fibre attenuation a structured-cabling design budgets with,
+# [[cabling]]: the maximum cabled-fiber attenuation a structured-cabling design budgets with,
 # by cable family and wavelength (ANSI/TIA-568.3). These are per-family planning maxima for
-# premises and outside-plant cable, not the per-category fibre limits above. Read by
+# premises and outside-plant cable, not the per-category fiber limits above. Read by
 # ictdesigntools.optical.media.cabling_attenuation_db_per_km and used by cabling.channels.
 
 [[cabling]]

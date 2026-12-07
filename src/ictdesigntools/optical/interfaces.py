@@ -8,7 +8,7 @@ end of its wavelength range, differential group delay and, for amplified links, 
 ``assess()`` takes a link of ``optical.dispersion.Span``s plus its connections and splices and
 reports, item by item, whether the interface works over it:
 
-* **Attenuation**: fibre loss at the worst wavelength in the interface's range, plus
+* **Attenuation**: fiber loss at the worst wavelength in the interface's range, plus
   connections, splices, other loss and a margin, against the interface's maximum (and its
   minimum, below which the receiver may overload).
 * **Chromatic dispersion** at each end of the range, against the tolerance there.
@@ -149,7 +149,7 @@ def dgd_exceed_probability(dgd_ps: float, mean_dgd_ps: float) -> float:
     return math.erfc(x / math.sqrt(2)) + math.sqrt(2 / math.pi) * x * math.exp(-x * x / 2)
 
 
-def _fibre_db(spans, nm: float) -> float:
+def _fiber_db(spans, nm: float) -> float:
     return sum(s.category.attenuation_db_per_km(nm) * s.length_km for s in spans)
 
 
@@ -165,17 +165,17 @@ def assess(iface: str | Interface, spans, connections: int = 0, splices: int = 0
     if not spans:
         raise InterfaceError("Give at least one span.")
     ends = sorted(set(i.nm))
-    fibre = []
+    fiber = []
     for nm in (*ends, sum(i.nm) / 2):
         try:
-            fibre.append(_fibre_db(spans, nm))
+            fiber.append(_fiber_db(spans, nm))
         except FiberError:
             continue
-        if len(fibre) == len(ends):
+        if len(fiber) == len(ends):
             break
-    if not fibre:
-        raise InterfaceError(f"The link's fibre sets no attenuation in {i.nm[0]:g}-{i.nm[1]:g} nm.")
-    loss = (max(fibre) + connections * connection_loss_db + splices * splice_loss_db
+    if not fiber:
+        raise InterfaceError(f"The link's fiber sets no attenuation in {i.nm[0]:g}-{i.nm[1]:g} nm.")
+    loss = (max(fiber) + connections * connection_loss_db + splices * splice_loss_db
             + other_loss_db + margin_db)  # fmt: skip
     results, notes = [], []
     if i.amplified:

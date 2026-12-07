@@ -9,7 +9,7 @@ rack is placed.
 
 ``Space`` marks a functional area as TIA-942 and TIA-569 name them (an MDA, HDA, ZDA or EDA,
 an entrance room, a telecommunications room or enclosure, a work area): an outline on the
-floor, with heights for a volume. ``RackGroup`` and ``RackRole`` organise racks as NetBox does,
+floor, with heights for a volume. ``RackGroup`` and ``RackRole`` organize racks as NetBox does,
 with its status, tenant, tags and facility ID on each ``PlacedRack``.
 
 A ``Layout`` holds the floor, its spaces, its pathways and the placed racks. ``Layout.row``
@@ -280,7 +280,7 @@ class Floor:
         )
 
 
-# --- spaces and rack organisation ----------------------------------------------------------
+# --- spaces and rack organization ----------------------------------------------------------
 
 SPACE_KINDS = {
     "entrance-room": ("ER", "Entrance room", "#f6e7c8"),
@@ -293,7 +293,7 @@ SPACE_KINDS = {
     "telecommunications-room": ("TR", "Telecommunications room", "#dbe9f8"),
     "telecommunications-enclosure": ("TE", "Telecommunications enclosure", "#e6e1f6"),
     "work-area": ("WA", "Work area", "#eeeeea"),
-}  # TIA-942 data centre areas, then TIA-568/569 premises spaces
+}  # TIA-942 data center areas, then TIA-568/569 premises spaces
 
 
 @dataclass
@@ -375,7 +375,7 @@ class RackRole:
 @dataclass
 class PlacedRack:
     """A rack on the floor: the north-west corner of its footprint at (``x``, ``y``), its
-    front to ``facing``, and the NetBox fields that organise it."""
+    front to ``facing``, and the NetBox fields that organize it."""
 
     rack: Rack
     x: float
@@ -465,7 +465,7 @@ class PlacedRack:
 
 @dataclass(frozen=True, slots=True)
 class Pathway:
-    """A cable pathway over or under the floor: a run of ``points`` (its centreline, square
+    """A cable pathway over or under the floor: a run of ``points`` (its centerline, square
     turns), ``width_mm`` wide, its underside ``elevation_mm`` above the finished floor (negative
     under a raised floor). ``kind`` is ``overhead`` or ``underfloor``; ``service`` is
     ``telecom`` or ``power`` (a busway, a power tray), kept apart by the layout's
@@ -761,7 +761,7 @@ class Layout:
         return out
 
     def aisles(self) -> list[tuple[str, str, str, float, Box]]:
-        """Aisles between neighbouring rows that face north and south: the two groups (north
+        """Aisles between neighboring rows that face north and south: the two groups (north
         one first), ``cold`` where their fronts face each other and ``hot`` where their rears
         do, the aisle's width and its extent."""
         out = []
@@ -1158,8 +1158,8 @@ def floor_plan(
     elevations: list | None = None,
 ) -> Drawing:
     """The floor plan at full size: the floor and keepouts, the tile and column grids with
-    their labels, spaces tinted and labelled, overhead and underfloor pathways, clearance zones,
-    racks coloured by ``role``, ``group`` or ``status`` with their front marked and their grid
+    their labels, spaces tinted and labeled, overhead and underfloor pathways, clearance zones,
+    racks colored by ``role``, ``group`` or ``status`` with their front marked and their grid
     location, aisle widths, ``candidates`` from ``capacity``, problems outlined, a north arrow
     and a scale bar. ``show`` limits the racks drawn (``layout.select(...)``).
 
@@ -1289,7 +1289,7 @@ def floor_plan(
         if size:
             d.add(Text((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, label, size, rotate=rot,
                        style="rack-label"))  # fmt: skip
-    for w in layout.pathways:  # overhead ones over the racks, outlined; every one labelled
+    for w in layout.pathways:  # overhead ones over the racks, outlined; every one labeled
         if w.kind == "overhead":
             style = "power" if w.service == "power" else "overhead"
             for b in w.boxes():
@@ -1347,7 +1347,7 @@ def floor_plan(
                 sgn = 1 if a[0] >= b[2] - 1 else -1
                 d.add(Line(ex - sgn * 600, my, ex + sgn * 600, my, arrow="end", style="hierarchy"))
                 d.add(Text(ex, my - 200, text, 160, style="hierarchy-label"))
-            else:  # apart, or one inside the other: centre to centre
+            else:  # apart, or one inside the other: center to center
                 ca = ((a[0] + a[2]) / 2, (a[1] + a[3]) / 2)
                 cb = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
                 d.add(Line(*cb, *ca, arrow="end", style="hierarchy"))

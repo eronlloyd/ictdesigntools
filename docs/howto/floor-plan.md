@@ -9,7 +9,7 @@ front and rear views with its clearances. The whole script is
 
 ## The floor first
 
-A `Floor` has an outline in millimetres, with x to the east and y to the south (north is up
+A `Floor` has an outline in millimeters, with x to the east and y to the south (north is up
 the page). It also has keepouts, where nothing may stand, a `Structure` with its load rating,
 and grids. The first `Grid` is the 600 mm tile grid. It is lettered and numbered so that a
 rack's location reads as TIA-606 gives it: the tile under the rack's front right corner.
@@ -64,7 +64,7 @@ which adds the CRAH units and a PDU with its working space:
 ## Place rows and check them
 
 `Layout.row` places cabinets side by side as one `RackGroup`, facing one way. Each rack carries
-the fields NetBox organises racks with: role, status, tenant, tags and facility ID. It can also
+the fields NetBox organizes racks with: role, status, tenant, tags and facility ID. It can also
 carry a clearance. `check` reports:
 
 - a rack off the floor, on a keepout, or overlapping another rack;
@@ -105,7 +105,7 @@ red:
 
 ![A data hall floor plan with spaces, rows, aisles, pathways and clearances](images/data-hall.svg)
 
-`floor_plan(layout, color_by="status")` colours racks by status instead of role, and
+`floor_plan(layout, color_by="status")` colors racks by status instead of role, and
 `show=layout.select(group="row-a")` draws only some of them. `labels="identifier"` names each
 rack by its TIA-606 identifier, the floor's `code` and the grid location, such as `1DC.AJ06`.
 

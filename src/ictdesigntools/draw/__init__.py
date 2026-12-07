@@ -1,10 +1,10 @@
 """Drawings described once and written out as SVG, PDF or DXF.
 
 A ``Drawing`` holds shapes (``Rect``, ``Circle``, ``Ring``, ``Polygon``, ``Polyline``, ``Arc``,
-``Line``, ``Text``, ``Dim``, ``Earth``) in real units, millimetres by default, with y down as
+``Line``, ``Text``, ``Dim``, ``Earth``) in real units, millimeters by default, with y down as
 in SVG. ``Group`` moves, turns or scales shapes together; a ``Component`` is a part drawn
 once and placed many times with ``Use``. Shapes take their look from named ``Style``\\s, so
-colour and line weight live in one place and a ``theme`` can restyle a drawing for a dark page
+color and line weight live in one place and a ``theme`` can restyle a drawing for a dark page
 or for print. ``Meta`` marks what a part is (an id, a kind and data) so a page can make it
 interactive.
 

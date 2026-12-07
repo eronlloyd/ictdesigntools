@@ -1,4 +1,4 @@
-"""Chromatic dispersion and polarization mode dispersion along a link of fibre spans.
+"""Chromatic dispersion and polarization mode dispersion along a link of fiber spans.
 
 A link is a sequence of ``Span``s, each a length of one ``optical.media`` category, with any
 dispersion compensation (a compensating module, or a coherent receiver's electronic
@@ -36,7 +36,7 @@ class DispersionError(ValueError):
 
 @dataclass(frozen=True, slots=True)
 class Span:
-    """``length_km`` of one fibre category, with ``compensation_ps_per_nm`` added at its end
+    """``length_km`` of one fiber category, with ``compensation_ps_per_nm`` added at its end
     (negative to compensate positive dispersion)."""
 
     fiber: str

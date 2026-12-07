@@ -15,4 +15,6 @@ uv run pytest -q
 - Put the unit in every quantity's name (`length_km`, `loss_db`).
 - Put reference data in `src/ictdesigntools/data/*.toml`, with a `source` on every row.
 - Add tests and a changelog line under *Unreleased* with every change.
+- Use American spelling in code, data and docs (*fiber*, *meter*, *color*, *catalog*);
+  `tests/test_spelling.py` enforces it.
 - Don't silence a ruff finding without a reason: `# noqa: CODE (why)`.

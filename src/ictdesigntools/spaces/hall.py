@@ -9,7 +9,7 @@ zone can take its outline from a ``Space`` (``CoordinationZone.over(hda, 2600, 3
 then follows it: move or reshape the HDA and the zone moves with it.
 
 ``Containment`` closes a hot or cold aisle from ``Layout.aisles()`` with doors and a roof.
-``tiers`` stacks pathways over one route: power, fibre and copper at their own heights.
+``tiers`` stacks pathways over one route: power, fiber and copper at their own heights.
 Overhead obstructions are ``Keepout``\\s with a height range (``z_min_mm``, ``z_max_mm``).
 
 ``check_heights`` (part of ``Layout.check``) finds racks taller than the room or their
@@ -512,7 +512,7 @@ def _context(d: Drawing, layout: Layout, v: _View, lo: float, hi: float, cut: Bo
         d.add(Line(lo, 0, hi, 0, style="tile-line"))
         levels.append((-raised, f"Slab −{raised:g}"))
     d.add(Line(lo, -fl.ceiling_mm, hi, -fl.ceiling_mm, style="ceiling"))
-    along = 0  # pathways labelled along the view so far
+    along = 0  # pathways labeled along the view so far
     for z in layout.zones:
         if _overlap(z.box, cut):
             color = ZONE_KINDS[z.kind].color

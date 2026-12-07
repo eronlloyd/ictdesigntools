@@ -1,7 +1,7 @@
 import pytest
 
 from ictdesigntools.cabling.assemblies import NETBOX_CABLE_TYPES, assemblies, assembly
-from ictdesigntools.cabling.catalogue import (
+from ictdesigntools.cabling.catalog import (
     INDEX_HEADER,
     check,
     from_part_number,
@@ -21,8 +21,8 @@ from ictdesigntools.cabling.catalogue import (
 from ictdesigntools.draw import Group
 
 SKUS = """
-[catalogue]
-title = "Test catalogue"
+[catalog]
+title = "Test catalog"
 company = "Example Co."
 date = "2026-12-06"
 
@@ -118,7 +118,7 @@ def test_check_finds_what_the_assembly_allows():
 
 def test_read_builds_assemblies_kits_and_problems():
     cat = read(SKUS)
-    assert (cat.title, cat.company, cat.date) == ("Test catalogue", "Example Co.", "2026-12-06")
+    assert (cat.title, cat.company, cat.date) == ("Test catalog", "Example Co.", "2026-12-06")
     assert [a.part_number for a in cat.assemblies] == [
         "2LCU-2LCU-OS2-3M-B",
         "2LCU-2LCU-OS2-1.2KM-B",
@@ -178,7 +178,7 @@ def test_performance_rows():
     rows = dict(performance(from_part_number("MPO8AM-8LCU-OS2-5M-A-L0.5")))
     assert rows["Return loss, end A"] == "≥ 60 dB (grade 1)"
     assert rows["Return loss, end B"] == "≥ 45 dB (grade 2)"
-    assert rows["Jacket colour"] == "Yellow"
+    assert rows["Jacket color"] == "Yellow"
     assert rows["Connector housing"] == "Green / Blue"
     assert rows["Cable attenuation"] == "1 dB/km at 1310 and 1550 nm"
     mm = dict(performance(assembly("lc-lc-duplex-om4-2m")))
@@ -206,26 +206,26 @@ def test_index_and_html():
     assert len(rows) == 4 and len(rows[0]) == len(INDEX_HEADER)
     assert index_csv(cat).splitlines()[0].startswith("Part number,Description")
     page = index_html(cat)
-    assert '<a href="sheets/KIT-1.svg">KIT-1</a>' in page and "<title>Test catalogue" in page
+    assert '<a href="sheets/KIT-1.svg">KIT-1</a>' in page and "<title>Test catalog" in page
 
 
-def test_write_puts_the_catalogue_in_a_folder(tmp_path):
+def test_write_puts_the_catalog_in_a_folder(tmp_path):
     pytest.importorskip("reportlab")
     files = write(read(SKUS), tmp_path)
     names = sorted(p.relative_to(tmp_path).as_posix() for p in files)
-    assert "catalogue.pdf" in names and "index.html" in names
+    assert "catalog.pdf" in names and "index.html" in names
     assert "sheets/KIT-1.svg" in names
-    pdf = (tmp_path / "catalogue.pdf").read_bytes()
+    pdf = (tmp_path / "catalog.pdf").read_bytes()
     assert pdf.startswith(b"%PDF") and pdf.count(b"/Type /Page\n") + pdf.count(b"/Type /Page ") >= 1
     assert write(read(SKUS), tmp_path / "plain", pdf=False)[-1].suffix == ".svg"
 
 
-def test_the_example_script_builds_its_catalogue(tmp_path):
+def test_the_example_script_builds_its_catalog(tmp_path):
     import importlib.util
     from pathlib import Path
 
-    folder = Path(__file__).resolve().parent.parent / "examples" / "catalogue"
-    spec = importlib.util.spec_from_file_location("make_catalogue", folder / "make_catalogue.py")
+    folder = Path(__file__).resolve().parent.parent / "examples" / "catalog"
+    spec = importlib.util.spec_from_file_location("make_catalog", folder / "make_catalog.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.main([str(folder / "skus.toml"), str(tmp_path)]) == 0

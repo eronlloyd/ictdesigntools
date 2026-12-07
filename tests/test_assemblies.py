@@ -57,7 +57,7 @@ def test_validation():
     p = Profile.parse("trunk-2c1p")
     lc = End("lc", "upc")
     with pytest.raises(ValueError, match="NetBox cable type"):
-        Assembly("x", "fibre", p, lc, lc, 2)
+        Assembly("x", "fiber", p, lc, lc, 2)
     with pytest.raises(ValueError, match="length"):
         Assembly("x", "smf", p, lc, lc, 2, length_unit="yd")
     with pytest.raises(ValueError, match="polarity"):
@@ -78,13 +78,13 @@ def test_validation():
         assembly("nope")
 
 
-def test_length_converts_to_metres():
+def test_length_converts_to_meters():
     asm = Assembly("x", "cat6", Profile.parse("single-1c1p"), End("8p8c"), End("8p8c"), 10,
                    length_unit="ft")  # fmt: skip
     assert asm.length_m == pytest.approx(3.048)
 
 
-def test_catalogue_rows_load():
+def test_catalog_rows_load():
     found = assemblies()
     assert len(found) >= 6
     assert all(a.source for a in found.values())

@@ -1,4 +1,4 @@
-"""Cable assemblies: a cable type and what is on each end, modelled as NetBox models cables.
+"""Cable assemblies: a cable type and what is on each end, modeled as NetBox models cables.
 
 An ``Assembly`` is a patch cord, a trunk or a breakout. Its ``profile`` follows NetBox 4.5's
 cable profiles: the connectors on each end and the positions (lanes: a fiber, a pair) on each
@@ -95,7 +95,7 @@ class Profile:
 
     @classmethod
     def parse(cls, slug: str) -> Profile:
-        """A profile from its NetBox slug. Shuffle profiles are not modelled yet: NetBox remaps
+        """A profile from its NetBox slug. Shuffle profiles are not modeled yet: NetBox remaps
         their positions by its own tables, so they are refused rather than guessed."""
         m = _PROFILE.match(slug)
         if not m:
@@ -103,7 +103,7 @@ class Profile:
                              "trunk-2c1p, breakout-1c8p-8c1p).")  # fmt: skip
         kind, ac, ap, bc, bp, shuffle = m.groups()
         if shuffle:
-            raise ValueError(f"Shuffle profiles such as “{slug}” are not modelled yet.")
+            raise ValueError(f"Shuffle profiles such as “{slug}” are not modeled yet.")
         if (kind == "breakout") != (bc is not None):
             raise ValueError(f"“{slug}”: a breakout names both ends, a single or trunk one.")
         p = cls(int(ac), int(ap), int(bc or ac), int(bp or ap))
@@ -268,7 +268,7 @@ def spec(asm: Assembly) -> list[tuple[str, str]]:
     if asm.legs:
         stagger = f", staggered {asm.legs.stagger_m:g} m" if asm.legs.stagger_m else ""
         out.append(("Legs", f"{asm.legs.leg_length_m:g} m{stagger}"))
-    for name, v in (("Label", asm.label), ("Colour", asm.color),
+    for name, v in (("Label", asm.label), ("Color", asm.color),
                     ("Part number", asm.part_number)):  # fmt: skip
         if v:
             out.append((name, v))
@@ -294,7 +294,7 @@ def bom(items: list[Assembly]) -> list[tuple]:
 BOOT_MM, BODY_MM = 18.0, 14.0
 CABLE_MM = 120.0  # drawn length of the cable, not to scale
 LEG_MM = 46.0
-BEND_MM = 14.0  # where a cord curves into its neighbour at a split
+BEND_MM = 14.0  # where a cord curves into its neighbor at a split
 
 
 def assembly_drawing(asm: Assembly, detail: str = "detailed") -> Drawing:
@@ -303,10 +303,10 @@ def assembly_drawing(asm: Assembly, detail: str = "detailed") -> Drawing:
     the length dimensioned, and the lane map under it.
 
     ``detail="detailed"`` draws each plug from ``parts.plugs`` at 1:1 (its housing in the
-    TIA-568 colour for the cable type and polish) with each end's mating face enlarged below,
+    TIA-568 color for the cable type and polish) with each end's mating face enlarged below,
     fiber positions numbered; ``"simple"`` draws plain bodies with the panel footprints. The
-    cable takes its TIA-598 jacket colour (``splices.jacket``); copper takes the assembly's
-    ``color``, or grey."""
+    cable takes its TIA-598 jacket color (``splices.jacket``); copper takes the assembly's
+    ``color``, or gray."""
     if detail not in ("detailed", "simple"):
         raise ValueError("detail is detailed or simple.")
     from ..parts.plugs import PART_STYLES, plug, plug_face, plug_side, plugs, tone_for
@@ -326,15 +326,15 @@ def assembly_drawing(asm: Assembly, detail: str = "detailed") -> Drawing:
     height = n * pitch
     from .splices import jacket
 
-    # The TIA-598 jacket colour for fiber; otherwise the assembly's own colour, or grey.
-    colour = (jacket(asm.type) or ("", f"#{asm.color}" if asm.color else "#5f5e58"))[1]
+    # The TIA-598 jacket color for fiber; otherwise the assembly's own color, or gray.
+    color = (jacket(asm.type) or ("", f"#{asm.color}" if asm.color else "#5f5e58"))[1]
     leg_w = cord_b if asm.legs else cord_a
     styles = {
-        # Each cord in its colour inside a thin dark outline, as channel drawings draw them.
+        # Each cord in its color inside a thin dark outline, as channel drawings draw them.
         "cable-edge": Style(stroke="#5f5e58", width=cord_a),
-        "cable": Style(stroke=colour, width=max(cord_a - 0.5, cord_a * 0.6)),
+        "cable": Style(stroke=color, width=max(cord_a - 0.5, cord_a * 0.6)),
         "leg-edge": Style(stroke="#5f5e58", width=leg_w),
-        "leg": Style(stroke=colour, width=max(leg_w - 0.5, leg_w * 0.6)),
+        "leg": Style(stroke=color, width=max(leg_w - 0.5, leg_w * 0.6)),
         "boot": Style(fill="#d6d5cf", stroke=MUTED, width=0.35),
         "body": Style(fill="#f1f0ec", stroke=INK, width=0.35),
         "furcation": Style(fill="#3c3b37", stroke=INK, width=0.35),
@@ -406,7 +406,7 @@ def assembly_drawing(asm: Assembly, detail: str = "detailed") -> Drawing:
         join_b = xb
     # Legs and bundled cords leave and arrive level, curving between, as they lie on a bench.
     leg = "leg" if asm.legs else "cable"
-    runs: list[tuple[tuple, str]] = []  # (points, style): outlines first, then the colour
+    runs: list[tuple[tuple, str]] = []  # (points, style): outlines first, then the color
     for y in ys_a if join_a > ea else ():
         bend = join_a - BEND_MM
         runs.append((((ea, y),) + tuple(s_curve((bend, y), (join_a, mid))), "cable"))

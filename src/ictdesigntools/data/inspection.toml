@@ -34,7 +34,7 @@ source = "IEC 61300-3-35:2022, Table A.1 (published sample pages)"
 
 [[criteria]]
 slug = "sm-pc-26"
-name = "Single-mode PC, return loss 26 dB or more (and fibre-stub transceivers)"
+name = "Single-mode PC, return loss 26 dB or more (and fiber-stub transceivers)"
 source = "IEC 61300-3-35:2022, Table A.2 (published sample pages)"
 
   [[criteria.zones]]

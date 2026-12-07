@@ -16,10 +16,10 @@ Two rule sets can be selected:
 
 NEC Table 392.22(A), the power-cable fill table, is deliberately not included.
 
-Dimensions are in mm, areas in mm² and loads in kg per metre of tray. Tray sizes and load
+Dimensions are in mm, areas in mm² and loads in kg per meter of tray. Tray sizes and load
 ratings are published in inches and lb/ft, and are converted exactly when this module loads.
 
-The cable load is the sum of the cable weights per metre of tray, compared with the tray's
+The cable load is the sum of the cable weights per meter of tray, compared with the tray's
 working load at the support span it is built to. A working load is given as a NEMA VE 1
 load/span class (``12B``: 75 lb/ft at a 12 ft span), as a manufacturer's rating at the span it
 was published for, or taken as a typical value for the tray type. A rating applies at its own
@@ -242,7 +242,7 @@ class TrayFillResult:
     max_area_mm2: float
     remaining_area_mm2: float
     min_width_mm: float | None  # narrowest standard width at this depth that passes (one lane)
-    cable_weight_kg_per_m: float  # per metre of tray, from the cables whose weight is known
+    cable_weight_kg_per_m: float  # per meter of tray, from the cables whose weight is known
     unweighted_count: int  # cables with no weight (custom cables without one)
     load_rating_kg_per_m: float
     load_basis: str  # "" when the user gave the rating, else the class or typical basis

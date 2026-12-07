@@ -75,7 +75,7 @@ class Zone:
 
 def zones(width: float, depth: float, c: Clearance) -> list[Zone]:
     """The clearance around a ``width`` × ``depth`` footprint as rectangles, front zone first.
-    The front zone is at least ``c.width_mm`` wide (centred), as NEC working space is."""
+    The front zone is at least ``c.width_mm`` wide (centered), as NEC working space is."""
     out = []
     if c.front_mm:
         w = max(width, c.width_mm or 0)

@@ -2,9 +2,9 @@
 
 * DWDM, ITU-T G.694.1 (10/2020): every grid is anchored at 193.1 THz. A fixed grid puts
   channels at ``193.1 + n × spacing`` THz for a spacing of 12.5, 25, 50 or 100 GHz. The
-  flexible grid puts a slot's centre at ``193.1 + n × 0.00625`` THz and gives it a width of
+  flexible grid puts a slot's center at ``193.1 + n × 0.00625`` THz and gives it a width of
   ``m × 12.5`` GHz (n an integer, m a positive integer).
-* CWDM, ITU-T G.694.2 (12/2003): 18 nominal centre wavelengths from 1271 nm to 1611 nm, 20 nm
+* CWDM, ITU-T G.694.2 (12/2003): 18 nominal center wavelengths from 1271 nm to 1611 nm, 20 nm
   apart.
 * Spectral bands O, E, S, C, L and U, as ITU-T G-series Supplement 39 names them.
 
@@ -14,7 +14,7 @@ Frequencies are in THz and wavelengths in nm (in vacuum), converted with c = 299
 (193.1, 193.0)
 >>> round(wavelength_nm(193.1), 2)
 1552.52
->>> s = Slot(0, 4)  # 50 GHz wide, centred on 193.1 THz
+>>> s = Slot(0, 4)  # 50 GHz wide, centered on 193.1 THz
 >>> round(s.lower_thz, 3), round(s.upper_thz, 3)
 (193.075, 193.125)
 >>> slot_at(193.1375, 75)
@@ -34,7 +34,7 @@ from itertools import combinations
 LIGHT = 299_792_458.0  # m/s
 ANCHOR_THZ = 193.1
 FIXED_SPACINGS_GHZ = (12.5, 25.0, 50.0, 100.0)
-FLEX_CENTRE_STEP_GHZ = 6.25
+FLEX_CENTER_STEP_GHZ = 6.25
 FLEX_WIDTH_STEP_GHZ = 12.5
 CWDM_FIRST_NM = 1271
 CWDM_SPACING_NM = 20
@@ -132,7 +132,7 @@ def fixed_grid(spacing_ghz: float = 100.0, band_name: str = "C",
 
 @dataclass(frozen=True, slots=True)
 class Slot:
-    """A G.694.1 flexible-grid frequency slot: centre ``193.1 + n × 6.25 GHz``, width
+    """A G.694.1 flexible-grid frequency slot: center ``193.1 + n × 6.25 GHz``, width
     ``m × 12.5 GHz``."""
 
     n: int
@@ -143,8 +143,8 @@ class Slot:
             raise GridError("A slot's m must be at least 1 (12.5 GHz).")
 
     @property
-    def centre_thz(self) -> float:
-        return ANCHOR_THZ + self.n * FLEX_CENTRE_STEP_GHZ / 1000
+    def center_thz(self) -> float:
+        return ANCHOR_THZ + self.n * FLEX_CENTER_STEP_GHZ / 1000
 
     @property
     def width_ghz(self) -> float:
@@ -152,28 +152,28 @@ class Slot:
 
     @property
     def lower_thz(self) -> float:
-        return self.centre_thz - self.width_ghz / 2000
+        return self.center_thz - self.width_ghz / 2000
 
     @property
     def upper_thz(self) -> float:
-        return self.centre_thz + self.width_ghz / 2000
+        return self.center_thz + self.width_ghz / 2000
 
     @property
-    def centre_nm(self) -> float:
-        return wavelength_nm(self.centre_thz)
+    def center_nm(self) -> float:
+        return wavelength_nm(self.center_thz)
 
     def overlaps(self, other: Slot) -> bool:
         """Whether two slots share any spectrum (touching edges do not)."""
         return self.lower_thz < other.upper_thz - _TOL and other.lower_thz < self.upper_thz - _TOL
 
 
-def slot_at(centre_thz: float, width_ghz: float) -> Slot:
-    """The flexible-grid slot with this centre and width; raises GridError when either is not
+def slot_at(center_thz: float, width_ghz: float) -> Slot:
+    """The flexible-grid slot with this center and width; raises GridError when either is not
     a whole number of grid steps."""
-    n = round((centre_thz - ANCHOR_THZ) * 1000 / FLEX_CENTRE_STEP_GHZ)
+    n = round((center_thz - ANCHOR_THZ) * 1000 / FLEX_CENTER_STEP_GHZ)
     m = round(width_ghz / FLEX_WIDTH_STEP_GHZ)
-    if abs(n * FLEX_CENTRE_STEP_GHZ / 1000 + ANCHOR_THZ - centre_thz) > _TOL:
-        raise GridError(f"A centre of {centre_thz:g} THz is not on the 6.25 GHz flexible grid.")
+    if abs(n * FLEX_CENTER_STEP_GHZ / 1000 + ANCHOR_THZ - center_thz) > _TOL:
+        raise GridError(f"A center of {center_thz:g} THz is not on the 6.25 GHz flexible grid.")
     if m < 1 or abs(m * FLEX_WIDTH_STEP_GHZ - width_ghz) > 1e-6:
         raise GridError(f"A width of {width_ghz:g} GHz is not a multiple of 12.5 GHz.")
     return Slot(n, m)
@@ -185,12 +185,12 @@ def fixed_slot(n: int, spacing_ghz: float = 100.0) -> Slot:
 
 
 def cwdm_channels() -> tuple[int, ...]:
-    """The 18 G.694.2 CWDM nominal centre wavelengths, in nm."""
+    """The 18 G.694.2 CWDM nominal center wavelengths, in nm."""
     return tuple(CWDM_FIRST_NM + i * CWDM_SPACING_NM for i in range(CWDM_COUNT))
 
 
 def cwdm_channel(wavelength_nm_: float) -> int:
-    """The G.694.2 nominal centre a wavelength belongs to, when it lies within half a spacing;
+    """The G.694.2 nominal center a wavelength belongs to, when it lies within half a spacing;
     raises GridError otherwise."""
     for c in cwdm_channels():
         if abs(wavelength_nm_ - c) < CWDM_SPACING_NM / 2:
@@ -214,10 +214,10 @@ def check_plan(slots, band_name: str | None = "C",
     ordered = sorted(slots, key=lambda s: s.lower_thz)
     for a, b in combinations(ordered, 2):
         if a.overlaps(b):
-            problems.append(f"Slots at {a.centre_thz:.5f} and {b.centre_thz:.5f} THz overlap.")
+            problems.append(f"Slots at {a.center_thz:.5f} and {b.center_thz:.5f} THz overlap.")
     for s in ordered:
         below = lo is not None and s.lower_thz < lo - _TOL
         above = hi is not None and s.upper_thz > hi + _TOL
         if below or above:
-            problems.append(f"The slot at {s.centre_thz:.5f} THz falls outside {where}.")
+            problems.append(f"The slot at {s.center_thz:.5f} THz falls outside {where}.")
     return problems

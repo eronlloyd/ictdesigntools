@@ -56,7 +56,7 @@ _OPPOSITE = {"front-to-rear": "rear-to-front", "rear-to-front": "front-to-rear"}
 
 @dataclass(frozen=True, slots=True)
 class Role:
-    """A device role, as NetBox names one: its slug, name and colour."""
+    """A device role, as NetBox names one: its slug, name and color."""
 
     slug: str
     name: str
@@ -355,7 +355,7 @@ def check(rack: Rack) -> RackReport:
     )
 
 
-# --- catalogue ---------------------------------------------------------------------------------
+# --- catalog ---------------------------------------------------------------------------------
 
 
 @cache
@@ -475,7 +475,7 @@ def _port_shapes(i: int, dev: Device, face: str, x0: float, y: float, side: str)
 def elevation(rack: Rack, faces: tuple[str, ...] = FACES, report: RackReport | None = None,
               ports: bool = False) -> Drawing:  # fmt: skip
     """Front and rear elevations side by side, in mm, with unit numbers on the rails, each device
-    labelled to fit, full-depth devices shown from behind on the other face, and devices with a
+    labeled to fit, full-depth devices shown from behind on the other face, and devices with a
     problem outlined. Devices carry a ``Meta`` (id ``device-<index>``, kind ``device``) for
     ``to_svg(interactive=True)``. With ``ports``, devices with port templates show their ports
     (front ports on the face they are mounted on, rear ports from behind when full depth), each

@@ -10,8 +10,8 @@ passband width, reflectance) but leaves most of their values to the application,
   (clause 6.19.3).
 
 A signal crossing several filters (the mux, each ROADM it passes, the demux) sees the product
-of their passbands, which is narrower than any one of them. Each passband is modelled as a
-super-Gaussian of ``order`` n, whose loss at an offset f from the centre is
+of their passbands, which is narrower than any one of them. Each passband is modeled as a
+super-Gaussian of ``order`` n, whose loss at an offset f from the center is
 ``3.01·(2f / B)^(2n)`` dB for a 3 dB width B: order 1 is a Gaussian, and higher orders are
 flatter with steeper edges. This is a planning approximation, not a measured shape.
 
@@ -70,7 +70,7 @@ class Filter:
             raise FilterError("Reflectance is given as a negative number of dB.")
 
     def loss_at_db(self, offset_ghz: float) -> float:
-        """The extra loss, beyond the insertion loss, at ``offset_ghz`` from the centre."""
+        """The extra loss, beyond the insertion loss, at ``offset_ghz`` from the center."""
         if self.passband_ghz is None:
             return 0.0
         return _DB_AT_EDGE * (2 * abs(offset_ghz) / self.passband_ghz) ** (2 * self.order)
