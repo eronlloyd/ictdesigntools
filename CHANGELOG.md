@@ -22,6 +22,12 @@ between, including new data and functions that keep the API compatible.
   pathway may run through several ICT pathway zones that meet.
 
 ### Added
+- `copper.media`, the first part of copper cabling (#74): twisted-pair Categories 5e, 6 and
+  6A with their ANSI/TIA-568.2-D limits across frequency (insertion loss, NEXT, PSNEXT, ACRF,
+  PSACRF, return loss, delay, skew and DC resistance), derated for length, temperature and
+  finer-gauge cords; Categories 7, 7A, 8 and 8.2 with their ISO/IEC classes, frequency and
+  lengths; shielding codes; and five coaxial cables (RG-6, RG-59, RG-11, LMR-400) with their
+  published attenuation by frequency. Data in `data/copper_cables.toml`.
 - A coding standard for people and agents in the contributing guide, with `AGENTS.md` pointing
   to it. CI now runs `ruff check` and `ruff format --check`, with more rules: comprehensions,
   simplifications, naming, pytest style, no `print()` in the library, and no module-level import

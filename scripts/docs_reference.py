@@ -21,10 +21,12 @@ START, END = "# reference: start", "# reference: end"
 SKIP = {"ictdesigntools.data"}  # data files have their own reference pages
 
 # The order the areas appear in, as the package docstring introduces them.
-AREAS = ["pathways", "cabling", "optical", "spaces", "parts", "network", "draw", "geometry"]
+AREAS = ["pathways", "cabling", "optical", "copper", "spaces", "parts", "network", "draw",
+         "geometry"]  # fmt: skip
 TITLES = {
     "pathways": "Pathways", "cabling": "Cabling", "optical": "Optical links",
-    "spaces": "Spaces", "parts": "Parts", "network": "Networks", "draw": "Drawings",
+    "copper": "Copper links", "spaces": "Spaces", "parts": "Parts", "network": "Networks",
+    "draw": "Drawings",
     "geometry": "Geometry",
 }  # fmt: skip
 
@@ -138,7 +140,7 @@ DATA = ROOT / "src" / PACKAGE / "data"
 VALIDATION = {
     "assemblies": (77, 82), "joins": (77,), "fibers": (78,), "components": (79,),
     "plugs": (79,), "fiber_colors": (81,), "interfaces": (82, 85), "depth": (83,),
-    "nema_ve1": (84,),
+    "nema_ve1": (84,), "copper_cables": (136,),
 }  # fmt: skip
 ISSUES = "https://github.com/eronlloyd/ictdesigntools/issues"
 

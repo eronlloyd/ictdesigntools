@@ -11,6 +11,7 @@ Every data file the library reads, generated from the TOML each time the documen
 | [`clearances.toml`](clearances.md) | clearance, working_space, overhead | 9 |  |
 | [`components.toml`](components.md) | attenuation_grade, return_loss_grade, splitter | 28 | provisional |
 | [`connectors.toml`](connectors.md) | connector | 7 |  |
+| [`copper_cables.toml`](copper_cables.md) | twisted_pair, temperature, cord, coax | 18 | provisional |
 | [`depth.toml`](depth.md) | requirement | 4 | provisional |
 | [`duraline.toml`](duraline.md) | microduct, round, flat, flex | 75 |  |
 | [`fiber_colors.toml`](fiber_colors.md) | color, stripe, jacket | 24 | provisional |
