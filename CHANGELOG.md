@@ -43,6 +43,8 @@ between, including new data and functions that keep the API compatible.
   drawn clear, with its gold contact blades and the four pairs behind them showing through, and
   its latch as a moulded lever with the shoulders that catch in the jack, like the LC's.
   The SC plug shows its key on top, as its mating face does.
+- Catalogue sheets: table headings and rows are centred in their boxes (text is placed by its
+  middle), and the title block's values sit clear of its rules.
 - `cabling.channels.Channel.loss()` counted every adapter of a duplex (or wider) port as a
   mated pair in series, so a duplex LC channel through two panels was budgeted 4 × 0.75 dB
   instead of 2 × 0.75 dB. A fiber path crosses one adapter of each pair; `testing.loss_limit()`
