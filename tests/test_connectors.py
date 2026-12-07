@@ -1,4 +1,5 @@
 import io
+import itertools
 
 import pytest
 
@@ -60,7 +61,7 @@ class TestLayout:
             assert max(p.x for p in places) + w / 2 <= left + OPENING_MM
             assert all(0 < p.y < u * RACK_UNIT_MM for p in places)
             row = sorted((p for p in places if p.y == places[0].y), key=lambda p: p.x)
-            assert all(b.x - a.x >= w for a, b in zip(row, row[1:], strict=False))
+            assert all(b.x - a.x >= w for a, b in itertools.pairwise(row))
 
     def test_rows_of_whole_groups(self):
         places = panel_layout(96, "mpo", 4)

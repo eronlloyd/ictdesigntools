@@ -6,6 +6,15 @@ on:
 permissions:
   contents: read
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      # The ruff version is the one pinned in uv.lock, so CI and `uv run ruff` agree.
+      - run: uv sync --locked --only-group dev
+      - run: uv run --no-sync ruff check --output-format=github .
+      - run: uv run --no-sync ruff format --check .
   test:
     runs-on: ubuntu-latest
     strategy:

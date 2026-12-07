@@ -196,7 +196,7 @@ class TestSplitters:
             Splitter("S", 1)
 
     def test_plan_schedule_and_sides(self):
-        plan, sp = splitter_plan()
+        plan, _sp = splitter_plan()
         assert check(plan) == []
         rows = schedule(plan)
         assert rows[0][6:10] == ("SP1", "", "IN", "Blue")

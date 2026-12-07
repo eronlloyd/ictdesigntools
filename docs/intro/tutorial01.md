@@ -48,15 +48,18 @@ TIA-606 identifier:
 
 ```pycon
 >>> from ictdesigntools.cabling.channels import Channel, Equipment, Part
->>> channel = Channel((
-...     Equipment("Switch A", "lc", ports=2),
-...     cord,
-...     Part("lc-adapter", panel="1MC.AA01-40"),
-...     link,
-...     Part("lc-adapter", panel="2TR.AB01-40"),
-...     cord,
-...     Equipment("Switch B", "lc", ports=2),
-... ), name="Building 1 to building 2")
+>>> channel = Channel(
+...     (
+...         Equipment("Switch A", "lc", ports=2),
+...         cord,
+...         Part("lc-adapter", panel="1MC.AA01-40"),
+...         link,
+...         Part("lc-adapter", panel="2TR.AB01-40"),
+...         cord,
+...         Equipment("Switch B", "lc", ports=2),
+...     ),
+...     name="Building 1 to building 2",
+... )
 >>> channel.problems()
 []
 >>> channel.length_m
@@ -94,8 +97,7 @@ own module's). `calculate_power()` works out the budget against our channel's lo
 
 ```pycon
 >>> from ictdesigntools.optical.budget import PowerInput, calculate_power
->>> budget = calculate_power(PowerInput.from_preset("10gbase-lr",
-...                                                 attenuation_max_db=round(loss, 2)))
+>>> budget = calculate_power(PowerInput.from_preset("10gbase-lr", attenuation_max_db=round(loss, 2)))
 >>> round(budget.max_attenuation_db, 2), round(budget.min_attenuation_db, 2)
 (6.2, 0.0)
 >>> budget.rx_power_min_dbm, budget.passes
@@ -119,8 +121,7 @@ of short links: connectors, not distance, use most of the budget.
 >>> far = replace(link, length=5000)
 >>> far_channel = Channel(channel.items[:3] + (far,) + channel.items[4:])
 >>> far_loss = round(far_channel.total_loss(1310), 2)
->>> far_budget = calculate_power(PowerInput.from_preset("10gbase-lr",
-...                                                     attenuation_max_db=far_loss))
+>>> far_budget = calculate_power(PowerInput.from_preset("10gbase-lr", attenuation_max_db=far_loss))
 >>> far_loss, far_budget.passes, round(far_budget.sensitivity_margin_db, 2)
 (6.51, False, -0.31)
 ```
@@ -130,8 +131,7 @@ connectors to IEC 61753-1 grade B (at most 0.25 dB a mated pair) instead brings 
 
 ```pycon
 >>> graded = round(far_channel.total_loss(1310, grade="B"), 2)
->>> graded, calculate_power(PowerInput.from_preset("10gbase-lr",
-...                                                attenuation_max_db=graded)).passes
+>>> graded, calculate_power(PowerInput.from_preset("10gbase-lr", attenuation_max_db=graded)).passes
 (5.51, True)
 ```
 

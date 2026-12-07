@@ -19,8 +19,15 @@ floor (AFF), a width and a depth:
 
 ```pycon
 >>> from ictdesigntools.spaces.hall import tiers
->>> [w.name for w in tiers("Row A", ((4500, 3065), (17400, 3065)),
-...                        ("fibre", 2700, 300, 100), ("copper", 2900, 450, 100))]
+>>> [
+...     w.name
+...     for w in tiers(
+...         "Row A",
+...         ((4500, 3065), (17400, 3065)),
+...         ("fibre", 2700, 300, 100),
+...         ("copper", 2900, 450, 100),
+...     )
+... ]
 ['Row A · tier 1 fibre', 'Row A · tier 2 copper']
 ```
 

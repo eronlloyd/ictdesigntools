@@ -8,6 +8,10 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- A coding standard for people and agents in the contributing guide, with `AGENTS.md` pointing
+  to it. CI now runs `ruff check` and `ruff format --check`, with more rules: comprehensions,
+  simplifications, naming, pytest style, no `print()` in the library, and no module-level import
+  of an optional dependency.
 - Docs: a generated reference page for every data file, with each table, its rows and their
   sources, and a "provisional" note where values are still being checked against the
   standard (#89). A test fails when a public module, class or function has no docstring;
