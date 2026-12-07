@@ -77,6 +77,7 @@ nav = [
     { "Copper links" = [
       "reference/copper/index.md",
       { "copper.media" = "reference/copper/media.md" },
+      { "copper.pinouts" = "reference/copper/pinouts.md" },
       { "copper.poe" = "reference/copper/poe.md" },
       { "copper.transmission" = "reference/copper/transmission.md" },
     ] },
@@ -132,6 +133,7 @@ nav = [
       { "connectors.toml" = "reference/data/connectors.md" },
       { "copper_cables.toml" = "reference/data/copper_cables.md" },
       { "copper_links.toml" = "reference/data/copper_links.md" },
+      { "copper_pinouts.toml" = "reference/data/copper_pinouts.md" },
       { "depth.toml" = "reference/data/depth.md" },
       { "duraline.toml" = "reference/data/duraline.md" },
       { "fiber_colors.toml" = "reference/data/fiber_colors.md" },

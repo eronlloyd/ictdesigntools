@@ -1,0 +1,79 @@
+# Twisted-pair pinouts for 8P8C (RJ45) plugs and jacks. Read by ictdesigntools.copper.pinouts.
+#
+# [[pair]]: the four TIA pair colours, pair 1 to 4, each with a hex colour for drawing. A
+# pair's striped wire is white with a band of its colour.
+# [[scheme]]: a wiring scheme's wire on pins 1 to 8, as "white-<colour>" (striped) or
+# "<colour>" (solid).
+# [[signal]]: what each pin carries for an application, pins 1 to 8 ("" for none). Ethernet
+# signals are named at the switch (MDI-X), as the PoE source table gives them.
+# [[poe]]: which pins carry DC + and DC − from a PoE source (PSE) at the switch (MDI-X). An
+# MDI source swaps the polarity of Alternative A; Alternative B's is fixed.
+
+[[pair]]
+slug = "blue"
+pair = 1
+hex = "#2f6db5"
+source = "ANSI/TIA-568: pairs 1 to 4 are blue, orange, green and brown (Wikipedia, ANSI/TIA-568)"
+
+[[pair]]
+slug = "orange"
+pair = 2
+hex = "#e8792b"
+source = "ANSI/TIA-568: pairs 1 to 4 are blue, orange, green and brown (Wikipedia, ANSI/TIA-568)"
+
+[[pair]]
+slug = "green"
+pair = 3
+hex = "#3c9a4b"
+source = "ANSI/TIA-568: pairs 1 to 4 are blue, orange, green and brown (Wikipedia, ANSI/TIA-568)"
+
+[[pair]]
+slug = "brown"
+pair = 4
+hex = "#7a4a1f"
+source = "ANSI/TIA-568: pairs 1 to 4 are blue, orange, green and brown (Wikipedia, ANSI/TIA-568)"
+
+[[scheme]]
+slug = "t568a"
+name = "T568A"
+wires = ["white-green", "green", "white-orange", "blue", "white-blue", "orange", "white-brown", "brown"]
+source = "ANSI/TIA-568.2-D T568A pin assignments (Wikipedia, ANSI/TIA-568, wiring table)"
+
+[[scheme]]
+slug = "t568b"
+name = "T568B"
+wires = ["white-orange", "orange", "white-green", "blue", "white-blue", "green", "white-brown", "brown"]
+source = "ANSI/TIA-568.2-D T568B pin assignments (Wikipedia, ANSI/TIA-568, wiring table)"
+
+[[signal]]
+slug = "100base-tx"
+name = "10BASE-T and 100BASE-TX"
+pins = ["Rx+", "Rx−", "Tx+", "", "", "Tx−", "", ""]
+source = "IEEE 802.3 clauses 14 and 25, MDI-X pins at the switch (Wikipedia, Power over Ethernet, pin assignments table)"
+
+[[signal]]
+slug = "1000base-t"
+name = "1000BASE-T and faster"
+pins = ["A+", "A−", "B+", "C+", "C−", "B−", "D+", "D−"]
+source = "IEEE 802.3 clause 40 BI_DA to BI_DD, MDI-X pins at the switch (Wikipedia, Power over Ethernet, pin assignments table)"
+
+[[poe]]
+slug = "alternative-a"
+name = "Alternative A (mode A)"
+positive = [1, 2]
+negative = [3, 6]
+source = "IEEE 802.3af/at/bt Alternative A, PSE at MDI-X (Wikipedia, Power over Ethernet, pin assignments table)"
+
+[[poe]]
+slug = "alternative-b"
+name = "Alternative B (mode B)"
+positive = [4, 5]
+negative = [7, 8]
+source = "IEEE 802.3af/at/bt Alternative B (Wikipedia, Power over Ethernet, pin assignments table)"
+
+[[poe]]
+slug = "4-pair"
+name = "4-pair (4PPoE)"
+positive = [1, 2, 4, 5]
+negative = [3, 6, 7, 8]
+source = "IEEE 802.3bt 4-pair power, PSE at MDI-X (Wikipedia, Power over Ethernet, pin assignments table)"
