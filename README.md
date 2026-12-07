@@ -77,6 +77,13 @@ drawn once and placed many times (SVG `<use>`, DXF blocks); named styles and the
 colours and line weights in one place; `Meta` marks parts with an id, a kind and data, which the
 SVG carries as `data-` attributes for interactive pages.
 
+![A single-mode channel between two switches, drawn by the draw module: LC duplex patch cords,
+two patch panels and a 1.2 km permanent link shown as a coil, in TIA-598 jacket colours, with
+the loss budget beneath](https://docs.ictdesign.tools/intro/images/channel.svg)
+
+*The channel from the [tutorial](https://docs.ictdesign.tools/intro/tutorial01/), drawn by
+`cabling.channels` with the `draw` module.*
+
 ```python
 from ictdesigntools.draw import Component, Drawing, Meta, Rect, Circle, Use, to_svg, translate
 from ictdesigntools.draw.dxf import to_dxf  # needs ictdesigntools[dxf]
