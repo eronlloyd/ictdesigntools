@@ -7,6 +7,7 @@ shape.
   resistance), shielding codes, and coaxial cables with their attenuation by frequency
 * ``transmission``: channel and permanent link limits for Categories 5e, 6 and 6A, and
   ``check()``, whether a planned link of spans meets them
+* ``components``: connecting hardware by category, and coaxial splitters
 * ``pinouts``: T568A and T568B wiring, signals and PoE pins on an RJ45, and their drawing
 * ``poe``: Power over Ethernet: each port's power after cable loss, and a switch's PoE
   budget, supply and heat

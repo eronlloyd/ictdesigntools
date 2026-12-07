@@ -163,11 +163,6 @@ def _all() -> dict[tuple[str, str], LinkLimits]:
     return out
 
 
-@cache
-def _connection_il() -> dict[str, float]:
-    return {r["slug"]: r["il_db_per_sqrt_mhz"] for r in rows("copper_links", "connection")}
-
-
 def _twisted_pair(name: str) -> TwistedPair:
     try:
         found = cable(name)
@@ -193,12 +188,15 @@ def limits(category: str, link: str = "channel") -> LinkLimits:
 
 
 def connection_loss_db(category: str, mhz: float) -> float:
-    """The most insertion loss of one mated connection of ``category`` at ``mhz``."""
-    cat = _twisted_pair(category)
-    k = _connection_il().get(cat.slug)
-    if k is None:
-        raise TransmissionError(f"{cat.name} has no connecting hardware loss in this library.")
-    return round(k * math.sqrt(mhz), 3)
+    """The most insertion loss of one mated connection of ``category`` at ``mhz``, from
+    ``copper.components``."""
+    from .components import ComponentError
+    from .components import category as hardware
+
+    try:
+        return hardware(category).insertion_loss_db(mhz)
+    except ComponentError as e:
+        raise TransmissionError(str(e)) from None
 
 
 @dataclass(frozen=True, slots=True)
