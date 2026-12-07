@@ -225,7 +225,10 @@ def plug_side(slug: str, tone: str = "") -> Component:
             x = x0 + (x1 - x0) * k / (n - 1)
             items.append(Rect(x - 0.2, -h / 2 + 0.35, 0.4, h - 0.7, rx=0.15,
                               style=f"recess-{tone or 'plain'}"))  # fmt: skip
-    elif p.latch == "grip":  # SC: the outer grip's ribs
+    elif p.latch == "grip":  # SC: the key on top, then the outer grip's ribs
+        # The inner housing's key stands up through the grip's slot at the front, as the
+        # mating face shows it; it sets the plug's orientation in the adapter.
+        items.append(Rect(0.4, -h / 2 - 0.7, body * 0.36, 0.7, rx=0.15, style=housing))
         for k in range(4):
             x = body * (0.45 + 0.1 * k)
             items.append(Polyline(((x, -h / 2), (x, h / 2)), style="thread"))
