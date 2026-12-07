@@ -487,6 +487,9 @@ class Pathway:
 
 @dataclass(frozen=True, slots=True)
 class Problem:
+    """Something in a layout that does not fit or line up: its ``kind``, a ``message`` and the
+    indexes of the ``racks`` concerned. ``warning`` marks advice rather than a mistake."""
+
     kind: str  # floor, keepout, overlap, clearance, grid, alignment, space, hierarchy, load,
     # pathway, separation, airflow
     message: str
@@ -499,6 +502,10 @@ class Problem:
 
 @dataclass
 class Layout:
+    """A floor with its spaces, placed racks, pathways and perforated tiles, and (from
+    ``spaces.hall``) its aisle containment, coordination zones and the heights its checks
+    keep. ``check`` finds what does not fit; ``floor_plan`` draws it."""
+
     floor: Floor
     spaces: list[Space] = field(default_factory=list)
     racks: list[PlacedRack] = field(default_factory=list)

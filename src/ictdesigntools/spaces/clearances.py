@@ -104,6 +104,7 @@ def clearances() -> dict[str, Clearance]:
 
 
 def clearance(slug: str) -> Clearance:
+    """The clearance ``slug`` from ``data/clearances.toml``."""
     try:
         return clearances()[slug]
     except KeyError:

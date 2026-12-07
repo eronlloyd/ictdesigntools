@@ -263,6 +263,9 @@ _HALF_STEP = {"dB": 0.05, "ns": 0.5}
 
 @dataclass(frozen=True, slots=True)
 class Check:
+    """A planned link checked against its category's limits: ``items`` with their margins,
+    and ``problems`` that aren't margins (category, lengths, cords, connections)."""
+
     limits: LinkLimits
     spans: tuple[Span, ...]
     connections: int
