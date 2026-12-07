@@ -42,7 +42,9 @@ the source.
 | `spaces.racks` | Racks and cabinets: placement, space, weight, power and airflow checks, front and rear elevations with ports; NetBox DCIM field names | EIA/ECA-310 |
 | `spaces.rack_views` | A rack or cabinet in plan, side, front and rear views on one third-angle sheet, with door swings and clearance zones | |
 | `spaces.clearances` | Clearances around racks and electrical working space, as zones to draw and check | ANSI/TIA-569-E, NFPA 70 (NEC) 110.26 |
-| `spaces.floor` | Floor plans: floors with keepouts, load ratings and tile and column grids, functional spaces, rows of racks with NetBox groups and roles, layout checks, capacity studies and plan drawings | ANSI/TIA-942, ANSI/TIA-606 |
+| `spaces.floor` | Floor plans: floors with keepouts, load ratings and tile and column grids, functional spaces and their cabling hierarchy, rows of racks with NetBox groups and roles, perforated tiles, layout checks, capacity studies and plan drawings | ANSI/TIA-942, ANSI/TIA-606 |
+| `spaces.routes` | Cable routes through a layout's pathways: drop-outs, shortest routes and their lengths | |
+| `spaces.netbox` | A layout as NetBox locations, rack groups, roles, types, racks and devices, and back | |
 | `identifiers` | Names for spaces, racks, panels, ports, cables and cords, parsed and formatted | ANSI/TIA-606-B |
 | `cabling.cables` | Cable types, cable lines, weights and tension limits | Manufacturer typicals |
 | `cabling.assemblies` | Patch cords, trunks and breakouts with NetBox cable profiles, TIA-568 polarity lane maps, spec sheets, BOMs and drawings | NetBox cable profiles, TIA-568.3-D |

@@ -77,8 +77,10 @@ nav = [
       "reference/spaces/index.md",
       { "spaces.clearances" = "reference/spaces/clearances.md" },
       { "spaces.floor" = "reference/spaces/floor.md" },
+      { "spaces.netbox" = "reference/spaces/netbox.md" },
       { "spaces.rack_views" = "reference/spaces/rack_views.md" },
       { "spaces.racks" = "reference/spaces/racks.md" },
+      { "spaces.routes" = "reference/spaces/routes.md" },
     ] },
     { "Parts" = [
       "reference/parts/index.md",
