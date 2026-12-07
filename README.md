@@ -94,6 +94,20 @@ dxf = to_dxf(panel)  # a "jack" block inserted six times
 The notebooks in `notebooks/` derive the formulas with SymPy and are the start of the reference
 material for each tool.
 
+### Command line
+
+`ictutils` runs the library from a shell, a pipeline or CI, with `--json` output and exit codes
+that fail a job when a check fails:
+
+```console
+$ ictutils channel link.toml --preset 10gbase-lr
+$ ictutils catalogue skus.toml -o catalogue/ --page A4
+$ ictutils budget --preset 10gbase-lr --loss 2.71 --json
+$ ictutils grid dwdm --spacing 50
+```
+
+See the [command-line reference](https://docs.ictdesign.tools/reference/commands/).
+
 ## Develop
 
 ```sh
