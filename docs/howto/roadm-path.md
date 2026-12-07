@@ -2,8 +2,10 @@
 
 This guide is for readers who know DWDM, and builds on the [tutorial](../intro/tutorial01.md).
 You'll plan one 400G wavelength across a small metro ROADM network: choose its channel, build
-the network, check the path against the transceiver, and draw the result.
-It uses `optical.grid`, `optical.filters`, `optical.interfaces` and `network.roadm`.
+the network, check the path against the transceiver, and draw the result. It uses
+[`optical.grid`](../reference/optical/grid.md),
+[`optical.filters`](../reference/optical/filters.md), `optical.interfaces` and
+[`network.roadm`](../reference/network/roadm.md).
 
 Each code block is run as a test, so the output shown here is what you'll see.
 

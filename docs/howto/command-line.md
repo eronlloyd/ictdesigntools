@@ -3,7 +3,8 @@
 `ictutils` puts the library on the command line, so a build, a scheduled job or a CI check can
 use it without any Python of its own. This guide checks a channel's budget, validates a SKU
 list and builds a catalogue, then runs the same checks in GitHub Actions. The full list of
-commands and options is in the [command-line reference](../reference/commands.md).
+commands and options is in the [command-line reference](../reference/commands.md), and the
+[`ictutils` post](../blog/posts/2026-12-07-ictutils.md) on the blog tours what it can do.
 
 ## Check a channel
 

@@ -32,7 +32,8 @@ separate the two:
 - **Metric first.** Work in millimeters, square millimeters, meters, kilograms per meter and
   newtons, and treat imperial units as a translation layer for input and display.
 - **Units in every name.** `od_mm`, `weight_kg_per_m` and `length_m` say what they hold, so
-  values in different units can't be mixed up silently.
+  values in different units can't be mixed up silently. The
+  [units and naming](../../topics/units.md) guide explains the convention.
 - **Typed, validated inputs.** Dataclasses check their own values when they're created, so an
   invalid input fails at the point where it's made, wherever it comes from.
 - **No runtime dependencies.** The core uses only the Python standard library.
@@ -45,13 +46,13 @@ Version 0.1 rebuilt their API:
 | Module | What it does |
 | --- | --- |
 | `units` | Exact conversion factors between metric and imperial units |
-| `pathways.sizes` | Conduit trade sizes keyed by metric designator |
-| `pathways.conduit` | Conduit fill to NEC Chapter 9, with loose cables or subducts |
-| `pathways.tray` | Cable tray fill and load |
-| `pathways.pull` | Pulling tension through straights and bends |
-| `pathways.ductbank` | Duct bank layouts with rebar and concrete quantities |
-| `pathways.microtrench` | Microtrench sections and quantities |
-| `network.subnet` | IPv4 and IPv6 subnet calculations |
+| [`pathways.sizes`](../../reference/pathways/sizes.md) | Conduit trade sizes keyed by metric designator |
+| [`pathways.conduit`](../../reference/pathways/conduit.md) | Conduit fill to NEC Chapter 9, with loose cables or subducts |
+| [`pathways.tray`](../../reference/pathways/tray.md) | Cable tray fill and load |
+| [`pathways.pull`](../../reference/pathways/pull.md) | Pulling tension through straights and bends |
+| [`pathways.ductbank`](../../reference/pathways/ductbank.md) | Duct bank layouts with rebar and concrete quantities |
+| [`pathways.microtrench`](../../reference/pathways/microtrench.md) | Microtrench sections and quantities |
+| [`network.subnet`](../../reference/network/subnet.md) | IPv4 and IPv6 subnet calculations |
 
 ## Sample code
 
@@ -124,9 +125,10 @@ ictdesigntools.cabling.cables.FillError: “30” is not a supported metric desi
 ## Graphical results
 
 Version 0.1 had no drawing output of its own yet: the website drew its diagrams. The
-`geometry.packing` module it shipped is what places the cables, though, and with the drawing
-engine that arrived in [0.3](2026-12-05-0-3-drawing-engine.md) the library now draws the same
-conduit sizing in a few lines:
+[`geometry.packing`](../../reference/geometry/packing.md) module it shipped is what places the
+cables, though, and with the drawing engine that arrived in
+[0.3](2026-12-05-0-3-drawing-engine.md) the library now draws the same conduit sizing in a few
+lines:
 
 ![Twelve Cat 6A and two fiber cables packed in 1-1/2 EMT, over the 40% limit at 54.8%, and in 2 EMT, which passes at 33.3%](../images/conduit-fill.svg)
 

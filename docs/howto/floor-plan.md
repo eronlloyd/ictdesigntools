@@ -1,10 +1,10 @@
 # Lay out a data hall
 
-This recipe lays out a computer room with `spaces.floor`. It starts with the floor, before any
-cabinet is placed. You set the floor's outline, keepouts, load rating and grids, mark the
-functional spaces, and find how many cabinets fit. Then it places rows of cabinets in hot and
-cold aisles, checks the layout and draws the plan. Last, it draws one cabinet in plan, side,
-front and rear views with its clearances. The whole script is
+This recipe lays out a computer room with [`spaces.floor`](../reference/spaces/floor.md). It
+starts with the floor, before any cabinet is placed. You set the floor's outline, keepouts, load
+rating and grids, mark the functional spaces, and find how many cabinets fit. Then it places
+rows of cabinets in hot and cold aisles, checks the layout and draws the plan. Last, it draws
+one cabinet in plan, side, front and rear views with its clearances. The whole script is
 [`examples/floor/data_hall.py`](https://github.com/eronlloyd/ictdesigntools/blob/main/examples/floor/data_hall.py).
 
 ## The floor first
@@ -148,10 +148,11 @@ A `Pathway` is `overhead` or `underfloor`, and its `service` is `telecom` or `po
 measures the gap in plan and in height. TIA-569 asks for separation but leaves the distance to
 the design and the electrical code, so the library has no default.
 
-`spaces.routes` treats the telecom pathways as a network. `drops(layout)` finds where each rack
-meets a pathway. `route(layout, a, b)` finds the shortest route between two racks with its
-horizontal and vertical lengths, and `lengths(layout, to)` gives the route from every rack to
-one, such as the MDA's, for a first estimate of cable lengths:
+[`spaces.routes`](../reference/spaces/routes.md) treats the telecom pathways as a network.
+`drops(layout)` finds where each rack meets a pathway. `route(layout, a, b)` finds the shortest
+route between two racks with its horizontal and vertical lengths, and `lengths(layout, to)`
+gives the route from every rack to one, such as the MDA's, for a first estimate of cable
+lengths:
 
 ```pycon
 >>> from ictdesigntools.spaces.floor import Pathway

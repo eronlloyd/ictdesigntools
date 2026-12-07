@@ -40,8 +40,8 @@ interactive in the browser.
 | Shapes | `Rect`, `Circle`, `Ring`, `Polygon`, `Polyline`, `Arc`, `Line` with arrowheads, `Text`, `Dim` and `Earth` |
 | Structure | `Group` with affine `Transform`s; `Component` drawn once and placed with `Use` |
 | Style | Named `Style`s with `theme` overrides, CAD `Hatch`es and layers |
-| Output | `to_svg` and `svg_file`; `draw.pdf` and `draw.dxf` as the `[pdf]` and `[dxf]` extras |
-| Text | `draw.text` estimates Helvetica widths to fit, truncate and wrap labels |
+| Output | `to_svg` and `svg_file`; [`draw.pdf`](../../reference/draw/pdf.md) and [`draw.dxf`](../../reference/draw/dxf.md) as the `[pdf]` and `[dxf]` extras |
+| Text | [`draw.text`](../../reference/draw/text.md) estimates Helvetica widths to fit, truncate and wrap labels |
 | Layout | Grids, stacks, EIA/ECA-310 rack units and outlines around circles |
 | Interaction (0.3.1) | `Meta` ids on parts, `to_svg(classes=True)` for CSS themes, and `to_svg(interactive=True)` with `interactive_script()` |
 
@@ -114,8 +114,11 @@ the same idea as the six jacks above, with styles, labels and a dimension:
 --8 < --"examples/blog/milestones.py:panel"
 ```
 
-Every drawing in the library now goes through this engine. Here is a cable assembly drawn
-with detailed plugs, from the [0.4 work in progress](2026-12-07-0-4-progress-connections.md):
+Every drawing in the library now goes through this engine; the [drawing engine
+reference](../../reference/draw/index.md) lists every shape and output. The [splice
+diagrams](2026-12-07-splice-diagrams.md) and [cable assemblies](2026-12-07-cable-assemblies.md)
+posts show what it draws today. Here is a cable assembly drawn with detailed plugs, from the
+[0.4 work in progress](2026-12-07-0-4-progress-connections.md):
 
 ![An MPO-8 to eight LC breakout assembly, 5 m long, with its end faces enlarged](../images/breakout.svg)
 

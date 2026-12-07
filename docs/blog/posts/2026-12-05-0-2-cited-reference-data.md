@@ -26,7 +26,8 @@ that most often damage a cable in practice: sidewall pressure and bend radius.
 
 - **Cite every value.** Keep reference data as TOML files in the package, one per product
   family or published table, written as published with the unit in each key, and with a
-  `source` on every row. A change to the data is reviewed like a change to the code.
+  `source` on every row. A change to the data is reviewed like a change to the code. The
+  [reference data and citations](../../topics/data.md) guide explains how.
 - **Check the whole pull.** Pulling tension alone isn't enough. A cable pulled tight around a
   small bend can be crushed by sidewall bearing pressure, or bent tighter than its least
   radius, well before the tension reaches its limit.
@@ -37,7 +38,7 @@ that most often damage a cable in practice: sidewall pressure and bend radius.
 
 | Area | Added in 0.2 |
 | --- | --- |
-| Data | `ictdesigntools.data`: TOML files for cables, NEMA VE 1 tray load classes, burial depths and Dura-Line products, read with `data.rows()`, which refuses a row without a source |
+| Data | [`ictdesigntools.data`](../../reference/data/index.md): TOML files for cables, NEMA VE 1 tray load classes, burial depths and Dura-Line products, read with `data.rows()`, which refuses a row without a source |
 | Pulling | Bends with a radius, checked for sidewall bearing pressure and the cables' least bend radius; tray rollers and sheaves |
 | Tray | Load at the support span from a NEMA VE 1 load class or a manufacturer's rating |
 | Duct banks | Burial depth requirements from NEC Table 300.5, and a list of spare conduits |
@@ -47,7 +48,8 @@ that most often damage a cable in practice: sidewall pressure and bend radius.
 
 ### Data with its source
 
-A data file keeps the values as the source publishes them, in inches and pounds here, and
+A data file, here [`cables.toml`](../../reference/data/cables.md), keeps the values as the
+source publishes them, in inches and pounds here, and
 cites where they came from:
 
 ```pycon
@@ -70,7 +72,8 @@ The module that reads the file converts the values to metric once, when it loads
 
 ### Pull a fiber cable through a duct run
 
-A 240 m duct run has two 90° sweeps of 0.3 m radius. The cable is an outside plant loose tube
+[`pathways.pull`](../../reference/pathways/pull.md) works a pull section by section. A 240 m
+duct run has two 90° sweeps of 0.3 m radius. The cable is an outside plant loose tube
 fiber cable in a 27 mm duct:
 
 ```pycon
@@ -114,8 +117,9 @@ though the tension falls:
 
 ### Tray load at a longer span
 
-A NEMA VE 1 load class rates a tray at its own span. Supported farther apart, the tray carries
-less, in proportion to the square of the spans:
+In [`pathways.tray`](../../reference/pathways/tray.md), a NEMA VE 1 load class
+([`nema_ve1.toml`](../../reference/data/nema_ve1.md)) rates a tray at its own span. Supported
+farther apart, the tray carries less, in proportion to the square of the spans:
 
 ```pycon
 >>> from ictdesigntools.pathways import tray
@@ -127,6 +131,9 @@ less, in proportion to the square of the spans:
 ```
 
 ### Burial depths with their basis
+
+[`pathways.ductbank`](../../reference/pathways/ductbank.md) reads them from
+[`depth.toml`](../../reference/data/depth.md):
 
 ```pycon
 >>> from ictdesigntools.pathways import ductbank

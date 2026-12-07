@@ -120,9 +120,27 @@ release (a progress update is welcome while a long milestone is under way):
 - Update the [roadmap](roadmap.md) and its tracking issue
   ([#149](https://github.com/eronlloyd/ictdesigntools/issues/149)) to match.
 
+## Cross linking
+
+Link generously, as Django's documentation does, so a reader can always go one step deeper or
+one step back:
+
+- The first mention of a module, data file, guide or post on a page links to it: a module to
+  its reference page, a data file to its page under *Data files*.
+- A blog post links to the reference pages, how-to guides and tutorial it draws on, and to
+  related posts; a guide or tutorial links back to the post that introduces its feature.
+- Posts that build on each other link both ways, and every post ends with links to read on
+  (**What's next** or **Learn more**).
+- Use relative links to the `.md` file (`../../reference/cabling/splices.md`), so the build
+  checks them: `tests/test_docs.py` fails on a link to a missing page, and the strict build on
+  a missing anchor.
+
 ## Feature posts
 
-Key features, chosen by the maintainer, get a *New features* post of their own on the blog:
+Every package of the library (`pathways`, `cabling`, `optical`, `copper`, `spaces`, `network`,
+`draw`, `parts`, `geometry`, and the `ictutils` command line) should have at least one post on
+the blog; the [roadmap](roadmap.md#blog-posts) tracks which do. Key features, chosen by the
+maintainer, get a *New features* post of their own:
 what the feature is for, and enough code and output for a reader to understand it. Name it
 `<date>-<feature>.md`, with the category `New features`, and:
 

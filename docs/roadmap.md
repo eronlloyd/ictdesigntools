@@ -29,7 +29,10 @@ minor version may change the API.
 
 Modeling a design end to end: assemblies, channels from port to port, the racks and data halls
 they run through, and copper beside them. Most of it is already merged; see the
-[progress update](blog/posts/2026-12-07-0-4-progress-connections.md). Still open in the
+[progress update](blog/posts/2026-12-07-0-4-progress-connections.md), and the posts on
+[cable assemblies](blog/posts/2026-12-07-cable-assemblies.md),
+[splice diagrams](blog/posts/2026-12-07-splice-diagrams.md) and
+[`ictutils`](blog/posts/2026-12-07-ictutils.md). Still open in the
 [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/1):
 
 - Serialization: `to_dict`/`from_dict`, JSON schemas and NetBox payloads (#41)
@@ -78,6 +81,25 @@ versioned documentation (#119).
 models are settled (#115, [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/2)).
 
 **Later.** A project planner (#5).
+
+## Blog posts
+
+Every package of the library should have at least one post on the [blog](blog/index.md),
+showing what it's for in code and drawings. Where each stands:
+
+| Package | Posts | Next post, proposed |
+| --- | --- | --- |
+| `pathways` | [0.1](blog/posts/2026-12-05-0-1-metric-native-pathways.md), [0.2](blog/posts/2026-12-05-0-2-cited-reference-data.md) | Sizing a duct bank and a microtrench, drawn |
+| `cabling` | [Cable assemblies](blog/posts/2026-12-07-cable-assemblies.md), [splice diagrams](blog/posts/2026-12-07-splice-diagrams.md) | Polarity through a channel of MPO trunks and cassettes |
+| `draw` | [0.3](blog/posts/2026-12-05-0-3-drawing-engine.md), [the drawing engine](blog/posts/2026-12-07-drawing-engine.md) | Network topologies with `draw.graph` |
+| `spaces` | [Data hall design](blog/posts/2026-12-07-data-hall-design.md) | Rack elevations and NetBox export |
+| Command line | [`ictutils`](blog/posts/2026-12-07-ictutils.md) (kept up to date) | |
+| `optical` | | Optical link design: fiber categories, budgets, dispersion and acceptance testing |
+| `copper` | | Power over Ethernet over the real cable |
+| `network` | | PON split plans, leaf-spine fabrics and a ROADM path |
+| `parts` | | Connectors and plugs, drawn in detail |
+| `geometry` | | Cable cross-sections with `geometry.packing` |
+| `data` | [0.2](blog/posts/2026-12-05-0-2-cited-reference-data.md) | |
 
 ## Toward 1.0
 

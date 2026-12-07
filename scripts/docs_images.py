@@ -69,6 +69,8 @@ def images() -> dict[Path, Drawing]:
         out[ROOT / "docs/howto/images" / name] = views[name]
     for name, d in example("blog/milestones.py").drawings().items():
         out[ROOT / "docs/blog/images" / name] = d
+    for name, d in example("blog/assemblies.py").drawings().items():
+        out[ROOT / "docs/blog/images" / name] = d
     for name, d in example("blog/splice_diagrams.py").drawings().items():
         out[ROOT / "docs/blog/images" / name] = d
     return out

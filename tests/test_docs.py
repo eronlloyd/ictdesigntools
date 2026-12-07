@@ -62,6 +62,7 @@ def test_docs_images_are_up_to_date():
         "catalogue/make_catalogue.py",
         "blog/milestones.py",
         "blog/splice_diagrams.py",
+        "blog/assemblies.py",
     ],
 )
 def test_examples_run(script, tmp_path, monkeypatch):
@@ -211,3 +212,21 @@ def test_every_milestone_has_a_post():
     }
     missing = [f"{a}.{b}" for a, b in released if not any(s.startswith(f"{a}-{b}-") for s in slugs)]
     assert not missing, f"Write a milestone post for {', '.join(missing)} in docs/blog/posts/"
+
+
+LINK = re.compile(r"\]\(([^)\s]+)\)")
+
+
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: str(p.relative_to(ROOT)))
+def test_internal_links_resolve(page):
+    """Every relative link in a hand-written page points at a file that exists (the strict docs
+    build also checks anchors)."""
+    text = re.sub(r"```.*?```", "", page.read_text(), flags=re.S)
+    broken = []
+    for target in LINK.findall(text):
+        if re.match(r"^[a-z]+:", target) or target.startswith("#"):
+            continue
+        path = target.split("#")[0]
+        if path and not (page.parent / path).exists():
+            broken.append(target)
+    assert not broken, f"Broken links: {', '.join(broken)}"

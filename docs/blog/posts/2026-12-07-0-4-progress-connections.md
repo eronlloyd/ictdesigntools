@@ -40,12 +40,15 @@ It isn't released yet, but most of it is already on `main`, so here is where it 
 
 | Area | Modules |
 | --- | --- |
-| Connections | `cabling.assemblies`, `cabling.channels`, `cabling.connections`, `cabling.polarity`, `cabling.splices`, `cabling.crossconnect`, `parts.joins`, `parts.plugs`, `identifiers` |
-| Optical links | `optical.media`, `optical.components`, `optical.interfaces`, `optical.dispersion`, `optical.osnr`, `optical.grid`, `optical.filters`, `optical.testing` |
-| Spaces | `spaces.racks`, `spaces.rack_views`, `spaces.clearances`, `spaces.floor`, `spaces.hall`, `spaces.routes`, `spaces.netbox` |
-| Copper | `copper.media`, `copper.transmission`, `copper.poe` |
-| Networks | `network.pon`, `network.clos`, `network.roadm`, and topology drawings in `draw.graph` |
+| Connections | [`cabling.assemblies`](../../reference/cabling/assemblies.md), [`cabling.channels`](../../reference/cabling/channels.md), [`cabling.connections`](../../reference/cabling/connections.md), [`cabling.polarity`](../../reference/cabling/polarity.md), [`cabling.splices`](../../reference/cabling/splices.md), [`cabling.crossconnect`](../../reference/cabling/crossconnect.md), [`parts.joins`](../../reference/parts/joins.md), [`parts.plugs`](../../reference/parts/plugs.md), `identifiers` |
+| Optical links | [`optical.media`](../../reference/optical/media.md), [`optical.components`](../../reference/optical/components.md), [`optical.interfaces`](../../reference/optical/interfaces.md), [`optical.dispersion`](../../reference/optical/dispersion.md), [`optical.osnr`](../../reference/optical/osnr.md), [`optical.grid`](../../reference/optical/grid.md), [`optical.filters`](../../reference/optical/filters.md), [`optical.testing`](../../reference/optical/testing.md) |
+| Spaces | [`spaces.racks`](../../reference/spaces/racks.md), [`spaces.rack_views`](../../reference/spaces/rack_views.md), [`spaces.clearances`](../../reference/spaces/clearances.md), [`spaces.floor`](../../reference/spaces/floor.md), [`spaces.hall`](../../reference/spaces/hall.md), [`spaces.routes`](../../reference/spaces/routes.md), [`spaces.netbox`](../../reference/spaces/netbox.md) |
+| Copper | [`copper.media`](../../reference/copper/media.md), [`copper.transmission`](../../reference/copper/transmission.md), [`copper.poe`](../../reference/copper/poe.md) |
+| Networks | [`network.pon`](../../reference/network/pon.md), [`network.clos`](../../reference/network/clos.md), [`network.roadm`](../../reference/network/roadm.md), and topology drawings in [`draw.graph`](../../reference/draw/graph.md) |
 | Tooling | `ictutils` on the command line, cable assembly catalogs, this documentation site, and a coding standard enforced by Ruff |
+
+Some of this has a post of its own: [cable assemblies](2026-12-07-cable-assemblies.md),
+[splice diagrams](2026-12-07-splice-diagrams.md) and [`ictutils`](2026-12-07-ictutils.md).
 
 Still open for 0.4: serialization and NetBox payloads (#41), REIR rack and interconnect
 sheets (#49, #52), the polarity descriptor (#51), TIA-606 identifiers for every object (#50),
@@ -125,7 +128,8 @@ The tutorial's channel, drawn with its loss budget at 1310 nm:
 
 ![Two switches joined by LC duplex cords and a 1.2 km OS2 permanent link through two patch panels, with the loss of each part](../../intro/images/channel.svg)
 
-A breakout assembly from the catalog, with detailed plugs and its end faces enlarged:
+A breakout assembly from the catalog, with detailed plugs and its end faces enlarged (more in
+the [cable assemblies](2026-12-07-cable-assemblies.md) post):
 
 ![An MPO-8 to eight LC breakout assembly, 5 m long](../images/breakout.svg)
 

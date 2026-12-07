@@ -20,8 +20,8 @@ The core library has no dependencies. Two extras add output formats to the drawi
 
 | Extra | Adds | Installs |
 | --- | --- | --- |
-| `pdf` | `draw.pdf`: drawings as PDF | reportlab |
-| `dxf` | `draw.dxf`: drawings as DXF for CAD | ezdxf |
+| `pdf` | [`draw.pdf`](../reference/draw/pdf.md): drawings as PDF | reportlab |
+| `dxf` | [`draw.dxf`](../reference/draw/dxf.md): drawings as DXF for CAD | ezdxf |
 
 ```sh
 python -m pip install "ictdesigntools[pdf,dxf]"

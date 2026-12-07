@@ -2,7 +2,10 @@
 
 This guide turns a list of SKUs into a catalogue: a spec sheet per assembly, a sheet per
 channel kit, an index, and one PDF. It builds on the [tutorial](../intro/tutorial01.md) and
-uses `cabling.catalogue`. PDF output needs reportlab: `pip install ictdesigntools[pdf]`.
+uses [`cabling.catalogue`](../reference/cabling/catalogue.md). PDF output needs reportlab:
+`pip install ictdesigntools[pdf]`. The
+[cable assemblies](../blog/posts/2026-12-07-cable-assemblies.md) post on the blog explains the
+assemblies a catalog is made of.
 
 Each code block is run as a test, so the output shown here is what you'll see.
 

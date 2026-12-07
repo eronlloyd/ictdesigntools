@@ -10,22 +10,23 @@ slug: splice-diagrams
 # New feature: splice diagrams from code
 
 Every fiber network ends up documented as splice diagrams: which fiber meets which, in which
-tray of which closure. They're the drawings a splicer works from in the field and the record
-an operator maintains for decades, yet nobody has standardized how they look.
-`cabling.splices` now builds them from code, following a proposed standard for splice
-diagrams, and checks the plan before anything is drawn.
+tray of which closure. They're the drawings a splicer works from in the field and the record an
+operator maintains for decades, yet nobody has standardized how they look.
+[`cabling.splices`](../../reference/cabling/splices.md) now builds them from code, following a
+proposed standard for splice diagrams, and checks the plan before anything is drawn.
 
 <!-- more -->
 
 ## Why a standard for splice diagrams
 
-Standards cover nearly everything about a fiber cable except the drawing of its splices.
-TIA-598 sets the color code, TIA-606 the labels, TIA-568.3 the performance and testing. How a
-splice diagram is laid out is left to each engineer, operator and software tool. In
-[*You were making fiber splice diagrams wrong*](https://splice.me/blog/you-were-making-fiber-splice-diagrams-wrong/),
-Vasiliy Grodetskiy of Splice.me proposes filling that gap with ANSI/TIA-599, an *Optical
-Fiber Splice Diagram Representation Standard*. It's a proposal, not an adopted standard, but
-its rules are sound enough to follow either way.
+Standards cover nearly everything about a fiber cable except the drawing of its splices. TIA-598
+sets the color code, TIA-606 the labels, TIA-568.3 the performance and testing. How a splice
+diagram is laid out is left to each engineer, operator and software tool. In [*You were making
+fiber splice diagrams
+wrong*](https://splice.me/blog/you-were-making-fiber-splice-diagrams-wrong/), Vasiliy Grodetskiy
+of Splice.me proposes filling that gap with ANSI/TIA-599, an *Optical Fiber Splice Diagram
+Representation Standard*. It's a proposal, not an adopted standard, but its rules are sound
+enough to follow either way.
 
 The proposal names the problems it fixes:
 
@@ -162,8 +163,8 @@ Letter-size page, as vector graphics that stay sharp at any zoom:
 b'%PDF-1.4'
 ```
 
-Download the result: [splice-diagrams.pdf](../files/splice-diagrams.pdf). The sheets and the
-PDF in this post are drawn by
+Download the result: [splice-diagrams.pdf](../files/splice-diagrams.pdf). The sheets and the PDF
+in this post are drawn by
 [`examples/blog/splice_diagrams.py`](https://github.com/eronlloyd/ictdesigntools/blob/main/examples/blog/splice_diagrams.py),
 from the same plans as the sessions above.
 
@@ -177,6 +178,9 @@ from the same plans as the sessions above.
 - [`draw.pdf` reference](../../reference/draw/pdf.md) and the
   [drawing engine](2026-12-05-0-3-drawing-engine.md) post: how the sheets become SVG, PDF
   and DXF.
+- [Cable assemblies](2026-12-07-cable-assemblies.md): the patch cords, trunks and breakouts
+  at the other end of the fibers, and the [0.4 progress update](2026-12-07-0-4-progress-connections.md)
+  they're part of.
 - The proposal itself:
   [*You were making fiber splice diagrams wrong*](https://splice.me/blog/you-were-making-fiber-splice-diagrams-wrong/)
   on the Splice.me blog.
