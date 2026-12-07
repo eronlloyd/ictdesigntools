@@ -318,3 +318,17 @@ class TestClassesAndInteractivity:
             assert e.dxf.extrusion.z > 0
         assert any(math.isclose(c.dxf.center.x, 205) and math.isclose(c.dxf.center.y, -5)
                    for c in msp.query("CIRCLE"))  # fmt: skip
+
+
+def test_fill_opacity_in_svg_and_pdf():
+    from ictdesigntools.draw import Drawing, Polygon, Rect, Style, to_svg
+
+    d = Drawing(styles={"zone": Style(fill="#e34948", opacity=0.15)})
+    d.add(Rect(0, 0, 10, 10, style="zone"), Polygon(((0, 0), (5, 5), (0, 5)), style="zone"))
+    assert to_svg(d).count('fill="#e34948" fill-opacity="0.15"') == 2
+    pytest.importorskip("reportlab")
+    from ictdesigntools.draw.pdf import to_reportlab
+
+    rd = to_reportlab(d, 100, 100)
+    fills = [s.fillColor for s in rd.contents[0].contents]
+    assert all(abs(f.alpha - 0.15) < 1e-9 for f in fills)

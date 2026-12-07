@@ -1,0 +1,89 @@
+"""Regenerate every image in the docs from the example scripts, so they never drift from the
+library.
+
+    python scripts/docs_images.py           # write the images
+    python scripts/docs_images.py --check   # exit 1 if any image is out of date
+
+Each image comes from a function in ``examples/`` (or, for the catalogue guide's spec sheet,
+the same SKUs the guide reads), so the scripts double as starting points for your own work.
+"""
+
+import argparse
+import importlib.util
+import sys
+from pathlib import Path
+
+from ictdesigntools.cabling import catalogue
+from ictdesigntools.draw import Drawing, svg_file
+
+ROOT = Path(__file__).resolve().parent.parent
+EXAMPLES = ROOT / "examples"
+
+GUIDE_SKUS = """
+[catalogue]
+title = "Single-mode assemblies"
+company = "Example Cabling Co."
+date = "2026-12-06"
+
+[[sku]]
+part_number = "2LCU-2LCU-OS2-3M-B"
+
+[[sku]]
+part_number = "2LCU-2LCU-OS2-1.2KM-B"
+name = "Permanent link, OS2, 1.2 km"
+
+[[sku]]
+a = "mpo"
+a_polish = "apc"
+a_pins = "pinned"
+b = "lc"
+b_polish = "upc"
+type = "smf-os2"
+fibers = 8
+length = 5
+leg_length_m = 0.5
+"""  # as in docs/howto/catalogue.md
+
+
+def example(path: str):
+    """Import an example script as a module."""
+    file = EXAMPLES / path
+    spec = importlib.util.spec_from_file_location(file.stem, file)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def images() -> dict[Path, Drawing]:
+    cat = catalogue.read(GUIDE_SKUS)
+    out = {
+        ROOT / "docs/intro/images/channel.svg": example("channel/draw_channel.py").drawing(),
+        ROOT / "docs/howto/images/spec-sheet.svg": catalogue.spec_sheet(cat.assemblies[2], cat,
+                                                                         sheet="3 of 4"),
+    }  # fmt: skip
+    for name, d in example("floor/data_hall.py").drawings().items():
+        out[ROOT / "docs/howto/images" / name] = d
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--check", action="store_true", help="report stale images; write none")
+    args = parser.parse_args(argv)
+    stale = []
+    for path, d in images().items():
+        data = svg_file(d)
+        if path.exists() and path.read_bytes() == data:
+            continue
+        stale.append(path.relative_to(ROOT))
+        if not args.check:
+            path.write_bytes(data)
+    verb = "out of date" if args.check else "written"
+    for p in stale:
+        print(f"{p}: {verb}")
+    print(f"{len(stale)} image(s) {verb}.")
+    return 1 if args.check and stale else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

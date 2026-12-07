@@ -128,6 +128,13 @@ class _Renderer:
         dash = f' stroke-dasharray="{_f(self.sw * 6)} {_f(self.sw * 4)}"' if s.dash else ""
         return f' stroke="{s.stroke}" stroke-width="{_f(width)}"{dash}'
 
+    @staticmethod
+    def fill(s: Style, closed: bool = True) -> str:
+        if not (closed and s.fill):
+            return ' fill="none"'
+        alpha = f' fill-opacity="{_f(s.opacity)}"' if s.opacity is not None else ""
+        return f' fill="{s.fill}"{alpha}'
+
     def items(self, items, out: list[str]) -> None:
         for it in items:
             self.item(it, out)
@@ -155,14 +162,14 @@ class _Renderer:
             out.append(
                 f'<rect x="{_f(it.x)}" y="{_f(it.y)}" width="{_f(it.w)}" height="{_f(it.h)}"'
                 + (f' rx="{_f(it.rx)}"' if it.rx else "")
-                + f' fill="{s.fill or "none"}"' + self.stroke(s) + self.cls(it)
+                + self.fill(s) + self.stroke(s) + self.cls(it)
                 + meta_attrs(it.meta) + _close("rect", it.title)
             )  # fmt: skip
         elif isinstance(it, Circle):
             s = self.d.style(it, self.theme)
             out.append(
                 f'<circle cx="{_f(it.cx)}" cy="{_f(it.cy)}" r="{_f(it.r)}"'
-                f' fill="{s.fill or "none"}"' + self.stroke(s) + self.cls(it)
+                + self.fill(s) + self.stroke(s) + self.cls(it)
                 + meta_attrs(it.meta) + _close("circle", it.title)
             )  # fmt: skip
         elif isinstance(it, Ring):
@@ -183,8 +190,7 @@ class _Renderer:
             s = self.d.style(it, self.theme)
             closed = isinstance(it, Polygon)
             d = "M" + "L".join(f"{_f(x)} {_f(y)}" for x, y in it.points) + ("Z" if closed else "")
-            fill = (s.fill or "none") if closed else "none"
-            out.append(f'<path d="{d}" fill="{fill}"' + self.stroke(s) + self.cls(it)
+            out.append(f'<path d="{d}"' + self.fill(s, closed) + self.stroke(s) + self.cls(it)
                        + meta_attrs(it.meta) + _close("path", it.title))  # fmt: skip
         elif isinstance(it, Arc):
             s = self.d.style(it, self.theme)

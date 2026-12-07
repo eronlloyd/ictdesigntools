@@ -1,6 +1,7 @@
 """The documentation stays true: its examples run, and the API reference is complete."""
 
 import doctest
+import importlib.util
 import re
 import subprocess
 import sys
@@ -41,3 +42,38 @@ def test_release_notes_come_from_the_changelog():
     with pytest.raises(SystemExit):
         notes("0.3.0", text)
     assert notes("0.3.1").strip()  # the real changelog has every released version
+
+
+def test_docs_images_are_up_to_date():
+    """The images in the docs are what the example scripts draw now
+    (``python scripts/docs_images.py`` rewrites them)."""
+    spec = importlib.util.spec_from_file_location("docs_images", ROOT / "scripts/docs_images.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.main(["--check"]) == 0
+
+
+@pytest.mark.parametrize(
+    "script",
+    [
+        "channel/draw_channel.py",
+        "racks/cabinet_views.py",
+        "floor/data_hall.py",
+        "catalogue/make_catalogue.py",
+    ],
+)
+def test_examples_run(script, tmp_path, monkeypatch):
+    import runpy
+
+    monkeypatch.chdir(tmp_path)
+    out = tmp_path / "out"
+    argv = [script, str(out / "channel.svg")] if "channel" in script else [script, str(out)]
+    if "catalogue" in script:
+        argv = [script, str(ROOT / "examples/catalogue/skus.toml"), str(out)]
+    out.mkdir()
+    monkeypatch.setattr("sys.argv", argv)
+    try:
+        runpy.run_path(str(ROOT / "examples" / script), run_name="__main__")
+    except SystemExit as exc:
+        assert not exc.code
+    assert any(out.iterdir())

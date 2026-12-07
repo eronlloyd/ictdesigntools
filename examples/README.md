@@ -1,0 +1,16 @@
+# Examples
+
+Scripts that use the library end to end. Run any of them from the repository root with
+`python examples/<folder>/<script>.py`; each says at the top what it writes. They are also the
+source of the images in the docs (`python scripts/docs_images.py` regenerates those), so copy one
+as a starting point for your own work.
+
+| Script | What it does | Docs |
+|---|---|---|
+| `channel/draw_channel.py` | The tutorial's channel: two switches, LC cords and a 1.2 km link through two panels, drawn with its loss budget | [Tutorial](https://docs.ictdesign.tools/intro/tutorial01/) |
+| `channel/link.toml` | A channel as TOML, for `ictutils channel` | [Command line](https://docs.ictdesign.tools/howto/command-line/) |
+| `catalogue/make_catalogue.py` | A cable assembly catalogue from `catalogue/skus.toml`: index, spec sheets, kit sheets and a PDF | [Catalogue](https://docs.ictdesign.tools/howto/catalogue/) |
+| `racks/cabinet_views.py` | A network cabinet in plan, side, front and rear views with its clearances, and its elevations with ports | [Data hall](https://docs.ictdesign.tools/howto/floor-plan/) |
+| `floor/data_hall.py` | A data hall: floor, grids, spaces, rows in hot and cold aisles, pathways, layout checks, a capacity study and a PDF set | [Data hall](https://docs.ictdesign.tools/howto/floor-plan/) |
+
+PDF output needs `pip install ictdesigntools[pdf]`; the scripts skip it without.

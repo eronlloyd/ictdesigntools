@@ -61,6 +61,13 @@ def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
     def col(c):
         return colors.HexColor(hex6(c)) if c else None
 
+    def fill(s: Style):
+        """The fill colour, with its opacity as alpha."""
+        c = col(s.fill)
+        if c is not None and s.opacity is not None:
+            c = colors.Color(c.red, c.green, c.blue, alpha=s.opacity)
+        return c
+
     def stroked(shape, s: Style):
         shape.strokeColor = col(s.stroke)
         shape.strokeWidth = (s.width if s.width is not None else sw) if s.stroke else 0
@@ -75,8 +82,8 @@ def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
         g.transform = _t(place)
         group.add(g)
 
-    def path(points, closed, fill, s: Style | None, stroke=None, width=0.0):
-        p = Path(fillColor=col(fill))
+    def path(points, closed, fill_color, s: Style | None, stroke=None, width=0.0):
+        p = Path(fillColor=fill(s) if s is not None and fill_color else col(fill_color))
         (x0, y0), *rest = points
         p.moveTo(x0, y0)
         for x, y in rest:
@@ -108,10 +115,10 @@ def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
             elif isinstance(it, Rect):
                 s = drawing.style(it, theme)
                 group.add(stroked(RRect(it.x, it.y, it.w, it.h, rx=it.rx, ry=it.rx,
-                                        fillColor=col(s.fill)), s))  # fmt: skip
+                                        fillColor=fill(s)), s))  # fmt: skip
             elif isinstance(it, Circle):
                 s = drawing.style(it, theme)
-                group.add(stroked(RCircle(it.cx, it.cy, it.r, fillColor=col(s.fill)), s))
+                group.add(stroked(RCircle(it.cx, it.cy, it.r, fillColor=fill(s)), s))
             elif isinstance(it, Ring):
                 mid, width = (it.r_outer + it.r_inner) / 2, it.r_outer - it.r_inner
                 group.add(RCircle(it.cx, it.cy, it.r_inner, fillColor=col(it.bore),
