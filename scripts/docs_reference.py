@@ -141,7 +141,7 @@ VALIDATION = {
     "assemblies": (77, 82), "joins": (77,), "fibers": (78,), "components": (79,),
     "plugs": (79,), "fiber_colors": (81,), "interfaces": (82, 85), "depth": (83,),
     "nema_ve1": (84,), "copper_cables": (136,),
-    "copper_links": (136,), "poe": (82,),
+    "copper_links": (136,), "poe": (82,), "copper_components": (136,),
 }  # fmt: skip
 ISSUES = "https://github.com/eronlloyd/ictdesigntools/issues"
 
