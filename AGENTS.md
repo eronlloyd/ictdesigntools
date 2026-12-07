@@ -1,0 +1,18 @@
+# Instructions for coding agents
+
+Follow the coding standard in [docs/contributing.md](docs/contributing.md#coding-standard). It
+applies to agents and people alike, and CI enforces its ruff rules on every pull request.
+
+Before you commit:
+
+```sh
+uv run ruff check --fix .
+uv run ruff format .
+uv run pytest -q
+```
+
+- Keep the core free of runtime dependencies; import optional ones inside the function.
+- Put the unit in every quantity's name (`length_km`, `loss_db`).
+- Put reference data in `src/ictdesigntools/data/*.toml`, with a `source` on every row.
+- Add tests and a changelog line under *Unreleased* with every change.
+- Don't silence a ruff finding without a reason: `# noqa: CODE (why)`.

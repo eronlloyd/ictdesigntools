@@ -8,6 +8,10 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- A coding standard for people and agents in the contributing guide, with `AGENTS.md` pointing
+  to it. CI now runs `ruff check` and `ruff format --check`, with more rules: comprehensions,
+  simplifications, naming, pytest style, no `print()` in the library, and no module-level import
+  of an optional dependency.
 - `examples/` has an index (`examples/README.md`) and a script for every drawing in the docs:
   `channel/draw_channel.py` (the tutorial's channel), `racks/cabinet_views.py` (a cabinet's
   views with clearances, and its elevations with ports), and `floor/data_hall.py`, which now

@@ -46,6 +46,7 @@ the output, so an express path crosses two WSSs.
 """
 
 import heapq
+import itertools
 import math
 from collections.abc import Hashable, Sequence
 from dataclasses import dataclass, field
@@ -214,7 +215,7 @@ class Network:
         if len(hops) < 2:
             raise RoadmError("A path joins at least two nodes.")
         nodes = [self.nodes[n] for n in hops]
-        links = [self.between(x, y) for x, y in zip(hops, hops[1:], strict=False)]
+        links = [self.between(x, y) for x, y in itertools.pairwise(hops)]
         before = [nodes[0].add, *(n.express for n in nodes[1:-1])]  # the filters before each link
         chain = tuple(f for group in (*before, nodes[-1].drop) for f in group)
         shaped = any(f.passband_ghz is not None for f in chain)

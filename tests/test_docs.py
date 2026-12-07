@@ -72,8 +72,10 @@ def test_examples_run(script, tmp_path, monkeypatch):
         argv = [script, str(ROOT / "examples/catalogue/skus.toml"), str(out)]
     out.mkdir()
     monkeypatch.setattr("sys.argv", argv)
+    code = None
     try:
         runpy.run_path(str(ROOT / "examples" / script), run_name="__main__")
     except SystemExit as exc:
-        assert not exc.code
+        code = exc.code
+    assert not code
     assert any(out.iterdir())
