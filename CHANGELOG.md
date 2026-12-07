@@ -42,6 +42,20 @@ between, including new data and functions that keep the API compatible.
   pathway may run through several ICT pathway zones that meet.
 
 ### Added
+- Docs: a blog with a post for each milestone (0.1, 0.2, 0.3 and 0.4 so far), each with its
+  objectives, what it added, sample code run as tests, and drawings made with the library
+  (`examples/blog/milestones.py`); a *New features* post on splice diagrams, with a PDF
+  (`examples/blog/splice_diagrams.py`); a living *New features* post on `ictutils`, whose
+  console examples are run as tests; a *New features* post on cable assemblies
+  (`examples/blog/assemblies.py`); *New features* posts on the drawing engine, with a
+  leaf-spine fabric, a GPON split plan and a cross-connect (`examples/blog/drawing_engine.py`),
+  and on data hall design; posts tagged by package, with a *Posts by package* page listing the
+  packages still without one; cross links between the posts, guides and reference pages, and
+  tests that every relative link in the docs resolves and every post has a package tag; and a
+  roadmap page, tracked in #149. The contributing guide and `AGENTS.md` ask for a post and a
+  roadmap update at the end of every milestone, a post for every package, package tags and
+  cross links, and describe feature posts. `scripts/docs_images.py` also writes the PDFs the
+  docs link to.
 - `copper.pinouts` (#74): T568A and T568B wiring on an RJ45's pins, the 10/100BASE-T and
   1000BASE-T signals and PoE Alternative A, B and 4-pair polarity on each, `crossover()`,
   and `pinout_drawing()`: each scheme's plug with its wires in order, and a pin table.
@@ -221,6 +235,10 @@ between, including new data and functions that keep the API compatible.
 - The empty `cabling/twistedpair.py`; twisted pair will be part of the `copper` package.
 
 ### Changed
+- `cabling.splices.splice_diagram` and `bedsheet` draw cable faces, headers and page borders in
+  neutral grays only (pure black text, a gray header fill), so the faces are black and white as
+  the Splice.me proposal's rule 4.7 asks; the headers had a warm tint and some labels a warm
+  gray. Tests now check rules 4.5 and 4.7 on every sheet.
 - Clearance zones in the rack views and floor plans are semi-transparent red, the usual
   convention. Electrical working space is semi-transparent orange.
 - The ANSI/TIA-568.3 cabled-fiber attenuation maxima that `cabling.channels` budgets with now

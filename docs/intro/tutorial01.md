@@ -169,4 +169,7 @@ A measured loss above 4.21 dB at 1310 nm means something was installed badly.
 - See every option of [`cabling.channels`](../reference/cabling/channels.md) and
   [`optical.budget`](../reference/optical/budget.md).
 - Plan acceptance testing in full with [`optical.testing`](../reference/optical/testing.md).
+- Learn what the cords and links are made of in the
+  [cable assemblies](../blog/posts/2026-12-07-cable-assemblies.md) post, and check this channel
+  from the command line with [`ictutils`](../blog/posts/2026-12-07-ictutils.md).
 - Ready for something bigger? [Check a wavelength across a ROADM network](../howto/roadm-path.md).

@@ -28,8 +28,6 @@ from functools import cache
 
 from ..data import rows
 from ..draw import (
-    INK,
-    MUTED,
     Drawing,
     Group,
     Meta,
@@ -321,6 +319,8 @@ PITCH = 4.0  # mm: title block, header, fiber rows and the gaps between cables, 
 TUBE_W, FIBER_W, TRAY_COL_W = 16.0, 24.0, 12.0
 LEAD = 6.0  # level run where a splice leaves or meets a face
 SPAN = 80.0  # room between the columns
+# Cable faces hold their data in black and white (4.7): neutral grays only, no tints.
+FACE_INK, FACE_GRAY, FACE_FILL = "#000000", "#555555", "#ebebeb"
 SPLICE_COLORS = ("#1f4e79", "#9c2f2f", "#2f6b3a", "#6b3f8f", "#8a5a00", "#2f6f73", "#5a5a5a")
 
 
@@ -369,12 +369,12 @@ def splice_diagram(plan: SplicePlan, all_fibers: bool = False, id_prefix: str = 
     height = max(a_end, b_end)
     trays = sorted({s.tray for s in plan.splices})
     styles = {
-        "title": Style(color=INK),
-        "face": Style(fill="#ffffff", stroke=INK, width=0.3),
-        "header": Style(fill="#f1f0ec", stroke=INK, width=0.3),
-        "label": Style(color=INK),
-        "spare": Style(color=MUTED),
-        "tube": Style(fill="#ffffff", stroke=INK, width=0.3),
+        "title": Style(color=FACE_INK),
+        "face": Style(fill="#ffffff", stroke=FACE_INK, width=0.3),
+        "header": Style(fill=FACE_FILL, stroke=FACE_INK, width=0.3),
+        "label": Style(color=FACE_INK),
+        "spare": Style(color=FACE_GRAY),
+        "tube": Style(fill="#ffffff", stroke=FACE_INK, width=0.3),
     }
     # Color by where a splice goes: one color for each pair of cables or equipment joined.
     targets = list(dict.fromkeys((s.a_cable, s.b_cable) for s in sorted(plan.splices, key=_order)))
@@ -473,9 +473,9 @@ def bedsheet(sheets: list[SplicePlan | Drawing], columns: int | None = None, pag
     top = PITCH * 3 if title else 0.0
     width, height = cols * cw + (cols - 1) * gap, top + rows_ * ch + (rows_ - 1) * gap
     styles: dict[str, Style] = {
-        "page": Style(fill="#ffffff", stroke=MUTED, width=0.35),
-        "header": Style(fill="#f1f0ec", stroke=INK, width=0.3),
-        "title": Style(color=INK),
+        "page": Style(fill="#ffffff", stroke=FACE_GRAY, width=0.35),
+        "header": Style(fill=FACE_FILL, stroke=FACE_INK, width=0.3),
+        "title": Style(color=FACE_INK),
     }
     for d in drawings:
         styles.update(d.styles)

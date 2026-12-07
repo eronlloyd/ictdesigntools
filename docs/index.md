@@ -54,4 +54,6 @@ The documentation has four kinds of page, each with its own job:
 ## Getting help
 
 - Something unclear or missing? [Open an issue](https://github.com/eronlloyd/ictdesigntools/issues).
-- See what changed in each version in the [release notes](releases/index.md).
+- See what changed in each version in the [release notes](releases/index.md), what each
+  milestone brought on the [blog](blog/index.md), and what's planned on the
+  [roadmap](roadmap.md).

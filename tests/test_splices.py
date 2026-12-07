@@ -155,7 +155,7 @@ class TestDiagram:
             assert stroke in SPLICE_COLORS and stroke not in code  # 4.7
         # 4.7: labels are black and white; 4.1: a centered title block on top.
         texts = [i for i in d.items if isinstance(i, Text)]
-        assert all(d.styles[t.style].color in ("#0b0b0b", "#52514e") for t in texts)
+        assert all(d.styles[t.style].color in ("#000000", "#555555") for t in texts)
         title = texts[0]
         assert "Closure 7" in title.text and title.anchor == "middle"
         assert min(r.y for r in d.items if isinstance(r, Rect)) == 0
@@ -238,3 +238,55 @@ class TestBedsheet:
 
         with pytest.raises(ValueError):
             bedsheet([])
+
+
+def _gray(color: str | None) -> bool:
+    if not color or color == "none":
+        return True
+    c = color.lstrip("#")
+    return c[0:2] == c[2:4] == c[4:6]
+
+
+class TestProposalRules:
+    """Every sheet keeps the Splice.me proposal's rules, whatever the plan."""
+
+    @pytest.fixture(params=["splitter", "spares", "bedsheet"])
+    def drawing(self, request):
+        from ictdesigntools.cabling.splices import bedsheet
+
+        plan, _ = splitter_plan()
+        if request.param == "spares":
+            return splice_diagram(plan, all_fibers=True)
+        if request.param == "bedsheet":
+            return bedsheet([plan, plan], page="Letter", title="Network")
+        return splice_diagram(plan)
+
+    def test_faces_are_black_and_white(self, drawing):
+        """4.7: everything but the splices is in neutral grays, text included."""
+        from ictdesigntools.draw import Polyline, Rect, Text
+
+        for item, _, _ in drawing.walk():
+            style = drawing.style(item)
+            if isinstance(item, Text):
+                assert _gray(style.color), (item.text, style.color)
+            elif isinstance(item, Rect):
+                assert _gray(style.fill) and _gray(style.stroke), (item.title, style)
+            elif isinstance(item, Polyline):
+                code = {c[2].lower() for c in colors()}
+                assert style.stroke.lower() not in code, "Splices never take the color code"
+
+    def test_splices_are_level_at_both_faces_with_two_bends_at_most(self, drawing):
+        """4.5: no more than two bends, each under 90°, and level where a splice meets a face."""
+        import itertools
+        import math
+
+        from ictdesigntools.draw import Polyline
+
+        lines = [item for item, _, _ in drawing.walk() if isinstance(item, Polyline)]
+        assert lines
+        for line in lines:
+            pts = line.points
+            assert pts[0][1] == pts[1][1] and pts[-2][1] == pts[-1][1]
+            angles = [math.atan2(q[1] - p[1], q[0] - p[0]) for p, q in itertools.pairwise(pts)]
+            assert sum(1 for a, b in itertools.pairwise(angles) if a != b) <= 2
+            assert all(abs(a) < math.pi / 2 for a in angles), "Splices run from A to B"

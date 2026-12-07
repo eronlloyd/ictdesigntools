@@ -1,0 +1,109 @@
+# Roadmap
+
+Where `ictdesigntools` is going, and in what order. The plan is tracked in
+[issue #149](https://github.com/eronlloyd/ictdesigntools/issues/149), where the order is open
+for discussion. Each finished milestone gets a post on the [blog](blog/index.md), and every
+change is in the [release notes](releases/index.md).
+
+## Vision
+
+A Python library that turns the rules of ICT design into code you can test. Describe a design
+once, in metric units, and the library calculates it, checks it against the published
+standards with a citation for every value, draws it for the web, a submittal or CAD, and
+hands it to NetBox. The core has no runtime dependencies, so it runs anywhere: in a notebook,
+in a CI pipeline, or behind the [ICT Design Tools](https://ictdesign.tools) website.
+
+Minor versions mark milestones; patch versions carry the work in between. Before 1.0, any
+minor version may change the API.
+
+## Released
+
+| Version | Date | Milestone |
+| --- | --- | --- |
+| 0.0.1 | 2026-12-05 | The website's pathway calculators, released to reserve the name on PyPI |
+| 0.1 | 2026-12-05 | [Metric-native pathway calculations](blog/posts/2026-12-05-0-1-metric-native-pathways.md): conduit, tray, pulling, duct banks, microtrenches and subnets, typed and in metric units |
+| 0.2 | 2026-12-05 | [Cited reference data](blog/posts/2026-12-05-0-2-cited-reference-data.md) in TOML; sidewall pressure and bend radius in pulls; tray load at span; burial depth and cover requirements |
+| 0.3 | 2026-12-05 | [The drawing engine](blog/posts/2026-12-05-0-3-drawing-engine.md): SVG, PDF and DXF from one description; themeable, interactive SVG in 0.3.1 |
+
+## In progress: 0.4 Connections
+
+Modeling a design end to end: assemblies, channels from port to port, the racks and data halls
+they run through, and copper beside them. Most of it is already merged; see the
+[progress update](blog/posts/2026-12-07-0-4-progress-connections.md), and the posts on
+[cable assemblies](blog/posts/2026-12-07-cable-assemblies.md),
+[splice diagrams](blog/posts/2026-12-07-splice-diagrams.md) and
+[`ictutils`](blog/posts/2026-12-07-ictutils.md). Still open in the
+[milestone](https://github.com/eronlloyd/ictdesigntools/milestone/1):
+
+- Serialization: `to_dict`/`from_dict`, JSON schemas and NetBox payloads (#41)
+- REIR rack and interconnect drawings to a construction-document standard (#49, #52)
+- TIA-606 identifiers for spaces, racks, ports, cables and cords (#50)
+- A polarity descriptor, adapters and mating checks (#51)
+- Channel drawings with joins, scaled lengths and coils (#62)
+- Fiber category and passive component data (#65, #66)
+
+## Proposed next steps
+
+These are the areas after 0.4. Their order isn't set yet: comment on
+[the roadmap issue](https://github.com/eronlloyd/ictdesigntools/issues/149) to weigh in.
+
+**Validation against the published standards.** Check every provisional value against the
+standard it cites: ANSI/TIA-568.3, multimode fiber categories, IEC connector grades, TIA-606,
+TIA-598, IEEE 802.3, the NEC, TIA-569 and its peers, OIF 400ZR, the floor and hall checks and
+the copper limits (#77 to #85, #126, #136).
+
+**Consistency across the library.** One way to do each thing before 1.0: one set of loss
+constants (#127), one `Problem` type and `check()` shape (#128), units in every name (#129),
+locality of concern in `spaces` (#130), NumPy docstrings throughout (#117), and docs in step
+with the code (#131).
+
+**NetBox and integrations.** NetBox exports that load into NetBox 4.7 as they are (#122, #123,
+#132), `ictutils` for data pipelines (#105, #125), and an MCP server for agent-driven design
+(#58).
+
+**Copper and Power over Ethernet.** Coaxial and twisted-pair channels, and PoE bundle heating
+and NEC limits on top of the port and switch budgets (#74, #135).
+
+**Optical links.** OSNR and amplifier cascades (#68), an optical interface catalog with
+application codes and FEC thresholds (#69), and installed-link test limits and acceptance
+reports (#70).
+
+**Drawings and construction documents.** REIR detail sheets and row bedsheets (#53, #54), and
+sheets with scales, title blocks and numbering (#55).
+
+**Outside plant data.** More MicroDuct and bundle makers (#24).
+
+**Documentation.** Tutorials on MPO trunks, testing and acceptance, outside plant splicing, WDM
+channels, and pathways and conduit (#98 to #102); topic guides for each area (#118); and
+versioned documentation (#119).
+
+**0.6: 3D topologies and graphs.** TopologicPy as an optional extra, once the foundational
+models are settled (#115, [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/2)).
+
+**Later.** A project planner (#5).
+
+## Blog posts
+
+Every package of the library should have at least one post on the [blog](blog/index.md),
+showing what it's for in code and drawings. Posts are tagged by package, and
+[posts by package](blog/tags.md) lists them, with the packages still to cover. The next post
+proposed for each package:
+
+| Package | Next post, proposed |
+| --- | --- |
+| `optical` | Optical link design: fiber categories, budgets, dispersion and acceptance testing |
+| `network` | PON split plans, leaf-spine fabrics and a ROADM path |
+| `parts` | Connectors and plugs, drawn in detail |
+| `geometry` | Cable cross-sections with `geometry.packing` |
+| `copper` | Power over Ethernet over the real cable: bundles, heating and NEC limits |
+| `cabling` | Polarity through a channel of MPO trunks and cassettes |
+| `pathways` | Sizing a duct bank and a microtrench, drawn |
+| `draw` | Construction-document sheets: scales, title blocks and numbering (#55) |
+| `spaces` | Rack elevations and cross-connects, from a NetBox site |
+| `data` | How a reference table is sourced, checked and extended |
+| `cli` | Kept up to date in the [`ictutils` post](blog/posts/2026-12-07-ictutils.md) |
+
+## Toward 1.0
+
+Version 1.0 means a stable API, with no breaking changes within 1.x; data validated against
+the standards it cites; and versioned documentation.

@@ -113,6 +113,87 @@ uv run zensical serve
   drawing, run `uv run python scripts/docs_images.py` to redraw them. The tests fail while any
   image is out of date, and they also run every example script.
 
+## Milestone posts
+
+Every milestone ends with a post on the [blog](blog/index.md), so people who might use the
+library can see what it does and where it's going. Write it as part of the milestone's
+release (a progress update is welcome while a long milestone is under way):
+
+- Put it in `docs/blog/posts/`, named `<date>-<version>-<topic>.md`, with front matter giving
+  its `date`, `authors` (from `docs/blog/.authors.yml`), `categories` (`Milestones`, plus
+  `Progress` for an update before the release) and a `slug`. Put `<!-- more -->` after the
+  opening paragraph, which is the excerpt on the blog's index.
+- Cover four things, each under its own heading: the milestone's **objectives**, the
+  **functionality** it added, **sample code** with its output, and **graphical results**:
+  drawings or charts made with the library.
+- Write sample code as `pycon` sessions. Like every page in the docs, they're run as tests,
+  so the output shown must be what the library returns.
+- Draw the images with the library, from a function in `examples/blog/milestones.py` (or
+  another example script) listed in `scripts/docs_images.py`, so they're redrawn when the code
+  changes. Reusing an image from another page is fine.
+- Update the [roadmap](roadmap.md) and its tracking issue
+  ([#149](https://github.com/eronlloyd/ictdesigntools/issues/149)) to match.
+
+## Cross linking
+
+Link generously, as Django's documentation does, so a reader can always go one step deeper or
+one step back:
+
+- The first mention of a module, data file, guide or post on a page links to it: a module to
+  its reference page, a data file to its page under *Data files*.
+- A blog post links to the reference pages, how-to guides and tutorial it draws on, and to
+  related posts; a guide or tutorial links back to the post that introduces its feature.
+- Posts that build on each other link both ways, and every post ends with links to read on
+  (**What's next** or **Learn more**).
+- Use relative links to the `.md` file (`../../reference/cabling/splices.md`), so the build
+  checks them: `tests/test_docs.py` fails on a link to a missing page, and the strict build on
+  a missing anchor.
+
+## Feature posts
+
+Every package of the library (`pathways`, `cabling`, `optical`, `copper`, `spaces`, `network`,
+`draw`, `parts`, `geometry`, `data`, and the `ictutils` command line, `cli`) should have at
+least one post on the blog. Key features, chosen by the maintainer, get a *New features* post
+of their own: what the feature is for, and enough code and output for a reader to understand
+it. Name it `<date>-<feature>.md`, with the category `New features`, and:
+
+- Open with the feature's purpose: the problem it solves and for whom. Credit and link any
+  standard, proposal or prior work it follows.
+- Walk through it in `pycon` sessions, as in a tutorial, explaining what each step shows.
+- When it shows off the drawing engine, show its output: images drawn by an example script
+  listed in `scripts/docs_images.py`, and any PDF it makes, written by the same script into
+  `docs/blog/files/`.
+- End with a **Learn more** section linking to the reference pages and guides for it.
+- Show command-line use as `console` blocks: each `$ ictutils ...` line is run as a test and
+  must print what the block shows (`...` stands for lines left out), and `$ echo $?` shows
+  the exit code.
+
+### Package tags
+
+Tag every post, milestone posts included, with the packages it's about, by their names under
+`src/ictdesigntools` (`cli` for the command line):
+
+```yaml
+tags:
+  - spaces
+  - draw
+```
+
+Tag a package only when the post shows it in code or drawings, not when it's just mentioned.
+[Posts by package](blog/tags.md) lists the posts under each tag, and a table of the packages
+still without one: take a package off that table when its first post goes up, and update the
+proposed next post for it on the [roadmap](roadmap.md#blog-posts). `tests/test_docs.py` checks
+that every post has a tag, that each tag is a package, and that every package has a post or is
+on the table; the build rejects a tag missing from `tags_allowed` in `zensical.toml`.
+
+### Living posts
+
+A feature that keeps growing, such as `ictutils`, gets a *living post*: one post updated as
+the feature grows, rather than a new post each time. Give it `date: created:` and `updated:`
+in its front matter, say near the top that it's kept up to date, and end it with an
+**Updates** list, newest first, noting what was added and when. Bump `updated` with each
+change.
+
 ## Releases
 
 See [RELEASING.md](https://github.com/eronlloyd/ictdesigntools/blob/main/RELEASING.md).

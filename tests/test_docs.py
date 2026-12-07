@@ -60,6 +60,10 @@ def test_docs_images_are_up_to_date():
         "racks/cabinet_views.py",
         "floor/data_hall.py",
         "catalog/make_catalog.py",
+        "blog/milestones.py",
+        "blog/splice_diagrams.py",
+        "blog/assemblies.py",
+        "blog/drawing_engine.py",
     ],
 )
 def test_examples_run(script, tmp_path, monkeypatch):
@@ -116,3 +120,155 @@ def test_public_objects_have_docstrings():
     assert not new, "Add a docstring to: " + ", ".join(new)
     done = sorted(baseline - missing)
     assert not done, "Documented now; remove from tests/docstring_baseline.txt: " + ", ".join(done)
+
+
+POSTS = sorted((ROOT / "docs/blog/posts").glob("*.md"))
+
+
+def _front(post: Path) -> str:
+    return post.read_text().split("---")[1]
+
+
+def _milestone(post: Path) -> bool:
+    return "  - Milestones" in _front(post)
+
+
+@pytest.mark.parametrize("post", POSTS, ids=lambda p: p.name)
+def test_posts_have_an_author_an_excerpt_code_and_a_category(post):
+    """Every post names its authors, marks its excerpt, shows code that runs (checked above)
+    and is a milestone post or a new feature post (see the contributing guide)."""
+    text, front = post.read_text(), _front(post)
+    authors = (ROOT / "docs/blog/.authors.yml").read_text()
+    names = re.findall(r"^\s+- (\S+)$", front.split("authors:")[1].split("categories:")[0], re.M)
+    assert names, "Name the post's authors in its front matter"
+    assert all(f"\n  {n}:" in authors for n in names), "Add the author to docs/blog/.authors.yml"
+    assert "<!-- more -->" in text, "Mark the end of the excerpt with <!-- more -->"
+    assert "```pycon" in text or "```console\n$ ictutils" in text, "Show sample code that runs"
+    assert re.search(r"^  - (Milestones|New features)$", front, re.M), "Categorize the post"
+
+
+@pytest.mark.parametrize("post", [p for p in POSTS if _milestone(p)], ids=lambda p: p.name)
+def test_milestone_posts_cover_what_they_should(post):
+    """A milestone post gives its objectives, what it added, sample code and drawings."""
+    text = post.read_text()
+    for heading in ("## Objectives", "## Sample code", "## Graphical results"):
+        assert f"\n{heading}\n" in text, f"Add a {heading!r} section"
+    assert re.search(r"\n## What's (in it|new)", text), "Add a section on what the milestone added"
+    assert re.search(r"!\[[^\]]+\]\([^)]+\.svg\)", text), "Show a drawing made with the library"
+
+
+@pytest.mark.parametrize("post", [p for p in POSTS if not _milestone(p)], ids=lambda p: p.name)
+def test_feature_posts_link_to_the_documentation(post):
+    """A new feature post ends with where to learn more, linking into the reference docs."""
+    text = post.read_text()
+    assert "\n## Learn more\n" in text, "End with a 'Learn more' section"
+    learn = text.split("\n## Learn more\n")[1]
+    assert re.search(r"\]\(\.\./\.\./reference/", learn), "Link to the reference documentation"
+
+
+CONSOLE = re.compile(r"```console\n(.*?)```", re.S)
+
+
+@pytest.mark.parametrize("post", [p for p in POSTS if "```console" in p.read_text()],
+                         ids=lambda p: p.name)  # fmt: skip
+def test_commands_in_the_posts_print_what_they_show(post, monkeypatch):
+    """Each `$ ictutils ...` in a post's console blocks prints what the post shows (``...``
+    stands for lines left out), and `$ echo $?` gives its exit code."""
+    import contextlib
+    import io
+    import shlex
+
+    from ictdesigntools.cli import main
+
+    monkeypatch.chdir(ROOT)
+    monkeypatch.setenv("COLUMNS", "100")
+    checker = doctest.OutputChecker()
+    code = None
+    for block in CONSOLE.findall(post.read_text()):
+        for command in re.split(r"^(?=\$ )", block, flags=re.M):
+            if not command.strip():
+                continue
+            line, _, expected = command.partition("\n")
+            argv = shlex.split(line.removeprefix("$ "))
+            if argv == ["echo", "$?"]:
+                got = f"{code}\n"
+            else:
+                assert argv[0] == "ictutils", f"Only ictutils commands are run: {line}"
+                out, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    code = main(argv[1:], out=out, err=err)
+                got = out.getvalue() + err.getvalue()
+            assert checker.check_output(expected, got, doctest.ELLIPSIS), (
+                f"{line}\n--- expected ---\n{expected}--- got ---\n{got}"
+            )
+
+
+def test_every_milestone_has_a_post():
+    """Each released minor version (x.y.0) ends a milestone, and has a post on the blog."""
+    released = re.findall(
+        r"^## (\d+)\.(\d+)\.0 \(\d{4}-", (ROOT / "CHANGELOG.md").read_text(), re.M
+    )
+    slugs = {
+        re.search(r"^slug: (\S+)$", p.read_text(), re.M).group(1) for p in POSTS if _milestone(p)
+    }
+    missing = [f"{a}.{b}" for a, b in released if not any(s.startswith(f"{a}-{b}-") for s in slugs)]
+    assert not missing, f"Write a milestone post for {', '.join(missing)} in docs/blog/posts/"
+
+
+LINK = re.compile(r"\]\(([^)\s]+)\)")
+
+
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: str(p.relative_to(ROOT)))
+def test_internal_links_resolve(page):
+    """Every relative link in a hand-written page points at a file that exists (the strict docs
+    build also checks anchors)."""
+    text = re.sub(r"```.*?```", "", page.read_text(), flags=re.S)
+    broken = []
+    for target in LINK.findall(text):
+        if re.match(r"^[a-z]+:", target) or target.startswith("#"):
+            continue
+        path = target.split("#")[0]
+        if path and not (page.parent / path).exists():
+            broken.append(target)
+    assert not broken, f"Broken links: {', '.join(broken)}"
+
+
+def _tags(post: Path) -> list[str]:
+    front = _front(post)
+    if "\ntags:\n" not in front:
+        return []
+    return re.findall(r"^  - (\S+)$", front.split("\ntags:\n")[1], re.M)
+
+
+PACKAGES = sorted(
+    [p.name for p in (ROOT / "src/ictdesigntools").iterdir() if (p / "__init__.py").exists()]
+    + ["cli"]
+)
+
+
+@pytest.mark.parametrize("post", POSTS, ids=lambda p: p.name)
+def test_posts_are_tagged_with_their_packages(post):
+    """Every post carries a tag for each package it shows, named as the package is."""
+    tags = _tags(post)
+    assert tags, "Tag the post with the packages it's about (see the contributing guide)"
+    unknown = sorted(set(tags) - set(PACKAGES))
+    assert not unknown, f"Not a package: {', '.join(unknown)}; tags are {', '.join(PACKAGES)}"
+
+
+def test_every_package_has_a_post_or_is_on_the_list():
+    """docs/blog/tags.md lists the packages without a post; a package leaves that list with its
+    first post, and zensical.toml allows exactly the packages as tags."""
+    tagged = {t for p in POSTS for t in _tags(p)}
+    page = (ROOT / "docs/blog/tags.md").read_text()
+    listed = set(re.findall(r"^\| `(\w+)` \|", page.split("## Still to write")[1], re.M))
+    assert not listed & tagged, f"Has a post now; take off the list: {sorted(listed & tagged)}"
+    missing = sorted(set(PACKAGES) - tagged - listed)
+    assert not missing, f"No post: add to the 'Still to write' list: {', '.join(missing)}"
+    allowed = re.search(r"tags_allowed = \[(.*?)\]", (ROOT / "zensical.toml").read_text(), re.S)
+    assert sorted(re.findall(r'"(\w+)"', allowed.group(1))) == PACKAGES
+
+
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: str(p.relative_to(ROOT)))
+def test_snippets_are_intact(page):
+    """A formatter can split `--8<--` in a python block; keep such blocks in fmt:off/on."""
+    assert "--8 <" not in page.read_text(), "Restore '--8<--' and wrap the block in fmt:off/on"
