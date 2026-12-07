@@ -15,7 +15,7 @@ A cord with T568A at one end and T568B at the other swaps pairs 2 and 3, the old
 
 ``pinout_drawing()`` draws each scheme's plug, enlarged, contacts up and tab down with the
 cable towards the viewer (pin 1 on the left, as termination instructions hold it), with its
-wires in pin order below it, and a table of pins, colours, pairs, signals and PoE polarity.
+wires in pin order below it, and a table of pins, colors, pairs, signals and PoE polarity.
 """
 
 from dataclasses import dataclass
@@ -33,7 +33,7 @@ class PinoutError(ValueError):
 @dataclass(frozen=True, slots=True)
 class Pin:
     """One pin: its ``wire`` ("white-green" striped, "green" solid), TIA ``pair`` number,
-    drawing colour, and what it carries for an application (``signal``) and for PoE (``dc``:
+    drawing color, and what it carries for an application (``signal``) and for PoE (``dc``:
     "+", "−" or "")."""
 
     pin: int
@@ -48,13 +48,13 @@ class Pin:
         return self.wire.startswith("white-")
 
     @property
-    def colour(self) -> str:
+    def color(self) -> str:
         return self.wire.removeprefix("white-")
 
     @property
     def label(self) -> str:
         """The wire as it is read on a cord: White/green, Green."""
-        return f"White/{self.colour}" if self.striped else self.colour.capitalize()
+        return f"White/{self.color}" if self.striped else self.color.capitalize()
 
 
 @cache
@@ -114,8 +114,8 @@ def _wire(x: float, y: float, w: float, h: float, pin: Pin) -> list:
     from ..draw import Rect
 
     if not pin.striped:
-        return [Rect(x, y, w, h, style=f"wire-{pin.colour}")]
-    # A striped wire: white with bands of its pair's colour.
+        return [Rect(x, y, w, h, style=f"wire-{pin.color}")]
+    # A striped wire: white with bands of its pair's color.
     out = [Rect(x, y, w, h, style="wire-white")]
     band = min(w, h) * 0.45
     long = h >= w
@@ -123,9 +123,9 @@ def _wire(x: float, y: float, w: float, h: float, pin: Pin) -> list:
     for k in range(n):
         t = (k + 0.5) / n
         if long:
-            out.append(Rect(x, y + t * h - band / 2, w, band, style=f"wire-{pin.colour}"))
+            out.append(Rect(x, y + t * h - band / 2, w, band, style=f"wire-{pin.color}"))
         else:
-            out.append(Rect(x + t * w - band / 2, y, band, h, style=f"wire-{pin.colour}"))
+            out.append(Rect(x + t * w - band / 2, y, band, h, style=f"wire-{pin.color}"))
     return out
 
 

@@ -9,10 +9,10 @@
 ```text
 Twisted-pair pinouts for 8P8C (RJ45) plugs and jacks. Read by ictdesigntools.copper.pinouts.
 
-[[pair]]: the four TIA pair colours, pair 1 to 4, each with a hex colour for drawing. A
-pair's striped wire is white with a band of its colour.
-[[scheme]]: a wiring scheme's wire on pins 1 to 8, as "white-<colour>" (striped) or
-"<colour>" (solid).
+[[pair]]: the four TIA pair colors, pair 1 to 4, each with a hex color for drawing. A
+pair's striped wire is white with a band of its color.
+[[scheme]]: a wiring scheme's wire on pins 1 to 8, as "white-<color>" (striped) or
+"<color>" (solid).
 [[signal]]: what each pin carries for an application, pins 1 to 8 ("" for none). Ethernet
 signals are named at the switch (MDI-X), as the PoE source table gives them.
 [[poe]]: which pins carry DC + and DC − from a PoE source (PSE) at the switch (MDI-X). An
