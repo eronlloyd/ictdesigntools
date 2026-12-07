@@ -27,6 +27,11 @@ between, including new data and functions that keep the API compatible.
   loss at half the clock that receivers equalise. `assess()` checks a twisted-pair link (its
   category, length and channel limits) or a coax run, and `sdi_reach_m()` gives a cable's
   reach. Data in `data/copper_interfaces.toml`.
+- `copper.components` (#74): twisted-pair connecting hardware by category (the IEC 60603-7
+  or IEC 61076-3 part unscreened and screened, frequency, insertion loss per connection,
+  untwist limit), `mated_category()` for the weakest of mated parts, and six coaxial
+  splitters with insertion loss by port and band, return loss and isolation. Data in
+  `data/copper_components.toml`; the connection losses move there from `copper_links.toml`.
 - `copper.media`, the first part of copper cabling (#74): twisted-pair Categories 5e, 6 and
   6A with their ANSI/TIA-568.2-D limits across frequency (insertion loss, NEXT, PSNEXT, ACRF,
   PSACRF, return loss, delay, skew and DC resistance), derated for length, temperature and

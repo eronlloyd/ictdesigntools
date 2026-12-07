@@ -119,20 +119,3 @@ delay_ns = [521, 504, 500, 498, 496, 495, 495, 494, 492, 491, 490, 490, 490, 490
 psanext_db = [67.0, 67.0, 67.0, 67.0, 67.0, 67.0, 66.0, 65.1, 62.0, 60.0, 55.5, 54.0, 52.8, 51.0, 49.5]
 psaacrf_db = [67.0, 65.7, 59.6, 57.7, 53.6, 51.7, 49.7, 47.8, 41.8, 37.7, 31.7, 29.7, 28.2, 25.7, 23.7]
 source = "ANSI/TIA-568-C.2 (2009) Category 6A permanent link, Tables 17 to 25, via the Anixter Standards Reference Guide"
-
-# Insertion loss of one mated connection (connecting hardware), k·√f dB, used to estimate a
-# link from its parts.
-[[connection]]
-slug = "cat5e"
-il_db_per_sqrt_mhz = 0.04
-source = "ANSI/TIA-568-B.2 Category 5e connecting hardware insertion loss 0.04·√f (the 4 × 0.04·√f term of the channel equation); public summary, needs validation"
-
-[[connection]]
-slug = "cat6"
-il_db_per_sqrt_mhz = 0.02
-source = "ANSI/TIA-568-B.2-1 Category 6 connecting hardware insertion loss 0.02·√f; public summary, needs validation"
-
-[[connection]]
-slug = "cat6a"
-il_db_per_sqrt_mhz = 0.02
-source = "TIA SP-3-4426-AD10 draft (IEEE 802.3an public file, 2004), clause 7.1.3: 4 × 0.02·√f for the channel's connections; needs validation"
