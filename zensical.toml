@@ -77,6 +77,7 @@ nav = [
     { "Copper links" = [
       "reference/copper/index.md",
       { "copper.media" = "reference/copper/media.md" },
+      { "copper.poe" = "reference/copper/poe.md" },
       { "copper.transmission" = "reference/copper/transmission.md" },
     ] },
     { "Spaces" = [
@@ -142,6 +143,7 @@ nav = [
       { "microtrench_cover.toml" = "reference/data/microtrench_cover.md" },
       { "nema_ve1.toml" = "reference/data/nema_ve1.md" },
       { "plugs.toml" = "reference/data/plugs.md" },
+      { "poe.toml" = "reference/data/poe.md" },
       { "racks.toml" = "reference/data/racks.md" },
     ] },
   ] },

@@ -7,6 +7,9 @@ shape.
   resistance), shielding codes, and coaxial cables with their attenuation by frequency
 * ``transmission``: channel and permanent link limits for Categories 5e, 6 and 6A, and
   ``check()``, whether a planned link of spans meets them
+* ``poe``: Power over Ethernet: each port's power after cable loss, and a switch's PoE
+  budget, supply and heat
 
-Every quantity carries its unit in its name: ``_mhz``, ``_m``, ``_db``, ``_ns``, ``_ohm``.
+Every quantity carries its unit in its name: ``_mhz``, ``_m``, ``_db``, ``_ns``, ``_ohm``,
+``_w``, ``_v``, ``_a``.
 """
