@@ -20,7 +20,8 @@ and splitter limits), ``interfaces.toml`` (optical transceiver interfaces) and
 ``inspection.toml`` (connector end-face inspection criteria) and ``clearances.toml``
 (clearances around racks and NEC 110.26 working space) and ``copper_cables.toml``
 (twisted-pair categories with their limits across frequency, and coaxial cables) and
-``copper_links.toml`` (twisted-pair channel and permanent link limits) and ``poe.toml``
+``copper_links.toml`` (twisted-pair channel and permanent link limits),
+``copper_components.toml`` (connecting hardware by category and coaxial splitters) and ``poe.toml``
 (Power over Ethernet types, classes and conductor resistance).
 """
 

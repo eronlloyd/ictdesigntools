@@ -8,6 +8,8 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Fixed
+- `cabling.channels`: `loss()` at a wavelength no longer counts RJ45 couplers and jacks as
+  fiber mated pairs.
 - `spaces.hall.row_elevation` drew rows mirrored: it now reads left to right as seen from the
   face drawn.
 - `spaces.routes.route` counts the drop at the far end when it picks the shortest route,
@@ -36,6 +38,16 @@ between, including new data and functions that keep the API compatible.
   roadmap update at the end of every milestone, a post for every package, package tags and
   cross links, and describe feature posts. `scripts/docs_images.py` also writes the PDFs the
   docs link to.
+- `cabling.channels` takes twisted pair (#74): copper cords, horizontal `Bulk` cable punched
+  down on the new Category 5e, 6 and 6A jacks (`parts.joins`, kind `jack`), and couplers.
+  `problems()` checks categories (a channel performs at its weakest part), lengths and
+  connections; `copper_check()` checks the channel or permanent link limits;
+  `loss(mhz=...)` and `channel_drawing(mhz=...)` give its insertion loss at a frequency.
+- `copper.components` (#74): twisted-pair connecting hardware by category (the IEC 60603-7
+  or IEC 61076-3 part unscreened and screened, frequency, insertion loss per connection,
+  untwist limit), `mated_category()` for the weakest of mated parts, and six coaxial
+  splitters with insertion loss by port and band, return loss and isolation. Data in
+  `data/copper_components.toml`; the connection losses move there from `copper_links.toml`.
 - `copper.poe` bundles (#135): `bundle()` works out the temperature rise at the centre of a
   powered bundle in open air, tray or conduit, from each cable's I²R loss and a thermal
   resistance calibrated to TSB-184-A, and checks it against the 15 °C rise, the cable's

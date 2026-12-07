@@ -1,0 +1,129 @@
+# Copper components: twisted-pair connecting hardware by category, and coaxial splitters. Read
+# by ictdesigntools.copper.components.
+#
+# --- connecting hardware ----------------------------------------------------------------------
+#
+# Each [[connector]] row is one category of connecting hardware (jacks, plugs, patch panels,
+# couplers): the IEC 60603-7 or IEC 61076-3 part that specifies the interface unscreened and
+# screened (empty when the category has no such form), the frequency it is specified to, the
+# most insertion loss one mated connection may have, k·√f dB (il_db_per_sqrt_mhz, where
+# known), and the most a pair may be untwisted at a termination (max_untwist_mm, where known).
+# A channel performs at its weakest part, so mixing categories rates it at the lowest.
+
+[[connector]]
+slug = "cat5e"
+iec_unscreened = "IEC 60603-7-2"
+iec_screened = "IEC 60603-7-3"
+max_mhz = 100
+il_db_per_sqrt_mhz = 0.04
+max_untwist_mm = 13
+source = "IEC 60603-7-2 and -7-3 (100 MHz, titles); insertion loss 0.04·√f from the 4 × 0.04·√f term of the ANSI/TIA-568-B.2 channel equation; untwist 13 mm from the Anixter Standards Reference Guide, ANSI/TIA-568-C.2 Table 4; needs validation"
+
+[[connector]]
+slug = "cat6"
+iec_unscreened = "IEC 60603-7-4"
+iec_screened = "IEC 60603-7-5"
+max_mhz = 250
+il_db_per_sqrt_mhz = 0.02
+max_untwist_mm = 13
+source = "IEC 60603-7-4 and -7-5 (250 MHz, titles); insertion loss 0.02·√f from ANSI/TIA-568-B.2-1; untwist 13 mm from the Anixter Standards Reference Guide, ANSI/TIA-568-C.2 Table 4; needs validation"
+
+[[connector]]
+slug = "cat6a"
+iec_unscreened = "IEC 60603-7-41"
+iec_screened = "IEC 60603-7-51"
+max_mhz = 500
+il_db_per_sqrt_mhz = 0.02
+max_untwist_mm = 13
+source = "IEC 60603-7-41 and -7-51 (500 MHz, titles); insertion loss 0.02·√f from TIA SP-3-4426-AD10 draft clause 7.1.3 (IEEE 802.3an public file, 2004); untwist 13 mm from the Anixter Standards Reference Guide, ANSI/TIA-568-C.2 Table 4; needs validation"
+
+[[connector]]
+slug = "cat7"
+iec_unscreened = ""
+iec_screened = "IEC 60603-7-7"
+max_mhz = 600
+source = "IEC 60603-7-7 (screened, 600 MHz, title); IEC 61076-3-104 is the non-RJ45 alternative"
+
+[[connector]]
+slug = "cat7a"
+iec_unscreened = ""
+iec_screened = "IEC 60603-7-71"
+max_mhz = 1000
+source = "IEC 60603-7-71 (screened, 1000 MHz, title); IEC 61076-3-104 is the non-RJ45 alternative"
+
+[[connector]]
+slug = "cat8"
+iec_unscreened = ""
+iec_screened = "IEC 60603-7-81"
+max_mhz = 2000
+source = "IEC 60603-7-81 (screened 8-way, 2000 MHz, title): the RJ45 interface for Category 8 and Category 8.1"
+
+[[connector]]
+slug = "cat8-2"
+iec_unscreened = ""
+iec_screened = "IEC 61076-3-104"
+max_mhz = 2000
+source = "IEC 61076-3-104 (2000 MHz) and IEC 61076-3-110 (titles): the non-RJ45 interfaces for Category 8.2"
+
+# --- coaxial splitters ------------------------------------------------------------------------
+#
+# Each [[splitter]] row is one maker's 75 ohm splitter. outputs lists groups of output ports
+# with the same loss: ports (how many) and insertion_loss = [[from_mhz, to_mhz, max_db], ...].
+# return_loss and isolation are minima over bands, [[from_mhz, to_mhz, min_db], ...].
+
+[[splitter]]
+slug = "2-way"
+name = "2-way splitter (CommScope Signal Vision SV-2G)"
+ways = 2
+outputs = [{ ports = 2, insertion_loss = [[5, 450, 3.5], [450, 1002, 3.9]] }]
+return_loss = [[5, 45, 25], [50, 1002, 22]]
+isolation = [[15, 45, 40], [50, 300, 35], [300, 1002, 30]]
+source = "CommScope Signal Vision 1 GHz digital splitters data sheet, SV-2G"
+
+[[splitter]]
+slug = "3-way"
+name = "3-way unbalanced splitter (CommScope Signal Vision SV-3G)"
+ways = 3
+outputs = [
+  { ports = 1, insertion_loss = [[5, 450, 3.5], [450, 1002, 3.9]] },
+  { ports = 2, insertion_loss = [[5, 450, 7.0], [450, 1002, 7.8]] },
+]
+return_loss = [[5, 45, 25], [50, 1002, 22]]
+isolation = [[15, 45, 40], [50, 300, 35], [300, 1002, 30]]
+source = "CommScope Signal Vision 1 GHz digital splitters data sheet, SV-3G (3.5/7.0 dB: one port at the 2-way loss, two at the 4-way)"
+
+[[splitter]]
+slug = "3-way-balanced"
+name = "3-way balanced splitter (CommScope Signal Vision SV-3BG)"
+ways = 3
+outputs = [{ ports = 3, insertion_loss = [[5, 450, 5.4], [450, 1002, 6.1]] }]
+return_loss = [[5, 45, 25], [50, 1002, 22]]
+isolation = [[15, 45, 40], [50, 300, 35], [300, 1002, 30]]
+source = "CommScope Signal Vision 1 GHz digital splitters data sheet, SV-3BG"
+
+[[splitter]]
+slug = "4-way"
+name = "4-way splitter (CommScope Signal Vision SV-4G)"
+ways = 4
+outputs = [{ ports = 4, insertion_loss = [[5, 450, 6.9], [450, 1002, 7.8]] }]
+return_loss = [[5, 45, 25], [50, 1002, 22]]
+isolation = [[15, 45, 40], [50, 300, 35], [300, 1002, 30]]
+source = "CommScope Signal Vision 1 GHz digital splitters data sheet, SV-4G"
+
+[[splitter]]
+slug = "6-way"
+name = "6-way splitter (CommScope Signal Vision SV-V6G)"
+ways = 6
+outputs = [{ ports = 6, insertion_loss = [[5, 550, 8.9], [550, 1002, 9.3]] }]
+return_loss = [[5, 45, 22], [50, 1002, 22]]
+isolation = [[15, 45, 35], [50, 300, 30], [300, 1002, 30]]
+source = "CommScope Signal Vision 1 GHz digital splitters data sheet, SV-V6G (vertical)"
+
+[[splitter]]
+slug = "8-way"
+name = "8-way splitter (CommScope Signal Vision SV-8G)"
+ways = 8
+outputs = [{ ports = 8, insertion_loss = [[5, 450, 10.5], [450, 1002, 11.5]] }]
+return_loss = [[5, 45, 25], [50, 1002, 22]]
+isolation = [[15, 45, 35], [50, 300, 30], [300, 1002, 30]]
+source = "CommScope Signal Vision 1 GHz digital splitters data sheet, SV-8G"

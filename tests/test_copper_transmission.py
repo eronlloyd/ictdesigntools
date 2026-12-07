@@ -63,7 +63,7 @@ def test_limits_are_refused_outside_what_is_published():
 def test_connection_loss():
     assert connection_loss_db("Cat 6A", 100) == 0.2
     assert connection_loss_db("Cat 5e", 100) == 0.4
-    with pytest.raises(TransmissionError, match="no connecting hardware"):
+    with pytest.raises(TransmissionError, match="has no loss in this library"):
         connection_loss_db("Cat 7", 100)
 
 

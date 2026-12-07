@@ -43,19 +43,3 @@ categories are believed unchanged, which is tracked for checking in a needs-vali
 4. ANSI/TIA-568-C.2 (2009) Category 5e permanent link, Tables 17 to 23, via the Anixter Standards Reference Guide
 5. ANSI/TIA-568-C.2 (2009) Category 6 permanent link, Tables 17 to 23, via the Anixter Standards Reference Guide
 6. ANSI/TIA-568-C.2 (2009) Category 6A permanent link, Tables 17 to 25, via the Anixter Standards Reference Guide
-
-## `[[connection]]`
-
-3 rows.
-
-| `slug` | `il_db_per_sqrt_mhz` | Source |
-|---|---|---|
-| cat5e | 0.04 | [1] |
-| cat6 | 0.02 | [2] |
-| cat6a | 0.02 | [3] |
-
-**Sources**
-
-1. ANSI/TIA-568-B.2 Category 5e connecting hardware insertion loss 0.04·√f (the 4 × 0.04·√f term of the channel equation); public summary, needs validation
-2. ANSI/TIA-568-B.2-1 Category 6 connecting hardware insertion loss 0.02·√f; public summary, needs validation
-3. TIA SP-3-4426-AD10 draft (IEEE 802.3an public file, 2004), clause 7.1.3: 4 × 0.02·√f for the channel's connections; needs validation
