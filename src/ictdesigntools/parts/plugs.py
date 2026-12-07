@@ -63,7 +63,8 @@ PART_STYLES = {
     "pin": Style(fill="#b9bcbf", stroke="#55534d", width=0.05),
     "pin-shine": Style(fill="#eef0f2"),
     "hole": Style(fill="#0e0e0d", stroke="#55534d", width=0.05),
-    "contact": Style(fill="#c9a227"),
+    "contact": Style(fill="#c9a227", stroke="#8a6d12", width=0.04),
+    "pair": Style(stroke="#7d8a8d", width=0.18),
     "slot": Style(fill="#c7d0d2", stroke="#9aa5a8", width=0.05),
     "clear": Style(fill="#e7eced", stroke="#7d8a8d", width=0.12),
     "nut": Style(fill="#c4c6c8", stroke="#55534d", width=0.12),
@@ -167,7 +168,27 @@ def plug_side(slug: str, tone: str = "") -> Component:
     elif p.ferrule == "pin":
         items.append(Rect(-3.0, -p.ferrule_mm / 2, 3.2, p.ferrule_mm, style="pin"))
     housing = f"housing-{tone or 'plain'}"
-    items.append(Rect(0, -h / 2, body, h, rx=min(0.6, h * 0.1), style=housing))
+    clear = p.ferrule == "contacts"  # a modular plug is clear: its contacts show through
+    shell = "clear" if clear else housing
+    items.append(Rect(0, -h / 2, body, h, rx=min(0.6, h * 0.1), style=shell))
+    if clear:
+        # The gold contact blades in their slots along the top front, seen edge-on through the
+        # clear body, and the four pairs running back from them to the cable.
+        top = -h / 2
+        blade_w, blade_h = body * 0.17, h * 0.42
+        for k in range(p.contacts // 2):
+            x = 0.7 + k * 0.22
+            items.append(Rect(x, top + 0.35, blade_w, blade_h, rx=0.15, style="contact"))
+        # The blade's insulation-displacement teeth, pressed down into the conductors.
+        x, y = 0.7 + 3 * 0.22, top + 0.35 + blade_h
+        for k in range(2):
+            tx = x + blade_w * (0.2 + 0.45 * k)
+            items.append(Polygon(((tx, y - 0.1), (tx + blade_w * 0.3, y - 0.1),
+                                  (tx + blade_w * 0.15, y + 0.9)), style="contact"))  # fmt: skip
+        for k in range(4):
+            y = top + 0.35 + blade_h * (0.25 + 0.17 * k)
+            items.append(Polyline(((0.7 + blade_w, y), (body * 0.55, y),
+                                   (body, (k - 1.5) * h * 0.09)), style="pair"))  # fmt: skip
     if p.latch == "latch":  # LC, SN: a lever over the top, free at the back
         # A moulded arm, about a millimetre thick, rising from the front of the housing to a
         # free end over the back; the catches stand on it part way, the thumb pad at the end.
@@ -182,8 +203,19 @@ def plug_side(slug: str, tone: str = "") -> Component:
         items.append(Polygon(((cx, cy + 0.1), (cx + 0.5, cy - 0.55), (cx + 1.3, cy - 0.55),
                               (cx + 1.5, cy + 0.1)), style=housing))  # fmt: skip
     elif p.latch == "tab":  # RJ45: the tab under the plug
-        items.append(Polyline(((body * 0.12, h / 2), (body * 0.75, h / 2 + h * 0.3)),
-                              style="latch"))  # fmt: skip
+        # A moulded lever as wide as the plug, rooted at the front of the underside and
+        # sloping back to a free end; the shoulders part way along hold it in the jack.
+        bottom, t = h / 2, 1.2
+        drop = h * 0.32
+        x0, x1 = body * 0.04, body * 0.72
+        items.append(Polygon(((x0, bottom), (x0 + 1.4, bottom + t), (x1, bottom + drop + t),
+                              (x1 + body * 0.06, bottom + drop + t),
+                              (x1 + body * 0.06, bottom + drop), (x0 + 2.8, bottom)),
+                             style=shell))  # fmt: skip
+        cx = x0 + (x1 - x0) * 0.3  # the shoulders that catch in the jack
+        cy = bottom + t + drop * (cx - x0 - 1.4) / (x1 - x0 - 1.4)
+        items.append(Polygon(((cx, cy - 0.1), (cx + 0.6, cy + 0.8), (cx + 1.8, cy + 0.8),
+                              (cx + 2.1, cy - 0.1)), style=shell))  # fmt: skip
     elif p.latch == "key":  # MPO, MMC: the key on top of the inner housing
         items.append(Rect(body * 0.08, -h / 2 - 0.7, body * 0.35, 0.7, style="key"))
         # The pull-back coupling sleeve's grip: ridges across the rear of the housing.
@@ -202,13 +234,16 @@ def plug_side(slug: str, tone: str = "") -> Component:
         for k in range(6):
             x = 0.6 + k * 0.9
             items.append(Polyline(((x, -t / 2), (x + 0.45, t / 2)), style="thread"))
-    # The boot tapers from the body to the cord.
+    # The boot tapers from the body to the cord: wide at the plug, narrowing to just over the
+    # cable, however thick the cable is against the plug.
     c = p.cable_mm
-    items.append(Polygon(((body, -h * 0.36), (body + boot, -c * 0.62),
-                          (body + boot, c * 0.62), (body, h * 0.36)), style="boot"))  # fmt: skip
+    tail = c * 0.5 + 0.2
+    head = min(max(h * 0.36, tail + 0.5), h * 0.48)
+    items.append(Polygon(((body, -head), (body + boot, -tail),
+                          (body + boot, tail), (body, head)), style="boot"))  # fmt: skip
     for k in range(1, 6):  # the boot's flexible rear part is ribbed
         x = body + boot * (0.4 + 0.11 * k)
-        half = h * 0.36 + (c * 0.62 - h * 0.36) * (x - body) / boot
+        half = head + (tail - head) * (x - body) / boot
         items.append(Polyline(((x, -half), (x, half)), style="boot-rib"))
     return Component(f"plug-side-{slug}-{tone or 'plain'}", tuple(items), title=f"{p.name} plug")
 

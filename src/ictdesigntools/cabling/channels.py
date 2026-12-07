@@ -554,7 +554,7 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
         # The cable between the boots: cords run apart then join, legs fan from a furcation.
         ja = ea + (split if na > 1 else 0)
         jb = eb - (leg_w if legs else (split if nb > 1 else 0))
-        bend = 10.0
+        bend = min(10.0, split) if split else 10.0  # a cord's curve ends inside its split
         for y in ys_a if na > 1 else ():
             pts = ((ea, y),) + tuple(s_curve((ja - bend, y), (ja, 0)))
             wire(lambda st, pts=pts: Polyline(pts, style=st), "leg", ctype)
