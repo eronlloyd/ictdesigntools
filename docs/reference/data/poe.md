@@ -82,3 +82,69 @@ Type 1 power. four_pair is true when the class needs all four pairs.
 **Sources**
 
 1. NBS Handbook 100, Copper Wire Tables (1966), Table 2: annealed copper at 20 °C
+
+## `[[nec_ampacity]]`
+
+27 rows.
+
+| `slug` | `awg` | `bundle` | `a_60c` | `a_75c` | `a_90c` | Source |
+|---|---|---|---|---|---|---|
+| 26awg-1 | 26 | [1, 1] | 1 | 1 | 1 | [1] |
+| 26awg-2-7 | 26 | [2, 7] | 1 | 1 | 1 | [1] |
+| 26awg-8-19 | 26 | [8, 19] | 0.7 | 0.8 | 1 | [1] |
+| 26awg-20-37 | 26 | [20, 37] | 0.5 | 0.6 | 0.7 | [1] |
+| 26awg-38-61 | 26 | [38, 61] | 0.4 | 0.5 | 0.6 | [1] |
+| 26awg-62-91 | 26 | [62, 91] | 0.4 | 0.5 | 0.6 | [1] |
+| 24awg-1 | 24 | [1, 1] | 2 | 2 | 2 | [1] |
+| 24awg-2-7 | 24 | [2, 7] | 1 | 1.4 | 1.6 | [1] |
+| 24awg-8-19 | 24 | [8, 19] | 0.8 | 1 | 1.1 | [1] |
+| 24awg-20-37 | 24 | [20, 37] | 0.6 | 0.7 | 0.9 | [1] |
+| 24awg-38-61 | 24 | [38, 61] | 0.5 | 0.6 | 0.7 | [1] |
+| 24awg-62-91 | 24 | [62, 91] | 0.4 | 0.5 | 0.6 | [1] |
+| 24awg-92-192 | 24 | [92, 192] | 0.3 | 0.4 | 0.5 | [1] |
+| 23awg-1 | 23 | [1, 1] | 2.5 | 2.5 | 2.5 | [1] |
+| 23awg-2-7 | 23 | [2, 7] | 1.2 | 1.5 | 1.7 | [1] |
+| 23awg-8-19 | 23 | [8, 19] | 0.8 | 1.1 | 1.2 | [1] |
+| 23awg-20-37 | 23 | [20, 37] | 0.6 | 0.8 | 0.9 | [1] |
+| 23awg-38-61 | 23 | [38, 61] | 0.5 | 0.7 | 0.8 | [1] |
+| 23awg-62-91 | 23 | [62, 91] | 0.5 | 0.7 | 0.8 | [1] |
+| 23awg-92-192 | 23 | [92, 192] | 0.4 | 0.5 | 0.6 | [1] |
+| 22awg-1 | 22 | [1, 1] | 3 | 3 | 3 | [1] |
+| 22awg-2-7 | 22 | [2, 7] | 1.4 | 1.8 | 2.1 | [1] |
+| 22awg-8-19 | 22 | [8, 19] | 1 | 1.2 | 1.4 | [1] |
+| 22awg-20-37 | 22 | [20, 37] | 0.7 | 0.9 | 1.1 | [1] |
+| 22awg-38-61 | 22 | [38, 61] | 0.6 | 0.8 | 0.9 | [1] |
+| 22awg-62-91 | 22 | [62, 91] | 0.6 | 0.7 | 0.8 | [1] |
+| 22awg-92-192 | 22 | [92, 192] | 0.5 | 0.6 | 0.7 | [1] |
+
+**Sources**
+
+1. NFPA 70 (2017) Table 725.144, as reproduced in IEEE 802.3bt public file yseboodt_01_0716_nfpa (July 2016); needs validation
+
+## `[[bundle_capacity]]`
+
+3 rows.
+
+| `slug` | `ambient_c` | `a_per_pair` | `awg` | Source |
+|---|---|---|---|---|
+| cat5e | [25, 30, 35, 40, 45] | [1.12273, 1.03945, 0.94888, 0.8487, 0.735] | 24 | [1] |
+| cat6 | [25, 30, 35, 40, 45] | [1.22966, 1.13844, 1.03925, 0.92953, 0.805] | 23 | [1] |
+| cat6a | [25, 30, 35, 40, 45] | [1.32131, 1.22329, 1.11671, 0.99882, 0.865] | 23 | [1] |
+
+**Sources**
+
+1. DiMinico, IEEE 802.3bt public file 3714_diminico_802.3bt-4PPOE-TSB-184, 'Current capacity per pair - 100 cable bundle' (TIA TSB-184 work); needs validation
+
+## `[[installation]]`
+
+2 rows.
+
+| `slug` | `name` | `k_c_m_per_w` | Source |
+|---|---|---|---|
+| air | open air or tray | 1.38 | [1] |
+| conduit | conduit | 2.27 | [2] |
+
+**Sources**
+
+1. Calibrated to TSB-184 as reported in Cabling Installation & Maintenance, 'A practical approach to implementing power delivery over structured cabling' (61 Category 5e cables, 1 A per pair, 15 °C rise); needs validation
+2. Calibrated to TSB-184 as reported in Cabling Installation & Maintenance, 'A practical approach to implementing power delivery over structured cabling' (37 Category 5e cables in conduit, 1 A per pair, 15 °C rise); needs validation
