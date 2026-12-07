@@ -63,6 +63,7 @@ def test_docs_images_are_up_to_date():
         "blog/milestones.py",
         "blog/splice_diagrams.py",
         "blog/assemblies.py",
+        "blog/drawing_engine.py",
     ],
 )
 def test_examples_run(script, tmp_path, monkeypatch):
@@ -230,3 +231,44 @@ def test_internal_links_resolve(page):
         if path and not (page.parent / path).exists():
             broken.append(target)
     assert not broken, f"Broken links: {', '.join(broken)}"
+
+
+def _tags(post: Path) -> list[str]:
+    front = _front(post)
+    if "\ntags:\n" not in front:
+        return []
+    return re.findall(r"^  - (\S+)$", front.split("\ntags:\n")[1], re.M)
+
+
+PACKAGES = sorted(
+    [p.name for p in (ROOT / "src/ictdesigntools").iterdir() if (p / "__init__.py").exists()]
+    + ["cli"]
+)
+
+
+@pytest.mark.parametrize("post", POSTS, ids=lambda p: p.name)
+def test_posts_are_tagged_with_their_packages(post):
+    """Every post carries a tag for each package it shows, named as the package is."""
+    tags = _tags(post)
+    assert tags, "Tag the post with the packages it's about (see the contributing guide)"
+    unknown = sorted(set(tags) - set(PACKAGES))
+    assert not unknown, f"Not a package: {', '.join(unknown)}; tags are {', '.join(PACKAGES)}"
+
+
+def test_every_package_has_a_post_or_is_on_the_list():
+    """docs/blog/tags.md lists the packages without a post; a package leaves that list with its
+    first post, and zensical.toml allows exactly the packages as tags."""
+    tagged = {t for p in POSTS for t in _tags(p)}
+    page = (ROOT / "docs/blog/tags.md").read_text()
+    listed = set(re.findall(r"^\| `(\w+)` \|", page.split("## Still to write")[1], re.M))
+    assert not listed & tagged, f"Has a post now; take off the list: {sorted(listed & tagged)}"
+    missing = sorted(set(PACKAGES) - tagged - listed)
+    assert not missing, f"No post: add to the 'Still to write' list: {', '.join(missing)}"
+    allowed = re.search(r"tags_allowed = \[(.*?)\]", (ROOT / "zensical.toml").read_text(), re.S)
+    assert sorted(re.findall(r'"(\w+)"', allowed.group(1))) == PACKAGES
+
+
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: str(p.relative_to(ROOT)))
+def test_snippets_are_intact(page):
+    """A formatter can split `--8<--` in a python block; keep such blocks in fmt:off/on."""
+    assert "--8 <" not in page.read_text(), "Restore '--8<--' and wrap the block in fmt:off/on"

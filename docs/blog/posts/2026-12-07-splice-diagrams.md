@@ -5,6 +5,9 @@ authors:
 categories:
   - New features
 slug: splice-diagrams
+tags:
+  - cabling
+  - draw
 ---
 
 # New feature: splice diagrams from code

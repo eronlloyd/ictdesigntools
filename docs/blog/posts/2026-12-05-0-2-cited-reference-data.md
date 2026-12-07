@@ -5,6 +5,9 @@ authors:
 categories:
   - Milestones
 slug: 0-2-cited-reference-data
+tags:
+  - data
+  - pathways
 ---
 
 # 0.2: cited reference data and safer pulls

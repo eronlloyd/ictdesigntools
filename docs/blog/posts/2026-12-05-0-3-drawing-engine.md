@@ -5,6 +5,8 @@ authors:
 categories:
   - Milestones
 slug: 0-3-drawing-engine
+tags:
+  - draw
 ---
 
 # 0.3: one drawing engine for every tool
@@ -110,12 +112,16 @@ the same idea as the six jacks above, with styles, labels and a dimension:
 
 ![A 24-port 1U patch panel, 482.6 mm wide, with two groups of twelve jacks numbered 1 to 24](../images/patch-panel.svg)
 
+<!-- fmt:off -->
 ```python
---8 < --"examples/blog/milestones.py:panel"
+--8<-- "examples/blog/milestones.py:panel"
 ```
+<!-- fmt:on -->
 
 Every drawing in the library now goes through this engine; the [drawing engine
-reference](../../reference/draw/index.md) lists every shape and output. The [splice
+reference](../../reference/draw/index.md) lists every shape and output, and the [drawing
+engine](2026-12-07-drawing-engine.md) post tours what it can do since, from network topologies
+to routed cables. The [splice
 diagrams](2026-12-07-splice-diagrams.md) and [cable assemblies](2026-12-07-cable-assemblies.md)
 posts show what it draws today. Here is a cable assembly drawn with detailed plugs, from the
 [0.4 work in progress](2026-12-07-0-4-progress-connections.md):

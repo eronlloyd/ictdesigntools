@@ -6,6 +6,9 @@ categories:
   - Milestones
   - Progress
 slug: 0-4-progress-connections
+tags:
+  - cabling
+  - copper
 ---
 
 # 0.4 in progress: connections, spaces and copper

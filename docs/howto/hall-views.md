@@ -11,6 +11,7 @@ fit. It takes the data hall from [Lay out a data hall](floor-plan.md) and adds:
 It then checks the heights and draws row elevations and sections across the hall, all with
 [`spaces.hall`](../reference/spaces/hall.md). The whole script is
 [`examples/floor/hall_views.py`](https://github.com/eronlloyd/ictdesigntools/blob/main/examples/floor/hall_views.py).
+The [data hall design](../blog/posts/2026-12-07-data-hall-design.md) post gives an overview.
 
 ## Tiers, obstructions and containment
 

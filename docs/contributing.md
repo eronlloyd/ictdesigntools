@@ -138,11 +138,10 @@ one step back:
 ## Feature posts
 
 Every package of the library (`pathways`, `cabling`, `optical`, `copper`, `spaces`, `network`,
-`draw`, `parts`, `geometry`, and the `ictutils` command line) should have at least one post on
-the blog; the [roadmap](roadmap.md#blog-posts) tracks which do. Key features, chosen by the
-maintainer, get a *New features* post of their own:
-what the feature is for, and enough code and output for a reader to understand it. Name it
-`<date>-<feature>.md`, with the category `New features`, and:
+`draw`, `parts`, `geometry`, `data`, and the `ictutils` command line, `cli`) should have at
+least one post on the blog. Key features, chosen by the maintainer, get a *New features* post
+of their own: what the feature is for, and enough code and output for a reader to understand
+it. Name it `<date>-<feature>.md`, with the category `New features`, and:
 
 - Open with the feature's purpose: the problem it solves and for whom. Credit and link any
   standard, proposal or prior work it follows.
@@ -154,6 +153,26 @@ what the feature is for, and enough code and output for a reader to understand i
 - Show command-line use as `console` blocks: each `$ ictutils ...` line is run as a test and
   must print what the block shows (`...` stands for lines left out), and `$ echo $?` shows
   the exit code.
+
+### Package tags
+
+Tag every post, milestone posts included, with the packages it's about, by their names under
+`src/ictdesigntools` (`cli` for the command line):
+
+```yaml
+tags:
+  - spaces
+  - draw
+```
+
+Tag a package only when the post shows it in code or drawings, not when it's just mentioned.
+[Posts by package](blog/tags.md) lists the posts under each tag, and a table of the packages
+still without one: take a package off that table when its first post goes up, and update the
+proposed next post for it on the [roadmap](roadmap.md#blog-posts). `tests/test_docs.py` checks
+that every post has a tag, that each tag is a package, and that every package has a post or is
+on the table; the build rejects a tag missing from `tags_allowed` in `zensical.toml`.
+
+### Living posts
 
 A feature that keeps growing, such as `ictutils`, gets a *living post*: one post updated as
 the feature grows, rather than a new post each time. Give it `date: created:` and `updated:`

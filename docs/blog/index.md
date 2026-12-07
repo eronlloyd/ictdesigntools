@@ -6,5 +6,6 @@ library, so you can see where the library is going and what it can already do fo
 designs. Key features get a *New features* post of their own, with a walk-through in code.
 The code in every post runs as a test when the documentation is built.
 
-See the [roadmap](../roadmap.md) for what's planned, and the
-[release notes](../releases/index.md) for every change.
+Posts are tagged with the packages they cover: see [posts by package](tags.md). See the
+[roadmap](../roadmap.md) for what's planned, and the [release notes](../releases/index.md) for
+every change.

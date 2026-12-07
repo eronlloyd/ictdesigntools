@@ -67,12 +67,9 @@ def images() -> dict[Path, Drawing]:
     for name in ("hall-plan.svg", "row-b-front.svg", "section-a.svg", "section-b.svg",
                  "section-checks.svg"):  # fmt: skip
         out[ROOT / "docs/howto/images" / name] = views[name]
-    for name, d in example("blog/milestones.py").drawings().items():
-        out[ROOT / "docs/blog/images" / name] = d
-    for name, d in example("blog/assemblies.py").drawings().items():
-        out[ROOT / "docs/blog/images" / name] = d
-    for name, d in example("blog/splice_diagrams.py").drawings().items():
-        out[ROOT / "docs/blog/images" / name] = d
+    for script in ("milestones", "assemblies", "splice_diagrams", "drawing_engine"):
+        for name, d in example(f"blog/{script}.py").drawings().items():
+            out[ROOT / "docs/blog/images" / name] = d
     return out
 
 

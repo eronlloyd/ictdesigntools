@@ -5,6 +5,8 @@ authors:
 categories:
   - Milestones
 slug: 0-1-metric-native-pathways
+tags:
+  - pathways
 ---
 
 # 0.1: metric-native pathway calculations

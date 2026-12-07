@@ -27,10 +27,15 @@ between, including new data and functions that keep the API compatible.
   (`examples/blog/milestones.py`); a *New features* post on splice diagrams, with a PDF
   (`examples/blog/splice_diagrams.py`); a living *New features* post on `ictutils`, whose
   console examples are run as tests; a *New features* post on cable assemblies
-  (`examples/blog/assemblies.py`); cross links between the posts, guides and reference pages,
-  and a test that every relative link in the docs resolves; and a roadmap page, tracked in
-  #149. The contributing guide and `AGENTS.md` ask for a post and a roadmap update at the end
-  of every milestone, a post for every package, and cross links, and describe feature posts. `scripts/docs_images.py` also writes the PDFs the docs link to.
+  (`examples/blog/assemblies.py`); *New features* posts on the drawing engine, with a
+  leaf-spine fabric, a GPON split plan and a cross-connect (`examples/blog/drawing_engine.py`),
+  and on data hall design; posts tagged by package, with a *Posts by package* page listing the
+  packages still without one; cross links between the posts, guides and reference pages, and
+  tests that every relative link in the docs resolves and every post has a package tag; and a
+  roadmap page, tracked in #149. The contributing guide and `AGENTS.md` ask for a post and a
+  roadmap update at the end of every milestone, a post for every package, package tags and
+  cross links, and describe feature posts. `scripts/docs_images.py` also writes the PDFs the
+  docs link to.
 - `copper.poe` bundles (#135): `bundle()` works out the temperature rise at the centre of a
   powered bundle in open air, tray or conduit, from each cable's I²R loss and a thermal
   resistance calibrated to TSB-184-A, and checks it against the 15 °C rise, the cable's

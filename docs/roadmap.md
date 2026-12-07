@@ -85,21 +85,23 @@ models are settled (#115, [milestone](https://github.com/eronlloyd/ictdesigntool
 ## Blog posts
 
 Every package of the library should have at least one post on the [blog](blog/index.md),
-showing what it's for in code and drawings. Where each stands:
+showing what it's for in code and drawings. Posts are tagged by package, and
+[posts by package](blog/tags.md) lists them, with the packages still to cover. The next post
+proposed for each package:
 
-| Package | Posts | Next post, proposed |
-| --- | --- | --- |
-| `pathways` | [0.1](blog/posts/2026-12-05-0-1-metric-native-pathways.md), [0.2](blog/posts/2026-12-05-0-2-cited-reference-data.md) | Sizing a duct bank and a microtrench, drawn |
-| `cabling` | [Cable assemblies](blog/posts/2026-12-07-cable-assemblies.md), [splice diagrams](blog/posts/2026-12-07-splice-diagrams.md) | Polarity through a channel of MPO trunks and cassettes |
-| `draw` | [0.3](blog/posts/2026-12-05-0-3-drawing-engine.md), [the drawing engine](blog/posts/2026-12-07-drawing-engine.md) | Network topologies with `draw.graph` |
-| `spaces` | [Data hall design](blog/posts/2026-12-07-data-hall-design.md) | Rack elevations and NetBox export |
-| Command line | [`ictutils`](blog/posts/2026-12-07-ictutils.md) (kept up to date) | |
-| `optical` | | Optical link design: fiber categories, budgets, dispersion and acceptance testing |
-| `copper` | | Power over Ethernet over the real cable |
-| `network` | | PON split plans, leaf-spine fabrics and a ROADM path |
-| `parts` | | Connectors and plugs, drawn in detail |
-| `geometry` | | Cable cross-sections with `geometry.packing` |
-| `data` | [0.2](blog/posts/2026-12-05-0-2-cited-reference-data.md) | |
+| Package | Next post, proposed |
+| --- | --- |
+| `optical` | Optical link design: fiber categories, budgets, dispersion and acceptance testing |
+| `network` | PON split plans, leaf-spine fabrics and a ROADM path |
+| `parts` | Connectors and plugs, drawn in detail |
+| `geometry` | Cable cross-sections with `geometry.packing` |
+| `copper` | Power over Ethernet over the real cable: bundles, heating and NEC limits |
+| `cabling` | Polarity through a channel of MPO trunks and cassettes |
+| `pathways` | Sizing a duct bank and a microtrench, drawn |
+| `draw` | Construction-document sheets: scales, title blocks and numbering (#55) |
+| `spaces` | Rack elevations and cross-connects, from a NetBox site |
+| `data` | How a reference table is sourced, checked and extended |
+| `cli` | Kept up to date in the [`ictutils` post](blog/posts/2026-12-07-ictutils.md) |
 
 ## Toward 1.0
 

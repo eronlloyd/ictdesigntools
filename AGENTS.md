@@ -17,7 +17,8 @@ uv run pytest -q
 - Add tests and a changelog line under *Unreleased* with every change.
 - End each milestone with a post on the docs blog and an update to the roadmap: see
   [milestone posts](docs/contributing.md#milestone-posts). Every package should have a post
-  too ([feature posts](docs/contributing.md#feature-posts)).
+  too ([feature posts](docs/contributing.md#feature-posts)), and every post carries a tag for
+  each package it shows ([package tags](docs/contributing.md#package-tags)).
 - Cross link: the first mention of a module, data file, guide or post links to it, and related
   posts link both ways ([cross linking](docs/contributing.md#cross-linking)).
 - Don't silence a ruff finding without a reason: `# noqa: CODE (why)`.

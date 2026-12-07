@@ -5,6 +5,8 @@ authors:
 categories:
   - New features
 slug: cable-assemblies
+tags:
+  - cabling
 ---
 
 # New feature: cable assemblies, modeled the way NetBox models cables
