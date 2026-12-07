@@ -1,9 +1,10 @@
 """American English spelling across the repository: code, docstrings, comments, data and docs.
 
-The coding standard asks for American spelling so key terms stay consistent: *fiber*, not
-*fibre*; *meter*, *color*, *center*, *catalog*. This test reads every tracked text file, splits
-it into words (``fibre_loss_db`` and ``FibreError`` both give *fibre*) and fails on any British
-spelling in ``BRITISH`` below, naming the file, line and the American spelling to use.
+The coding standard (docs/contributing.md) asks for American spelling so key terms stay consistent:
+*fiber*, not *fibre*; *meter*, *color*, *center*, *catalog*. This test reads every tracked text
+file, splits it into words (``fibre_loss_db`` and ``FibreError`` both give *fibre*) and fails on
+any British spelling in ``STEMS``, ``WORDS`` or ``IZE`` below, naming the file, line and the
+American spelling to use.
 
 Ruff has no spelling rule, so the check lives here and runs with ``pytest``.
 
@@ -247,7 +248,8 @@ def tracked_files():
         ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True
     ).stdout
     for name in out.split("\0"):
-        if not name or name in SKIP_FILES or Path(name).suffix.lower() in SKIP_SUFFIXES:
+        vendored = name.endswith(".min.js")  # third-party code, minified
+        if not name or name in SKIP_FILES or vendored or Path(name).suffix.lower() in SKIP_SUFFIXES:
             continue
         path = ROOT / name
         if path.is_file():
