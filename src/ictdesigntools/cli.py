@@ -192,13 +192,13 @@ def cmd_budget(args, out, err, stdin) -> int:
 
 
 def cmd_channel(args, out, err, stdin) -> int:
-    from .cabling.catalogue import channel
+    from .cabling.catalogue import channel, wavelengths_for
 
     spec = _toml(_read(args.file, stdin), args.file)
     if "items" not in spec:
         raise InputError(f"{args.file} needs items = [...] (part numbers or join slugs).")
     ch = channel(spec["items"], spec.get("name", ""))
-    waves = args.wavelength or spec.get("wavelengths_nm") or [1310]
+    waves = args.wavelength or spec.get("wavelengths_nm") or list(wavelengths_for(ch))
     problems = [p.message for p in ch.problems()]
     for p in problems:
         err.write(f"{args.file}: {p}\n")
@@ -301,7 +301,8 @@ def parser() -> argparse.ArgumentParser:
         "--wavelength",
         type=int,
         action="append",
-        help="wavelength in nm, repeatable (default: the file's, else 1310)",
+        help="wavelength in nm, repeatable (default: the file's, else 850 and 1300 for "
+        "multimode, 1310 and 1550 for single-mode)",
     )
     p.add_argument("--preset", help="also check the power budget for this equipment preset")
     _budget_options(p)

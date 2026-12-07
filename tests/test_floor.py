@@ -46,6 +46,8 @@ class TestGrid:
         g = Grid("Columns", pitch=7200, pitch_y=6600, kind="columns")
         assert g.location(8000, 7000) == "B-2"
         assert (g.x_label(0), g.y_label(2)) == ("1", "C")
+        # past Z the lines go on as AA, AB …, never back to A
+        assert [g.y_label(j) for j in (25, 26, 27)] == ["Z", "AA", "AB"]
 
     def test_snap_and_lines(self):
         g = Grid(origin=(100, 0))

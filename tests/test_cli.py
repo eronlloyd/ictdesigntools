@@ -46,7 +46,7 @@ def test_channel_from_a_file_and_from_stdin():
 
 
 def test_channel_fails_on_a_mismatch_or_an_overloaded_receiver():
-    code, out, err = run("channel", "-", stdin='items = ["2LCU-2LCU-OS2-3M-B", "sc-adapter"]')
+    code, _out, err = run("channel", "-", stdin='items = ["2LCU-2LCU-OS2-3M-B", "sc-adapter"]')
     assert (
         code == FAIL
         and json.loads(
@@ -106,3 +106,10 @@ def test_the_module_runs_as_a_command():
     result = subprocess.run([sys.executable, "-m", "ictdesigntools", "grid", "cwdm", "--json"],
                             capture_output=True, text=True)  # fmt: skip
     assert result.returncode == 0 and json.loads(result.stdout)["channels"][0]["nm"] == 1271
+
+
+def test_a_multimode_channel_defaults_to_850_and_1300_nm():
+    toml = 'items = ["2LCU-2LCU-OM4-2M-B", "lc-adapter", "2LCU-2LCU-OM4-2M-B"]\n'
+    code, out, _ = run("channel", "-", "--json", stdin=toml)
+    assert code == PASS
+    assert [r["wavelength_nm"] for r in json.loads(out)["loss"]] == [850, 1300]

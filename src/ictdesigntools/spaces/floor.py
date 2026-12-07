@@ -166,7 +166,9 @@ class Grid:
         return _letters(self.first + i) if self.kind == "tiles" else str(i + 1)
 
     def y_label(self, j: int) -> str:
-        return f"{j + 1:02d}" if self.kind == "tiles" else _letters(j)[1]
+        if self.kind == "tiles":
+            return f"{j + 1:02d}"
+        return chr(65 + j) if j < 26 else _letters(j - 26)  # A … Z, then AA, AB …
 
     def location(self, x: float, y: float) -> str:
         """The grid location of a point: ``AB03`` for tiles (column AB, row 3), ``B-3`` for a
@@ -487,6 +489,9 @@ class Pathway:
 
 @dataclass(frozen=True, slots=True)
 class Problem:
+    """Something in a layout that does not fit or line up: its ``kind``, a ``message`` and the
+    indexes of the ``racks`` concerned. ``warning`` marks advice rather than a mistake."""
+
     kind: str  # floor, keepout, overlap, clearance, grid, alignment, space, hierarchy, load,
     # pathway, separation, airflow
     message: str
@@ -499,6 +504,10 @@ class Problem:
 
 @dataclass
 class Layout:
+    """A floor with its spaces, placed racks, pathways and perforated tiles, and (from
+    ``spaces.hall``) its aisle containment, coordination zones and the heights its checks
+    keep. ``check`` finds what does not fit; ``floor_plan`` draws it."""
+
     floor: Floor
     spaces: list[Space] = field(default_factory=list)
     racks: list[PlacedRack] = field(default_factory=list)
@@ -639,11 +648,8 @@ class Layout:
             g = fl.tiles
             if g:
                 (ax, ay), _ = p.front_edge
-                if (
-                    p.facing in ("north", "south")
-                    and not g.on_line(ay, 1)
-                    or p.facing in ("east", "west")
-                    and not g.on_line(ax, 0)
+                if (p.facing in ("north", "south") and not g.on_line(ay, 1)) or (
+                    p.facing in ("east", "west") and not g.on_line(ax, 0)
                 ):
                     out.append(Problem("grid", f"{names[i]}: front is not on a tile edge.", (i,)))
             if p.space and not p.space.holds(b):

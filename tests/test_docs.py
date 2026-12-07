@@ -72,8 +72,47 @@ def test_examples_run(script, tmp_path, monkeypatch):
         argv = [script, str(ROOT / "examples/catalogue/skus.toml"), str(out)]
     out.mkdir()
     monkeypatch.setattr("sys.argv", argv)
+    code = None
     try:
         runpy.run_path(str(ROOT / "examples" / script), run_name="__main__")
     except SystemExit as exc:
-        assert not exc.code
+        code = exc.code
+    assert not code
     assert any(out.iterdir())
+
+
+def _undocumented() -> set[str]:
+    """Public modules, classes and functions with no docstring of their own."""
+    import importlib
+    import inspect
+    import pkgutil
+
+    import ictdesigntools as pkg
+
+    found = set()
+    for info in pkgutil.walk_packages(pkg.__path__, "ictdesigntools."):
+        if any(p.startswith("_") for p in info.name.split(".")):
+            continue
+        m = importlib.import_module(info.name)
+        if not (m.__doc__ or "").strip():
+            found.add(info.name)
+        for n in getattr(m, "__all__", None) or [n for n in vars(m) if not n.startswith("_")]:
+            o = getattr(m, n, None)
+            if not (inspect.isclass(o) or inspect.isfunction(o)) or o.__module__ != m.__name__:
+                continue
+            doc = (o.__doc__ or "").strip()
+            if not doc or (inspect.isclass(o) and doc.startswith(o.__name__ + "(")):
+                found.add(f"{m.__name__}.{n}")  # a dataclass's generated signature is not one
+    return found
+
+
+def test_public_objects_have_docstrings():
+    """Every public module, class and function has a docstring. tests/docstring_baseline.txt
+    lists the ones written before this check: document them and take them off the list, never
+    add to it."""
+    baseline = set((ROOT / "tests/docstring_baseline.txt").read_text().split())
+    missing = _undocumented()
+    new = sorted(missing - baseline)
+    assert not new, "Add a docstring to: " + ", ".join(new)
+    done = sorted(baseline - missing)
+    assert not done, "Documented now; remove from tests/docstring_baseline.txt: " + ", ".join(done)

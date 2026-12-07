@@ -33,6 +33,7 @@ in mm, with levels above the finished floor; ``floor_plan(sections=...)`` marks 
 (2100, 900)
 """
 
+import itertools
 import math
 from dataclasses import dataclass, field
 from functools import cache
@@ -194,6 +195,30 @@ def _z_overlap(a0: float, a1: float, b0: float, b1: float) -> bool:
     return min(a1, b1) - max(a0, b0) > 1e-6
 
 
+def _covered(b: Box, boxes: list[Box]) -> bool:
+    """``b`` lies wholly within the union of ``boxes``: cut it at their edges, and every
+    piece's middle is inside one of them."""
+    xs = sorted({b[0], b[2], *(v for o in boxes for v in (o[0], o[2]) if b[0] < v < b[2])})
+    ys = sorted({b[1], b[3], *(v for o in boxes for v in (o[1], o[3]) if b[1] < v < b[3])})
+    for x0, x1 in itertools.pairwise(xs):
+        for y0, y1 in itertools.pairwise(ys):
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            if not any(o[0] <= cx <= o[2] and o[1] <= cy <= o[3] for o in boxes):
+                return False
+    return True
+
+
+def _run_boxes(w: Pathway) -> list[Box]:
+    """A pathway's segments as boxes grown across the run but not past its ends (``boxes()``
+    also grows them along it, to close the corners)."""
+    h = w.width_mm / 2
+    out = []
+    for (x1, y1), (x2, y2) in zip(w.points, w.points[1:], strict=False):
+        dx, dy = (0.0, h) if y1 == y2 else (h, 0.0)
+        out.append((min(x1, x2) - dx, min(y1, y2) - dy, max(x1, x2) + dx, max(y1, y2) + dy))
+    return out
+
+
 def _plan_hits(w: Pathway, b: Box) -> bool:
     return any(_overlap(pb, b) for pb in w.boxes())
 
@@ -299,8 +324,8 @@ def _covered(b: Box, boxes: list[Box]) -> bool:
     cut ``b`` into is inside one of them."""
     xs = sorted({b[0], b[2], *(v for o in boxes for v in (o[0], o[2]) if b[0] < v < b[2])})
     ys = sorted({b[1], b[3], *(v for o in boxes for v in (o[1], o[3]) if b[1] < v < b[3])})
-    for x0, x1 in zip(xs, xs[1:], strict=False):
-        for y0, y1 in zip(ys, ys[1:], strict=False):
+    for x0, x1 in itertools.pairwise(xs):
+        for y0, y1 in itertools.pairwise(ys):
             cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
             if not any(o[0] <= cx <= o[2] and o[1] <= cy <= o[3] for o in boxes):
                 return False
@@ -317,11 +342,13 @@ def _check_zones(layout: Layout) -> list:
         zk = ZONE_KINDS[z.kind]
         b = z.box
         for w in layout.pathways:
-            if _plan_hits(w, b) and _z_overlap(w.elevation_mm, w.elevation_mm + w.depth_mm,
-                                               z.z_min_mm, z.z_max_mm):  # fmt: skip
-                if w.service not in zk.allows:
-                    out.append(Problem("zone", f"{w.name} ({w.service}) is in {z.name}, "
-                                       f"kept for {zk.label}s."))  # fmt: skip
+            if (
+                w.service not in zk.allows
+                and _plan_hits(w, b)
+                and _z_overlap(w.elevation_mm, w.elevation_mm + w.depth_mm, z.z_min_mm, z.z_max_mm)
+            ):
+                out.append(Problem("zone", f"{w.name} ({w.service}) is in {z.name}, "
+                                   f"kept for {zk.label}s."))  # fmt: skip
         for k in fl.keepouts:
             if k.on_floor or not _overlap(_bbox(k.outline), b):
                 continue
@@ -347,9 +374,10 @@ def _check_zones(layout: Layout) -> list:
         for w in layout.pathways:
             if w.kind != "overhead" or w.service == "power":
                 continue
-            lid = w.elevation_mm + w.depth_mm
-            holding = [z.box for z in ict if z.z_min_mm <= w.elevation_mm and lid <= z.z_max_mm]
-            if not all(_covered(pb, holding) for pb in w.boxes()):
+            fits = [z.box for z in ict if z.z_min_mm <= w.elevation_mm
+                    and w.elevation_mm + w.depth_mm <= z.z_max_mm]  # fmt: skip
+            inside = all(_covered(pb, fits) for pb in _run_boxes(w))
+            if not inside:
                 p = Problem("zone", f"{w.name} is not wholly inside an ICT pathway zone.")
                 out.append(p)
     return out

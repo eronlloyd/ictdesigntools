@@ -4,7 +4,8 @@
 API. Objects refer to each other by slug or name, as a bulk import does. The lists are, in
 the order they are created:
 
-* ``locations``: the floor, and each space nested in it (or in its parent space);
+* ``locations``: the floor, and each space nested in it (or in its parent space), with its
+  outline and kind in custom fields ``outline_mm`` and ``space_kind``;
 * ``rack_roles`` and ``rack_groups``;
 * ``rack_types``: each rack type used, with its NetBox fields;
 * ``racks``: name, site, location, group, role, status, tenant, facility ID, tags and rack
@@ -170,11 +171,13 @@ def from_netbox(data: dict[str, list], floor: Floor,
             loc = by_slug[slug]
             cf = loc.get("custom_fields") or {}
             code = (loc.get("description") or "").split(",")[0].strip()
-            kind = cf.get("space_kind") or abbr.get(code, "eda")
             outline = tuple(tuple(pt) for pt in cf.get("outline_mm") or ()) or rect(0, 0, 0, 0)
             parent = loc.get("parent")
             src = cf.get("served_by")
-            spaces[slug] = Space(kind, loc["name"], outline, floor_mm=cf.get("floor_mm") or 0.0,
+            # the kind itself, as ER is both an entrance room and an equipment room
+            kind = cf.get("space_kind") if cf.get("space_kind") in SPACE_KINDS else None
+            spaces[slug] = Space(kind or abbr.get(code, "eda"), loc["name"], outline,
+                                 floor_mm=cf.get("floor_mm") or 0.0,
                                  ceiling_mm=cf.get("ceiling_mm"),
                                  parent=space(parent) if parent in by_slug else None,
                                  served_by=space(src) if src in by_slug else None,

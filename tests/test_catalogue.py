@@ -15,6 +15,7 @@ from ictdesigntools.cabling.catalogue import (
     read,
     sheets,
     spec_sheet,
+    wavelengths_for,
     write,
 )
 from ictdesigntools.draw import Group
@@ -230,3 +231,24 @@ def test_the_example_script_builds_its_catalogue(tmp_path):
     assert module.main([str(folder / "skus.toml"), str(tmp_path)]) == 0
     assert (tmp_path / "index.html").exists()
     assert len(list((tmp_path / "sheets").glob("*.svg"))) == 6
+
+
+def test_kits_are_budgeted_at_their_fibers_wavelengths():
+    cat = read("""
+[[kit]]
+name = "OM4 kit"
+part_number = "K-MM"
+items = ["2LCU-2LCU-OM4-2M-B", "lc-adapter", "2LCU-2LCU-OM4-2M-B"]
+[[kit]]
+name = "OS2 kit"
+part_number = "K-SM"
+items = ["2LCU-2LCU-OS2-2M-B", "lc-adapter", "2LCU-2LCU-OS2-2M-B"]
+[[kit]]
+name = "Given"
+part_number = "K-GIVEN"
+items = ["2LCU-2LCU-OM4-2M-B"]
+wavelengths_nm = [850]
+""")
+    assert cat.problems == []
+    assert [k.wavelengths_nm for k in cat.kits] == [(850, 1300), (1310, 1550), (850,)]
+    assert wavelengths_for(cat.kits[0].channel) == (850, 1300)

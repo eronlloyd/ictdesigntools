@@ -1,3 +1,4 @@
+import itertools
 import math
 from dataclasses import replace
 
@@ -56,7 +57,7 @@ def test_cross_connects_are_orthogonal_and_do_not_overlap():
     routes = [list(r.points) for r in runs]
     for r in routes:
         assert all(math.isclose(a[0], b[0]) or math.isclose(a[1], b[1])
-                   for a, b in zip(r, r[1:], strict=False))  # fmt: skip
+                   for a, b in itertools.pairwise(r))  # fmt: skip
     assert not overlaps(routes)
     assert "MPO 1" in d.desc  # the rear trunk is not on the front face
 

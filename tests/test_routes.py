@@ -24,7 +24,7 @@ def hall():
 
 
 def test_drops():
-    lay, a, b, c = hall()
+    lay, _a, _b, _c = hall()
     found = drops(lay)
     assert {(d.rack, d.pathway) for d in found} == {(0, "Row 1"), (1, "Row 1"), (2, "Row 2")}
     assert all(d.vertical_mm == 700 for d in found)
@@ -48,7 +48,7 @@ def test_route_through_a_junction_with_a_rise():
 
 
 def test_lengths_and_errors():
-    lay, a, b, c = hall()
+    lay, a, _b, c = hall()
     lay.place(Rack(rack_type(CAB)), 10200, 8400)  # no pathway over it
     found = lengths(lay, a)
     assert [r.a for r in found] == [1, 2]

@@ -488,7 +488,7 @@ def bedsheet(sheets: list[SplicePlan | Drawing], columns: int | None = None, pag
     for i, d in enumerate(drawings):
         x = (i % cols) * (cw + gap)
         y = top + (i // cols) * (ch + gap)
-        vx, vy, vw, vh = d.view
+        vx, vy, vw, _vh = d.view
         out.add(Rect(x, y, cw, ch, style="page", title=d.title))
         # Centre the sheet across its page and keep it at the top.
         dx, dy = x + (cw - vw) / 2 - vx, y + margin - vy

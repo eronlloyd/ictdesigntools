@@ -287,7 +287,7 @@ def outline(it, font: float) -> list[tuple[float, float]]:
     if isinstance(it, Text):
         return text_box(it)
     if isinstance(it, Dim):
-        line, ext, ticks, (tx, ty, rot) = dim_geometry(it, font)
+        line, ext, ticks, (tx, ty, _rot) = dim_geometry(it, font)
         pts = [(s[0], s[1]) for s in (line, *ext, *ticks)]
         pts += [(s[2], s[3]) for s in (line, *ext, *ticks)]
         half = font * 0.6

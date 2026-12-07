@@ -90,3 +90,11 @@ def test_round_trip_keeps_kinds_heights_names_and_types():
     assert [[d.position for d in p.rack.devices] for p in back.racks] == [[10], [20], []]
     assert back.racks[0].clearance.slug == "tia-569-equipment-room"
     assert back.racks[2].rack.rack_type.model == "Own frame"
+
+
+def test_entrance_and_equipment_rooms_keep_their_kind():
+    fl = Floor("Hall", rect(0, 0, 9000, 6000))
+    er = Space("entrance-room", "Entrance room", rect(0, 0, 3000, 3000))
+    eq = Space("equipment-room", "Equipment room", rect(3000, 0, 3000, 3000), served_by=er)
+    back = from_netbox(to_netbox(Layout(fl, [er, eq]), "hq"), fl)
+    assert [s.kind for s in back.spaces] == ["entrance-room", "equipment-room"]

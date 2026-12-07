@@ -16,6 +16,7 @@ its loss and margin. The losses are written back on the ONT nodes (``loss_db``, 
 (25.44, True)
 """
 
+import itertools
 from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
 
@@ -128,7 +129,7 @@ def ont_losses(g: Graph, root: Hashable = "olt", pon_class: str = "gpon-b-plus",
         while parent[path[-1]] is not None:
             path.append(parent[path[-1]])
         path.reverse()
-        metres = sum(length[a, b] for a, b in zip(path, path[1:], strict=False))
+        metres = sum(length[a, b] for a, b in itertools.pairwise(path))
         splitters = [g.nodes[p] for p in path if g.nodes[p].get("role") == "splitter"]
         split_loss = sum(_splitter_loss(s) for s in splitters)
         loss = calculate_loss(LossInput(

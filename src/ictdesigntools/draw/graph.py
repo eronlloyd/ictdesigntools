@@ -20,6 +20,7 @@ carries a ``Meta`` with its attributes for ``to_svg(interactive=True)``.
 'Topology: 3 nodes, 2 edges'
 """
 
+import itertools
 import math
 import re
 from collections import defaultdict
@@ -189,7 +190,7 @@ def layered(g: Graph, key="tier", order: Sequence[Any] | None = None,
     def reorder(i: int, ref: list[int]) -> None:
         index = {n: k for r in ref for k, n in enumerate(rows[r])}
 
-        def bary(n):  # noqa: E306
+        def bary(n):
             ks = [index[m] for m in nbrs[n] if row_of[m] in ref]
             return sum(ks) / len(ks) if ks else None
 
@@ -328,10 +329,7 @@ def label(template: str | Callable | None, n_or_e, attrs: Mapping[str, Any]) -> 
 def _style_value(spec, n_or_e, attrs) -> str | None:
     if spec is None:
         return None
-    if callable(spec):
-        value = spec(n_or_e, attrs)
-    else:
-        value = attrs.get(spec)
+    value = spec(n_or_e, attrs) if callable(spec) else attrs.get(spec)
     return None if value is None else str(value)
 
 
@@ -461,7 +459,7 @@ def topology(graph, pos: Mapping[Hashable, tuple[float, float]] | None = None, *
     for i, e in enumerate(g.edges):
         ends = (e.u, e.v) if g.directed else tuple(sorted((e.u, e.v), key=str))
         groups[ends if merge_parallel else (i,)].append(i)
-    drawn = [idx for idx in groups.values()]
+    drawn = list(groups.values())
 
     edge_kind: dict[int, str] = {}
     legend_edges: dict[str, str] = {}
@@ -635,7 +633,7 @@ def topology(graph, pos: Mapping[Hashable, tuple[float, float]] | None = None, *
     def hops_of(r):
         hops = list(r.path)
         if hops and not isinstance(hops[0], tuple):
-            hops = list(zip(hops, hops[1:], strict=False))
+            hops = list(itertools.pairwise(hops))
         return hops
 
     sharing: dict[int, list[int]] = defaultdict(list)  # drawn edge -> routes on it

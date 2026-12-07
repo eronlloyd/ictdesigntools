@@ -26,6 +26,7 @@ the routes.
 """
 
 import heapq
+import itertools
 from dataclasses import dataclass
 
 from .floor import Layout, Pathway, PlacedRack, Point, _grow, _overlap
@@ -162,7 +163,7 @@ def _graph(layout: Layout):
     for (i, k), pts in cuts.items():
         a, b = _segments(ways[i])[k]
         line = sorted(pts, key=lambda q: abs(q[0] - a[0]) + abs(q[1] - a[1]))
-        for u, v in zip(line, line[1:], strict=False):
+        for u, v in itertools.pairwise(line):
             link((u, i), (v, i), abs(u[0] - v[0]) + abs(u[1] - v[1]))
     by_point: dict[Point, list[int]] = {}
     for q, i in list(adj):
@@ -226,13 +227,13 @@ def route(layout: Layout, a: PlacedRack | int, b: PlacedRack | int, slack_m: flo
     path.reverse()
     path_v = sum(
         abs(ways[u[1]].elevation_mm - ways[v[1]].elevation_mm)
-        for u, v in zip(path, path[1:], strict=False)
+        for u, v in itertools.pairwise(path)
         if u[0] == v[0]
     )
     start = next(d for d in starts if node(d) == path[0])
     vertical = path_v + start.vertical_mm + targets[goal].vertical_mm
     horizontal = sum(abs(u[0][0] - v[0][0]) + abs(u[0][1] - v[0][1])
-                     for u, v in zip(path, path[1:], strict=False))  # fmt: skip
+                     for u, v in itertools.pairwise(path))  # fmt: skip
 
     def centre(p: PlacedRack) -> Point:
         x0, y0, x1, y1 = p.box

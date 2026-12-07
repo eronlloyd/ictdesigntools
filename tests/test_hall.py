@@ -155,6 +155,21 @@ def test_zone_checks():
     assert "Row A zone and Sprinklers overlap." in msgs
     assert "Stray tray is not wholly inside an ICT pathway zone." in msgs
     assert not any("copper (telecom) is in Sprinklers" in m for m in msgs)  # touching, not in
+
+
+def test_a_pathway_that_leaves_its_zone_is_not_wholly_inside():
+    lay = hall()
+    lay.zones = [CoordinationZone("Row A zone", "ict-pathway", 2650, 3050,
+                                  rect(600, 1500, 3600, 700))]  # fmt: skip
+    assert check_heights(lay) == []
+    # in the zone at its west end, then out past its east edge
+    lay.pathways.append(Pathway("Long tray", ((1200, 1865), (9000, 1865)), 300, 2700))
+    msgs = [p.message for p in check_heights(lay) if p.kind == "zone"]
+    assert "Long tray is not wholly inside an ICT pathway zone." in msgs
+    # a second zone beside the first covers the rest: inside the two together
+    lay.zones.append(CoordinationZone("Beyond", "ict-pathway", 2650, 3050,
+                                      rect(4200, 1500, 4800, 700)))  # fmt: skip
+    assert not any(p.kind == "zone" for p in check_heights(lay))
     assert set(ZONE_KINDS) >= {"ict-pathway", "sprinkler", "lighting", "ductwork", "power"}
 
 

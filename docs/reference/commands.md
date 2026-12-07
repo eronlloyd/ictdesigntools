@@ -48,7 +48,7 @@ Loss budget and checks for a channel described in TOML.
 |---|---|
 | `--json` | print JSON instead of text |
 | `file` | TOML with name, items and wavelengths_nm (- for standard input) |
-| `-w`, `--wavelength` *WAVELENGTH* | wavelength in nm, repeatable (default: the file's, else 1310) |
+| `-w`, `--wavelength` *WAVELENGTH* | wavelength in nm, repeatable (default: the file's, else 850 and 1300 for multimode, 1310 and 1550 for single-mode) |
 | `--preset` *PRESET* | also check the power budget for this equipment preset |
 | `--margin` *MARGIN* | system margin, dB (default: the preset's) |
 | `--penalty` *PENALTY* | optical path penalty, dB (default: the preset's) |
