@@ -53,7 +53,7 @@ class Amplifier:
 
 @dataclass(frozen=True, slots=True)
 class Stage:
-    """``loss_db`` of span (fibre, connections, any passive parts) and the amplifier after it."""
+    """``loss_db`` of span (fiber, connections, any passive parts) and the amplifier after it."""
 
     loss_db: float
     amplifier: Amplifier
@@ -145,7 +145,7 @@ def link_osnr(launch_dbm: float, stages, wavelength_nm: float = 1550.0,
 def check(iface: str | Interface, launch_dbm: float, stages, margin_db: float = 0.0,
           **kwargs) -> OsnrCheck:  # fmt: skip
     """Whether the chain's OSNR meets an amplified interface's requirement plus ``margin_db``
-    (for ageing, nonlinear effects and filtering, which this does not model)."""
+    (for aging, nonlinear effects and filtering, which this does not model)."""
     i = iface if isinstance(iface, Interface) else interface(iface)
     if i.osnr_db is None:
         raise OsnrError(f"{i.name} has no required OSNR: it is not an amplified interface.")

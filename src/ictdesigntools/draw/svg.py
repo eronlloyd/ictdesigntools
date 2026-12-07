@@ -47,7 +47,7 @@ def to_svg(drawing: Drawing, css_class: str = "", standalone: bool = False,
     ``standalone`` adds the namespace and a physical size for a file; ``id_prefix`` keeps
     component ids unique when a page holds several drawings; ``theme`` overrides named styles.
     ``classes`` also gives every shape with a named style the class ``<class_prefix><name>``, so
-    a page's stylesheet can restyle it (a dark theme, a highlight) over the colours written as
+    a page's stylesheet can restyle it (a dark theme, a highlight) over the colors written as
     attributes, which stay as the fallback. ``interactive`` marks the drawing for the optional
     script (``interactive_script()``): hover, select, keyboard focus and a ``draw:select``
     event for parts that carry a ``Meta`` id."""

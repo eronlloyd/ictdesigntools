@@ -35,7 +35,7 @@ def test_kinds():
     assert all(isinstance(c, Coax) for c in coax)
     assert [c.iso_class for c in tp] == ["D", "E", "EA", "F", "FA", "I", "II"]
     with pytest.raises(CableError, match="not a kind"):
-        media.cables("fibre")
+        media.cables("fiber")
 
 
 @pytest.mark.parametrize(("slug", "mhz", "il", "nxt", "psnext", "acrf", "psacrf", "rl"),

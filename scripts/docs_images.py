@@ -4,7 +4,7 @@ library.
     python scripts/docs_images.py           # write the images
     python scripts/docs_images.py --check   # exit 1 if any image is out of date
 
-Each image comes from a function in ``examples/`` (or, for the catalogue guide's spec sheet,
+Each image comes from a function in ``examples/`` (or, for the catalog guide's spec sheet,
 the same SKUs the guide reads), so the scripts double as starting points for your own work.
 """
 
@@ -13,14 +13,14 @@ import importlib.util
 import sys
 from pathlib import Path
 
-from ictdesigntools.cabling import catalogue
+from ictdesigntools.cabling import catalog
 from ictdesigntools.draw import Drawing, svg_file
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "examples"
 
 GUIDE_SKUS = """
-[catalogue]
+[catalog]
 title = "Single-mode assemblies"
 company = "Example Cabling Co."
 date = "2026-12-06"
@@ -42,7 +42,7 @@ type = "smf-os2"
 fibers = 8
 length = 5
 leg_length_m = 0.5
-"""  # as in docs/howto/catalogue.md
+"""  # as in docs/howto/catalog.md
 
 
 def example(path: str):
@@ -55,10 +55,10 @@ def example(path: str):
 
 
 def images() -> dict[Path, Drawing]:
-    cat = catalogue.read(GUIDE_SKUS)
+    cat = catalog.read(GUIDE_SKUS)
     out = {
         ROOT / "docs/intro/images/channel.svg": example("channel/draw_channel.py").drawing(),
-        ROOT / "docs/howto/images/spec-sheet.svg": catalogue.spec_sheet(cat.assemblies[2], cat,
+        ROOT / "docs/howto/images/spec-sheet.svg": catalog.spec_sheet(cat.assemblies[2], cat,
                                                                          sheet="3 of 4"),
     }  # fmt: skip
     for name, d in example("floor/data_hall.py").drawings().items():

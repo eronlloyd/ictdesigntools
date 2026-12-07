@@ -1,7 +1,7 @@
 """Fiber splices: which strand meets which, in which tray, and the splice diagram.
 
-A ``FiberCable`` has its fibers in buffer tubes, numbered and coloured by the TIA-598 code
-(``strand`` gives a fiber's tube, colours and stripe). A ``SplicePlan`` joins fibers of cables
+A ``FiberCable`` has its fibers in buffer tubes, numbered and colored by the TIA-598 code
+(``strand`` gives a fiber's tube, colors and stripe). A ``SplicePlan`` joins fibers of cables
 on the A side to fibers of cables on the B side, in splice trays; ``check`` finds fibers used
 twice, fibers a cable doesn't have and trays over capacity; ``schedule`` lists every splice as
 a row for a table or CSV; and ``splice_diagram`` draws a sheet to the Splice.me proposal for a
@@ -44,7 +44,7 @@ from ..draw import (
 
 @cache
 def colors() -> tuple[tuple[str, str, str], ...]:
-    """The twelve colours as (name, abbreviation, hex), in TIA-598 order."""
+    """The twelve colors as (name, abbreviation, hex), in TIA-598 order."""
     found = sorted(rows("fiber_colors", "color"), key=lambda r: r["position"])
     return tuple((r["name"], r["abbr"], r["hex"]) for r in found)
 
@@ -56,7 +56,7 @@ def _stripes() -> dict[int, tuple[str, str]]:
 
 
 def color_of(position: int) -> tuple[str, str]:
-    """(colour, stripe) for a position in the sequence, from 1: 14 is ("Orange", "Black")."""
+    """(color, stripe) for a position in the sequence, from 1: 14 is ("Orange", "Black")."""
     if position < 1:
         raise ValueError("Positions count from 1.")
     names = [c[0] for c in colors()]
@@ -65,7 +65,7 @@ def color_of(position: int) -> tuple[str, str]:
     if group == 1:
         return base, ""
     if group not in _stripes():
-        raise ValueError(f"Position {position} is past the colour code (48).")
+        raise ValueError(f"Position {position} is past the color code (48).")
     stripe, except_black = _stripes()[group]
     if base == stripe:
         stripe = except_black or stripe
@@ -82,9 +82,9 @@ def _jackets() -> dict[str, tuple[str, str]]:
 
 
 def jacket(cable_type: str) -> tuple[str, str] | None:
-    """The premises jacket colour, as (name, hex), for a NetBox fiber cable type (TIA-598):
+    """The premises jacket color, as (name, hex), for a NetBox fiber cable type (TIA-598):
     yellow singlemode, orange OM1 and OM2, aqua OM3 and OM4, lime green OM5. ``None`` for a
-    type with no jacket colour, such as copper.
+    type with no jacket color, such as copper.
 
     >>> jacket("smf-os2"), jacket("mmf-om5")[0], jacket("cat6a")
     (('Yellow', '#f2c500'), 'Lime green', None)
@@ -102,7 +102,7 @@ class FiberCable:
         if self.fibers < 1 or self.fibers_per_tube < 1:
             raise ValueError(f"{self.name}: a cable needs at least one fiber in a tube.")
         if self.tubes > 48 or self.fibers_per_tube > 48:
-            raise ValueError(f"{self.name}: more tubes or fibers per tube than the colour code.")
+            raise ValueError(f"{self.name}: more tubes or fibers per tube than the color code.")
 
     @property
     def tubes(self) -> int:
@@ -117,7 +117,7 @@ class FiberCable:
 class Splitter:
     """A passive optical splitter as equipment on a splice sheet: ``inputs`` and ``outputs``
     pigtails, numbered as ports with the inputs first (``input(k)`` and ``output(k)`` give a
-    port's number for ``SplicePlan.join``). Pigtails take the colour code in each group."""
+    port's number for ``SplicePlan.join``). Pigtails take the color code in each group."""
 
     name: str
     outputs: int
@@ -176,7 +176,7 @@ Item = FiberCable | Splitter
 
 
 def strand(cable: Item, fiber: int) -> Strand:
-    """Fiber ``fiber`` of ``cable``: its tube and colours (for a splitter, its port: tube 1
+    """Fiber ``fiber`` of ``cable``: its tube and colors (for a splitter, its port: tube 1
     holds the inputs and tube 2 the outputs)."""
     if not 1 <= fiber <= cable.fibers:
         raise ValueError(f"{cable.name} has fibers 1–{cable.fibers}, not {fiber}.")
@@ -276,8 +276,8 @@ def check(plan: SplicePlan) -> list[str]:
     return list(dict.fromkeys(problems))
 
 
-SCHEDULE_HEADER = ("Tray", "Slot", "A cable", "A tube", "A fiber", "A colour",
-                   "B cable", "B tube", "B fiber", "B colour", "Type")  # fmt: skip
+SCHEDULE_HEADER = ("Tray", "Slot", "A cable", "A tube", "A fiber", "A color",
+                   "B cable", "B tube", "B fiber", "B color", "Type")  # fmt: skip
 
 
 def schedule(plan: SplicePlan) -> list[tuple]:
@@ -286,8 +286,8 @@ def schedule(plan: SplicePlan) -> list[tuple]:
     for s in sorted(plan.splices, key=lambda s: (s.tray, s.slot)):
         a = strand(plan.cable(s.a_cable), s.a_fiber)
         b = strand(plan.cable(s.b_cable), s.b_fiber)
-        out.append((s.tray, s.slot, s.a_cable, _tube(a), a.port or a.fiber, _colour(a),
-                    s.b_cable, _tube(b), b.port or b.fiber, _colour(b), s.kind))  # fmt: skip
+        out.append((s.tray, s.slot, s.a_cable, _tube(a), a.port or a.fiber, _color(a),
+                    s.b_cable, _tube(b), b.port or b.fiber, _color(b), s.kind))  # fmt: skip
     return out
 
 
@@ -295,7 +295,7 @@ def _tube(s: Strand) -> str:
     return f"{s.tube} {s.tube_color}" if not s.port else ""
 
 
-def _colour(s: Strand) -> str:
+def _color(s: Strand) -> str:
     return f"{s.color}/{s.stripe}" if s.stripe else s.color
 
 
@@ -310,12 +310,12 @@ def schedule_csv(plan: SplicePlan) -> str:
 # --- diagram -----------------------------------------------------------------------------------
 #
 # Drawn to the Splice.me proposal for a splice diagram standard ("TIA-599", splice.me/blog):
-# a centred title block on top (4.1); cable faces upright in two columns, A on the left and B
+# a centered title block on top (4.1); cable faces upright in two columns, A on the left and B
 # on the right (4.2, 4.3); nothing but splices between the columns (4.4), so trays and slots are
 # written on the A face instead of drawn in the middle; each splice leaves and meets a face
 # level and bends at most twice (4.5); one pitch for the title block, the fibers and the gaps
-# between cables (4.6); and colour names in black and white, with splices coloured by where
-# they go, never by the fiber colour code (4.7).
+# between cables (4.6); and color names in black and white, with splices colored by where
+# they go, never by the fiber color code (4.7).
 
 PITCH = 4.0  # mm: title block, header, fiber rows and the gaps between cables, all the same
 TUBE_W, FIBER_W, TRAY_COL_W = 16.0, 24.0, 12.0
@@ -325,11 +325,11 @@ SPLICE_COLORS = ("#1f4e79", "#9c2f2f", "#2f6b3a", "#6b3f8f", "#8a5a00", "#2f6f73
 
 
 def _group_text(item: Item, tube: int) -> str:
-    """The tube column: a cable's tube and its colour, or a splitter's inputs and outputs."""
+    """The tube column: a cable's tube and its color, or a splitter's inputs and outputs."""
     if isinstance(item, Splitter):
         return "IN" if tube == 1 else f"{item.ratio} OUT"
-    colour, stripe = color_of(tube)
-    return f"T{tube} {colour}{'/' + stripe if stripe else ''}"
+    color, stripe = color_of(tube)
+    return f"T{tube} {color}{'/' + stripe if stripe else ''}"
 
 
 def _face(cables: list[Item], used: set[tuple[str, int]], all_fibers: bool, top: float):
@@ -376,7 +376,7 @@ def splice_diagram(plan: SplicePlan, all_fibers: bool = False, id_prefix: str = 
         "spare": Style(color=MUTED),
         "tube": Style(fill="#ffffff", stroke=INK, width=0.3),
     }
-    # Colour by where a splice goes: one colour for each pair of cables or equipment joined.
+    # Color by where a splice goes: one color for each pair of cables or equipment joined.
     targets = list(dict.fromkeys((s.a_cable, s.b_cable) for s in sorted(plan.splices, key=_order)))
     for i in range(len(targets)):
         styles[f"splice-{i}"] = Style(stroke=SPLICE_COLORS[i % len(SPLICE_COLORS)], width=0.45)
@@ -385,7 +385,7 @@ def splice_diagram(plan: SplicePlan, all_fibers: bool = False, id_prefix: str = 
     d = Drawing(view=(-4, -4, width + 8, height + 8), units="mm", stroke=0.3, font=2.4,
                 title=title, desc=f"{count}.", styles=styles)  # fmt: skip
 
-    # 4.1: the title block, centred on top, one pitch high.
+    # 4.1: the title block, centered on top, one pitch high.
     d.add(Rect(0, 0, width, PITCH, style="header"))
     d.add(Text(width / 2, PITCH / 2, truncate(f"{title} · {count}", 2.6, width - 4), 2.6,
                style="title"))  # fmt: skip
@@ -393,7 +393,7 @@ def splice_diagram(plan: SplicePlan, all_fibers: bool = False, id_prefix: str = 
     tray_of = {(s.a_cable, s.a_fiber): s for s in plan.splices}
 
     def face(rows_, heads, x0, w, mirror):
-        """One column: a header per cable, then a row per fiber with its tube and colour in
+        """One column: a header per cable, then a row per fiber with its tube and color in
         black and white (4.7)."""
         for cable, hy in heads:
             d.add(Rect(x0, hy, w, PITCH, style="header"))
@@ -490,7 +490,7 @@ def bedsheet(sheets: list[SplicePlan | Drawing], columns: int | None = None, pag
         y = top + (i // cols) * (ch + gap)
         vx, vy, vw, _vh = d.view
         out.add(Rect(x, y, cw, ch, style="page", title=d.title))
-        # Centre the sheet across its page and keep it at the top.
+        # Center the sheet across its page and keep it at the top.
         dx, dy = x + (cw - vw) / 2 - vx, y + margin - vy
         out.add(Group(tuple(d.items), transform=Transform.translate(dx, dy), title=d.title,
                       meta=Meta.of(id=f"sheet-{i + 1}", kind="sheet")))  # fmt: skip

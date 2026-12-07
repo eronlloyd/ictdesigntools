@@ -1,6 +1,6 @@
-"""Optical fibre links, in metric units following ITU-T.
+"""Optical fiber links, in metric units following ITU-T.
 
-* ``media``: fibre categories (ITU-T G.651.1 to G.657, OM1 to OM5) and their limits:
+* ``media``: fiber categories (ITU-T G.651.1 to G.657, OM1 to OM5) and their limits:
   attenuation by wavelength, dispersion bounds, PMD link value, macrobending; and the
   ANSI/TIA-568.3 cabled attenuation maxima a cabling design budgets with
 * ``components``: connector attenuation and return loss grades (IEC 61753-1), splitter

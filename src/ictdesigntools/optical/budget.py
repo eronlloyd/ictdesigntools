@@ -10,12 +10,12 @@ Terms follow ITU-T G.957 / G.959.1 / G.984.2 and the system-design guidance in G
   ``A_min = P_max - P_ovl`` to ``A_max = P_min - S_rx - P_pen - M``, with ``P_pen`` the maximum
   optical path penalty and ``M`` a margin.
 * **Link (path) attenuation**, the worst-case sum for a planned link (G.Sup39):
-  ``A = alpha * L + n_s * a_s + n_c * a_c + A_other + M_c`` with ``alpha`` the fibre
+  ``A = alpha * L + n_s * a_s + n_c * a_c + A_other + M_c`` with ``alpha`` the fiber
   attenuation coefficient (dB/km), ``L`` the length, ``a_s`` / ``a_c`` the mean splice and
   connector attenuations, and ``M_c`` the cable margin.
 
 The defaults below are planning values, not figures from a Recommendation: take the numbers
-that apply to your fibre, components and equipment from their datasheets. The equipment-class
+that apply to your fiber, components and equipment from their datasheets. The equipment-class
 presets are typical figures for GPON classes B+ and C+ (ITU-T G.984.2) and for common Ethernet
 optics (vendor datasheets); check each against the module actually used.
 """
@@ -43,7 +43,7 @@ def g(value: float) -> str:
 
 # --- optical loss budget -----------------------------------------------------------------------
 
-# Planning attenuation coefficients for single-mode fibre (ITU-T G.652.D class), dB/km. Cable
+# Planning attenuation coefficients for single-mode fiber (ITU-T G.652.D class), dB/km. Cable
 # maxima in vendor datasheets run about 0.36-0.40 at 1310 nm and 0.22-0.28 at 1550 nm.
 WAVELENGTHS = {
     1310: ("1310 nm (O-band)", 0.40),
@@ -93,7 +93,7 @@ class LossInput:
             raise OpticalError(
                 f"“{self.splitter}” is not a supported splitter (use {', '.join(SPLITTERS)})."
             )
-        check(self.length_km, "fibre length (km)", 0, 500)
+        check(self.length_km, "fiber length (km)", 0, 500)
         if self.fiber:
             try:
                 fiber(self.fiber).attenuation_db_per_km(self.wavelength_nm)
@@ -115,7 +115,7 @@ class LossInput:
 
 @dataclass(frozen=True, slots=True)
 class LossItem:
-    key: str  # "fibre", "connectors", "splices", "splitter", "other"
+    key: str  # "fiber", "connectors", "splices", "splitter", "other"
     label: str
     quantity: str
     unit: str
@@ -182,10 +182,10 @@ class LossResult:
     def note(self) -> str:
         return (
             "Terms follow ITU-T G.957/G.959.1 and G.Sup39: the optical path runs from reference "
-            "point S to R, and its attenuation is the fibre attenuation (coefficient × length) "
+            "point S to R, and its attenuation is the fiber attenuation (coefficient × length) "
             "plus splice, connector and other component attenuation, plus a cable margin. "
             "Attenuation coefficient, connector, splice and splitter figures are planning "
-            "values; replace them with the figures from your fibre, component and equipment "
+            "values; replace them with the figures from your fiber, component and equipment "
             "datasheets and the standard you are designing to."
         )
 
@@ -201,7 +201,7 @@ def calculate_loss(inp: LossInput) -> LossResult:
     splice = inp.splice_loss_db if inp.splice_loss_db is not None else SPLICE_LOSS
     items = [
         LossItem(
-            "fibre", "Fibre", f"{g(inp.length_km)} km", f"{g(alpha)} dB/km", alpha * inp.length_km
+            "fiber", "Fiber", f"{g(inp.length_km)} km", f"{g(alpha)} dB/km", alpha * inp.length_km
         ),
         LossItem(
             "connectors",
@@ -231,7 +231,7 @@ def calculate_loss(inp: LossInput) -> LossResult:
     if inp.other_loss_db:
         items.append(LossItem("other", "Other components", "", "", inp.other_loss_db))
     if all(item.loss_db == 0 for item in items):
-        raise OpticalError("Add a fibre length or at least one component.")
+        raise OpticalError("Add a fiber length or at least one component.")
     return LossResult(inp, tuple(items), alpha)
 
 

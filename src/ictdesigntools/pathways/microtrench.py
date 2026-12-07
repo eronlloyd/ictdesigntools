@@ -5,7 +5,7 @@ A microtrench is a narrow cut (typically 0.5–2.25 in, about 13–57 mm, wide a
 bottom on optional sand bedding, backfilled (flowable fill or grout) and sealed at the surface
 with a cap. Products are stacked from the bottom of the trench up.
 
-Dimensions are in mm, weights in kg/m, pull strengths in N and quantities in m³ and litres.
+Dimensions are in mm, weights in kg/m, pull strengths in N and quantities in m³ and liters.
 Product data is from Dura-Line's FuturePath (DL.FP-9.21), FuturePath Flex 2-way and FuturePath
 Hybrid 10-way data sheets; the bundle figures are published in inches, lb/ft and lb, and are
 converted when this module loads.
@@ -203,7 +203,7 @@ def options_for(kind: str) -> dict[int, list[str]]:
     return out
 
 
-def catalogue() -> dict:
+def catalog() -> dict:
     """What each product kind comes in: kind -> {ways: [microducts]}."""
     out = {kind: {str(w): mds for w, mds in options_for(kind).items()}
            for kind in ("fp", "flat", "flex")}  # fmt: skip
@@ -458,8 +458,8 @@ class MicroCableLine:
 @dataclass(frozen=True, slots=True)
 class Placed:
     product: Product
-    x_mm: float  # centre, from the trench's left wall
-    y_mm: float  # centre, below the surface
+    x_mm: float  # center, from the trench's left wall
+    y_mm: float  # center, below the surface
     width_mm: float
     height_mm: float
 
@@ -618,7 +618,7 @@ class TrenchResult:
         return max(area, 0.0) / 1e6 * length_m
 
     def cap_l(self, length_m: float) -> float:
-        """Litres of surface sealant or cap material."""
+        """Liters of surface sealant or cap material."""
         return self.inp.width_mm * self.inp.cap_mm / 1e6 * length_m * 1000
 
     def product_weights_kg(self, length_m: float) -> list[tuple[Product, float | None]]:

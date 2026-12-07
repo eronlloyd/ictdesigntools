@@ -11,7 +11,7 @@ from ictdesigntools.pathways.microtrench import (
     Product,
     TrenchInput,
     calculate,
-    catalogue,
+    catalog,
     options_for,
 )
 from ictdesigntools.units import in_to_mm, lbf_to_n
@@ -32,8 +32,8 @@ class TestProducts:
         assert ROUND[(7, "12.7-10")].swps_n == pytest.approx(lbf_to_n(1926))
         assert FLAT[(3, "16-12")].height_mm == pytest.approx(16 + 0.1 * IN)
 
-    def test_catalogue(self):
-        cat = catalogue()
+    def test_catalog(self):
+        cat = catalog()
         assert cat["fp"]["24"] == ["5-3.5", "8.5-6"] and cat["flex"]["8"] == ["12.7-10"]
 
     @pytest.mark.parametrize(
@@ -156,7 +156,7 @@ class TestJetting:
 
 
 class TestMicroCables:
-    def test_catalogue_rows(self):
+    def test_catalog_rows(self):
         assert MICRO_CABLES["afl-microcore-144"].od_mm == 6.3
         assert MICRO_CABLES["afl-microcore-144"].fibers == 144
         for t in MICRO_CABLES.values():

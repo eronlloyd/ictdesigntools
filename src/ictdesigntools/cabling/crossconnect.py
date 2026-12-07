@@ -4,7 +4,7 @@ around the racks, computed from a ``Plant``'s cables.
 Each cable leaves its port sideways to the channel beside the rack (towards the far end), then
 takes an orthogonal route (``draw.route``) through the channels between racks and over their
 tops to the far port; parallel runs in a channel are spread apart so no two lie on one another.
-Cables carry a ``Meta`` (kind ``cable``) for ``to_svg(interactive=True)``, are coloured by
+Cables carry a ``Meta`` (kind ``cable``) for ``to_svg(interactive=True)``, are colored by
 their NetBox ``color`` (else by cable type), and say what they are in their title.
 """
 
@@ -24,7 +24,7 @@ CABLE_COLORS = {"smf": "#d4a017", "mmf": "#2aa3a3", "cat": "#2f6db5", "": "#5f5e
 
 @dataclass(frozen=True, slots=True)
 class PortSpot:
-    """Where a port is drawn: its centre and the rack it is in."""
+    """Where a port is drawn: its center and the rack it is in."""
 
     x: float
     y: float

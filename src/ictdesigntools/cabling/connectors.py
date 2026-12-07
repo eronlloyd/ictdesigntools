@@ -1,4 +1,4 @@
-"""Connectors and the ports of panels, as parameterised drawing components.
+"""Connectors and the ports of panels, as parameterized drawing components.
 
 ``connectors()`` reads the footprints in ``data/connectors.toml`` (RJ45 keystone, LC, SC, SN,
 MPO, MMC and F, each with its NetBox port type). ``connector_component`` is one port's face as
@@ -35,10 +35,10 @@ from ..draw import (
     translate,
 )
 
-# The opening between the rails of a 19 in rack (EIA/ECA-310: 17.75 in), centred on the panel.
+# The opening between the rails of a 19 in rack (EIA/ECA-310: 17.75 in), centered on the panel.
 OPENING_MM = 450.85
 GROUP_GAP_MM = 4.0  # between groups of ports, as panels group them in sixes
-MIN_GAP_MM = 1.2  # between neighbouring ports
+MIN_GAP_MM = 1.2  # between neighboring ports
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,14 +101,14 @@ def connector_for(netbox_type: str, slug: str = "") -> Connector | None:
 
 
 def _offsets(c: Connector) -> list[float]:
-    """y of each port's centre in its adapter, from the adapter's centre, top to bottom."""
+    """y of each port's center in its adapter, from the adapter's center, top to bottom."""
     k = c.per_adapter
     return [-c.height_mm / 2 + c.height_mm * (j + 0.5) / k for j in range(k)]
 
 
 @cache
 def adapter_component(slug: str) -> Component:
-    """The body of an adapter that holds several ports (an LC duplex adapter), centred."""
+    """The body of an adapter that holds several ports (an LC duplex adapter), centered."""
     c = connector(slug)
     w, h = c.width_mm, c.height_mm
     return Component(f"adapter-{slug}", (Rect(-w / 2, -h / 2, w, h, rx=0.6, style="port"),),
@@ -117,7 +117,7 @@ def adapter_component(slug: str) -> Component:
 
 @cache
 def connector_component(slug: str) -> Component:
-    """One port's face, centred on (0, 0), in mm: the cutout and the opening inside it, or for
+    """One port's face, centered on (0, 0), in mm: the cutout and the opening inside it, or for
     a connector that shares an adapter, just its own opening (``adapter_component`` draws the
     body once per adapter)."""
     c = connector(slug)
@@ -146,10 +146,10 @@ def connector_component(slug: str) -> Component:
 @dataclass(frozen=True, slots=True)
 class PortPlace:
     n: int  # port number, 1.. adapter by adapter, left to right, then the next row
-    x: float  # the port's centre, mm from the panel's left edge
-    y: float  # the port's centre, mm from the panel's top edge
+    x: float  # the port's center, mm from the panel's left edge
+    y: float  # the port's center, mm from the panel's top edge
     adapter: int = 1  # which adapter (cutout) it is in, numbered like ports
-    ax: float = 0.0  # the adapter's centre
+    ax: float = 0.0  # the adapter's center
     ay: float = 0.0
 
 
@@ -159,7 +159,7 @@ def panel_layout(ports: int, slug: str, u_height: float = 1.0, rows_: int | None
     """Where ``ports`` connectors of type ``slug`` go on a panel ``u_height`` units high, in
     adapters of ``per_adapter`` ports (two LC to a duplex adapter, numbered top then bottom):
     adapters in ``rows_`` rows (as few as fit when None), left to right and top to bottom, in
-    groups of ``group`` adapters with a wider gap between groups, centred in the rack opening after
+    groups of ``group`` adapters with a wider gap between groups, centered in the rack opening after
     ``label_mm`` kept free on its left and ``right_mm`` on its right. Raises ValueError when
     they do not fit."""
     if ports < 1:
@@ -185,7 +185,7 @@ def panel_layout(ports: int, slug: str, u_height: float = 1.0, rows_: int | None
     per_row = math.ceil(ports / rows_)
     if rows_ > most_rows or width(per_row, MIN_GAP_MM) > room:
         raise ValueError(f"{ports_in} {c.name} ports do not fit a {u_height:g}U panel face.")
-    # Spread a row up to twice the minimum gap, then centre it.
+    # Spread a row up to twice the minimum gap, then center it.
     spare = room - width(per_row, MIN_GAP_MM)
     gap = MIN_GAP_MM + (min(spare / max(per_row - 1, 1), MIN_GAP_MM) if per_row > 1 else 0)
     used = width(per_row, gap)

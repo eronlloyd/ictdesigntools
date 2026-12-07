@@ -7,6 +7,24 @@ between, including new data and functions that keep the API compatible.
 
 ## Unreleased
 
+### Changed
+- American spelling throughout, so key terms stay consistent (*fiber*, *meter*, *color*,
+  *center*, *catalog*). This renames public API; the next release is a minor version:
+  - `cabling.catalogue` is now `cabling.catalog`, with `Catalog` (was `Catalogue`),
+    `HOUSING_COLORS`, and `catalog=` arguments to `read()`, `channel()`, `spec_sheet()` and
+    `kit_sheet()`. The command-line `catalogue` command is now `catalog`, and the example is
+    `examples/catalog/make_catalog.py`.
+  - `parts.plugs.catalogue()` is now `catalog()`.
+  - `optical.grid`: `Slot.centre_thz` and `centre_nm` are `center_thz` and `center_nm`,
+    `slot_at(center_thz=...)`, and `FLEX_CENTRE_STEP_GHZ` is `FLEX_CENTER_STEP_GHZ`.
+  - `network.roadm`: `PathResult.fibre_loss_db` is `fiber_loss_db`, and `neighbours()` is
+    `neighbors()` there and in `draw.graph`.
+  - `optical.budget`: the fiber item's key is `"fiber"` (was `"fibre"`).
+  - `pathways.pull`: `utilisation` is `utilization`.
+  - `draw.layout.centred()` is `centered()`.
+- A spelling test (`tests/test_spelling.py`) fails on British spellings in code, data and
+  docs; the coding standard explains the policy.
+
 ### Fixed
 - `cabling.channels`: `loss()` at a wavelength no longer counts RJ45 couplers and jacks as
   fiber mated pairs.
@@ -51,7 +69,7 @@ between, including new data and functions that keep the API compatible.
   untwist limit), `mated_category()` for the weakest of mated parts, and six coaxial
   splitters with insertion loss by port and band, return loss and isolation. Data in
   `data/copper_components.toml`; the connection losses move there from `copper_links.toml`.
-- `copper.poe` bundles (#135): `bundle()` works out the temperature rise at the centre of a
+- `copper.poe` bundles (#135): `bundle()` works out the temperature rise at the center of a
   powered bundle in open air, tray or conduit, from each cable's I²R loss and a thermal
   resistance calibrated to TSB-184-A, and checks it against the 15 °C rise, the cable's
   rating and NEC Table 725.144 (with the 0.3 A exemption, the two-pair factor and the LP cable
@@ -147,28 +165,28 @@ between, including new data and functions that keep the API compatible.
   (`working_space()`), each with its source. `zones()` turns a clearance into rectangles
   around a footprint.
 - `ictutils`, the command-line utilities (#105), also run as `python -m ictdesigntools`:
-  `catalogue` (check a SKU list or build a catalogue), `budget` (an optical power budget for a
+  `catalog` (check a SKU list or build a catalog), `budget` (an optical power budget for a
   path attenuation), `channel` (a channel's loss budget and checks from TOML, optionally against
   equipment) and `grid` (DWDM and CWDM channels). Every command takes `--json` and `-` for
   standard input, and exits 0 on a pass, 1 on a failed check and 2 on bad input, for pipelines
-  and CI. `cabling.catalogue.channel()` builds a channel from part numbers and join slugs. New
+  and CI. `cabling.catalog.channel()` builds a channel from part numbers and join slugs. New
   pages: a generated command-line reference and the how-to "Check designs in a pipeline with
   `ictutils`"; an example channel in `examples/channel/link.toml`.
-- `cabling.catalogue`: catalogues of cable assemblies and channel kits from code (#103).
+- `cabling.catalog`: catalogs of cable assemblies and channel kits from code (#103).
   `part_number()` and `from_part_number()` encode every field of an assembly in a part number
   (`2LCU-2LCU-OS2-3M-B`, `MPO8AM-8LCU-OS2-5M-A-L0.5`) and parse it back; `read()` builds a
-  catalogue from TOML or CSV SKU rows and `[[kit]]` channel kits, reporting rows it can't build
+  catalog from TOML or CSV SKU rows and `[[kit]]` channel kits, reporting rows it can't build
   (`check()`: APC on multimode, a polish on copper, an MPO without pins, twisted pair over
   100 m); `spec_sheet()` and `kit_sheet()` draw a landscape page per SKU with the drawing, the
   specification, performance from IEC 61753-1 grades and TIA-568.3 attenuation, and a title
   block; `write()` puts an index (CSV, HTML), an SVG per sheet and a multi-page PDF in a folder.
-  New how-to: "Generate a cable assembly catalogue", and an example script with a SKU list,
-  `examples/catalogue/make_catalogue.py`.
+  New how-to: "Generate a cable assembly catalog", and an example script with a SKU list,
+  `examples/catalog/make_catalog.py`.
 - `draw.pdf.pdf_pages()`: a multi-page PDF of page-sized drawings, each at 1:1.
 - A `GitHub release` workflow publishes a GitHub release for every version tag, with that
   version's changelog section as its notes (`scripts/release_notes.py`). It can be run by hand
   for an older tag.
-- `cabling.splices.jacket()` gives the TIA-598 premises jacket colour for a fibre cable type
+- `cabling.splices.jacket()` gives the TIA-598 premises jacket color for a fiber cable type
   (yellow singlemode, orange OM1 and OM2, aqua OM3 and OM4, lime green OM5), from new `jacket`
   rows in `data/fiber_colors.toml`.
 
@@ -179,7 +197,7 @@ between, including new data and functions that keep the API compatible.
 - `spaces.netbox`: an entrance room came back from NetBox as an equipment room (both are ER).
   Each space's kind now travels in the custom field `space_kind`.
 - `spaces.floor.Grid`: column grids past Z lettered their lines A again; they go on AA, AB.
-- `cabling.catalogue`: channel kits of multimode fiber were budgeted at 1310 and 1550 nm. Kits
+- `cabling.catalog`: channel kits of multimode fiber were budgeted at 1310 and 1550 nm. Kits
   and `ictutils channel` now default to 850 and 1300 nm for multimode (`wavelengths_for`).
 - `channel_drawing()`: when a cord's split was shorter than its bend (a short drawn length,
   as kits draw them), the cord curved past its plug's boot and doubled back, leaving a stub
@@ -187,9 +205,9 @@ between, including new data and functions that keep the API compatible.
 - `parts.plugs.plug_side()`: boots now taper from the plug to the cord, wide end at the plug,
   whatever the cable's size (an RJ45's boot widened towards its thick cable). The RJ45 plug is
   drawn clear, with its gold contact blades and the four pairs behind them showing through, and
-  its latch as a moulded lever with the shoulders that catch in the jack, like the LC's.
+  its latch as a molded lever with the shoulders that catch in the jack, like the LC's.
   The SC plug shows its key on top, as its mating face does.
-- Catalogue sheets: table headings and rows are centred in their boxes (text is placed by its
+- Catalog sheets: table headings and rows are centered in their boxes (text is placed by its
   middle), and the title block's values sit clear of its rules.
 - `cabling.channels.Channel.loss()` counted every adapter of a duplex (or wider) port as a
   mated pair in series, so a duplex LC channel through two panels was budgeted 4 × 0.75 dB
@@ -197,22 +215,22 @@ between, including new data and functions that keep the API compatible.
   and `acceptance()` change with it.
 
 ### Removed
-- `optical.fiber`, the first prototype of the fibre module: nothing used it, and
-  `optical.media` (fibre categories) and `optical.grid` (WDM grids, including the CWDM
+- `optical.fiber`, the first prototype of the fiber module: nothing used it, and
+  `optical.media` (fiber categories) and `optical.grid` (WDM grids, including the CWDM
   wavelengths it listed) replace it.
 - The empty `cabling/twistedpair.py`; twisted pair will be part of the `copper` package.
 
 ### Changed
 - Clearance zones in the rack views and floor plans are semi-transparent red, the usual
   convention. Electrical working space is semi-transparent orange.
-- The ANSI/TIA-568.3 cabled-fibre attenuation maxima that `cabling.channels` budgets with now
+- The ANSI/TIA-568.3 cabled-fiber attenuation maxima that `cabling.channels` budgets with now
   live in `data/fibers.toml` with their source, and `optical.media.cabling_attenuation_db_per_km()`
   gives them. `cabling.channels.ATTENUATION_DB_PER_KM` stays, built from the data.
-- `cabling.assemblies.assembly_drawing()` draws the cable in its TIA-598 jacket colour too
-  (copper: the assembly's `color`, else grey), inside a thin dark outline as channel drawings
+- `cabling.assemblies.assembly_drawing()` draws the cable in its TIA-598 jacket color too
+  (copper: the assembly's `color`, else gray), inside a thin dark outline as channel drawings
   draw it.
-- `cabling.channels.channel_drawing()` draws each cable and cord in its jacket colour (copper
-  stays grey), and replaces the "(not to scale)" on a coiled run's dimension with one "Not to
+- `cabling.channels.channel_drawing()` draws each cable and cord in its jacket color (copper
+  stays gray), and replaces the "(not to scale)" on a coiled run's dimension with one "Not to
   scale" note for the whole drawing.
 - The splitter limits in `data/components.toml` now cite ITU-T G.671 (11/2025), which
   superseded the 05/2025 edition; every value was checked and is unchanged.
@@ -220,7 +238,7 @@ between, including new data and functions that keep the API compatible.
   `copper.media`; nothing has been released under the old name.
 
 ### Added
-- A documentation site, built with Zensical for https://docs.ictdesign.tools and organised as
+- A documentation site, built with Zensical for https://docs.ictdesign.tools and organized as
   Django's is: getting started (overview, installation and a tutorial that plans a DWDM path),
   topic guides, how-to guides, an API reference generated from the docstrings for every public
   module, release notes from this changelog, and contributing notes. A *Docs* workflow builds
@@ -228,14 +246,14 @@ between, including new data and functions that keep the API compatible.
   `scripts/docs_reference.py` generates the reference pages and navigation, and the tests fail
   when they are out of date or when an example in the docs stops working.
 - `network.roadm`: ROADM networks. `Roadm` nodes (add, drop and express filter chains, with a
-  pre-amplifier and booster), `route_and_select()` for the common architecture, fibre `Link`s
+  pre-amplifier and booster), `route_and_select()` for the common architecture, fiber `Link`s
   by category, and a `Network` with line degrees, shortest routes by length and `path()`:
-  filter loss and narrowed passband, fibre loss, OSNR, received power, latency, and the
+  filter loss and narrowed passband, fiber loss, OSNR, received power, latency, and the
   channel's power after every event. `path_drawing()` draws a path as a span diagram over a
   power-level chart, and `to_graph()` hands the network to `draw.graph`.
 - The README lists the optical modules added since 0.3.
 - `optical.grid`: WDM wavelength grids. ITU-T G.694.1 fixed DWDM grids (12.5, 25, 50 and
-  100 GHz from 193.1 THz) and flexible-grid `Slot`s (centre n × 6.25 GHz, width m × 12.5 GHz),
+  100 GHz from 193.1 THz) and flexible-grid `Slot`s (center n × 6.25 GHz, width m × 12.5 GHz),
   the 18 G.694.2 CWDM wavelengths, the O to U spectral bands, frequency and wavelength
   conversion, and `check_plan()` for overlapping slots or slots outside a band.
 - `optical.filters`: a WDM `Filter` (mux, demux, OADM, WSS) from data-sheet values, with
@@ -268,7 +286,7 @@ between, including new data and functions that keep the API compatible.
   `combined_return_loss_db()` for several reflections together.
 - `cabling.channels.Channel.loss(grade=...)` budgets mated pairs at an attenuation grade's
   97 % maximum instead of the ANSI/TIA-568.3 0.75 dB.
-- `optical.media` and `data/fibers.toml`: optical fibre categories with their published
+- `optical.media` and `data/fibers.toml`: optical fiber categories with their published
   limits: ITU-T G.652.B/D, G.653.A/B, G.654.A to E, G.655.C to E, G.656, G.657.A1/A2/B3 and
   G.651.1, and the OM1 to OM5 multimode categories. Each gives the maximum cable attenuation
   by wavelength (the narrowest range that holds it), dispersion bounds (from the bounding
@@ -276,7 +294,7 @@ between, including new data and functions that keep the API compatible.
   it grows with length, mode field diameter, cable cut-off, macrobending limits and multimode
   bandwidth. `fiber()` reads names written any common way (`G.652.D`, `g652d`, `OM4`), and
   `for_bend_radius()` lists the categories rated for a bend.
-- `optical.budget.LossInput(fiber=...)` takes the attenuation coefficient from a fibre
+- `optical.budget.LossInput(fiber=...)` takes the attenuation coefficient from a fiber
   category at the link's wavelength.
 - `cabling.channels.Channel.polarity()`: a channel of array trunks, cassettes, adapters and
   duplex cords as `cabling.polarity` parts, with its TIA-568.3-E method named. `problems()`
@@ -314,14 +332,14 @@ between, including new data and functions that keep the API compatible.
 - `parts.plugs`: detailed connector plugs for drawings where detail earns its place. Each plug
   in `data/plugs.toml` (LC, SC, SN, MPO, MMC, RJ45 and F) has a side view (`plug_side`) and
   a mating-face view (`plug_face`) as engine components. Faces look as a person sees them:
-  the coloured housing with its opening shaded and the latch or key end on, white ferrules
+  the colored housing with its opening shaded and the latch or key end on, white ferrules
   with cladding and core, an MT ferrule's dark face with fibers as light points numbered from 1
   (unused places faint; an MPO-8 uses the outer four of each side), steel guide pins or dark
   holes, an RJ45's gold contacts in their slots with pin 1, and an F connector's hex nut. Side
   views have ribbed boots. Housings take the TIA-568
-  connector colours (`tone_for` a NetBox cable type and polish). Ferrule, pitch and contact
+  connector colors (`tone_for` a NetBox cable type and polish). Ferrule, pitch and contact
   sizes cite their sources; plug bodies are proportions for drawing and each row lists them
-  under `schematic`. `catalogue()` draws every plug for review.
+  under `schematic`. `catalog()` draws every plug for review.
 - `draw.route.s_curve`: a smooth S between two points, leaving and arriving level, for cable
   legs and bundles.
 - `draw.route`: orthogonal connector routing in pure Python. `orthogonal()` finds the
@@ -331,7 +349,7 @@ between, including new data and functions that keep the API compatible.
 - `cabling.crossconnect`: `cross_connect(plant, racks, face)` draws rack elevations in a row
   with every cable between ports on that face routed through the channels between racks and
   over their tops, dropping from each port to the unit line below it, with parallel runs spread
-  apart. Cables are coloured by their NetBox colour (else by cable type), titled with what they
+  apart. Cables are colored by their NetBox color (else by cable type), titled with what they
   are, and carry a `Meta` of kind `cable` for interactive drawings; cables with an end not on
   the face are listed in the description.
 - `cabling.connections`: cables between ports, as NetBox models them. `Cable` has NetBox's
@@ -343,7 +361,7 @@ between, including new data and functions that keep the API compatible.
   positions that differ from the ports'. `trace()` follows one lane across cables and through
   each device's front-to-rear port mappings, as NetBox's cable trace does, and `duplex()` says
   whether a duplex channel crosses so transmit meets receive.
-- `cabling.assemblies`: cable assemblies (patch cords, trunks and breakouts) modelled as NetBox
+- `cabling.assemblies`: cable assemblies (patch cords, trunks and breakouts) modeled as NetBox
   models cables. `Assembly` carries NetBox's cable fields (`type`, `length`, `length_unit`,
   `label`, `color`) and a NetBox 4.5 cable `Profile` (`single-1c12p`, `trunk-2c1p`,
   `breakout-1c8p-8c1p`; shuffle profiles are refused for now), its two ends (connector,
@@ -357,7 +375,7 @@ between, including new data and functions that keep the API compatible.
   as engine components, one SVG `<use>` target and one DXF block per connector. A port is a
   NetBox port, one connector: each LC is its own port, two to a duplex adapter drawn once;
   MMC, which NetBox has no type for, is `other` with the footprint named.
-  `panel_layout` places ports on a panel face in rows and groups of six, centred in the rack
+  `panel_layout` places ports on a panel face in rows and groups of six, centered in the rack
   opening, and says when they do not fit; `patch_panel` builds a panel face from its parameters
   (the same parameters give the same component, so a 24-port and a 48-port panel come from one
   function); `panel_drawing` draws one on its own.
@@ -373,7 +391,7 @@ between, including new data and functions that keep the API compatible.
   by `.draw-tooltip` in `interactive_css()`.
 - `draw.graph`: network topologies. `topology()` draws a graph from networkx (read by duck
   typing; networkx is never imported), node-link JSON (`edges` or the older `links`) or the new
-  `Graph`, with nodes and edges styled by an attribute (`role`, `media`) in colours that follow
+  `Graph`, with nodes and edges styled by an attribute (`role`, `media`) in colors that follow
   in turn, labels from templates (`"{speed} · {length_m} m"`), a generated legend and a `Meta`
   carrying each node's and edge's attributes for the interactive script.
 - Layouts: `layered()` puts nodes in rows by an attribute (`tier`, or a dict of layer → nodes
@@ -384,32 +402,32 @@ between, including new data and functions that keep the API compatible.
   fabric (`routing="auto"` picks). Parallel edges merge with a count; directed edges get
   arrowheads.
 - `Route`: node paths (as `nx.shortest_path` returns) or edge lists drawn over the graph, each
-  in its own colour, with `Meta` kind `route`, e.g. ECMP paths or working and protection;
+  in its own color, with `Meta` kind `route`, e.g. ECMP paths or working and protection;
   routes that share an edge are drawn side by side.
-- `network.pon`: `gpon()` builds a split plan (OLT, splitter stages, ONTs, fibre lengths) as a
-  graph; `ont_losses()` works out every ONT's link attenuation with `optical.budget` (fibre,
+- `network.pon`: `gpon()` builds a split plan (OLT, splitter stages, ONTs, fiber lengths) as a
+  graph; `ont_losses()` works out every ONT's link attenuation with `optical.budget` (fiber,
   splices, connectors, splitters on the path, cable margin) against a PON class's attenuation
   range, and writes `loss_db`, `margin_db` and `passes` on the ONT nodes for drawing.
 - `network.clos`: `leaf_spine()` builds a two-tier fabric (with parallel uplinks and servers);
   `fabric_report()` gives each leaf's capacity, oversubscription, ECMP path count and the
   leaf-to-spine bisection capacity.
 - `cabling.splices`: fiber splice plans and diagrams. `FiberCable` and `strand` give each
-  fiber's buffer tube, colour and stripe by the TIA-598 colour code (fibers and tubes past 12
+  fiber's buffer tube, color and stripe by the TIA-598 color code (fibers and tubes past 12
   take black, orange and green stripes; black takes yellow). `SplicePlan.join` splices runs of
   fibers from A-side to B-side cables into tray slots, filling each tray in turn; `check` finds
   fibers spliced twice or out of range, unknown cables and trays over capacity; `schedule` and
   `schedule_csv` give the splice schedule; and `splice_diagram` draws the plan as a sheet
-  following the Splice.me proposal for a splice diagram standard: a centred title block, A and
+  following the Splice.me proposal for a splice diagram standard: a centered title block, A and
   B cable faces in two upright columns with tubes, fibers and tray·slot in black and white,
   nothing but the splices between them (level at each face, two bends at most), one pitch
-  throughout, and splices coloured by destination cable rather than by the fiber colour code.
+  throughout, and splices colored by destination cable rather than by the fiber color code.
   Spare fibers are listed on request, and each splice has `Meta` for the interactive script.
-- `data/fiber_colors.toml`: the TIA-598 fiber and tube colours and stripes.
+- `data/fiber_colors.toml`: the TIA-598 fiber and tube colors and stripes.
 - `cabling.splices.Splitter`: splitters as equipment on a splice sheet, drawn in a column like
   a cable (Splice.me rule 4.4) with their inputs and outputs in place of tubes. Ports take the
-  colour code; `input(k)` and `output(k)` give port numbers for `join`, and `loss_db` gives a
+  color code; `input(k)` and `output(k)` give port numbers for `join`, and `loss_db` gives a
   1×N PLC splitter's typical loss from `optical.budget`. `check` also finds splices that run
-  from the wrong side. Splices are now coloured by the pair of items they join.
+  from the wrong side. Splices are now colored by the pair of items they join.
 - `cabling.splices.bedsheet`: every sheet of a network on one drawing (rules 5.1–5.4), each on
   a portrait A4 or Letter page (larger, the same for every cell, where a sheet doesn't fit),
   on a grid read left to right and top to bottom from the top-left. Splice ids are prefixed
@@ -427,7 +445,7 @@ between, including new data and functions that keep the API compatible.
 ## 0.3.2 (unreleased)
 
 ### Added
-- `spaces.racks`: racks and cabinets and the equipment in them, modelled on NetBox DCIM
+- `spaces.racks`: racks and cabinets and the equipment in them, modeled on NetBox DCIM
   (`RackType`, `DeviceType`, `Role`, and `Device` at a `position` and `face`, with NetBox's
   field names) so a design maps onto NetBox without translation. Whole and half units, top-down
   numbering and unracked (0U) devices.
@@ -436,10 +454,10 @@ between, including new data and functions that keep the API compatible.
   rating, planned and maximum power against a budget, and airflow running against the rest of
   the rack (a warning).
 - `spaces.racks.elevation`: front and rear elevations as an engine drawing, with unit numbers,
-  devices coloured by role and labelled to fit, full-depth devices shown from behind, problems
+  devices colored by role and labeled to fit, full-depth devices shown from behind, problems
   outlined, and `Meta` on each device for the interactive script.
 - `data/racks.toml`: generic racks, cabinets and equipment (patch panels, fiber enclosures,
-  cable managers, shelves, switches, servers, a UPS, a PDU) and roles with colours.
+  cable managers, shelves, switches, servers, a UPS, a PDU) and roles with colors.
 
 ### Changed
 - The library is licensed under the Apache License 2.0 (with a NOTICE file) instead of MIT, in
@@ -450,7 +468,7 @@ between, including new data and functions that keep the API compatible.
 ### Added
 - `draw.to_svg(classes=True)`: every shape with a named style also gets the class
   `<class_prefix><name>` (default `d-`), so a page's stylesheet can theme a drawing, e.g. for
-  dark mode, over the colours written as attributes; `Ring` takes a `style` for this.
+  dark mode, over the colors written as attributes; `Ring` takes a `style` for this.
 - `draw.to_svg(interactive=True)` and `draw.interactive_script()` / `interactive_css()`: a small
   dependency-free script, shipped in the package, that makes parts with a `Meta` id hoverable,
   focusable and selectable (a bubbling `draw:select` event with the part's id, kind and data),
@@ -458,14 +476,14 @@ between, including new data and functions that keep the API compatible.
   `data-draw-zoom` adds wheel zoom, drag to pan and double-click to reset. No inline code, so
   it runs under a strict Content-Security-Policy.
 - `Hatch(outline=True)` keeps a hatched shape's boundary in the DXF, e.g. so CAD can snap to a
-  bar's centre.
+  bar's center.
 
 ## 0.3.0 (2026-12-05)
 
 ### Added
 - `ictdesigntools.draw`, a drawing engine shared by the tools (#25): shapes (`Rect`, `Circle`,
   `Ring`, `Polygon`, `Polyline`, `Arc`, `Line` with arrowheads, `Text`, `Dim`, `Earth`) in
-  millimetres by default with y down; `Group` with affine `Transform`s; `Component` drawn once
+  millimeters by default with y down; `Group` with affine `Transform`s; `Component` drawn once
   and placed with `Use`; named `Style`s with `theme` overrides and CAD `Hatch`es; `Meta` (id,
   kind, data) for interactive pages; `Drawing.bounds()` and `.fit()`. Outputs: `to_svg` and
   `svg_file` with the standard library (components as `<defs>`/`<use>`, meta as `data-`
@@ -493,7 +511,7 @@ between, including new data and functions that keep the API compatible.
   unchanged). No new dependency: `tomllib` is in the standard library.
 - `pathways.pull`: bends take an optional radius (`Section.bend(90, radius_m=0.6)`) and are
   checked for sidewall bearing pressure (one cable, two, three cradled, or a group) and the
-  cables' least bend radius while pulled; `PullResult.bend_checks()`, `.utilisation`,
+  cables' least bend radius while pulled; `PullResult.bend_checks()`, `.utilization`,
   `.governing` (pulling tension, sidewall pressure or bend radius) and `.passes_all`.
   `PullSummary.passes` now covers all three limits.
 - `CableLine` and `CableType`: optional `min_bend_radius_mm` and `max_swbp_n_per_m`.
@@ -543,7 +561,7 @@ handling moved to the website. This changes their API throughout.
 - Conduit and duct bank sizes are metric designators; rebar sizes are A615M soft-metric
   designations ("13" is #4).
 - Tray sizes are given as a width and depth in mm, not as a `12x4` string.
-- Duct bank and microtrench quantities are methods that take a length in metres.
+- Duct bank and microtrench quantities are methods that take a length in meters.
 - Results no longer carry display text in inches (titles, size labels); notes that are
   unit-free remain.
 
@@ -560,5 +578,5 @@ First release, mainly to reserve the name on PyPI.
   microtrench layouts (from the ICT Design Tools website).
 - `cabling.cables`: cable lists with presets, weights and pulling tension limits.
 - `optical.budget`: optical loss and power budgets in metric units following ITU-T.
-- `optical.fiber`: fibre performance classes, ITU-T fibre Recommendations and WDM bands.
+- `optical.fiber`: fiber performance classes, ITU-T fiber Recommendations and WDM bands.
 - `network.subnet`, `geometry.packing`.

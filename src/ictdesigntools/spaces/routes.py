@@ -2,8 +2,8 @@
 shortest route and its length from one rack to another.
 
 The pathways of a ``spaces.floor.Layout`` form a network. Each pathway runs along its
-centreline at its own elevation. Pathways of the same kind (overhead or underfloor, never
-power) join where their centrelines meet or cross in plan, with a rise or drop between their
+centerline at its own elevation. Pathways of the same kind (overhead or underfloor, never
+power) join where their centerlines meet or cross in plan, with a rise or drop between their
 elevations. A rack joins the network where a pathway passes over (or under) it. That point is
 its drop-out, and the cable rises or drops between it and the top of the rack (or the floor).
 
@@ -37,7 +37,7 @@ _EPS = 1e-6
 
 @dataclass(frozen=True, slots=True)
 class Drop:
-    """Where a rack meets a pathway: the point on the pathway's centreline over (or under) the
+    """Where a rack meets a pathway: the point on the pathway's centerline over (or under) the
     rack, and the rise or drop between them in mm."""
 
     rack: int  # index into layout.racks
@@ -50,7 +50,7 @@ class Drop:
 @dataclass(frozen=True, slots=True)
 class Route:
     """A cable route between two racks: its plan ``points`` (rack, drop-out, turns and
-    junctions, drop-out, rack), the pathways it runs in, and its length in metres: horizontal,
+    junctions, drop-out, rack), the pathways it runs in, and its length in meters: horizontal,
     vertical, the slack at both ends and the total."""
 
     a: int
@@ -117,7 +117,7 @@ def drops(layout: Layout) -> list[Drop]:
 
 
 def _graph(layout: Layout):
-    """The pathway network: nodes (point, pathway index) with their neighbours and costs, and
+    """The pathway network: nodes (point, pathway index) with their neighbors and costs, and
     the drop-outs as extra nodes on their pathways."""
     keep = [n for n, w in enumerate(layout.pathways) if w.service != "power"]
     ways = [layout.pathways[n] for n in keep]
@@ -235,15 +235,15 @@ def route(layout: Layout, a: PlacedRack | int, b: PlacedRack | int, slack_m: flo
     horizontal = sum(abs(u[0][0] - v[0][0]) + abs(u[0][1] - v[0][1])
                      for u, v in itertools.pairwise(path))  # fmt: skip
 
-    def centre(p: PlacedRack) -> Point:
+    def center(p: PlacedRack) -> Point:
         x0, y0, x1, y1 = p.box
         return (x0 + x1) / 2, (y0 + y1) / 2
 
-    pts = [centre(layout.racks[ia])]
+    pts = [center(layout.racks[ia])]
     for q, _ in path:
         if q != pts[-1]:
             pts.append(q)
-    pts.append(centre(layout.racks[ib]))
+    pts.append(center(layout.racks[ib]))
     used = tuple(dict.fromkeys(ways[i].name for _, i in path))
     return Route(ia, ib, tuple(pts), used, round(horizontal / 1000, 3),
                  round(vertical / 1000, 3), round(2 * slack_m, 3))  # fmt: skip

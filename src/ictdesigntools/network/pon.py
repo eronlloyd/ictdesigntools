@@ -1,9 +1,9 @@
 """Passive optical networks: a split plan as a graph, and the loss to every ONT.
 
-``gpon`` builds the tree from the OLT port through splitter stages to the ONTs, with the fibre
+``gpon`` builds the tree from the OLT port through splitter stages to the ONTs, with the fiber
 length of each run on its edge, as a ``draw.graph.Graph`` (``to_networkx()`` hands it to
 networkx). ``ont_losses`` walks every path from the OLT and works out its link attenuation with
-``optical.budget`` (fibre, splices, connectors, the splitters on the path and the cable
+``optical.budget`` (fiber, splices, connectors, the splitters on the path and the cable
 margin), against the attenuation range of a PON class, so each ONT can be drawn and listed with
 its loss and margin. The losses are written back on the ONT nodes (``loss_db``, ``margin_db``,
 ``passes``), ready for ``draw.graph.topology``.
@@ -101,7 +101,7 @@ def ont_losses(g: Graph, root: Hashable = "olt", pon_class: str = "gpon-b-plus",
                end_connectors: int = 2, splices_per_run: int = 2,
                margin_db: float = DEFAULT_MARGIN,
                write: bool = True) -> dict[Hashable, OntLoss]:  # fmt: skip
-    """The link attenuation from ``root`` to every ONT (``role == "ont"``): fibre over the path's
+    """The link attenuation from ``root`` to every ONT (``role == "ont"``): fiber over the path's
     ``length_m``, ``splices_per_run`` on each run, a connector pair at each end and
     ``connectors_per_splitter`` at each splitter, the splitters' insertion loss (``split``
     ``"1:n"``, or ``insertion_loss_db``), plus the cable margin; checked against the attenuation
@@ -110,7 +110,7 @@ def ont_losses(g: Graph, root: Hashable = "olt", pon_class: str = "gpon-b-plus",
     if pon_class not in PON_CLASSES:
         raise OpticalError(f"Unknown PON class “{pon_class}” (use {', '.join(PON_CLASSES)}).")
     low, high = PON_CLASSES[pon_class].attenuation_range_db
-    nbrs = g.neighbours()
+    nbrs = g.neighbors()
     length = {}
     for e in g.edges:
         length[e.u, e.v] = length[e.v, e.u] = float(e.attrs.get("length_m", 0.0))
@@ -129,11 +129,11 @@ def ont_losses(g: Graph, root: Hashable = "olt", pon_class: str = "gpon-b-plus",
         while parent[path[-1]] is not None:
             path.append(parent[path[-1]])
         path.reverse()
-        metres = sum(length[a, b] for a, b in itertools.pairwise(path))
+        meters = sum(length[a, b] for a, b in itertools.pairwise(path))
         splitters = [g.nodes[p] for p in path if g.nodes[p].get("role") == "splitter"]
         split_loss = sum(_splitter_loss(s) for s in splitters)
         loss = calculate_loss(LossInput(
-            wavelength_nm=wavelength_nm, length_km=metres / 1000,
+            wavelength_nm=wavelength_nm, length_km=meters / 1000,
             connector_count=end_connectors + connectors_per_splitter * len(splitters),
             splice_count=splices_per_run * (len(path) - 1), other_loss_db=split_loss,
             margin_db=margin_db, budget_db=high,

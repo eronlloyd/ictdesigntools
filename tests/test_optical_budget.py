@@ -20,7 +20,7 @@ class TestLossBudget:
         )  # fmt: skip
         assert r.nominal_db == pytest.approx(0.28 * 10 + 4 * 0.5 + 6 * 0.1 + 17.4 + 1)
         assert r.total_db == pytest.approx(r.nominal_db + 3)
-        assert [i.key for i in r.items] == ["fibre", "connectors", "splices", "splitter", "other"]
+        assert [i.key for i in r.items] == ["fiber", "connectors", "splices", "splitter", "other"]
 
     def test_defaults_and_coefficient_by_wavelength(self):
         assert calculate_loss(LossInput(1310, length_km=10)).items[0].loss_db == pytest.approx(4.0)

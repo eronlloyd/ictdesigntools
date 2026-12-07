@@ -73,7 +73,7 @@ def test_bend_limits_and_categories_for_a_radius():
     assert [f.slug for f in media.for_bend_radius(5)] == ["g657b3"]
 
 
-def test_loss_budget_takes_a_fibre_category():
+def test_loss_budget_takes_a_fiber_category():
     r = calculate_loss(LossInput(1550, length_km=10, fiber="G.654.E"))
     assert r.attenuation_db_per_km == 0.23
     assert r.items[0].loss_db == pytest.approx(2.3)

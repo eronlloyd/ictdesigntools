@@ -51,12 +51,12 @@ the source.
 | `cabling.assemblies` | Patch cords, trunks and breakouts with NetBox cable profiles, TIA-568 polarity lane maps, spec sheets, BOMs and drawings | NetBox cable profiles, TIA-568.3-D |
 | `cabling.connections` | Cables between ports with NetBox terminations, cabling checks, lane-by-lane traces through port mappings, duplex polarity | NetBox cable model, TIA-568.3-D |
 | `cabling.channels` | Whole channels through assemblies, adapters, cassettes, splitters and splices: checks, loss budgets, and drawings with scaled and coiled lengths | ANSI/TIA-568.3 |
-| `cabling.catalogue` | Part numbers that encode an assembly, SKU lists in TOML or CSV, spec sheets, channel kits, and whole catalogues as SVG, HTML and PDF | IEC 61753-1, TIA-568.3, TIA-598 |
+| `cabling.catalog` | Part numbers that encode an assembly, SKU lists in TOML or CSV, spec sheets, channel kits, and whole catalogs as SVG, HTML and PDF | IEC 61753-1, TIA-568.3, TIA-598 |
 | `cabling.crossconnect` | Cross-connect drawings: rack rows with cables routed orthogonally between ports | |
 | `cabling.connectors` | Connector footprints, port layouts and patch panel faces as drawing components; NetBox port types | Manufacturer cutouts |
-| `cabling.splices` | Fiber colour code, splice plans with splitters, schedules, splice diagram sheets and bedsheets | TIA-598, Splice.me splice diagram proposal |
+| `cabling.splices` | Fiber color code, splice plans with splitters, schedules, splice diagram sheets and bedsheets | TIA-598, Splice.me splice diagram proposal |
 | `optical.budget` | Optical loss and power budgets | ITU-T G.957, G.959.1, G.984.2, G.Sup39 |
-| `optical.media` | Fibre categories and their limits: attenuation by wavelength, dispersion, PMD, macrobending | ITU-T G.651.1 to G.657, ISO/IEC 11801 OM1 to OM5 |
+| `optical.media` | Fiber categories and their limits: attenuation by wavelength, dispersion, PMD, macrobending | ITU-T G.651.1 to G.657, ISO/IEC 11801 OM1 to OM5 |
 | `optical.components` | Connector attenuation and return loss grades, splitter limits | IEC 61753-1, ITU-T G.671 |
 | `optical.dispersion` | Chromatic dispersion and PMD along a link, against a receiver's tolerances | ITU-T G.65x |
 | `optical.interfaces` | Transceiver interfaces and whether one works over a planned link | ITU-T G.959.1, OIF 400ZR |
@@ -70,21 +70,21 @@ the source.
 | `network.clos` | Leaf-spine fabrics: oversubscription and ECMP paths | |
 | `network.roadm` | ROADM networks: routes, filter chains, OSNR, latency, span diagrams with power-level charts | ITU-T G.672 |
 | `geometry.packing` | Circle packing for cable cross-sections | |
-| `parts.plugs` | Detailed connector plugs (side and mating face) with fiber positions, pins and TIA-568 colours | IEC 61754 ferrules, MT ferrule pitch, FCC 68.500 (RJ45), SCTE 02 (F) |
+| `parts.plugs` | Detailed connector plugs (side and mating face) with fiber positions, pins and TIA-568 colors | IEC 61754 ferrules, MT ferrule pitch, FCC 68.500 (RJ45), SCTE 02 (F) |
 | `draw` | Drawings described once and written as SVG, PDF (extra) or DXF (extra) | EIA/ECA-310 rack units |
 | `draw.graph` | Network topologies from networkx or node-link JSON: layered and tree layouts, attribute styles, routes | |
 | `draw.route` | Orthogonal connector routing around boxes, with nudging so parallel runs do not overlap | |
 
 ### Drawings
 
-`draw` describes a drawing once, in millimetres with y down as in SVG, and writes it out as SVG
+`draw` describes a drawing once, in millimeters with y down as in SVG, and writes it out as SVG
 (standard library only), PDF or DXF. Groups move, turn or scale shapes together; a component is
 drawn once and placed many times (SVG `<use>`, DXF blocks); named styles and themes keep
-colours and line weights in one place; `Meta` marks parts with an id, a kind and data, which the
+colors and line weights in one place; `Meta` marks parts with an id, a kind and data, which the
 SVG carries as `data-` attributes for interactive pages.
 
 ![A single-mode channel between two switches, drawn by the draw module: LC duplex patch cords,
-two patch panels and a 1.2 km permanent link shown as a coil, in TIA-598 jacket colours, with
+two patch panels and a 1.2 km permanent link shown as a coil, in TIA-598 jacket colors, with
 the loss budget beneath](https://docs.ictdesign.tools/intro/images/channel.svg)
 
 *The channel from the [tutorial](https://docs.ictdesign.tools/intro/tutorial01/), drawn by
@@ -120,7 +120,7 @@ that fail a job when a check fails:
 
 ```console
 $ ictutils channel link.toml --preset 10gbase-lr
-$ ictutils catalogue skus.toml -o catalogue/ --page A4
+$ ictutils catalog skus.toml -o catalog/ --page A4
 $ ictutils budget --preset 10gbase-lr --loss 2.71 --json
 $ ictutils grid dwdm --spacing 50
 ```

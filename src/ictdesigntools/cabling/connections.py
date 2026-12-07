@@ -1,4 +1,4 @@
-"""Cables between ports, modelled as NetBox models them, and lane-by-lane tracing.
+"""Cables between ports, modeled as NetBox models them, and lane-by-lane tracing.
 
 A ``Cable`` joins its A terminations to its B terminations (NetBox's ``a_terminations`` and
 ``b_terminations``): front or rear ports of devices, named by device and port. It carries

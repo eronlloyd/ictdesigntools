@@ -1,10 +1,10 @@
-"""Optical transmission media: fibre categories and their limits, from ``data/fibers.toml``.
+"""Optical transmission media: fiber categories and their limits, from ``data/fibers.toml``.
 
 ``copper.media`` holds the copper cable categories the same way.
 
 Single-mode categories follow the ITU-T Recommendations (G.652, G.653, G.654, G.655, G.656 and
 G.657); multimode follows G.651.1 and the ISO/IEC 11801 / TIA OM categories. Each value is the
-category's limit for cabled fibre (a maximum attenuation, a dispersion bound, a PMD link design
+category's limit for cabled fiber (a maximum attenuation, a dispersion bound, a PMD link design
 value), so a design that meets it meets the category; a product's datasheet is usually better.
 
 >>> f = fiber("G.652.D")
@@ -23,9 +23,9 @@ instead, which ``cabling_attenuation_db_per_km`` gives (``cabling.channels`` use
 >>> cabling_attenuation_db_per_km("smf", 1310), cabling_attenuation_db_per_km("mmf", 850)
 (1.0, 3.5)
 
-Dispersion is a range, not one number, because a category allows any fibre inside its limits.
+Dispersion is a range, not one number, because a category allows any fiber inside its limits.
 Where a category gives a zero-dispersion wavelength range and a maximum slope there, the range
-comes from the usual approximation for standard single-mode fibre,
+comes from the usual approximation for standard single-mode fiber,
 ``D(λ) = S0/4 · (λ - λ0⁴/λ³)`` ps/(nm·km), taken at the ends of the λ0 range with the slope
 between zero and its maximum. Where it gives bounding curves, those are used.
 """
@@ -42,7 +42,7 @@ MODES = ("single", "multi")
 
 
 class FiberError(ValueError):
-    """An unknown fibre category, or a wavelength the category does not cover."""
+    """An unknown fiber category, or a wavelength the category does not cover."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -217,7 +217,7 @@ def fiber(name: str) -> Fiber:
     slug = _index().get(_key(name))
     if slug is None:
         known = ", ".join(f.name for f in _all().values())
-        raise FiberError(f"“{name}” is not a known fibre category (use {known}).")
+        raise FiberError(f"“{name}” is not a known fiber category (use {known}).")
     return _all()[slug]
 
 

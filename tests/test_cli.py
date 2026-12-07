@@ -10,7 +10,7 @@ from ictdesigntools.cli import FAIL, PASS, USAGE, main
 
 ROOT = Path(__file__).resolve().parent.parent
 LINK = ROOT / "examples" / "channel" / "link.toml"
-SKUS = ROOT / "examples" / "catalogue" / "skus.toml"
+SKUS = ROOT / "examples" / "catalog" / "skus.toml"
 
 
 def run(*argv, stdin=""):
@@ -70,19 +70,19 @@ def test_missing_files_and_bad_commands_exit_2(tmp_path):
     assert main(["--version"], io.StringIO(), io.StringIO()) == PASS
 
 
-def test_catalogue_check_and_build(tmp_path):
-    code, out, _ = run("catalogue", str(SKUS), "--check", "--json")
+def test_catalog_check_and_build(tmp_path):
+    code, out, _ = run("catalog", str(SKUS), "--check", "--json")
     data = json.loads(out)
     assert code == PASS and len(data["assemblies"]) == 5 and data["files"] == []
-    code, out, _ = run("catalogue", str(SKUS), "-o", str(tmp_path / "cat"), "--no-pdf")
+    code, out, _ = run("catalog", str(SKUS), "-o", str(tmp_path / "cat"), "--no-pdf")
     assert code == PASS and "5 assemblies, 1 kit, 0 problems; 8 files written" in out
     assert (tmp_path / "cat" / "index.html").exists()
     assert not [p for p in tmp_path.iterdir() if p.name.startswith(".")]  # no temp left
 
 
-def test_catalogue_problems_fail_and_csv_reads_from_stdin():
+def test_catalog_problems_fail_and_csv_reads_from_stdin():
     code, out, err = run(
-        "catalogue",
+        "catalog",
         "-",
         "--format",
         "csv",
@@ -92,7 +92,7 @@ def test_catalogue_problems_fail_and_csv_reads_from_stdin():
     data = json.loads(out)
     assert code == FAIL and len(data["assemblies"]) == 1 and len(data["problems"]) == 2
     assert "row 2 (2LCA-2LCA-OM4-2M-B): End A: APC" in err
-    assert run("catalogue", "-", stdin="[[sku]\n")[0] == USAGE
+    assert run("catalog", "-", stdin="[[sku]\n")[0] == USAGE
 
 
 def test_grid():

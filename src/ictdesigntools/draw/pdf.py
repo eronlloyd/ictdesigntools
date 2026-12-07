@@ -62,7 +62,7 @@ def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
         return colors.HexColor(hex6(c)) if c else None
 
     def fill(s: Style):
-        """The fill colour, with its opacity as alpha."""
+        """The fill color, with its opacity as alpha."""
         c = col(s.fill)
         if c is not None and s.opacity is not None:
             c = colors.Color(c.red, c.green, c.blue, alpha=s.opacity)
@@ -182,7 +182,7 @@ MM_TO_PT = 72 / 25.4
 
 def pdf_pages(drawings: list[Drawing], title: str = "",
               theme: dict[str, Style] | None = None) -> bytes:  # fmt: skip
-    """A PDF with each drawing on a page of its own size: a drawing in millimetres (or inches)
+    """A PDF with each drawing on a page of its own size: a drawing in millimeters (or inches)
     whose ``view`` is the page prints at 1:1, as vector graphics."""
     _reportlab()
     import io

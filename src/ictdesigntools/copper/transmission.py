@@ -137,7 +137,7 @@ class LinkLimits:
         return self._at("delay_ns", mhz)
 
     def psanext_db(self, mhz: float) -> float:
-        """The least power-sum alien NEXT from neighbouring links (Category 6A)."""
+        """The least power-sum alien NEXT from neighboring links (Category 6A)."""
         return self._at("psanext_db", mhz)
 
     def psaacrf_db(self, mhz: float) -> float:

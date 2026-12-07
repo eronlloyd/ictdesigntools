@@ -6,7 +6,7 @@ component for ``cabling.channels``.
 A part's side view starts at its A face (x = 0) and ends at its B face (x = ``length_mm``),
 with one row per port at the heights a drawing gives it, so plugs drawn with
 ``parts.plugs.plug_side`` meet it at ``depth_mm`` inside each face. Adapters take the TIA-568
-connector colours like the plugs; cassettes and splitters show their internal fibers fanning
+connector colors like the plugs; cassettes and splitters show their internal fibers fanning
 from the rear ports to the front.
 
 >>> j = join("cassette-mpo12-lc12")

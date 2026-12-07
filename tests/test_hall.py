@@ -40,7 +40,7 @@ def hall(**kw):
     lay.row(srv, (1200, 1330), "south", RackGroup("a", "Row A"))
     lay.row([Rack(rack_type(CAB)) for _ in range(4)], (1200, 3600), "north",
             RackGroup("b", "Row B"))  # fmt: skip
-    lay.pathways += tiers("Row A", ((600, 1865), (4200, 1865)), ("fibre", 2700, 300, 100),
+    lay.pathways += tiers("Row A", ((600, 1865), (4200, 1865)), ("fiber", 2700, 300, 100),
                           ("copper", 2900, 450, 100))  # fmt: skip
     return lay
 
@@ -59,8 +59,8 @@ def test_data_and_defaults():
 
 
 def test_tiers():
-    ways = tiers("Spine", ((0, 0), (0, 6000)), ("power", 2400, 300, 150), ("fibre", 2700, 300, 100))
-    assert [w.name for w in ways] == ["Spine · tier 1 power", "Spine · tier 2 fibre"]
+    ways = tiers("Spine", ((0, 0), (0, 6000)), ("power", 2400, 300, 150), ("fiber", 2700, 300, 100))
+    assert [w.name for w in ways] == ["Spine · tier 1 power", "Spine · tier 2 fiber"]
     assert [w.service for w in ways] == ["power", "telecom"]
 
 
@@ -93,7 +93,7 @@ def test_tiers_too_close_but_not_junctions():
     lay.heights = Heights(between_tiers_mm=150)
     lay.pathways.append(Pathway("Spine", ((2400, 0), (2400, 9000)), 600, 2900))  # a crossing
     msgs = [p.message for p in check_heights(lay)]
-    assert msgs == ["Row A · tier 2 copper is 100 mm over Row A · tier 1 fibre; keep 150 mm "
+    assert msgs == ["Row A · tier 2 copper is 100 mm over Row A · tier 1 fiber; keep 150 mm "
                     "between tiers."]  # fmt: skip
 
 
@@ -106,7 +106,7 @@ def test_lights_and_sprinklers():
     msgs = [p.message for p in check_heights(lay)]
     assert "Row A · tier 2 copper is 300 mm from Sprinkler; keep 457.2 mm." in msgs
     assert "Row A · tier 2 copper runs through Light; keep 127 mm." in msgs
-    assert "Row A · tier 1 fibre is 150 mm from Light; keep 127 mm." not in msgs  # far enough
+    assert "Row A · tier 1 fiber is 150 mm from Light; keep 127 mm." not in msgs  # far enough
     # an overhead keepout does not keep racks off the floor
     assert not [p for p in lay.check() if p.kind == "keepout"]
 
@@ -192,7 +192,7 @@ def test_views():
     for face in ("front", "rear"):
         svg = to_svg(row_elevation(lay, "a", face))
         for text in ("Row A · front" if face == "front" else "Row A · rear", "AC04", "FFL ±0",
-                     "Ceiling +3600", "Slab −600", "Row A · tier 1 fibre", "Cold aisle containment",
+                     "Ceiling +3600", "Slab −600", "Row A · tier 1 fiber", "Cold aisle containment",
                      "Row A zone"):  # fmt: skip
             assert text in svg, text
     a = SectionLine("A", (1500, 0), (1500, 9600))

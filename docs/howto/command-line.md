@@ -2,7 +2,7 @@
 
 `ictutils` puts the library on the command line, so a build, a scheduled job or a CI check can
 use it without any Python of its own. This guide checks a channel's budget, validates a SKU
-list and builds a catalogue, then runs the same checks in GitHub Actions. The full list of
+list and builds a catalog, then runs the same checks in GitHub Actions. The full list of
 commands and options is in the [command-line reference](../reference/commands.md).
 
 ## Check a channel
@@ -44,19 +44,19 @@ $ ictutils budget --preset 10gbase-lr --loss 2.71 --json | jq .sensitivity_margi
 3.49
 ```
 
-## Check and build a catalogue
+## Check and build a catalog
 
 `--check` validates a SKU list without writing anything; each problem goes to standard error
 with its row:
 
 ```console
-$ ictutils catalogue skus.toml --check
+$ ictutils catalog skus.toml --check
 ...
 5 assemblies, 1 kit, 0 problems
-$ ictutils catalogue skus.toml -o catalogue/ --page A4
+$ ictutils catalog skus.toml -o catalog/ --page A4
 ```
 
-The output folder is written all at once: if anything fails, no half-written catalogue is
+The output folder is written all at once: if anything fails, no half-written catalog is
 left behind.
 
 ## Run it in CI
@@ -65,12 +65,12 @@ A GitHub Actions job that fails a pull request when a channel or a SKU stops pas
 
 ```yaml
 - run: pip install "ictdesigntools[pdf]"
-- run: ictutils catalogue catalogue/skus.toml --check
+- run: ictutils catalog catalog/skus.toml --check
 - run: |
     for f in channels/*.toml; do ictutils channel "$f" || exit 1; done
-- run: ictutils catalogue catalogue/skus.toml -o build/catalogue
+- run: ictutils catalog catalog/skus.toml -o build/catalog
 - uses: actions/upload-artifact@v7
   with:
-    name: catalogue
-    path: build/catalogue
+    name: catalog
+    path: build/catalog
 ```

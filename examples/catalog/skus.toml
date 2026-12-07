@@ -1,7 +1,7 @@
-# An example SKU list for make_catalogue.py: five assemblies and one channel kit.
-# A row is a part number, or the fields that make one (see cabling.catalogue.read).
+# An example SKU list for make_catalog.py: five assemblies and one channel kit.
+# A row is a part number, or the fields that make one (see cabling.catalog.read).
 
-[catalogue]
+[catalog]
 title = "Fiber assemblies"
 company = "Example Cabling Co."
 revision = "A"

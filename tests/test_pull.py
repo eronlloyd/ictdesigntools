@@ -137,7 +137,7 @@ class TestSidewallPressure:
         assert bend.swbp_n_per_m == pytest.approx(bend.tension_n / 0.3)
         assert bend.min_radius_mm == 158.0 and bend.radius_pct == pytest.approx(158 / 300 * 100)
         assert len(p.bend_checks(forward=True)) == len(p.bend_checks(forward=False)) == 1
-        assert set(p.utilisation) == {"pulling tension", "sidewall pressure", "bend radius"}
+        assert set(p.utilization) == {"pulling tension", "sidewall pressure", "bend radius"}
 
     def test_the_governing_limit_is_named_and_fails_the_run(self):
         fiber = [CableLine.of("fiber-osp", 1)]

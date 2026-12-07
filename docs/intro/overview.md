@@ -10,14 +10,14 @@ the library works it out, checks it against the standard, and draws it.
 | --- | --- | --- |
 | Pathways | `pathways` | Conduit and tray fill, pulling tension, duct banks, microtrenches |
 | Cabling | `cabling`, `parts` | Channels, patch cords and trunks, polarity, splices, connectors |
-| Optical links | `optical` | Fibre categories, loss and power budgets, dispersion, OSNR, WDM grids and filters, acceptance testing |
+| Optical links | `optical` | Fiber categories, loss and power budgets, dispersion, OSNR, WDM grids and filters, acceptance testing |
 | Spaces | `spaces`, `identifiers` | Rack elevations and checks, TIA-606 identifiers |
 | Networks | `network` | Subnets, PON split plans, leaf-spine fabrics, ROADM networks |
 | Drawings | `draw`, `geometry` | SVG, PDF and DXF output; network topologies; cable cross-sections |
 
 ## Principles
 
-**Metric first.** The library works in millimetres, metres, kilograms and newtons. Imperial
+**Metric first.** The library works in millimeters, meters, kilograms and newtons. Imperial
 units are a translation layer for input and display. See [units and naming](../topics/units.md).
 
 **Units in names.** Every quantity carries its unit in its name, so `length_km`, `loss_db`

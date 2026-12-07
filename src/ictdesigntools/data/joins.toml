@@ -25,7 +25,7 @@ height_mm = 7.0
 depth_mm = 11.0
 connections = 1
 schematic = ["length_mm", "height_mm"]
-source = "One mated pair per adapter: ANSI/TIA-568.3 connection loss, 0.75 dB maximum, as summarised by the FOA, Loss budget estimates (thefoa.org/tech/loss-est.htm)"
+source = "One mated pair per adapter: ANSI/TIA-568.3 connection loss, 0.75 dB maximum, as summarized by the FOA, Loss budget estimates (thefoa.org/tech/loss-est.htm)"
 
 [[join]]
 slug = "sc-adapter"
@@ -289,7 +289,7 @@ length_mm = 40.0
 height_mm = 3.0
 splices = 1
 schematic = ["height_mm"]
-source = "Splice loss 0.3 dB maximum: ANSI/TIA-568.3, as summarised by the FOA, Loss budget estimates; 40 and 60 mm heat-shrink protection sleeves are the common lengths"
+source = "Splice loss 0.3 dB maximum: ANSI/TIA-568.3, as summarized by the FOA, Loss budget estimates; 40 and 60 mm heat-shrink protection sleeves are the common lengths"
 
 [[join]]
 slug = "fusion-splice-60"

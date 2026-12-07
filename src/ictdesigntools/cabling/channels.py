@@ -14,7 +14,7 @@ ANSI/TIA-568.3 maxima: fiber attenuation by length, 0.75 dB a mated pair inside 
 0.3 dB a splice, and each splitter's own loss.
 
 ``channel_drawing()`` draws it from the side: parts and plugs at 1:1, cable lengths to
-``scale`` (mm of drawing per metre), and any run longer than ``coil_over_m`` drawn that long
+``scale`` (mm of drawing per meter), and any run longer than ``coil_over_m`` drawn that long
 with the rest wound into a coil marked with the true length. Each part can carry its own
 dimension line (``dims``), and the channel's total is dimensioned under them.
 
@@ -510,11 +510,11 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
                     title: str = "", mhz: float | None = None) -> Drawing:  # fmt: skip
     """The channel from the side, left to right.
 
-    ``scale`` is millimetres of drawing per metre of cable (20: 1:50). A run longer than
+    ``scale`` is millimeters of drawing per meter of cable (20: 1:50). A run longer than
     ``coil_over_m`` is drawn that long and the rest wound into a coil, marked with its length;
     dimensions give true lengths, and one note under the drawing says it is not to scale.
-    Cables take their TIA-598 jacket colour (``splices.jacket``): yellow singlemode, aqua OM3
-    and OM4, and so on; copper stays grey. Plugs and parts are drawn at 1:1. ``dims`` says
+    Cables take their TIA-598 jacket color (``splices.jacket``): yellow singlemode, aqua OM3
+    and OM4, and so on; copper stays gray. Plugs and parts are drawn at 1:1. ``dims`` says
     which items get a dimension line of their own: ``"cables"`` (assemblies and bulk cable),
     ``"all"``, ``"none"``, or a set of item indexes; the channel's total length is always
     dimensioned.
@@ -583,7 +583,7 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
         return face + (p.body_mm + p.boot_mm) * (1 if left else -1)
 
     def wire(shape, kind: str, ctype: str) -> None:
-        """A cable or cord in its jacket colour (TIA-598) over a dark edge; grey if it has
+        """A cable or cord in its jacket color (TIA-598) over a dark edge; gray if it has
         none."""
         if ctype not in _jackets():
             back.append(shape(kind))

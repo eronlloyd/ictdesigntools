@@ -288,7 +288,7 @@ class DuctBankResult:
     bars: list[PlacedBar] = field(default_factory=list)
     bar: BarSize | None = None
     clashes: list[str] = field(default_factory=list)  # bars too close to a conduit
-    widest_bar_gap_mm: float = 0.0  # largest centre-to-centre distance between adjacent bars
+    widest_bar_gap_mm: float = 0.0  # largest center-to-center distance between adjacent bars
     fills: list[DuctFill] = field(default_factory=list)
 
     @property
@@ -404,7 +404,7 @@ def _wall(duct: DuctType, size: int, outer: float) -> float:
 
 
 def _pick(start: float, end: float, gaps: list[float], max_gap: float) -> list[float]:
-    """Bar positions along one face: both ends, plus as few of ``gaps`` (the centre lines
+    """Bar positions along one face: both ends, plus as few of ``gaps`` (the center lines
     between conduits, where a bar is clear of them) as keep bars at most max_gap apart."""
     if end - start < 1e-9:
         return [start]
@@ -430,14 +430,14 @@ def calculate(inp: DuctBankInput) -> DuctBankResult:
     used_cols = [c for c in range(cols) if column_widths[c] > 0]
     used_rows = [r for r in range(rows) if row_heights[r] > 0]
 
-    def centres(sizes: list[float], used: list[int]) -> dict[int, float]:
+    def centers(sizes: list[float], used: list[int]) -> dict[int, float]:
         pos, out = inp.cover_mm, {}
         for i in used:
             out[i] = pos + sizes[i] / 2
             pos += sizes[i] + inp.spacing_mm
         return out
 
-    xs, ys = centres(column_widths, used_cols), centres(row_heights, used_rows)
+    xs, ys = centers(column_widths, used_cols), centers(row_heights, used_rows)
     width = 2 * inp.cover_mm + sum(column_widths) + inp.spacing_mm * (len(used_cols) - 1)
     height = 2 * inp.cover_mm + sum(row_heights) + inp.spacing_mm * (len(used_rows) - 1)
     ducts = [

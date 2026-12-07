@@ -236,7 +236,7 @@ class TestDxf:
     def test_layers_units_and_dimensions(self):
         doc = self.doc(panel())
         assert doc.layers.get("PANEL").color == 5 and "NOTES" in doc.layers
-        assert doc.units == 4  # millimetres
+        assert doc.units == 4  # millimeters
         assert len(doc.modelspace().query("DIMENSION")) == 1
         inches = self.doc(Drawing(units="in", items=[Line(0, 0, 1, 1)]))
         assert inches.units == 1
@@ -247,7 +247,7 @@ class TestDxf:
         assert math.isclose(text.dxf.rotation, 10)
         assert text.dxf.text == "Panel <A&B>"
 
-    def test_hatches_colours_and_earth(self):
+    def test_hatches_colors_and_earth(self):
         d = Drawing(items=[
             Rect(0, 0, 10, 10, fill="#ccc", stroke="#000", style="concrete"),
             Circle(20, 5, 2, fill="#000", style="bar"),

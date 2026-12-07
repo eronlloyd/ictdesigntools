@@ -1,7 +1,7 @@
 """Cables for the fill and pulling calculations: types, lines (a type and a count) and the
 spaces they are checked in.
 
-Values are metric: outside diameters in mm, weights in kg per metre of one cable, pulling
+Values are metric: outside diameters in mm, weights in kg per meter of one cable, pulling
 limits in newtons. The typical cable types are published in inches, lb/ft and lbf, and are
 converted exactly when this module loads.
 """
@@ -17,7 +17,7 @@ MAX_COUNT = 1000
 MIN_OD_MM, MAX_OD_MM = in_to_mm(0.05), in_to_mm(2.0)
 MAX_WEIGHT_KG_PER_M = lb_per_ft_to_kg_per_m(5.0)  # one cable
 MAX_TENSION_N = lbf_to_n(10000.0)  # one cable
-MAX_SWBP_N_PER_M = 50_000.0  # sidewall bearing pressure limit, N per metre of bend radius
+MAX_SWBP_N_PER_M = 50_000.0  # sidewall bearing pressure limit, N per meter of bend radius
 MAX_BEND_RADIUS_MM = 2000.0  # least bend radius while pulling
 
 
@@ -140,7 +140,7 @@ class CableLine:
 
 
 def merge_lines(groups: Sequence[Sequence[CableLine]]) -> tuple[list[CableLine], list[list[int]]]:
-    """Combine the cable lines of several groups into one list (for colours and the legend).
+    """Combine the cable lines of several groups into one list (for colors and the legend).
 
     Lines that differ only in their count are merged and their counts added. Returns the merged
     lines and, for each group, the merged index of each of its lines.

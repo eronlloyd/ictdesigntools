@@ -1,5 +1,5 @@
 """The data hall of data_hall.py in height, with ictdesigntools.spaces.hall: overhead
-pathways in tiers (fibre under copper) over each row and a busway over the hot aisle; lights
+pathways in tiers (fiber under copper) over each row and a busway over the hot aisle; lights
 and sprinkler heads as overhead keepouts; cold aisle containment; ICT pathway coordination
 zones, those over the entrance room and the MDA taken from the spaces themselves; and the
 height checks. A copy of the hall has a mistake for each height check.
@@ -40,11 +40,11 @@ ELEVATIONS = [ElevationMark("1", "row-b", "front", "A-401"), ElevationMark("2", 
 def hall() -> Layout:
     lay = data_hall.layout()
     lay.name = "Data hall 1 · coordination"
-    # each row's ladder becomes two tiers: fibre at 2700 and copper at 2900, 100 mm deep
+    # each row's ladder becomes two tiers: fiber at 2700 and copper at 2900, 100 mm deep
     lay.pathways = [w for w in lay.pathways if not w.name.endswith("ladder")]
     for n, y in ROWS:
         pts = ((4500, y + 535), (17400, y + 535))
-        lay.pathways += tiers(f"Row {n}", pts, ("fibre", 2700, 300, 100),
+        lay.pathways += tiers(f"Row {n}", pts, ("fiber", 2700, 300, 100),
                               ("copper", 2900, 450, 100))  # fmt: skip
     lay.pathways.append(Pathway("Busway B/C", ((5400, 6600), (17400, 6600)), 200, 2400,
                                 service="power", depth_mm=150))  # fmt: skip
@@ -74,7 +74,7 @@ def hall() -> Layout:
 
 def mistakes() -> Layout:
     """The hall with a light dropped into Row B's tiers, a busway over Row C inside its ICT
-    zone, Row D's copper tier too close to its fibre, containment lower than the racks, and
+    zone, Row D's copper tier too close to its fiber, containment lower than the racks, and
     the MDA moved so its tray no longer lies in the zone that follows it."""
     lay = hall()
     lay.name = "Data hall 1 · height checks"

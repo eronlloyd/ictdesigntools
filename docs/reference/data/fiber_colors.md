@@ -7,16 +7,16 @@
     Some values in this file are still being checked against the published standard ([#81](https://github.com/eronlloyd/ictdesigntools/issues/81)). Use them for planning and check them against the standard before relying on them.
 
 ```text
-Fiber and buffer tube colour code. Read by ictdesigntools.cabling.splices.
+Fiber and buffer tube color code. Read by ictdesigntools.cabling.splices.
 
-Positions 1-12 are the TIA-598 colours, in order. Positions 13-24 repeat them with a black
+Positions 1-12 are the TIA-598 colors, in order. Positions 13-24 repeat them with a black
 stripe (tracer), except black, which takes a yellow stripe; 25-36 use an orange stripe and
-37-48 a green one. The same sequence numbers buffer tubes. `hex` is the colour used on screen
+37-48 a green one. The same sequence numbers buffer tubes. `hex` is the color used on screen
 and paper, a display choice rather than part of the standard.
 
-`jacket` rows give the premises cable jacket colour for each NetBox fiber cable type (TIA-598
-Table 3). Other colours are allowed when the jacket print names the fiber; outdoor cable is
-usually black. A plain `mmf` (grade unknown) takes orange, the colour of OM1 and OM2.
+`jacket` rows give the premises cable jacket color for each NetBox fiber cable type (TIA-598
+Table 3). Other colors are allowed when the jacket print names the fiber; outdoor cable is
+usually black. A plain `mmf` (grade unknown) takes orange, the color of OM1 and OM2.
 ```
 
 ## `[[color]]`

@@ -9,9 +9,9 @@ them), its guide pins (pinned) or holes (unpinned), and an RJ45's eight contacts
 contact sizes and pitches are from the cited sources; the plug bodies are proportions for
 drawing (each row lists them under ``schematic``).
 
-Housings take the TIA-568 connector colours by ``tone``: ``smf-upc`` blue, ``smf-apc`` green,
+Housings take the TIA-568 connector colors by ``tone``: ``smf-upc`` blue, ``smf-apc`` green,
 ``mmf`` (OM1, OM2) beige, ``mmf-om3`` and ``mmf-om4`` aqua, ``mmf-om5`` lime, ``copper`` clear
-grey; ``tone_for`` picks one from a NetBox cable type and a polish.
+gray; ``tone_for`` picks one from a NetBox cable type and a polish.
 
 >>> plug("mpo").ferrule_w_mm, plug("mpo").fiber_pitch_mm
 (6.4, 0.25)
@@ -39,7 +39,7 @@ TONES = {
 
 
 def _shade(color: str, k: float) -> str:
-    """A colour darkened towards black by ``k`` (1 keeps it)."""
+    """A color darkened towards black by ``k`` (1 keeps it)."""
     r, g, b = (int(color[i : i + 2], 16) for i in (1, 3, 5))
     return "#" + "".join(f"{round(c * k):02x}" for c in (r, g, b))
 
@@ -123,7 +123,7 @@ def plug(slug: str) -> Plug:
 
 
 def tone_for(cable_type: str, polish: str = "") -> str:
-    """The TIA-568 housing colour key for a NetBox cable type and a polish."""
+    """The TIA-568 housing color key for a NetBox cable type and a polish."""
     if cable_type.startswith("smf"):
         return "smf-apc" if polish == "apc" else "smf-upc"
     if cable_type in ("mmf-om3", "mmf-om4", "mmf-om5"):
@@ -151,7 +151,7 @@ def _row_layout(positions: int) -> tuple[int, int]:
 @cache
 def plug_side(slug: str, tone: str = "") -> Component:
     """A plug from the side, mating face at x = 0 pointing left (-x), the boot to the right,
-    ending at x = body_mm + boot_mm where the drawing's cable joins it; its centre line on
+    ending at x = body_mm + boot_mm where the drawing's cable joins it; its center line on
     y = 0. The cable is not part of the plug, so it can be drawn to any length or curve."""
     p = plug(slug)
     h, body, boot = p.housing_h_mm, p.body_mm, p.boot_mm
@@ -190,7 +190,7 @@ def plug_side(slug: str, tone: str = "") -> Component:
             items.append(Polyline(((0.7 + blade_w, y), (body * 0.55, y),
                                    (body, (k - 1.5) * h * 0.09)), style="pair"))  # fmt: skip
     if p.latch == "latch":  # LC, SN: a lever over the top, free at the back
-        # A moulded arm, about a millimetre thick, rising from the front of the housing to a
+        # A molded arm, about a millimeter thick, rising from the front of the housing to a
         # free end over the back; the catches stand on it part way, the thumb pad at the end.
         top, t = -h / 2, 1.0
         rise = min(1.9, h * 0.42)
@@ -203,7 +203,7 @@ def plug_side(slug: str, tone: str = "") -> Component:
         items.append(Polygon(((cx, cy + 0.1), (cx + 0.5, cy - 0.55), (cx + 1.3, cy - 0.55),
                               (cx + 1.5, cy + 0.1)), style=housing))  # fmt: skip
     elif p.latch == "tab":  # RJ45: the tab under the plug
-        # A moulded lever as wide as the plug, rooted at the front of the underside and
+        # A molded lever as wide as the plug, rooted at the front of the underside and
         # sloping back to a free end; the shoulders part way along hold it in the jack.
         bottom, t = h / 2, 1.2
         drop = h * 0.32
@@ -254,12 +254,12 @@ def plug_side(slug: str, tone: str = "") -> Component:
 @cache
 def plug_face(slug: str, positions: int = 0, pins: str = "", tone: str = "",
               numbers: bool = True) -> Component:  # fmt: skip
-    """A plug's mating face, centred, as a person sees it looking into the plug with the key
-    up: the housing in its colour with the opening shaded, white zirconia ferrules with the
+    """A plug's mating face, centered, as a person sees it looking into the plug with the key
+    up: the housing in its color with the opening shaded, white zirconia ferrules with the
     fiber's cladding and core, an MT ferrule's dark face with its fibers as light points
     (unused places as faint rings, 1 and the last numbered), steel guide pins or dark guide
     holes, the key on top, an RJ45's gold contacts in their slots with the tab underneath, or
-    an F connector's hex nut, dielectric and centre conductor."""
+    an F connector's hex nut, dielectric and center conductor."""
     p = plug(slug)
     w, h = p.housing_w_mm, p.housing_h_mm
     housing, recess = f"housing-{tone or 'plain'}", f"recess-{tone or 'plain'}"
@@ -330,7 +330,7 @@ def plug_face(slug: str, positions: int = 0, pins: str = "", tone: str = "",
             items.append(Text(x1, -h / 2 + 0.6 + h * 0.36 + small, "1", small,
                               style="part-label"))  # fmt: skip
     elif p.ferrule == "pin":
-        # F: the hex nut (flats top and bottom), its thread, the dielectric and the centre pin.
+        # F: the hex nut (flats top and bottom), its thread, the dielectric and the center pin.
         a = w / 3**0.5  # side of the hexagon, from the width across flats
         hexagon = tuple(
             (a * c, a * s)
@@ -351,7 +351,7 @@ def plug_face(slug: str, positions: int = 0, pins: str = "", tone: str = "",
     return Component(name, tuple(items), title=f"{p.name} plug face")
 
 
-def catalogue() -> object:
+def catalog() -> object:
     """Every plug from the side and from its face, with its tone, for review."""
     from ..draw import Drawing, Use, scale, translate
 
@@ -380,6 +380,6 @@ def catalogue() -> object:
 
 
 __all__ = [
-    "PART_STYLES", "TONES", "Plug", "catalogue", "fiber_positions", "plug", "plug_face",
+    "PART_STYLES", "TONES", "Plug", "catalog", "fiber_positions", "plug", "plug_face",
     "plug_side", "plugs", "tone_for",
 ]  # fmt: skip

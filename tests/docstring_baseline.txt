@@ -1,8 +1,8 @@
 ictdesigntools.cabling.assemblies.End
 ictdesigntools.cabling.assemblies.assembly
 ictdesigntools.cabling.cables.CableType
-ictdesigntools.cabling.catalogue.Catalogue
-ictdesigntools.cabling.catalogue.index_csv
+ictdesigntools.cabling.catalog.Catalog
+ictdesigntools.cabling.catalog.index_csv
 ictdesigntools.cabling.channels.Channel
 ictdesigntools.cabling.channels.LossRow
 ictdesigntools.cabling.channels.Problem

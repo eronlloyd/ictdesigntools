@@ -1,6 +1,6 @@
 """What a drawing is made of: shapes, groups, and components placed with ``Use``.
 
-Coordinates are drawing units (millimetres unless the drawing says otherwise), x to the right
+Coordinates are drawing units (millimeters unless the drawing says otherwise), x to the right
 and y down from the top-left, as in SVG. Each shape's look comes from its named ``style`` in the
 drawing, overridden by any of ``fill``, ``stroke``, ``width`` and ``dash`` set on the shape.
 """
@@ -32,28 +32,28 @@ class Meta:
 @dataclass(frozen=True, slots=True)
 class Hatch:
     """How a closed shape is filled in CAD: ``"SOLID"`` or a named pattern such as
-    ``"AR-CONC"``, ``"ANSI31"`` or ``"EARTH"``, with its scale and an AutoCAD colour index
-    (None: the layer's colour)."""
+    ``"AR-CONC"``, ``"ANSI31"`` or ``"EARTH"``, with its scale and an AutoCAD color index
+    (None: the layer's color)."""
 
     pattern: str = "SOLID"
     scale: float = 1.0
     color: int | None = None
     angle: float = 0.0
-    outline: bool = False  # also draw the boundary, e.g. so CAD can snap to a bar's centre
+    outline: bool = False  # also draw the boundary, e.g. so CAD can snap to a bar's center
 
 
 @dataclass(frozen=True, slots=True)
 class Style:
     """A named look. ``None`` leaves a value to the next style down (the drawing's, then the
-    built-in default); colours are CSS hex strings."""
+    built-in default); colors are CSS hex strings."""
 
     fill: str | None = None
     stroke: str | None = None
     width: float | None = None  # stroke width, drawing units; None: the drawing's stroke
     dash: bool | None = None
-    color: str | None = None  # text colour
+    color: str | None = None  # text color
     hatch: Hatch | None = None  # CAD fill for closed shapes
-    cad_color: bool | None = None  # carry the stroke colour into CAD as a true colour
+    cad_color: bool | None = None  # carry the stroke color into CAD as a true color
     opacity: float | None = None  # of the fill, 0 to 1; SVG and PDF (CAD fills stay opaque)
 
     def over(self, base: Style) -> Style:
@@ -102,7 +102,7 @@ class Circle:
 class Ring:
     """A tube wall between two radii, with its bore filled: a conduit, duct or tube in
     section. ``edge`` outlines both radii so a light wall still shows; ``cad_color`` carries
-    the wall colour into CAD."""
+    the wall color into CAD."""
 
     cx: float
     cy: float
@@ -115,7 +115,7 @@ class Ring:
     edge: str | None = None
     cad_color: bool = False
     meta: Meta = Meta()
-    style: str = ""  # only names a CSS class (``to_svg(classes=True)``); colours are above
+    style: str = ""  # only names a CSS class (``to_svg(classes=True)``); colors are above
 
 
 @dataclass(frozen=True, slots=True)

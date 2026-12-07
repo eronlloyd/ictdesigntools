@@ -8,5 +8,5 @@
   budgets and drawings
 * ``polarity``: array polarity methods A, B, C, U1 and U2
 * ``crossconnect``: cross-connect drawings between racks
-* ``splices``: fiber colour code, splice plans, schedules and splice diagrams
+* ``splices``: fiber color code, splice plans, schedules and splice diagrams
 """

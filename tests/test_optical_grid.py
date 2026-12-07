@@ -63,7 +63,7 @@ def test_overlap_and_plan_checks():
     assert not a.overlaps(b)
     assert a.overlaps(Slot(7, 4))
     assert check_plan([a, b]) == []
-    wide = Slot(0, 12)  # 150 GHz overlaps both neighbours
+    wide = Slot(0, 12)  # 150 GHz overlaps both neighbors
     problems = check_plan([Slot(-8, 4), Slot(8, 4), wide])
     assert sum("overlap" in p for p in problems) == 2
     edge = Slot(-250, 4)  # 191.5375 THz, below the C band
