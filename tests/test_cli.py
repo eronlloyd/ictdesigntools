@@ -46,7 +46,7 @@ def test_channel_from_a_file_and_from_stdin():
 
 
 def test_channel_fails_on_a_mismatch_or_an_overloaded_receiver():
-    code, out, err = run("channel", "-", stdin='items = ["2LCU-2LCU-OS2-3M-B", "sc-adapter"]')
+    code, _out, err = run("channel", "-", stdin='items = ["2LCU-2LCU-OS2-3M-B", "sc-adapter"]')
     assert (
         code == FAIL
         and json.loads(

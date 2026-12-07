@@ -216,10 +216,7 @@ def panel_unit(
     >>> panel_unit(35, 1), panel_unit(10, 2), panel_unit(10.5, 1), panel_unit(1, 2, desc_units=True)
     ('35', '11', '11', '01')
     """
-    if desc_units:
-        top = math.floor(position)
-    else:
-        top = math.ceil(position + u_height) - 1
+    top = math.floor(position) if desc_units else math.ceil(position + u_height) - 1
     n = top - starting_unit + 1
     if n < 1:
         raise ValueError(f"A panel at U{position} is below the rack's first unit.")

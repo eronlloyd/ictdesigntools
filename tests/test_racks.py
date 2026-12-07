@@ -138,7 +138,7 @@ class TestElevation:
         assert svg.count('data-id="device-0"') == 1
         assert "Behind: Host 1" in svg and ">Front<" in svg and ">Rear<" in svg
         assert 'class="d-role-patching"' in svg and 'class="d-behind"' in svg
-        x, y, w, h = d.view
+        _x, _y, _w, h = d.view
         assert h == pytest.approx(42 * 44.45 + 24 + 6)  # title above, margin below
 
     def test_problems_are_outlined(self):

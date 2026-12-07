@@ -39,7 +39,7 @@ class TestLossBudget:
         assert calculate_loss(LossInput(1550, length_km=10)).passes
 
     @pytest.mark.parametrize(
-        "kwargs, message",
+        ("kwargs", "message"),
         [
             ({"wavelength_nm": 1500, "length_km": 1}, "supported wavelength"),
             ({"wavelength_nm": 1550, "length_km": -1}, "between"),
@@ -100,7 +100,7 @@ class TestPowerBudget:
         assert not r.range_valid and (not r.passes) and ("no usable" in r.problem)
 
     @pytest.mark.parametrize(
-        "preset, kwargs, message",
+        ("preset", "kwargs", "message"),
         [
             ("nope", {}, "equipment preset"),
             ("custom", {"launch_power_min_dbm": 9, "launch_power_max_dbm": 1}, "cannot exceed"),

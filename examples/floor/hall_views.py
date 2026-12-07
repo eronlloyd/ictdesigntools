@@ -27,7 +27,7 @@ from ictdesigntools.spaces.hall import (
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import data_hall  # noqa: E402  (the hall, its rows and its pathways)
+import data_hall
 
 ROWS = [("A", 2530), ("B", 4800), ("C", 7330), ("D", 9600)]
 A = SectionLine("A", (9900, 0), (9900, 13200))  # north to south, looking east

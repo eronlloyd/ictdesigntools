@@ -95,11 +95,17 @@ from ictdesigntools.draw import Component, Drawing, Meta, Rect, Circle, Use, to_
 from ictdesigntools.draw.dxf import to_dxf  # needs ictdesigntools[dxf]
 
 jack = Component("jack", (Rect(0, 0, 10, 8, stroke="#000", rx=1.5), Circle(5, 4, 2, fill="#333")))
-panel = Drawing(title="6-port panel").add(
-    Rect(0, 0, 80, 18, stroke="#000"),
-    *[Use(jack, translate(4 + 12.5 * i, 5), meta=Meta.of(id=f"P{i + 1}", kind="port"))
-      for i in range(6)],
-).fit(2)
+panel = (
+    Drawing(title="6-port panel")
+    .add(
+        Rect(0, 0, 80, 18, stroke="#000"),
+        *[
+            Use(jack, translate(4 + 12.5 * i, 5), meta=Meta.of(id=f"P{i + 1}", kind="port"))
+            for i in range(6)
+        ],
+    )
+    .fit(2)
+)
 svg = to_svg(panel)  # <use href="#c-jack" … data-id="P1" data-kind="port"/>
 dxf = to_dxf(panel)  # a "jack" block inserted six times
 ```
