@@ -1,0 +1,56 @@
+# Field tester accuracy levels for twisted-pair certification. Read by
+# ictdesigntools.copper.testing to say which level a tester must meet to certify a category.
+#
+# Each [[accuracy_level]] row is one level of ANSI/TIA-1152-A (2016) or IEC 61935-1: the
+# categories it certifies (copper_cables slugs, TIA levels) or the ISO classes (IEC levels), and
+# the highest frequency it covers. Rows are in rising order of accuracy. The standards
+# themselves are not free; levels are cited from free maker and study pages, and the rows
+# for Levels IIe and III, cited from a study guide, are tracked in a needs-validation issue.
+
+[[accuracy_level]]
+slug = "iie"
+level = "IIe"
+categories = ["cat5e"]
+classes = ["D"]
+max_mhz = 100
+source = "ANSI/TIA-1152-A Level IIe for Category 5e, as summarized by open-exam-prep.com, BICSI RCDD study guide, Copper field testing"
+
+[[accuracy_level]]
+slug = "iii"
+level = "III"
+categories = ["cat6"]
+classes = ["E"]
+max_mhz = 250
+source = "ANSI/TIA-1152-A Level III for Category 6, as summarized by open-exam-prep.com, BICSI RCDD study guide, Copper field testing"
+
+[[accuracy_level]]
+slug = "iiie"
+level = "IIIe"
+categories = ["cat6a"]
+classes = ["EA"]
+max_mhz = 500
+source = "Fluke Networks knowledge base, ANSI/TIA-1152-A Requirements for Field Test Instruments for Twisted-Pair Cabling: Level IIIe is used for Category 6A"
+
+[[accuracy_level]]
+slug = "iv"
+level = "IV"
+categories = []
+classes = ["F"]
+max_mhz = 600
+source = "Fluke Networks knowledge base, ANSI/TIA-1152-A article: IEC 61935-1 Level IV for Class F to 600 MHz"
+
+[[accuracy_level]]
+slug = "v"
+level = "V"
+categories = []
+classes = ["FA", "I", "II"]
+max_mhz = 2000
+source = "Fluke Networks knowledge base, ANSI/TIA-1152-A article: IEC 61935-1 Level V for Class FA (1000 MHz) and Classes I and II (2000 MHz)"
+
+[[accuracy_level]]
+slug = "2g"
+level = "2G"
+categories = ["cat8"]
+classes = []
+max_mhz = 2000
+source = "Fluke Networks knowledge base, ANSI/TIA-1152-A article: Level 2G, added in the A revision, for Category 8 to 2000 MHz"
