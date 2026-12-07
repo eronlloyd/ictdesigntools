@@ -1,3 +1,4 @@
+import itertools
 import math
 
 import pytest
@@ -9,13 +10,13 @@ BOXES = [(10, 0, 10, 40), (40, 0, 10, 40)]
 
 def orthogonal_only(route):
     return all(math.isclose(p[0], q[0]) or math.isclose(p[1], q[1])
-               for p, q in zip(route, route[1:], strict=False))  # fmt: skip
+               for p, q in itertools.pairwise(route))  # fmt: skip
 
 
 def clear(route, boxes):
     from ictdesigntools.draw.route import _crosses
 
-    return not any(_crosses(p, q, b) for p, q in zip(route, route[1:], strict=False)
+    return not any(_crosses(p, q, b) for p, q in itertools.pairwise(route)
                    for b in boxes)  # fmt: skip
 
 
@@ -54,7 +55,7 @@ def overlaps(routes):
     """Pairs of interior runs of different routes on the same line whose spans overlap."""
     runs = []
     for i, r in enumerate(routes):
-        for p, q in zip(r[1:-2], r[2:-1], strict=False):
+        for p, q in itertools.pairwise(r[1:-1]):
             if math.isclose(p[0], q[0]):
                 runs.append((i, "v", round(p[0], 6), *sorted((p[1], q[1]))))
             else:

@@ -68,4 +68,40 @@ target-version = "py314"
 extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP"]
+# The coding standard is in docs/contributing.md; keep the two in step.
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # Pyflakes
+    "I",       # isort
+    "B",       # flake8-bugbear
+    "UP",      # pyupgrade
+    "C4",      # flake8-comprehensions
+    "SIM",     # flake8-simplify
+    "PIE",     # flake8-pie
+    "N",       # pep8-naming
+    "PT",      # flake8-pytest-style
+    "T20",     # no print() in the library
+    "TID",     # flake8-tidy-imports: optional dependencies imported lazily
+    "RUF",     # Ruff-specific rules
+]
+ignore = [
+    "RUF001", "RUF002", "RUF003",  # ×, ², µ, – and the like are written on purpose
+    "RUF005",  # concatenation or unpacking: either reads well
+    "RUF022",  # __all__ is grouped by topic, not sorted
+    "RUF028",  # the formatter does honour the trailing `# fmt: skip` on hand-aligned tables
+    "SIM300",  # 1 <= u reads as a range, and pytest.approx belongs on the right
+    "TID252",  # relative imports within the package are the house style
+    "PT011", "PT018",  # broad pytest.raises and compound asserts: to tighten later
+]
+
+[tool.ruff.lint.per-file-ignores]
+"{examples,scripts,tests}/**" = ["T20", "TID253"]
+
+[tool.ruff.lint.pep8-naming]
+# Single capitals are notation: G for a graph, L for a length, P for a point.
+extend-ignore-names = ["?"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+# The core has no runtime dependencies. An optional one is imported inside the function that
+# needs it, never at module level, so `import ictdesigntools` works without it.
+banned-module-level-imports = ["ezdxf", "networkx", "numpy", "reportlab", "sympy"]
