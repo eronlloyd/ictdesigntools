@@ -22,6 +22,11 @@ between, including new data and functions that keep the API compatible.
   pathway may run through several ICT pathway zones that meet.
 
 ### Added
+- `copper.interfaces` (#74): BASE-T Ethernet from 100BASE-TX to 40GBASE-T with the
+  categories each runs over and how far, DOCSIS 3.0 levels, and SDI from SD to 12G with the
+  loss at half the clock that receivers equalise. `assess()` checks a twisted-pair link (its
+  category, length and channel limits) or a coax run, and `sdi_reach_m()` gives a cable's
+  reach. Data in `data/copper_interfaces.toml`.
 - `copper.media`, the first part of copper cabling (#74): twisted-pair Categories 5e, 6 and
   6A with their ANSI/TIA-568.2-D limits across frequency (insertion loss, NEXT, PSNEXT, ACRF,
   PSACRF, return loss, delay, skew and DC resistance), derated for length, temperature and
