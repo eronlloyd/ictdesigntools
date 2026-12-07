@@ -11,7 +11,7 @@ interactive.
 Outputs:
 
 * ``to_svg`` / ``svg_file``: the standard library only.
-* ``draw.pdf.to_reportlab`` / ``draw.pdf.pdf_file``: needs ``ictdesigntools[pdf]``.
+* ``draw.pdf.to_reportlab`` / ``pdf_file`` / ``pdf_pages``: needs ``ictdesigntools[pdf]``.
 * ``draw.dxf.to_dxf``: needs ``ictdesigntools[dxf]``; components become blocks.
 
 ``to_svg(classes=True)`` names each styled shape's class after its style, so a page's CSS can

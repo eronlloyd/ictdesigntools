@@ -1,7 +1,9 @@
 """PDF output through reportlab, an optional dependency: ``pip install ictdesigntools[pdf]``.
 
 ``to_reportlab`` gives a reportlab ``Drawing`` to place in a document of your own (a platypus
-flowable); ``pdf_file`` gives a one-page PDF of the drawing on its own.
+flowable); ``pdf_file`` gives a one-page PDF of the drawing on its own; ``pdf_pages`` a PDF of
+drawings that are whole pages already (a sheet with its frame and title block), one a page, at
+their own size.
 """
 
 from .drawing import MUTED, SOIL, Drawing, arc_points, arrowheads, dim_geometry, earth_strokes, hex6
@@ -164,5 +166,34 @@ def pdf_file(drawing: Drawing, page: tuple[float, float] = (612.0, 792.0), margi
     rd = to_reportlab(drawing, page[0] - 2 * margin, page[1] - 2 * margin, theme)
     renderPDF.draw(rd, canvas, (page[0] - rd.width) / 2, page[1] - margin - rd.height)
     canvas.showPage()
+    canvas.save()
+    return buffer.getvalue()
+
+
+MM_TO_PT = 72 / 25.4
+
+
+def pdf_pages(drawings: list[Drawing], title: str = "",
+              theme: dict[str, Style] | None = None) -> bytes:  # fmt: skip
+    """A PDF with each drawing on a page of its own size: a drawing in millimetres (or inches)
+    whose ``view`` is the page prints at 1:1, as vector graphics."""
+    _reportlab()
+    import io
+
+    from reportlab.graphics import renderPDF
+    from reportlab.pdfgen.canvas import Canvas
+
+    if not drawings:
+        raise ValueError("A PDF needs at least one page.")
+    buffer = io.BytesIO()
+    canvas = Canvas(buffer)
+    canvas.setTitle(title or drawings[0].title or "Drawings")
+    canvas.setCreator("ictdesigntools")
+    for d in drawings:
+        k = MM_TO_PT if d.units == "mm" else 72.0
+        w, h = d.view[2] * k, d.view[3] * k
+        canvas.setPageSize((w, h))
+        renderPDF.draw(to_reportlab(d, w, h, theme), canvas, 0, 0)
+        canvas.showPage()
     canvas.save()
     return buffer.getvalue()

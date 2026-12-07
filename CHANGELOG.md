@@ -8,6 +8,17 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `cabling.catalogue`: catalogues of cable assemblies and channel kits from code (#103).
+  `part_number()` and `from_part_number()` encode every field of an assembly in a part number
+  (`2LCU-2LCU-OS2-3M-B`, `MPO8AM-8LCU-OS2-5M-A-L0.5`) and parse it back; `read()` builds a
+  catalogue from TOML or CSV SKU rows and `[[kit]]` channel kits, reporting rows it can't build
+  (`check()`: APC on multimode, a polish on copper, an MPO without pins, twisted pair over
+  100 m); `spec_sheet()` and `kit_sheet()` draw a landscape page per SKU with the drawing, the
+  specification, performance from IEC 61753-1 grades and TIA-568.3 attenuation, and a title
+  block; `write()` puts an index (CSV, HTML), an SVG per sheet and a multi-page PDF in a folder.
+  New how-to: "Generate a cable assembly catalogue", and an example script with a SKU list,
+  `examples/catalogue/make_catalogue.py`.
+- `draw.pdf.pdf_pages()`: a multi-page PDF of page-sized drawings, each at 1:1.
 - A `GitHub release` workflow publishes a GitHub release for every version tag, with that
   version's changelog section as its notes (`scripts/release_notes.py`). It can be run by hand
   for an older tag.
@@ -31,6 +42,8 @@ between, including new data and functions that keep the API compatible.
 - The ANSI/TIA-568.3 cabled-fibre attenuation maxima that `cabling.channels` budgets with now
   live in `data/fibers.toml` with their source, and `optical.media.cabling_attenuation_db_per_km()`
   gives them. `cabling.channels.ATTENUATION_DB_PER_KM` stays, built from the data.
+- `cabling.assemblies.assembly_drawing()` draws the cable in its TIA-598 jacket colour too
+  (copper: the assembly's `color`, else grey).
 - `cabling.channels.channel_drawing()` draws each cable and cord in its jacket colour (copper
   stays grey), and replaces the "(not to scale)" on a coiled run's dimension with one "Not to
   scale" note for the whole drawing.

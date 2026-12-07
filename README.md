@@ -45,6 +45,7 @@ the source.
 | `cabling.assemblies` | Patch cords, trunks and breakouts with NetBox cable profiles, TIA-568 polarity lane maps, spec sheets, BOMs and drawings | NetBox cable profiles, TIA-568.3-D |
 | `cabling.connections` | Cables between ports with NetBox terminations, cabling checks, lane-by-lane traces through port mappings, duplex polarity | NetBox cable model, TIA-568.3-D |
 | `cabling.channels` | Whole channels through assemblies, adapters, cassettes, splitters and splices: checks, loss budgets, and drawings with scaled and coiled lengths | ANSI/TIA-568.3 |
+| `cabling.catalogue` | Part numbers that encode an assembly, SKU lists in TOML or CSV, spec sheets, channel kits, and whole catalogues as SVG, HTML and PDF | IEC 61753-1, TIA-568.3, TIA-598 |
 | `cabling.crossconnect` | Cross-connect drawings: rack rows with cables routed orthogonally between ports | |
 | `cabling.connectors` | Connector footprints, port layouts and patch panel faces as drawing components; NetBox port types | Manufacturer cutouts |
 | `cabling.splices` | Fiber colour code, splice plans with splitters, schedules, splice diagram sheets and bedsheets | TIA-598, Splice.me splice diagram proposal |
