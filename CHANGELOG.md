@@ -25,6 +25,12 @@ between, including new data and functions that keep the API compatible.
 - `copper.pinouts` (#74): T568A and T568B wiring on an RJ45's pins, the 10/100BASE-T and
   1000BASE-T signals and PoE Alternative A, B and 4-pair polarity on each, `crossover()`,
   and `pinout_drawing()`: each scheme's plug with its wires in order, and a pin table.
+- `copper.poe` bundles (#135): `bundle()` works out the temperature rise at the centre of a
+  powered bundle in open air, tray or conduit, from each cable's I²R loss and a thermal
+  resistance calibrated to TSB-184-A, and checks it against the 15 °C rise, the cable's
+  rating and NEC Table 725.144 (with the 0.3 A exemption, the two-pair factor and the LP cable
+  to use instead). `max_bundle()` finds the most cables that pass, and
+  `derated_horizontal_m()` how far the heat shortens a link.
 - `copper.media`, the first part of copper cabling (#74): twisted-pair Categories 5e, 6 and
   6A with their ANSI/TIA-568.2-D limits across frequency (insertion loss, NEXT, PSNEXT, ACRF,
   PSACRF, return loss, delay, skew and DC resistance), derated for length, temperature and

@@ -24,7 +24,8 @@ TABLES = [("cables", "cable"), ("depth", "requirement"), ("duraline", "microduct
           ("copper_links", "link"), ("copper_links", "connection"),
           ("copper_pinouts", "pair"), ("copper_pinouts", "scheme"),
           ("copper_pinouts", "signal"), ("copper_pinouts", "poe"),
-          ("poe", "pse_type"), ("poe", "power_class"), ("poe", "gauge")]  # fmt: skip
+          ("poe", "pse_type"), ("poe", "power_class"), ("poe", "gauge"),
+          ("poe", "nec_ampacity"), ("poe", "bundle_capacity"), ("poe", "installation")]  # fmt: skip
 
 
 @pytest.mark.parametrize("name", FILES)
