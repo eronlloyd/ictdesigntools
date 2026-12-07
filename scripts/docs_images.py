@@ -1,5 +1,5 @@
-"""Regenerate every image in the docs from the example scripts, so they never drift from the
-library.
+"""Regenerate every image in the docs, and the PDFs they link to, from the example scripts, so
+they never drift from the library.
 
     python scripts/docs_images.py           # write the images
     python scripts/docs_images.py --check   # exit 1 if any image is out of date
@@ -69,6 +69,22 @@ def images() -> dict[Path, Drawing]:
         out[ROOT / "docs/howto/images" / name] = views[name]
     for name, d in example("blog/milestones.py").drawings().items():
         out[ROOT / "docs/blog/images" / name] = d
+    for name, d in example("blog/splice_diagrams.py").drawings().items():
+        out[ROOT / "docs/blog/images" / name] = d
+    return out
+
+
+def files() -> dict[Path, bytes]:
+    """Every image as SVG, and the PDFs the docs link to. PDFs are written with ReportLab's
+    invariant mode (a fixed date and document id), so the same drawing gives the same bytes."""
+    from reportlab import rl_config
+
+    out = {path: svg_file(d) for path, d in images().items()}
+    rl_config.invariant = 1
+    try:
+        out[ROOT / "docs/blog/files/splice-diagrams.pdf"] = example("blog/splice_diagrams.py").pdf()
+    finally:
+        rl_config.invariant = 0
     return out
 
 
@@ -77,12 +93,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="report stale images; write none")
     args = parser.parse_args(argv)
     stale = []
-    for path, d in images().items():
-        data = svg_file(d)
+    for path, data in files().items():
         if path.exists() and path.read_bytes() == data:
             continue
         stale.append(path.relative_to(ROOT))
         if not args.check:
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
     verb = "out of date" if args.check else "written"
     for p in stale:

@@ -61,6 +61,7 @@ def test_docs_images_are_up_to_date():
         "floor/data_hall.py",
         "catalogue/make_catalogue.py",
         "blog/milestones.py",
+        "blog/splice_diagrams.py",
     ],
 )
 def test_examples_run(script, tmp_path, monkeypatch):
@@ -120,25 +121,47 @@ def test_public_objects_have_docstrings():
 
 
 POSTS = sorted((ROOT / "docs/blog/posts").glob("*.md"))
-POST_SECTIONS = ("## Objectives", "## Sample code", "## Graphical results")
+
+
+def _front(post: Path) -> str:
+    return post.read_text().split("---")[1]
+
+
+def _milestone(post: Path) -> bool:
+    return "  - Milestones" in _front(post)
 
 
 @pytest.mark.parametrize("post", POSTS, ids=lambda p: p.name)
-def test_milestone_posts_cover_what_they_should(post):
-    """A milestone post has an author, an excerpt, its objectives, what it added, sample code
-    that runs (checked above) and drawings (see the contributing guide)."""
-    text = post.read_text()
-    front = text.split("---")[1]
+def test_posts_have_an_author_an_excerpt_code_and_a_category(post):
+    """Every post names its authors, marks its excerpt, shows code that runs (checked above)
+    and is a milestone post or a new feature post (see the contributing guide)."""
+    text, front = post.read_text(), _front(post)
     authors = (ROOT / "docs/blog/.authors.yml").read_text()
     names = re.findall(r"^\s+- (\S+)$", front.split("authors:")[1].split("categories:")[0], re.M)
     assert names, "Name the post's authors in its front matter"
     assert all(f"\n  {n}:" in authors for n in names), "Add the author to docs/blog/.authors.yml"
     assert "<!-- more -->" in text, "Mark the end of the excerpt with <!-- more -->"
-    for heading in POST_SECTIONS:
+    assert "```pycon" in text, "Show sample code as a pycon session"
+    assert re.search(r"^  - (Milestones|New features)$", front, re.M), "Categorize the post"
+
+
+@pytest.mark.parametrize("post", [p for p in POSTS if _milestone(p)], ids=lambda p: p.name)
+def test_milestone_posts_cover_what_they_should(post):
+    """A milestone post gives its objectives, what it added, sample code and drawings."""
+    text = post.read_text()
+    for heading in ("## Objectives", "## Sample code", "## Graphical results"):
         assert f"\n{heading}\n" in text, f"Add a {heading!r} section"
     assert re.search(r"\n## What's (in it|new)", text), "Add a section on what the milestone added"
-    assert "```pycon" in text, "Show sample code as a pycon session"
     assert re.search(r"!\[[^\]]+\]\([^)]+\.svg\)", text), "Show a drawing made with the library"
+
+
+@pytest.mark.parametrize("post", [p for p in POSTS if not _milestone(p)], ids=lambda p: p.name)
+def test_feature_posts_link_to_the_documentation(post):
+    """A new feature post ends with where to learn more, linking into the reference docs."""
+    text = post.read_text()
+    assert "\n## Learn more\n" in text, "End with a 'Learn more' section"
+    learn = text.split("\n## Learn more\n")[1]
+    assert re.search(r"\]\(\.\./\.\./reference/", learn), "Link to the reference documentation"
 
 
 def test_every_milestone_has_a_post():
@@ -146,6 +169,8 @@ def test_every_milestone_has_a_post():
     released = re.findall(
         r"^## (\d+)\.(\d+)\.0 \(\d{4}-", (ROOT / "CHANGELOG.md").read_text(), re.M
     )
-    slugs = {re.search(r"^slug: (\S+)$", p.read_text(), re.M).group(1) for p in POSTS}
+    slugs = {
+        re.search(r"^slug: (\S+)$", p.read_text(), re.M).group(1) for p in POSTS if _milestone(p)
+    }
     missing = [f"{a}.{b}" for a, b in released if not any(s.startswith(f"{a}-{b}-") for s in slugs)]
     assert not missing, f"Write a milestone post for {', '.join(missing)} in docs/blog/posts/"

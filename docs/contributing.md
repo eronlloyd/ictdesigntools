@@ -120,6 +120,20 @@ release (a progress update is welcome while a long milestone is under way):
 - Update the [roadmap](roadmap.md) and its tracking issue
   ([#149](https://github.com/eronlloyd/ictdesigntools/issues/149)) to match.
 
+## Feature posts
+
+Key features, chosen by the maintainer, get a *New features* post of their own on the blog:
+what the feature is for, and enough code and output for a reader to understand it. Name it
+`<date>-<feature>.md`, with the category `New features`, and:
+
+- Open with the feature's purpose: the problem it solves and for whom. Credit and link any
+  standard, proposal or prior work it follows.
+- Walk through it in `pycon` sessions, as in a tutorial, explaining what each step shows.
+- When it shows off the drawing engine, show its output: images drawn by an example script
+  listed in `scripts/docs_images.py`, and any PDF it makes, written by the same script into
+  `docs/blog/files/`.
+- End with a **Learn more** section linking to the reference pages and guides for it.
+
 ## Releases
 
 See [RELEASING.md](https://github.com/eronlloyd/ictdesigntools/blob/main/RELEASING.md).

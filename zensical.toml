@@ -231,9 +231,9 @@ show_if_no_docstring = false
 filters = ["!^_"]
 heading_level = 2
 
-# A post for each milestone, in docs/blog/posts/ (see the contributing guide). Authors are in
+# A post for each milestone and for key new features, in docs/blog/posts/ (see the contributing guide). Authors are in
 # docs/blog/.authors.yml.
 [project.plugins.blog]
 blog_dir = "blog"
 post_url_format = "{date}/{slug}"
-categories_allowed = ["Milestones", "Progress"]
+categories_allowed = ["Milestones", "Progress", "New features"]
