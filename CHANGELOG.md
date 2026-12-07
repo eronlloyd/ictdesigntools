@@ -22,6 +22,11 @@ between, including new data and functions that keep the API compatible.
   pathway may run through several ICT pathway zones that meet.
 
 ### Added
+- `copper.components` (#74): twisted-pair connecting hardware by category (the IEC 60603-7
+  or IEC 61076-3 part unscreened and screened, frequency, insertion loss per connection,
+  untwist limit), `mated_category()` for the weakest of mated parts, and six coaxial
+  splitters with insertion loss by port and band, return loss and isolation. Data in
+  `data/copper_components.toml`; the connection losses move there from `copper_links.toml`.
 - `copper.poe` bundles (#135): `bundle()` works out the temperature rise at the centre of a
   powered bundle in open air, tray or conduit, from each cable's I²R loss and a thermal
   resistance calibrated to TSB-184-A, and checks it against the 15 °C rise, the cable's
