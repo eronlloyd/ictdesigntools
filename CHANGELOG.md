@@ -61,7 +61,8 @@ between, including new data and functions that keep the API compatible.
   live in `data/fibers.toml` with their source, and `optical.media.cabling_attenuation_db_per_km()`
   gives them. `cabling.channels.ATTENUATION_DB_PER_KM` stays, built from the data.
 - `cabling.assemblies.assembly_drawing()` draws the cable in its TIA-598 jacket colour too
-  (copper: the assembly's `color`, else grey).
+  (copper: the assembly's `color`, else grey), inside a thin dark outline as channel drawings
+  draw it.
 - `cabling.channels.channel_drawing()` draws each cable and cord in its jacket colour (copper
   stays grey), and replaces the "(not to scale)" on a coiled run's dimension with one "Not to
   scale" note for the whole drawing.
