@@ -99,6 +99,27 @@ uv run zensical serve
   drawing, run `uv run python scripts/docs_images.py` to redraw them. The tests fail while any
   image is out of date, and they also run every example script.
 
+## Milestone posts
+
+Every milestone ends with a post on the [blog](blog/index.md), so people who might use the
+library can see what it does and where it's going. Write it as part of the milestone's
+release (a progress update is welcome while a long milestone is under way):
+
+- Put it in `docs/blog/posts/`, named `<date>-<version>-<topic>.md`, with front matter giving
+  its `date`, `authors` (from `docs/blog/.authors.yml`), `categories` (`Milestones`, plus
+  `Progress` for an update before the release) and a `slug`. Put `<!-- more -->` after the
+  opening paragraph, which is the excerpt on the blog's index.
+- Cover four things, each under its own heading: the milestone's **objectives**, the
+  **functionality** it added, **sample code** with its output, and **graphical results**:
+  drawings or charts made with the library.
+- Write sample code as `pycon` sessions. Like every page in the docs, they're run as tests,
+  so the output shown must be what the library returns.
+- Draw the images with the library, from a function in `examples/blog/milestones.py` (or
+  another example script) listed in `scripts/docs_images.py`, so they're redrawn when the code
+  changes. Reusing an image from another page is fine.
+- Update the [roadmap](roadmap.md) and its tracking issue
+  ([#149](https://github.com/eronlloyd/ictdesigntools/issues/149)) to match.
+
 ## Releases
 
 See [RELEASING.md](https://github.com/eronlloyd/ictdesigntools/blob/main/RELEASING.md).

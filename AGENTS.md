@@ -15,4 +15,6 @@ uv run pytest -q
 - Put the unit in every quantity's name (`length_km`, `loss_db`).
 - Put reference data in `src/ictdesigntools/data/*.toml`, with a `source` on every row.
 - Add tests and a changelog line under *Unreleased* with every change.
+- End each milestone with a post on the docs blog and an update to the roadmap: see
+  [milestone posts](docs/contributing.md#milestone-posts).
 - Don't silence a ruff finding without a reason: `# noqa: CODE (why)`.

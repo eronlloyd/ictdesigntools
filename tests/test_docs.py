@@ -60,6 +60,7 @@ def test_docs_images_are_up_to_date():
         "racks/cabinet_views.py",
         "floor/data_hall.py",
         "catalogue/make_catalogue.py",
+        "blog/milestones.py",
     ],
 )
 def test_examples_run(script, tmp_path, monkeypatch):
@@ -116,3 +117,35 @@ def test_public_objects_have_docstrings():
     assert not new, "Add a docstring to: " + ", ".join(new)
     done = sorted(baseline - missing)
     assert not done, "Documented now; remove from tests/docstring_baseline.txt: " + ", ".join(done)
+
+
+POSTS = sorted((ROOT / "docs/blog/posts").glob("*.md"))
+POST_SECTIONS = ("## Objectives", "## Sample code", "## Graphical results")
+
+
+@pytest.mark.parametrize("post", POSTS, ids=lambda p: p.name)
+def test_milestone_posts_cover_what_they_should(post):
+    """A milestone post has an author, an excerpt, its objectives, what it added, sample code
+    that runs (checked above) and drawings (see the contributing guide)."""
+    text = post.read_text()
+    front = text.split("---")[1]
+    authors = (ROOT / "docs/blog/.authors.yml").read_text()
+    names = re.findall(r"^\s+- (\S+)$", front.split("authors:")[1].split("categories:")[0], re.M)
+    assert names, "Name the post's authors in its front matter"
+    assert all(f"\n  {n}:" in authors for n in names), "Add the author to docs/blog/.authors.yml"
+    assert "<!-- more -->" in text, "Mark the end of the excerpt with <!-- more -->"
+    for heading in POST_SECTIONS:
+        assert f"\n{heading}\n" in text, f"Add a {heading!r} section"
+    assert re.search(r"\n## What's (in it|new)", text), "Add a section on what the milestone added"
+    assert "```pycon" in text, "Show sample code as a pycon session"
+    assert re.search(r"!\[[^\]]+\]\([^)]+\.svg\)", text), "Show a drawing made with the library"
+
+
+def test_every_milestone_has_a_post():
+    """Each released minor version (x.y.0) ends a milestone, and has a post on the blog."""
+    released = re.findall(
+        r"^## (\d+)\.(\d+)\.0 \(\d{4}-", (ROOT / "CHANGELOG.md").read_text(), re.M
+    )
+    slugs = {re.search(r"^slug: (\S+)$", p.read_text(), re.M).group(1) for p in POSTS}
+    missing = [f"{a}.{b}" for a, b in released if not any(s.startswith(f"{a}-{b}-") for s in slugs)]
+    assert not missing, f"Write a milestone post for {', '.join(missing)} in docs/blog/posts/"

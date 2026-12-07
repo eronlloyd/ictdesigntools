@@ -26,6 +26,8 @@ workflow is running, so no PyPI token is ever created or stored.
 1. Update `version` in `pyproject.toml` and `__version__` in `src/ictdesigntools/__init__.py`
    (`tests/test_version.py` fails if they differ),
    and the changelog; merge to `main`.
+   For a minor version, which ends a milestone, add its post to the docs blog and update the
+   roadmap (see *Milestone posts* in `docs/contributing.md`).
 2. Tag the merge commit and push the tag: `git tag v0.0.1 && git push origin v0.0.1`.
 3. The *Release* workflow builds, tests and checks the package, then waits.
 4. Approve the *pypi* deployment in the run's page. The package is uploaded with attestations.
