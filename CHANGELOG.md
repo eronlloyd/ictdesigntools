@@ -12,6 +12,10 @@ between, including new data and functions that keep the API compatible.
   to it. CI now runs `ruff check` and `ruff format --check`, with more rules: comprehensions,
   simplifications, naming, pytest style, no `print()` in the library, and no module-level import
   of an optional dependency.
+- Docs: a generated reference page for every data file, with each table, its rows and their
+  sources, and a "provisional" note where values are still being checked against the
+  standard (#89). A test fails when a public module, class or function has no docstring;
+  `tests/docstring_baseline.txt` lists the older ones still to document.
 - `examples/` has an index (`examples/README.md`) and a script for every drawing in the docs:
   `channel/draw_channel.py` (the tutorial's channel), `racks/cabinet_views.py` (a cabinet's
   views with clearances, and its elevations with ports), and `floor/data_hall.py`, which now

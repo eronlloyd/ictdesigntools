@@ -20,3 +20,10 @@ standard, clause and edition, or the data sheet, that the values came from.
 
 Standards are revised. A row's `source` names the edition it was taken from, and when a new
 edition appears the rows are checked against it before the citation changes.
+
+## Every file, with its sources
+
+The [data files reference](../reference/data/index.md) shows every table of every file, with
+each row's source. It is generated from the TOML when the documentation is built, so it can't
+drift from the data. Files whose values are still being checked against their standard are
+marked provisional there.
