@@ -76,6 +76,7 @@ nav = [
     ] },
     { "Copper links" = [
       "reference/copper/index.md",
+      { "copper.budget" = "reference/copper/budget.md" },
       { "copper.components" = "reference/copper/components.md" },
       { "copper.interfaces" = "reference/copper/interfaces.md" },
       { "copper.media" = "reference/copper/media.md" },
