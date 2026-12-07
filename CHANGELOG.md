@@ -27,6 +27,20 @@ between, including new data and functions that keep the API compatible.
 - `copper.pinouts` (#74): T568A and T568B wiring on an RJ45's pins, the 10/100BASE-T and
   1000BASE-T signals and PoE Alternative A, B and 4-pair polarity on each, `crossover()`,
   and `pinout_drawing()`: each scheme's plug with its wires in order, and a pin table.
+- `copper.testing` (#74): certify a twisted-pair link from a field tester's readings.
+  `certify()` grades each worst-case reading against the channel or permanent link limit,
+  marking results within the tester's accuracy as `PASS*` or `FAIL*`, applies the 3 dB rule to
+  return loss, finds opens, shorts, reversed and crossed pairs in a wire map (`wire_map()`),
+  and checks the tester's TIA-1152-A accuracy level (`accuracy_level()`, `can_certify()`).
+- `copper.budget` (#74): RF level budgets for coaxial distribution. A chain of `Run`s,
+  `Split`s, `Loss`es and `Gain`s gives the level at the outlet across the band and its tilt,
+  checked against a DOCSIS modem's receive window (`downstream()`), and the transmit level a
+  modem needs to reach the network (`upstream()`).
+- `copper.interfaces` (#74): BASE-T Ethernet from 100BASE-TX to 40GBASE-T with the
+  categories each runs over and how far, DOCSIS 3.0 levels, and SDI from SD to 12G with the
+  loss at half the clock that receivers equalise. `assess()` checks a twisted-pair link (its
+  category, length and channel limits) or a coax run, and `sdi_reach_m()` gives a cable's
+  reach. Data in `data/copper_interfaces.toml`.
 - `cabling.channels` takes twisted pair (#74): copper cords, horizontal `Bulk` cable punched
   down on the new Category 5e, 6 and 6A jacks (`parts.joins`, kind `jack`), and couplers.
   `problems()` checks categories (a channel performs at its weakest part), lengths and
