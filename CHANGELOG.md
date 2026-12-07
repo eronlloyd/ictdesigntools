@@ -14,6 +14,10 @@ between, including new data and functions that keep the API compatible.
   finer-gauge cords; Categories 7, 7A, 8 and 8.2 with their ISO/IEC classes, frequency and
   lengths; shielding codes; and five coaxial cables (RG-6, RG-59, RG-11, LMR-400) with their
   published attenuation by frequency. Data in `data/copper_cables.toml`.
+- Docs: a generated reference page for every data file, with each table, its rows and their
+  sources, and a "provisional" note where values are still being checked against the
+  standard (#89). A test fails when a public module, class or function has no docstring;
+  `tests/docstring_baseline.txt` lists the older ones still to document.
 - `examples/` has an index (`examples/README.md`) and a script for every drawing in the docs:
   `channel/draw_channel.py` (the tutorial's channel), `racks/cabinet_views.py` (a cabinet's
   views with clearances, and its elevations with ports), and `floor/data_hall.py`, which now
