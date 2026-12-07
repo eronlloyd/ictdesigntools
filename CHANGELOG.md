@@ -93,6 +93,14 @@ between, including new data and functions that keep the API compatible.
   rows in `data/fiber_colors.toml`.
 
 ### Fixed
+- `spaces.hall`: a telecom pathway counted as "wholly inside" an ICT pathway zone when it only
+  touched one in plan. It must now lie within the ICT zones, one or several side by side, end
+  to end.
+- `spaces.netbox`: an entrance room came back from NetBox as an equipment room (both are ER).
+  Each space's kind now travels in the custom field `space_kind`.
+- `spaces.floor.Grid`: column grids past Z lettered their lines A again; they go on AA, AB.
+- `cabling.catalogue`: channel kits of multimode fiber were budgeted at 1310 and 1550 nm. Kits
+  and `ictutils channel` now default to 850 and 1300 nm for multimode (`wavelengths_for`).
 - `channel_drawing()`: when a cord's split was shorter than its bend (a short drawn length,
   as kits draw them), the cord curved past its plug's boot and doubled back, leaving a stub
   beyond the joint. The bend now ends inside the split.

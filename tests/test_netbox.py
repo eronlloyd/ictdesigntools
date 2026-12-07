@@ -67,3 +67,11 @@ def test_racks_without_a_place_are_left_out():
     data = to_netbox(lay, "hq")
     data["racks"][0]["custom_fields"] = {}
     assert len(from_netbox(data, lay.floor).racks) == 3
+
+
+def test_entrance_and_equipment_rooms_keep_their_kind():
+    fl = Floor("Hall", rect(0, 0, 9000, 6000))
+    er = Space("entrance-room", "Entrance room", rect(0, 0, 3000, 3000))
+    eq = Space("equipment-room", "Equipment room", rect(3000, 0, 3000, 3000), served_by=er)
+    back = from_netbox(to_netbox(Layout(fl, [er, eq]), "hq"), fl)
+    assert [s.kind for s in back.spaces] == ["entrance-room", "equipment-room"]

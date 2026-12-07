@@ -252,7 +252,18 @@ class Kit:
     name: str
     part_number: str
     channel: Channel
-    wavelengths_nm: tuple[int, ...] = (1310, 1550)
+    wavelengths_nm: tuple[int, ...] = ()  # empty: by the fiber, see ``wavelengths_for``
+
+    def __post_init__(self):
+        if not self.wavelengths_nm:
+            object.__setattr__(self, "wavelengths_nm", wavelengths_for(self.channel))
+
+
+def wavelengths_for(ch: Channel) -> tuple[int, ...]:
+    """The wavelengths a channel is budgeted at by default: 850 and 1300 nm when it carries
+    multimode fiber, else 1310 and 1550 nm (the ANSI/TIA-568.3 tabulated wavelengths)."""
+    types = [getattr(it, "type", "") or "" for it in ch.items]
+    return (850, 1300) if any(t.startswith("mmf") for t in types) else (1310, 1550)
 
 
 @dataclass
@@ -324,7 +335,8 @@ def read(text: str, format: str = "toml", catalogue: Catalogue | None = None) ->
     end, default 1), ``length``, ``length_unit`` (default m), ``polarity`` (default B for two
     fibers, else A), ``leg_length_m`` and ``stagger_m`` for a breakout; and ``name``, ``label``,
     ``color``, ``cable`` in either case. A kit row has ``name``, ``part_number``, ``items`` (part
-    numbers, assembly slugs or join slugs, in order) and ``wavelengths_nm``.
+    numbers, assembly slugs or join slugs, in order) and ``wavelengths_nm`` (default 850 and
+    1300 nm for multimode, else 1310 and 1550 nm).
 
     Rows that fail become ``problems``; the rest are kept, duplicates once."""
     head, skus, kits = _rows(text, format)
@@ -384,7 +396,7 @@ def channel(items, name: str = "", catalogue: Catalogue | None = None) -> Channe
 def _kit(r: dict, cat: Catalogue) -> Kit:
     if not r.get("part_number"):
         raise ValueError("A kit needs a part number.")
-    waves = tuple(int(w) for w in r.get("wavelengths_nm", (1310, 1550)))
+    waves = tuple(int(w) for w in r.get("wavelengths_nm", ()))
     return Kit(r["name"], r["part_number"], channel(r["items"], r["name"], cat), waves)
 
 
