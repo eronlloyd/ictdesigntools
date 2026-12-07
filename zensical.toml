@@ -74,6 +74,10 @@ nav = [
       { "optical.osnr" = "reference/optical/osnr.md" },
       { "optical.testing" = "reference/optical/testing.md" },
     ] },
+    { "Copper links" = [
+      "reference/copper/index.md",
+      { "copper.media" = "reference/copper/media.md" },
+    ] },
     { "Spaces" = [
       "reference/spaces/index.md",
       { "spaces.clearances" = "reference/spaces/clearances.md" },

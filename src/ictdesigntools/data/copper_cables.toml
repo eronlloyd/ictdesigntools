@@ -1,0 +1,298 @@
+# Copper cable categories: balanced twisted pair (TIA categories and ISO/IEC classes) and
+# coaxial cable. Read by ictdesigntools.copper.media.
+#
+# --- twisted pair ---------------------------------------------------------------------------
+#
+# Each [[twisted_pair]] row is a category's limits for horizontal (solid) cable, per 100 m at
+# 20 °C, from 1 MHz to max_mhz. A product's data sheet is usually better; a design that meets
+# the category meets the standard.
+#
+# * il_db_per_100m = [k1, k2, k3]: the most insertion loss, k1·√f + k2·f + k3/√f dB (f in MHz).
+# * next, psnext, acrf, psacrf and return_loss are minima, each a list of pieces
+#   { mhz = [from, to], db, slope, ref_mhz }: db − slope·log10(f/ref_mhz), with slope 0 and
+#   ref_mhz 100 when left out. return_loss's first piece, 20 + 5·log10(f), is written with
+#   slope = -5 and ref_mhz = 1.
+# * delay_ns_per_100m = [a, b]: the most propagation delay, a + b/√f ns.
+# * max_skew_ns_per_100m, dcr_ohm_per_100m (one conductor), dcr_unbalance_pct.
+# * awg = [thickest, thinnest] conductor gauge for horizontal cable.
+# * channel_m and permanent_link_m: the longest channel and permanent link.
+#
+# A row with only iso_class, max_mhz, awg and lengths is a category whose transmission limits
+# aren't yet sourced from a free edition; copper.media refuses to guess them.
+#
+# The ANSI/TIA-568.2-D and ISO/IEC 11801-1 texts are not free. The formulas below are the ones
+# TIA publishes; each was checked against the "standard" column of a maker's data sheet that
+# cites TIA-568.2-D, named in its source. They are tracked for checking against the standard
+# itself in a needs-validation issue.
+
+[[twisted_pair]]
+slug = "cat5e"
+name = "Category 5e"
+aliases = ["Cat 5e", "Class D"]
+iso_class = "D"
+max_mhz = 100
+awg = [22, 24]
+il_db_per_100m = [1.967, 0.023, 0.050]
+next = [{ mhz = [1, 100], db = 35.3, slope = 15 }]
+psnext = [{ mhz = [1, 100], db = 32.3, slope = 15 }]
+acrf = [{ mhz = [1, 100], db = 23.8, slope = 20 }]
+psacrf = [{ mhz = [1, 100], db = 20.8, slope = 20 }]
+return_loss = [
+  { mhz = [1, 10], db = 20, slope = -5, ref_mhz = 1 },
+  { mhz = [10, 20], db = 25 },
+  { mhz = [20, 100], db = 25, slope = 7, ref_mhz = 20 },
+]
+delay_ns_per_100m = [534, 36]
+max_skew_ns_per_100m = 45
+dcr_ohm_per_100m = 9.38
+dcr_unbalance_pct = 5
+channel_m = 100
+permanent_link_m = 90
+source = "ANSI/TIA-568.2-D (2018), Category 5e horizontal cable transmission requirements; public summary, needs validation (Cat 5e is 22.0 dB/100 m at 100 MHz)"
+
+[[twisted_pair]]
+slug = "cat6"
+name = "Category 6"
+aliases = ["Cat 6", "Class E"]
+iso_class = "E"
+max_mhz = 250
+awg = [22, 24]
+il_db_per_100m = [1.808, 0.017, 0.200]
+next = [{ mhz = [1, 250], db = 44.3, slope = 15 }]
+psnext = [{ mhz = [1, 250], db = 42.3, slope = 15 }]
+acrf = [{ mhz = [1, 250], db = 27.8, slope = 20 }]
+psacrf = [{ mhz = [1, 250], db = 24.8, slope = 20 }]
+return_loss = [
+  { mhz = [1, 10], db = 20, slope = -5, ref_mhz = 1 },
+  { mhz = [10, 20], db = 25 },
+  { mhz = [20, 250], db = 25, slope = 7, ref_mhz = 20 },
+]
+delay_ns_per_100m = [534, 36]
+max_skew_ns_per_100m = 45
+dcr_ohm_per_100m = 9.38
+dcr_unbalance_pct = 5
+channel_m = 100
+permanent_link_m = 90
+source = "ANSI/TIA-568.2-D (2018), Category 6 horizontal cable transmission requirements; checked against the Std. column of the Proterial PCA Cat 6 DryBit data sheet (1 to 250 MHz), needs validation"
+
+[[twisted_pair]]
+slug = "cat6a"
+name = "Category 6A"
+aliases = ["Cat 6A", "Class EA", "Augmented Category 6"]
+iso_class = "EA"
+max_mhz = 500
+awg = [22, 24]
+il_db_per_100m = [1.82, 0.0091, 0.25]
+next = [{ mhz = [1, 500], db = 44.3, slope = 15 }]
+psnext = [{ mhz = [1, 500], db = 42.3, slope = 15 }]
+acrf = [{ mhz = [1, 500], db = 27.8, slope = 20 }]
+psacrf = [{ mhz = [1, 500], db = 24.8, slope = 20 }]
+return_loss = [
+  { mhz = [1, 10], db = 20, slope = -5, ref_mhz = 1 },
+  { mhz = [10, 20], db = 25 },
+  { mhz = [20, 500], db = 25, slope = 7, ref_mhz = 20 },
+]
+delay_ns_per_100m = [534, 36]
+max_skew_ns_per_100m = 45
+dcr_ohm_per_100m = 9.38
+dcr_unbalance_pct = 5
+channel_m = 100
+permanent_link_m = 90
+source = "ANSI/TIA-568.2-D (2018), Category 6A horizontal cable transmission requirements; ACRF, PSACRF and return loss as in TIA SP-3-4426-AD10 draft (IEEE 802.3an public file, 2004); insertion loss checked against Siemon Cat 6A F/UTP worst case (45.3 dB at 500 MHz), needs validation"
+
+[[twisted_pair]]
+slug = "cat7"
+name = "Category 7"
+aliases = ["Cat 7", "Class F"]
+iso_class = "F"
+max_mhz = 600
+awg = [22, 23]
+channel_m = 100
+permanent_link_m = 90
+source = "ISO/IEC 11801-1:2017, Class F channel to 600 MHz; IEC 61156-5 Category 7 cable; S/FTP construction. Not a TIA category. Transmission limits not yet sourced"
+
+[[twisted_pair]]
+slug = "cat7a"
+name = "Category 7A"
+aliases = ["Cat 7A", "Class FA"]
+iso_class = "FA"
+max_mhz = 1000
+awg = [22, 23]
+channel_m = 100
+permanent_link_m = 90
+source = "ISO/IEC 11801-1:2017, Class FA channel to 1000 MHz; IEC 61156-5 Category 7A cable. Not a TIA category. Transmission limits not yet sourced"
+
+[[twisted_pair]]
+slug = "cat8"
+name = "Category 8"
+aliases = ["Cat 8", "Category 8.1", "Cat 8.1", "Class I"]
+iso_class = "I"
+max_mhz = 2000
+awg = [22, 24]
+channel_m = 30
+permanent_link_m = 24
+source = "ANSI/TIA-568.2-D (2018) Category 8 and ISO/IEC 11801-1 Class I (Category 8.1): 2000 MHz, a 30 m channel of at most 24 m of cable and two connections (Cabling Installation & Maintenance, 'Inside the specifications of the new Category 8 cabling standard'). Transmission limits not yet sourced"
+
+[[twisted_pair]]
+slug = "cat8-2"
+name = "Category 8.2"
+aliases = ["Cat 8.2", "Class II"]
+iso_class = "II"
+max_mhz = 2000
+awg = [22, 24]
+channel_m = 30
+permanent_link_m = 24
+source = "ISO/IEC 11801-1:2017, Class II channel (Category 8.2 components, IEC 61076-3-104 or IEC 61076-2-109 interfaces), 2000 MHz over 30 m. Transmission limits not yet sourced"
+
+# Insertion loss rises with conductor temperature. Each row is the increase, in % per °C above
+# 20 °C, over a range of temperature, for unscreened (U/UTP) or screened cable.
+[[temperature]]
+slug = "utp-20-40"
+screened = false
+from_c = 20
+to_c = 40
+pct_per_c = 0.4
+source = "ANSI/TIA-568.2-D (2018), insertion loss temperature dependence for UTP cable; public summary, needs validation"
+
+[[temperature]]
+slug = "utp-40-60"
+screened = false
+from_c = 40
+to_c = 60
+pct_per_c = 0.6
+source = "ANSI/TIA-568.2-D (2018), insertion loss temperature dependence for UTP cable; public summary, needs validation"
+
+[[temperature]]
+slug = "screened-20-60"
+screened = true
+from_c = 20
+to_c = 60
+pct_per_c = 0.2
+source = "ANSI/TIA-568.2-D (2018), insertion loss temperature dependence for screened cable; public summary, needs validation"
+
+# Stranded cord cable of a finer gauge loses more than horizontal cable: factor × the
+# category's insertion loss for the same length.
+[[cord]]
+slug = "24awg"
+awg = 24
+factor = 1.2
+source = "ANSI/TIA-568.2-D (2018), modular cord insertion loss derating (20 % over horizontal cable); public summary, needs validation"
+
+[[cord]]
+slug = "26awg"
+awg = 26
+factor = 1.5
+source = "ANSI/TIA-568.2-D (2018) and ISO/IEC 11801-1:2017, 26 AWG cord insertion loss derating; public summary, needs validation"
+
+[[cord]]
+slug = "28awg"
+awg = 28
+factor = 1.95
+source = "ANSI/TIA-568.2-D (2018), 28 AWG cord insertion loss derating; public summary, needs validation"
+
+# --- coaxial cable ----------------------------------------------------------------------------
+#
+# Each [[coax]] row is one maker's cable, since coaxial cable has no category limits to design
+# with. attenuation lists [mhz, db_per_100ft] points as published; attenuation_basis says
+# whether they are the maker's "maximum" or "nominal" (typical) values. copper.media
+# interpolates between points on a log-log scale and refuses frequencies outside them.
+# velocity_pct is the nominal velocity of propagation; dcr in ohms per 1000 ft at 20 °C.
+
+[[coax]]
+slug = "rg6-ccs"
+name = "RG-6 drop, copper-clad steel (CommScope F660BV)"
+family = "RG-6"
+impedance_ohm = 75
+velocity_pct = 85
+conductor = "copper-clad steel"
+conductor_awg = 18
+shield = "bonded APA tape, 60 % aluminium braid"
+od_in = 0.272
+attenuation_basis = "maximum"
+attenuation = [
+  [5, 0.58], [55, 1.60], [83, 1.95], [187, 2.85], [211, 3.05], [250, 3.30], [300, 3.55],
+  [350, 3.85], [400, 4.15], [450, 4.40], [500, 4.66], [550, 4.90], [600, 5.10],
+  [750, 5.65], [865, 6.10], [1000, 6.55],
+]
+source = "CommScope Standard 6 Series drop cable data sheet, F660BV, maximum attenuation at 68 °F"
+
+[[coax]]
+slug = "rg6-bc"
+name = "RG-6 precision video, solid copper (Belden 1694A)"
+family = "RG-6"
+impedance_ohm = 75
+velocity_pct = 82
+conductor = "bare copper"
+conductor_awg = 18
+shield = "Duofoil tape 100 %, tinned copper braid 95 %"
+od_in = 0.274
+conductor_dcr_ohm_per_kft = 6.4
+shield_dcr_ohm_per_kft = 3.8
+attenuation_basis = "nominal"
+attenuation = [
+  [1, 0.24], [3.58, 0.44], [5, 0.52], [10, 0.71], [25, 1.08], [67.5, 1.65], [100, 1.95],
+  [135, 2.24], [180, 2.57], [270, 3.17], [360, 3.69], [540, 4.5], [720, 5.3], [750, 5.4],
+  [1000, 6.3], [1500, 7.8], [2000, 9.2], [2250, 9.8], [3000, 11.5], [4500, 14.5],
+  [6000, 17.7],
+]
+source = "Belden 1694A technical data sheet, nominal attenuation and DCR"
+
+[[coax]]
+slug = "rg59-bc"
+name = "RG-59 precision video, solid copper (Belden 1505A)"
+family = "RG-59"
+impedance_ohm = 75
+velocity_pct = 82
+conductor = "bare copper"
+conductor_awg = 20
+shield = "Duofoil tape 100 %, tinned copper braid 95 %"
+od_in = 0.233
+conductor_dcr_ohm_per_kft = 10
+shield_dcr_ohm_per_kft = 3.8
+attenuation_basis = "nominal"
+attenuation = [
+  [1, 0.3], [3.6, 0.6], [5, 0.63], [10, 0.9], [25, 1.3], [67.5, 2.05], [100, 2.3],
+  [135, 2.7], [180, 3.1], [270, 3.8], [360, 4.4], [540, 5.5], [720, 6.4], [750, 6.5],
+  [1000, 7.6], [1500, 9.5], [2000, 11.2], [2250, 11.9], [3000, 14.0], [4500, 17.5],
+  [6000, 21.1],
+]
+source = "Belden 1505A technical data sheet, nominal attenuation and DCR"
+
+[[coax]]
+slug = "rg11-ccs"
+name = "RG-11 drop, copper-clad steel (CommScope F1160BVV)"
+family = "RG-11"
+impedance_ohm = 75
+velocity_pct = 85
+conductor = "copper-clad steel"
+conductor_awg = 14
+shield = "bonded APA tape, 60 % aluminium braid"
+od_in = 0.400
+conductor_dcr_ohm_per_kft = 12.5
+shield_dcr_ohm_per_kft = 7.0
+attenuation_basis = "maximum"
+attenuation = [
+  [5, 0.38], [55, 0.96], [83, 1.18], [187, 1.75], [211, 1.90], [250, 2.05], [300, 2.25],
+  [350, 2.42], [400, 2.60], [450, 2.75], [500, 2.90], [550, 3.04], [600, 3.18],
+  [750, 3.65], [865, 3.98], [1000, 4.35],
+]
+source = "CommScope F1160BVV (Series 11) product specification, maximum attenuation at 20 °C and nominal DCR"
+
+[[coax]]
+slug = "lmr400"
+name = "LMR-400, 50 ohm low loss"
+family = "LMR-400"
+impedance_ohm = 50
+velocity_pct = 85
+conductor = "copper-clad aluminium"
+conductor_in = 0.108
+shield = "aluminium tape, tinned copper braid"
+od_in = 0.405
+conductor_dcr_ohm_per_kft = 1.39
+shield_dcr_ohm_per_kft = 1.65
+attenuation_basis = "nominal"
+attenuation = [
+  [50, 0.9], [150, 1.5], [220, 1.9], [450, 2.7], [900, 3.9], [1500, 5.1], [1800, 5.7],
+  [2000, 6.0], [2500, 6.8], [5800, 10.8],
+]
+source = "Times Microwave LMR-400, as published in the Fairview Microwave LMR-400 data sheet, typical attenuation and DCR"

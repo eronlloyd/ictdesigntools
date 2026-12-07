@@ -8,6 +8,12 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `copper.media`, the first part of copper cabling (#74): twisted-pair Categories 5e, 6 and
+  6A with their ANSI/TIA-568.2-D limits across frequency (insertion loss, NEXT, PSNEXT, ACRF,
+  PSACRF, return loss, delay, skew and DC resistance), derated for length, temperature and
+  finer-gauge cords; Categories 7, 7A, 8 and 8.2 with their ISO/IEC classes, frequency and
+  lengths; shielding codes; and five coaxial cables (RG-6, RG-59, RG-11, LMR-400) with their
+  published attenuation by frequency. Data in `data/copper_cables.toml`.
 - `examples/` has an index (`examples/README.md`) and a script for every drawing in the docs:
   `channel/draw_channel.py` (the tutorial's channel), `racks/cabinet_views.py` (a cabinet's
   views with clearances, and its elevations with ports), and `floor/data_hall.py`, which now
