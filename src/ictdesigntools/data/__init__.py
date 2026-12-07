@@ -19,7 +19,8 @@ categories and their ITU-T, ISO/IEC and TIA limits), ``components.toml`` (connec
 and splitter limits), ``interfaces.toml`` (optical transceiver interfaces) and
 ``inspection.toml`` (connector end-face inspection criteria) and ``clearances.toml``
 (clearances around racks and NEC 110.26 working space) and ``copper_cables.toml``
-(twisted-pair categories with their limits across frequency, and coaxial cables).
+(twisted-pair categories with their limits across frequency, and coaxial cables) and
+``copper_links.toml`` (twisted-pair channel and permanent link limits).
 """
 
 import tomllib
