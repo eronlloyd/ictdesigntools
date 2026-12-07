@@ -1,5 +1,6 @@
 """Parts that join cable assemblies in a channel: adapters (couplers), cassettes, splitters,
-fusion and mechanical splices, from ``data/joins.toml``, each drawn from the side as an engine
+fusion and mechanical splices, and copper jacks (an 8P8C socket on solid cable punched down at
+the back), from ``data/joins.toml``, each drawn from the side as an engine
 component for ``cabling.channels``.
 
 A part's side view starts at its A face (x = 0) and ends at its B face (x = ``length_mm``),
@@ -23,7 +24,7 @@ from ..draw import Component, Polyline, Rect, Style
 from ..draw.route import s_curve
 from .plugs import TONES, _shade
 
-KINDS = ("adapter", "cassette", "splitter", "fusion-splice", "mechanical-splice")
+KINDS = ("adapter", "cassette", "splitter", "fusion-splice", "mechanical-splice", "jack")
 SPLICES = ("fusion-splice", "mechanical-splice")
 
 JOIN_STYLES = {
@@ -36,6 +37,7 @@ JOIN_STYLES = {
     "sleeve": Style(fill="#e3ebee", stroke="#7d8a8d", width=0.15),
     "rod": Style(stroke="#8f8e84", width=0.6),
     "clamp": Style(fill="#c9c8c2", stroke="#55534d", width=0.15),
+    "idc": Style(fill="#f1f0ea", stroke="#55534d", width=0.15),
 }  # fmt: skip
 
 
@@ -44,7 +46,7 @@ class Join:
     slug: str
     name: str
     kind: str
-    a: str  # a connectors.toml slug, or "fiber" at a splice
+    a: str  # a connectors.toml slug, "fiber" at a splice, or "wire" at a jack's back
     b: str
     length_mm: float
     height_mm: float
@@ -59,6 +61,7 @@ class Join:
     keying: str = ""
     transition: str = ""
     schematic: tuple[str, ...] = ()
+    category: str = ""  # a copper part's category, a copper_cables slug
 
     def __post_init__(self):
         if self.kind not in KINDS:
@@ -120,6 +123,11 @@ def join_side(slug: str, a_rows: tuple[float, ...], b_rows: tuple[float, ...],
         for y in a_rows:
             items.append(Rect(0, y - h / 2, L, h, rx=h / 2, style="sleeve"))
             items.append(Polyline(((2.0, y - h * 0.22), (L - 2.0, y - h * 0.22)), style="rod"))
+    elif j.kind == "jack":  # the socket at A, the punch-down block behind it
+        for y in a_rows:
+            items.append(Rect(0, y - h / 2, L * 0.6, h, rx=0.6, style=adapter))
+            items.append(Rect(L * 0.6, y - h / 2 + 1.0, L * 0.4, h - 2.0, rx=0.4, style="idc"))
+            items.append(Rect(L * 0.5 - 0.9, y - h / 2 - 1.6, 1.8, h + 3.2, style="flange"))
     elif j.kind == "mechanical-splice":
         for y in a_rows:
             items.append(Rect(0, y - h / 2, L, h, rx=0.6, style="clamp"))

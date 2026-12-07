@@ -1,16 +1,18 @@
-# Parts that join cable assemblies in a channel: adapters (couplers), cassettes, splitters and
-# splices. Read by ictdesigntools.parts.joins.
+# Parts that join cable assemblies in a channel: adapters (couplers), cassettes, splitters,
+# splices and copper jacks. Read by ictdesigntools.parts.joins.
 #
-# kind is adapter, cassette, splitter, fusion-splice or mechanical-splice. a and b name what
-# meets each side, by the slugs of connectors.toml ("fiber" for bare fiber at a splice), with
-# a_ports and b_ports how many. length_mm is the part's length along the channel and height_mm
-# its height per port row; depth_mm is how far a plug's mating face sits inside the face it
-# enters (half an adapter, as the plugs meet in the middle). connections and splices count the
-# mated pairs and splices the part adds to a channel's loss; a splitter adds its own loss_db.
-# keying is an array adapter's (KU-KD or KU-KU), or a cassette's rear MPO adapter's, and
-# transition a cassette's (A, U1 or U2), as cabling.polarity uses them: a Type-A cassette with
-# a key-up to key-up rear adapter is method B's, a U1 cassette with key-up to key-down U1's. Values named in schematic are drawing proportions, not taken
-# from a standard, and the drawings say so.
+# kind is adapter, cassette, splitter, fusion-splice, mechanical-splice or jack. a and b name
+# what meets each side, by the slugs of connectors.toml ("fiber" for bare fiber at a splice,
+# "wire" for solid copper punched down at the back of a jack), with a_ports and b_ports how
+# many. length_mm is the part's length along the channel and height_mm its height per port
+# row; depth_mm is how far a plug's mating face sits inside the face it enters (half an
+# adapter, as the plugs meet in the middle). connections and splices count the mated pairs and
+# splices the part adds to a channel's loss; a splitter adds its own loss_db. category is a
+# copper part's, a copper_cables slug. keying is an array adapter's (KU-KD or KU-KU), or a
+# cassette's rear MPO adapter's, and transition a cassette's (A, U1 or U2), as cabling.polarity
+# uses them: a Type-A cassette with a key-up to key-up rear adapter is method B's, a U1
+# cassette with key-up to key-down U1's. Values named in schematic are drawing proportions, not
+# taken from a standard, and the drawings say so.
 
 [[join]]
 slug = "lc-adapter"
@@ -105,6 +107,48 @@ depth_mm = 15.0
 connections = 1
 schematic = ["length_mm", "height_mm"]
 source = "In-line coupler; a copper connection, with no optical loss"
+
+[[join]]
+slug = "cat5e-jack"
+name = "Category 5e jack"
+kind = "jack"
+a = "8p8c"
+b = "wire"
+category = "cat5e"
+length_mm = 30.0
+height_mm = 17.0
+depth_mm = 15.0
+connections = 1
+schematic = ["length_mm", "height_mm"]
+source = "Keystone 8P8C jack, IDC punch-down at the back; one mated connection in a channel (ANSI/TIA-568.2-D channel model); size as a typical keystone module (Delock, keystone module dimensions)"
+
+[[join]]
+slug = "cat6-jack"
+name = "Category 6 jack"
+kind = "jack"
+a = "8p8c"
+b = "wire"
+category = "cat6"
+length_mm = 30.0
+height_mm = 17.0
+depth_mm = 15.0
+connections = 1
+schematic = ["length_mm", "height_mm"]
+source = "Keystone 8P8C jack, IDC punch-down at the back; one mated connection in a channel (ANSI/TIA-568.2-D channel model); size as a typical keystone module (Delock, keystone module dimensions)"
+
+[[join]]
+slug = "cat6a-jack"
+name = "Category 6A jack"
+kind = "jack"
+a = "8p8c"
+b = "wire"
+category = "cat6a"
+length_mm = 30.0
+height_mm = 17.0
+depth_mm = 15.0
+connections = 1
+schematic = ["length_mm", "height_mm"]
+source = "Keystone 8P8C jack, IDC punch-down at the back; one mated connection in a channel (ANSI/TIA-568.2-D channel model); size as a typical keystone module (Delock, keystone module dimensions)"
 
 [[join]]
 slug = "cassette-mpo8-lc8"

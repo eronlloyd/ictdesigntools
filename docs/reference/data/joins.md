@@ -7,45 +7,50 @@
     Some values in this file are still being checked against the published standard ([#77](https://github.com/eronlloyd/ictdesigntools/issues/77)). Use them for planning and check them against the standard before relying on them.
 
 ```text
-Parts that join cable assemblies in a channel: adapters (couplers), cassettes, splitters and
-splices. Read by ictdesigntools.parts.joins.
+Parts that join cable assemblies in a channel: adapters (couplers), cassettes, splitters,
+splices and copper jacks. Read by ictdesigntools.parts.joins.
 
-kind is adapter, cassette, splitter, fusion-splice or mechanical-splice. a and b name what
-meets each side, by the slugs of connectors.toml ("fiber" for bare fiber at a splice), with
-a_ports and b_ports how many. length_mm is the part's length along the channel and height_mm
-its height per port row; depth_mm is how far a plug's mating face sits inside the face it
-enters (half an adapter, as the plugs meet in the middle). connections and splices count the
-mated pairs and splices the part adds to a channel's loss; a splitter adds its own loss_db.
-keying is an array adapter's (KU-KD or KU-KU), or a cassette's rear MPO adapter's, and
-transition a cassette's (A, U1 or U2), as cabling.polarity uses them: a Type-A cassette with
-a key-up to key-up rear adapter is method B's, a U1 cassette with key-up to key-down U1's. Values named in schematic are drawing proportions, not taken
-from a standard, and the drawings say so.
+kind is adapter, cassette, splitter, fusion-splice, mechanical-splice or jack. a and b name
+what meets each side, by the slugs of connectors.toml ("fiber" for bare fiber at a splice,
+"wire" for solid copper punched down at the back of a jack), with a_ports and b_ports how
+many. length_mm is the part's length along the channel and height_mm its height per port
+row; depth_mm is how far a plug's mating face sits inside the face it enters (half an
+adapter, as the plugs meet in the middle). connections and splices count the mated pairs and
+splices the part adds to a channel's loss; a splitter adds its own loss_db. category is a
+copper part's, a copper_cables slug. keying is an array adapter's (KU-KD or KU-KU), or a
+cassette's rear MPO adapter's, and transition a cassette's (A, U1 or U2), as cabling.polarity
+uses them: a Type-A cassette with a key-up to key-up rear adapter is method B's, a U1
+cassette with key-up to key-down U1's. Values named in schematic are drawing proportions, not
+taken from a standard, and the drawings say so.
 ```
 
 ## `[[join]]`
 
-18 rows.
+21 rows.
 
-| `slug` | `name` | `kind` | `a` | `b` | `length_mm` | `height_mm` | `depth_mm` | `connections` | `schematic` | `keying` | `a_ports` | `b_ports` | `a_positions` | `transition` | `loss_db` | `splices` | Source |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| lc-adapter | LC adapter | adapter | lc | lc | 22 | 7 | 11 | 1 | [length_mm, height_mm] |  |  |  |  |  |  |  | [1] |
-| sc-adapter | SC adapter | adapter | sc | sc | 26 | 10 | 13 | 1 | [length_mm, height_mm] |  |  |  |  |  |  |  | [2] |
-| sn-adapter | SN adapter | adapter | sn | sn | 20 | 9 | 10 | 1 | [length_mm, height_mm] |  |  |  |  |  |  |  | [2] |
-| mpo-adapter-ku-kd | MPO adapter, key-up to key-down | adapter | mpo | mpo | 26 | 10 | 13 | 1 | [length_mm, height_mm] | KU-KD |  |  |  |  |  |  | [3] |
-| mpo-adapter-ku-ku | MPO adapter, key-up to key-up | adapter | mpo | mpo | 26 | 10 | 13 | 1 | [length_mm, height_mm] | KU-KU |  |  |  |  |  |  | [4] |
-| mmc-adapter-ku-kd | MMC adapter, key-up to key-down | adapter | mmc | mmc | 22 | 6 | 11 | 1 | [length_mm, height_mm] | KU-KD |  |  |  |  |  |  | [3] |
-| rj45-coupler | RJ45 coupler | adapter | 8p8c | 8p8c | 30 | 11 | 15 | 1 | [length_mm, height_mm] |  |  |  |  |  |  |  | [5] |
-| cassette-mpo8-lc8 | MPO-8 to 4 × LC duplex cassette | cassette | mpo | lc | 110 | 8 | 9 | 2 | [length_mm, height_mm] | KU-KU | 1 | 8 | 8 | A |  |  | [6] |
-| cassette-mpo12-lc12 | MPO-12 to 6 × LC duplex cassette | cassette | mpo | lc | 110 | 8 | 9 | 2 | [length_mm, height_mm] | KU-KU | 1 | 12 | 12 | A |  |  | [7] |
-| cassette-mpo12-lc12-u1 | MPO-12 to 6 × LC duplex cassette, U1 | cassette | mpo | lc | 110 | 8 | 9 | 2 | [length_mm, height_mm] | KU-KD | 1 | 12 | 12 | U1 |  |  | [8] |
-| plc-splitter-1x2 | PLC splitter 1:2 | splitter | sc | sc | 100 | 12 | 13 | 2 | [length_mm, height_mm] |  |  | 2 |  |  | 4 |  | [9] |
-| plc-splitter-1x4 | PLC splitter 1:4 | splitter | sc | sc | 100 | 12 | 13 | 2 | [length_mm, height_mm] |  |  | 4 |  |  | 7.4 |  | [10] |
-| plc-splitter-1x8 | PLC splitter 1:8 | splitter | sc | sc | 100 | 12 | 13 | 2 | [length_mm, height_mm] |  |  | 8 |  |  | 10.7 |  | [10] |
-| plc-splitter-1x16 | PLC splitter 1:16 | splitter | sc | sc | 120 | 12 | 13 | 2 | [length_mm, height_mm] |  |  | 16 |  |  | 14 |  | [10] |
-| plc-splitter-1x32 | PLC splitter 1:32 | splitter | sc | sc | 140 | 12 | 13 | 2 | [length_mm, height_mm] |  |  | 32 |  |  | 17.4 |  | [10] |
-| fusion-splice-40 | Fusion splice, 40 mm sleeve | fusion-splice | fiber | fiber | 40 | 3 |  |  | [height_mm] |  |  |  |  |  |  | 1 | [11] |
-| fusion-splice-60 | Fusion splice, 60 mm sleeve | fusion-splice | fiber | fiber | 60 | 3.4 |  |  | [height_mm] |  |  |  |  |  |  | 1 | [12] |
-| mechanical-splice | Mechanical splice | mechanical-splice | fiber | fiber | 40 | 4 |  |  | [length_mm, height_mm] |  |  |  |  |  |  | 1 | [12] |
+| `slug` | `name` | `kind` | `a` | `b` | `length_mm` | `height_mm` | `depth_mm` | `connections` | `schematic` | `keying` | `category` | `a_ports` | `b_ports` | `a_positions` | `transition` | `loss_db` | `splices` | Source |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| lc-adapter | LC adapter | adapter | lc | lc | 22 | 7 | 11 | 1 | [length_mm, height_mm] |  |  |  |  |  |  |  |  | [1] |
+| sc-adapter | SC adapter | adapter | sc | sc | 26 | 10 | 13 | 1 | [length_mm, height_mm] |  |  |  |  |  |  |  |  | [2] |
+| sn-adapter | SN adapter | adapter | sn | sn | 20 | 9 | 10 | 1 | [length_mm, height_mm] |  |  |  |  |  |  |  |  | [2] |
+| mpo-adapter-ku-kd | MPO adapter, key-up to key-down | adapter | mpo | mpo | 26 | 10 | 13 | 1 | [length_mm, height_mm] | KU-KD |  |  |  |  |  |  |  | [3] |
+| mpo-adapter-ku-ku | MPO adapter, key-up to key-up | adapter | mpo | mpo | 26 | 10 | 13 | 1 | [length_mm, height_mm] | KU-KU |  |  |  |  |  |  |  | [4] |
+| mmc-adapter-ku-kd | MMC adapter, key-up to key-down | adapter | mmc | mmc | 22 | 6 | 11 | 1 | [length_mm, height_mm] | KU-KD |  |  |  |  |  |  |  | [3] |
+| rj45-coupler | RJ45 coupler | adapter | 8p8c | 8p8c | 30 | 11 | 15 | 1 | [length_mm, height_mm] |  |  |  |  |  |  |  |  | [5] |
+| cat5e-jack | Category 5e jack | jack | 8p8c | wire | 30 | 17 | 15 | 1 | [length_mm, height_mm] |  | cat5e |  |  |  |  |  |  | [6] |
+| cat6-jack | Category 6 jack | jack | 8p8c | wire | 30 | 17 | 15 | 1 | [length_mm, height_mm] |  | cat6 |  |  |  |  |  |  | [6] |
+| cat6a-jack | Category 6A jack | jack | 8p8c | wire | 30 | 17 | 15 | 1 | [length_mm, height_mm] |  | cat6a |  |  |  |  |  |  | [6] |
+| cassette-mpo8-lc8 | MPO-8 to 4 × LC duplex cassette | cassette | mpo | lc | 110 | 8 | 9 | 2 | [length_mm, height_mm] | KU-KU |  | 1 | 8 | 8 | A |  |  | [7] |
+| cassette-mpo12-lc12 | MPO-12 to 6 × LC duplex cassette | cassette | mpo | lc | 110 | 8 | 9 | 2 | [length_mm, height_mm] | KU-KU |  | 1 | 12 | 12 | A |  |  | [8] |
+| cassette-mpo12-lc12-u1 | MPO-12 to 6 × LC duplex cassette, U1 | cassette | mpo | lc | 110 | 8 | 9 | 2 | [length_mm, height_mm] | KU-KD |  | 1 | 12 | 12 | U1 |  |  | [9] |
+| plc-splitter-1x2 | PLC splitter 1:2 | splitter | sc | sc | 100 | 12 | 13 | 2 | [length_mm, height_mm] |  |  |  | 2 |  |  | 4 |  | [10] |
+| plc-splitter-1x4 | PLC splitter 1:4 | splitter | sc | sc | 100 | 12 | 13 | 2 | [length_mm, height_mm] |  |  |  | 4 |  |  | 7.4 |  | [11] |
+| plc-splitter-1x8 | PLC splitter 1:8 | splitter | sc | sc | 100 | 12 | 13 | 2 | [length_mm, height_mm] |  |  |  | 8 |  |  | 10.7 |  | [11] |
+| plc-splitter-1x16 | PLC splitter 1:16 | splitter | sc | sc | 120 | 12 | 13 | 2 | [length_mm, height_mm] |  |  |  | 16 |  |  | 14 |  | [11] |
+| plc-splitter-1x32 | PLC splitter 1:32 | splitter | sc | sc | 140 | 12 | 13 | 2 | [length_mm, height_mm] |  |  |  | 32 |  |  | 17.4 |  | [11] |
+| fusion-splice-40 | Fusion splice, 40 mm sleeve | fusion-splice | fiber | fiber | 40 | 3 |  |  | [height_mm] |  |  |  |  |  |  |  | 1 | [12] |
+| fusion-splice-60 | Fusion splice, 60 mm sleeve | fusion-splice | fiber | fiber | 60 | 3.4 |  |  | [height_mm] |  |  |  |  |  |  |  | 1 | [13] |
+| mechanical-splice | Mechanical splice | mechanical-splice | fiber | fiber | 40 | 4 |  |  | [length_mm, height_mm] |  |  |  |  |  |  |  | 1 | [13] |
 
 **Sources**
 
@@ -54,10 +59,11 @@ from a standard, and the drawings say so.
 3. Type-A array adapter (TIA-568.3-E); one mated pair, 0.75 dB maximum for multifiber connectors (FOA, Loss budget estimates)
 4. Type-B array adapter (TIA-568.3-E); one mated pair, 0.75 dB maximum for multifiber connectors (FOA, Loss budget estimates)
 5. In-line coupler; a copper connection, with no optical loss
-6. Two mated pairs, the MPO at the rear and the LC at the front, at 0.75 dB each maximum (FOA, Loss budget estimates); Type-A transition (TIA-568.3-E)
-7. Two mated pairs at 0.75 dB each maximum (FOA, Loss budget estimates); Type-A transition (TIA-568.3-E)
-8. Two mated pairs at 0.75 dB each maximum (FOA, Loss budget estimates); Type-U1 transition (TIA-568.3-E, universal polarity)
-9. Splitter loss: typical maximum for planar splitters, as in optical.budget.SPLITTERS; SC adapters on the input and outputs
-10. Splitter loss: typical maximum for planar splitters, as in optical.budget.SPLITTERS
-11. Splice loss 0.3 dB maximum: ANSI/TIA-568.3, as summarised by the FOA, Loss budget estimates; 40 and 60 mm heat-shrink protection sleeves are the common lengths
-12. Splice loss 0.3 dB maximum: ANSI/TIA-568.3 (FOA, Loss budget estimates)
+6. Keystone 8P8C jack, IDC punch-down at the back; one mated connection in a channel (ANSI/TIA-568.2-D channel model); size as a typical keystone module (Delock, keystone module dimensions)
+7. Two mated pairs, the MPO at the rear and the LC at the front, at 0.75 dB each maximum (FOA, Loss budget estimates); Type-A transition (TIA-568.3-E)
+8. Two mated pairs at 0.75 dB each maximum (FOA, Loss budget estimates); Type-A transition (TIA-568.3-E)
+9. Two mated pairs at 0.75 dB each maximum (FOA, Loss budget estimates); Type-U1 transition (TIA-568.3-E, universal polarity)
+10. Splitter loss: typical maximum for planar splitters, as in optical.budget.SPLITTERS; SC adapters on the input and outputs
+11. Splitter loss: typical maximum for planar splitters, as in optical.budget.SPLITTERS
+12. Splice loss 0.3 dB maximum: ANSI/TIA-568.3, as summarised by the FOA, Loss budget estimates; 40 and 60 mm heat-shrink protection sleeves are the common lengths
+13. Splice loss 0.3 dB maximum: ANSI/TIA-568.3 (FOA, Loss budget estimates)
