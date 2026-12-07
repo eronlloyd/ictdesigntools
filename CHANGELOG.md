@@ -14,6 +14,12 @@ between, including new data and functions that keep the API compatible.
   finer-gauge cords; Categories 7, 7A, 8 and 8.2 with their ISO/IEC classes, frequency and
   lengths; shielding codes; and five coaxial cables (RG-6, RG-59, RG-11, LMR-400) with their
   published attenuation by frequency. Data in `data/copper_cables.toml`.
+- `copper.transmission` (#74): channel and permanent link limits for Categories 5e, 6 and 6A
+  across frequency (insertion loss, NEXT, PSNEXT, ACRF, PSACRF, return loss, delay, and
+  Category 6A alien crosstalk), and `check()`, which estimates a planned link of `Span`s from
+  its parts and checks insertion loss, delay, skew, length, cords, connections and that every
+  part meets the target category. `combined_cord_length_m()` gives the MUTOA cord length.
+  Data in `data/copper_links.toml`.
 - `examples/` has an index (`examples/README.md`) and a script for every drawing in the docs:
   `channel/draw_channel.py` (the tutorial's channel), `racks/cabinet_views.py` (a cabinet's
   views with clearances, and its elevations with ports), and `floor/data_hall.py`, which now
