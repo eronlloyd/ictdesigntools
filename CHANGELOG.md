@@ -8,6 +8,13 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `examples/` has an index (`examples/README.md`) and a script for every drawing in the docs:
+  `channel/draw_channel.py` (the tutorial's channel), `racks/cabinet_views.py` (a cabinet's
+  views with clearances, and its elevations with ports), and `floor/data_hall.py`, which now
+  also exposes its drawings. `scripts/docs_images.py` redraws every docs image from them, and
+  the tests fail while an image is out of date. They also run every example script.
+- `draw.Style.opacity`: a fill's opacity, in SVG and PDF.
+
 - `spaces.floor`: floor plans laid out from code (#109). A `Floor` has an outline, keepouts
   (columns, electrical gear and its working space, cooling units), a `Structure` load rating,
   and `Grid`s. A tile grid gives TIA-606 locations (`AJ06`) and a column grid gives bay names
@@ -78,6 +85,8 @@ between, including new data and functions that keep the API compatible.
 - The empty `cabling/twistedpair.py`; twisted pair will be part of the `copper` package.
 
 ### Changed
+- Clearance zones in the rack views and floor plans are semi-transparent red, the usual
+  convention. Electrical working space is semi-transparent orange.
 - The ANSI/TIA-568.3 cabled-fibre attenuation maxima that `cabling.channels` budgets with now
   live in `data/fibers.toml` with their source, and `optical.media.cabling_attenuation_db_per_km()`
   gives them. `cabling.channels.ATTENUATION_DB_PER_KM` stays, built from the data.

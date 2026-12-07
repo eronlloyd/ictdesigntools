@@ -11,7 +11,7 @@ data-hall.pdf with every drawing at 1:50 (the plans) and 1:20 (the cabinet).
 import sys
 from pathlib import Path
 
-from ictdesigntools.draw import scale, svg_file
+from ictdesigntools.draw import Drawing, Group, scale, svg_file
 from ictdesigntools.spaces.clearances import clearance, working_space
 from ictdesigntools.spaces.floor import (
     Floor,
@@ -133,37 +133,46 @@ def layout() -> Layout:
     return lay
 
 
-def main(out: Path) -> None:
-    out.mkdir(parents=True, exist_ok=True)
-    lay = layout()
-    for p in lay.check():
-        print(f"{'warning' if p.warning else 'problem'}: {p.message}")
-    plan = floor_plan(lay)
-    (out / "data-hall.svg").write_bytes(svg_file(plan))
+def capacity_study() -> tuple[Layout, list]:
+    """The empty hall, and the rows of server cabinets its EDA holds in hot and cold aisles."""
     sp = spaces()
     empty = Layout(hall(), list(sp.values()), name="Data hall 1 · capacity of the EDA")
-    rows = pack(empty, server_cabinet(), clearance("generic-cold-aisle"), space=sp["eda"])
-    south = capacity(empty, server_cabinet(), clearance("generic-cold-aisle"), space=sp["eda"])
-    print(
-        f"capacity: {sum(r.count for r in rows)} cabinets 600 × 1070 mm in {len(rows)} runs "
-        f"in hot and cold aisles; {len(south)} runs where a row facing south fits"
-    )
-    study = floor_plan(empty, candidates=rows)
-    (out / "capacity.svg").write_bytes(svg_file(study))
-    views = rack_views(network_cabinet(), clearance("tia-569-rack-access"))
-    (out / "cabinet-views.svg").write_bytes(svg_file(views))
+    return empty, pack(empty, server_cabinet(), clearance("generic-cold-aisle"), space=sp["eda"])
+
+
+def drawings() -> dict[str, Drawing]:
+    """The floor plan, the capacity study and the cabinet views, by file name."""
+    empty, rows = capacity_study()
+    return {
+        "data-hall.svg": floor_plan(layout()),
+        "capacity.svg": floor_plan(empty, candidates=rows),
+        "cabinet-views.svg": rack_views(network_cabinet(), clearance("tia-569-rack-access")),
+    }
+
+
+def main(out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    for p in layout().check():
+        print(f"{'warning' if p.warning else 'problem'}: {p.message}")
+    empty, rows = capacity_study()
+    south = capacity(empty, server_cabinet(), clearance("generic-cold-aisle"),
+                     space=empty.spaces[-1])  # fmt: skip
+    print(f"capacity: {sum(r.count for r in rows)} cabinets 600 × 1070 mm in {len(rows)} runs "
+          f"in hot and cold aisles; {len(south)} runs where a row facing south fits")  # fmt: skip
+    found = drawings()
+    for name, d in found.items():
+        (out / name).write_bytes(svg_file(d))
     try:
         from ictdesigntools.draw.pdf import pdf_pages
     except ImportError:
         return
+    plan, study, views = found.values()
     pages = [_scaled(plan, 50), _scaled(study, 50), _scaled(views, 20)]
     (out / "data-hall.pdf").write_bytes(pdf_pages(pages, title="Data hall 1"))
 
 
-def _scaled(d, k: float):
+def _scaled(d: Drawing, k: float) -> Drawing:
     """The drawing at 1:k, for print."""
-    from ictdesigntools.draw import Drawing, Group
-
     x, y, w, h = d.view
     return Drawing(view=(x / k, y / k, w / k, h / k), items=[Group(tuple(d.items), scale(1 / k))],
                    title=d.title, desc=d.desc, units=d.units, stroke=d.stroke / k,

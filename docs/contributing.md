@@ -38,6 +38,9 @@ uv run zensical serve
 - After adding or removing a module, run `uv run python scripts/docs_reference.py` to update
   the API reference pages and navigation. CI checks that they're up to date.
 - Examples in `pycon` code blocks are run as tests, so keep their output exact.
+- Images in the docs are drawn by the scripts in `examples/`. After a change that alters a
+  drawing, run `uv run python scripts/docs_images.py` to redraw them. The tests fail while any
+  image is out of date, and they also run every example script.
 
 ## Releases
 

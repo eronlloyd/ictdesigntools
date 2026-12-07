@@ -752,14 +752,16 @@ PLAN_STYLES = {
     "floor": Style(fill="#ffffff", stroke=INK, width=60.0),
     "keepout": Style(fill="#c3c2b7", stroke="#52514e", width=8.0),
     "keepout-label": Style(color="#52514e"),
-    "keepout-working-space": Style(fill="#fdeee0", stroke="#d9480f", width=10.0, dash=True),
+    "keepout-working-space": Style(
+        fill="#f08c00", opacity=0.18, stroke="#d9480f", width=10.0, dash=True
+    ),
     "keepout-equipment": Style(fill="#d6e4ea", stroke="#52514e", width=8.0),
     "tile": Style(stroke="#e3e3df", width=4.0),
     "tile-label": Style(color=MUTED),
     "column-grid": Style(stroke="#9b9a93", width=6.0, dash=True),
     "column-bubble": Style(fill="#ffffff", stroke="#52514e", width=6.0),
     "space-label": Style(color="#3d3c39"),
-    "clearance": Style(fill="#e6f0fb", stroke="#2a78d6", width=6.0, dash=True),
+    "clearance": Style(fill="#e34948", opacity=0.12, stroke="#b42318", width=6.0, dash=True),
     "cold-aisle-label": Style(color="#1c5aa3"),
     "hot-aisle-label": Style(color="#b42318"),
     "row-label": Style(color=INK),

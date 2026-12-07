@@ -54,6 +54,7 @@ class Style:
     color: str | None = None  # text colour
     hatch: Hatch | None = None  # CAD fill for closed shapes
     cad_color: bool | None = None  # carry the stroke colour into CAD as a true colour
+    opacity: float | None = None  # of the fill, 0 to 1; SVG and PDF (CAD fills stay opaque)
 
     def over(self, base: Style) -> Style:
         """This style with ``base`` filling what it leaves unset."""
@@ -62,7 +63,7 @@ class Style:
 
 
 def _fields(s: Style) -> tuple:
-    return (s.fill, s.stroke, s.width, s.dash, s.color, s.hatch, s.cad_color)
+    return (s.fill, s.stroke, s.width, s.dash, s.color, s.hatch, s.cad_color, s.opacity)
 
 
 @dataclass(frozen=True, slots=True)
