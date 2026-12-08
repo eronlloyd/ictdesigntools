@@ -56,8 +56,11 @@ def block_name(c: Component) -> str:
     return "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in c.name)
 
 
-def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None) -> bytes:
-    """The drawing as DXF text, encoded UTF-8."""
+def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None, *,
+           layer_names=None) -> bytes:  # fmt: skip
+    """The drawing as DXF text, encoded UTF-8. ``layer_names`` maps a layer to the name it
+    takes in CAD (a dict, or a function returning ``None`` to keep the usual name), for a
+    project's layer standard."""
     _ezdxf()
     import ezdxf
     from ezdxf import units
@@ -67,8 +70,13 @@ def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None) -> bytes:
     doc.units = units.MM if drawing.units == "mm" else units.IN
     doc.header["$MEASUREMENT"] = 1 if drawing.units == "mm" else 0
 
+    def rename(name: str) -> str | None:
+        if layer_names is None:
+            return None
+        return layer_names(name) if callable(layer_names) else layer_names.get(name)
+
     def layer(name: str) -> str:
-        cad = layer_name(name)
+        cad = rename(name) or layer_name(name)
         if cad not in doc.layers:
             settings = drawing.layer(name)
             attribs = {"linetype": settings.linetype} if settings.linetype else {}

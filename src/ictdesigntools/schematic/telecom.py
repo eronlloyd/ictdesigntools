@@ -16,7 +16,7 @@ kept plain so they read at 2.5 mm text and print in black and white:
 * ``Outlet``: a triangle, the telecommunications outlet of TIA-606 and BICSI drawings.
 * ``Demarc``: the demarcation point, a box with a double outline.
 * ``Busbar`` and ``Bond``: the bonding busbars (PBB, SBB, RBB) and conductors (TBB, TBC,
-  BBC) of ANSI/TIA-607, on the *power* layer; bonds are dashed in green.
+  BBC) of ANSI/TIA-607, on the *power/bonding* layer; bonds are dashed in green.
 * ``Link``: a cable from ``start`` to ``end``, drawn by its NetBox cable type: fiber in its
   TIA-598 jacket color (yellow singlemode, aqua OM3 and OM4 …) with a dark core so it still
   prints, copper as a plain line, coax dashed. ``count`` draws the slash and number for
@@ -385,7 +385,7 @@ class Busbar(Box):
     anchors along the bottom take bonding conductors."""
 
     kind = "busbar"
-    default_layer = "power"
+    default_layer = "power/bonding"
 
     def __init__(self, label: str = "", *, role: str = "SBB", taps: int = 3, w_mm: float = 24.0,
                  **kw):  # fmt: skip
@@ -419,7 +419,7 @@ class Bond(Element2Term):
     write it (``"#3/0 AWG"``). Both are drawn as its rating."""
 
     kind = "bond"
-    default_layer = "power"
+    default_layer = "power/bonding"
 
     def __init__(self, conductor: str = "TBB", *, size: str = "", **kw):
         if conductor not in BONDS:

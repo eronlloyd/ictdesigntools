@@ -175,6 +175,27 @@ primary (`PBB`), secondary (`SBB`) and rack (`RBB`) bonding busbars, and `Bond`,
 conductors between them, dashed in green: the backbone (`TBB`), the conductor from the PBB
 to the service ground (`TBC`) and the backbone bonding conductor (`BBC`).
 
+## Line weights and CAD layers
+
+ISO 128 draws a drawing's lines in a few widths from one series (`LINE_WIDTHS_MM`: 0.13, 0.18,
+0.25, 0.35, 0.5, 0.7 mm …), wide twice narrow. A schematic draws its lines at `stroke_mm`
+(0.35 mm) and those of an element marked `main()` at `main_mm` (0.7 mm), so the main path of
+a single line (the service, the bus, the feeders to each UPS) stands out from its branches.
+A symbol on a heavy line keeps its own weight. Both widths must be in the series:
+
+```pycon
+>>> d = Schematic(stroke_mm=0.25, main_mm=0.5)
+>>> d += Breaker().down().main()
+>>> d.styles["main"].width
+0.5
+```
+
+In CAD, layer names follow a project's standard. `save("x.dxf", ncs=True)` names the layers
+as the US National CAD Standard does, by `NCS_LAYERS`: equipment on *T-DIAG-EQPM*, power on
+*E-DIAG*, bonding on *T-DIAG-GRND*, notes on *G-ANNO-NOTE*, and a layer's labels on its
+*IDEN* minor group (*T-DIAG-EQPM-IDEN*). `draw.dxf.to_dxf` takes any mapping as
+`layer_names`.
+
 ## The gallery
 
 Every element, drawn on its own. Red dots are its anchors; each is named unless it is a

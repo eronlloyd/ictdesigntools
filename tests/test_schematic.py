@@ -989,7 +989,10 @@ def test_demarc_busbar_and_bond():
     assert bar.tap1 == (6.0, bar.south[1]) and bar.tap2 == (18.0, bar.south[1])
     d += (bond := sch.Bond("TBC", size="#3/0 AWG")).down().at(bar.tap1).length(10)
     assert [t.text for t in bond.placed.labels] == ["TBC #3/0 AWG"]
-    assert bond.layer_name == "power" and dict(bond.placed.group.meta.data)["conductor"] == "TBC"
+    assert (
+        bond.layer_name == "power/bonding"
+        and dict(bond.placed.group.meta.data)["conductor"] == "TBC"
+    )
     with pytest.raises(sch.SchematicError):
         sch.Busbar(role="TMGB")
     with pytest.raises(sch.SchematicError):
@@ -998,3 +1001,56 @@ def test_demarc_busbar_and_bond():
     texts = [e.text for e in d.elements if isinstance(e, sch.Label)]
     assert {"Demarcation point", "Primary bonding busbar (PBB)",
             "Telecommunications bonding conductor (TBC)"} <= set(texts)  # fmt: skip
+
+
+# --- line weights and NCS layer names (#161, M6) ------------------------------------------------
+
+
+def _styles(el):
+    from ictdesigntools.draw.drawing import walk
+
+    g = el.placed.group
+    return [getattr(it, "style", "") for it, _, _ in walk(g.items, g.transform)]
+
+
+def test_main_draws_the_line_heavy_and_leaves_the_symbol():
+    d = Schematic()
+    d += (b := sch.Breaker().right().main())
+    d += (plain := sch.Breaker())
+    assert _styles(b).count("main") == 2 and "wire" in _styles(b)  # leads heavy, arc not
+    assert "main" not in _styles(plain)
+    assert d.styles["main"].width == 0.7
+    r = d.route(b.start, (b.start[0], 30), main=True)
+    assert _styles(r) == ["main"]
+    assert 'stroke-width="0.7"' in d.to_svg()
+
+
+def test_line_widths_are_iso_128():
+    assert Schematic(stroke_mm=0.25, main_mm=0.5).styles["main"].width == 0.5
+    with pytest.raises(sch.SchematicError, match="ISO 128"):
+        Schematic(stroke_mm=0.3)
+    with pytest.raises(sch.SchematicError, match="main_mm"):
+        Schematic(main_mm=0.8)
+
+
+def test_ncs_layer_names():
+    assert sch.ncs_layer("equipment") == "T-DIAG-EQPM"
+    assert sch.ncs_layer("power/bonding/labels") == "T-DIAG-GRND-IDEN"
+    assert sch.ncs_layer("spaces/clearances") is None
+    for name in sch.NCS_LAYERS.values():
+        parts = name.split("-")
+        assert 1 <= len(parts[0]) <= 2 and all(len(p) == 4 for p in parts[1:])
+
+
+def test_dxf_with_ncs_layers(tmp_path):
+    ezdxf = pytest.importorskip("ezdxf")
+    d = Schematic()
+    d += sch.Breaker("CB").down()
+    d += sch.Switch("SW")
+    d += sch.Busbar(role="PBB").right().at((40, 0))
+    path = d.save(tmp_path / "s.dxf", ncs=True)
+    names = {layer.dxf.name for layer in ezdxf.readfile(path).layers}
+    assert {"E-DIAG", "E-DIAG-IDEN", "T-DIAG-EQPM", "T-DIAG-EQPM-IDEN", "T-DIAG-GRND",
+            "T-DIAG-GRND-IDEN"} <= names  # fmt: skip
+    plain = {layer.dxf.name for layer in ezdxf.readfile(d.save(tmp_path / "p.dxf")).layers}
+    assert "power" in plain and "E-DIAG" not in plain

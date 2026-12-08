@@ -24,7 +24,7 @@ check nothing: checks stay with the models a schematic is drawn from.
 
 import math
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from ..draw.drawing import annotation, shape_bounds, walk
 from ..draw.shapes import Circle, Group, Meta, Rect, Text
@@ -140,6 +140,7 @@ class Element:
         self._length_mm: float | None = None
         self._drop: str | None = None
         self._hold = False
+        self._main = False
         self._labels: list[tuple[str, str | None, float]] = []
         self.placed: Placed | None = None
         if label:
@@ -267,6 +268,13 @@ class Element:
         self._labels.append((text, loc, ofst_mm))
         return self
 
+    def main(self) -> Element:
+        """Draw the element's lines heavier, at the schematic's ``main_mm``: the main path of
+        a single line (the service, the bus, the feeders to the UPS) against its branches.
+        A symbol on the line keeps its own weight; only the line through it is heavier."""
+        self._main = True
+        return self
+
     def layer(self, name: str) -> Element:
         """Put the element on layer ``name`` (its labels go on ``name/labels``)."""
         self._layer = name
@@ -325,6 +333,9 @@ class Element:
         self._check(exit_name, local)
         exit_ = here if self._hold else anchors[exit_name]
         meta = Meta.of(self.id, self.kind, **self.data) if (self.id or self.data) else Meta()
+        if self._main:
+            shapes = [replace(s, style="main") if getattr(s, "style", "") == "wire" else s
+                      for s in shapes]  # fmt: skip
         group = Group(tuple(shapes), t, layer=self.layer_name, meta=meta)
         texts = self.text_items(ctx, anchors)
         bounds = self._bounds(group, texts, ctx, anchors)

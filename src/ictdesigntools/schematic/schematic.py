@@ -27,6 +27,40 @@ from .elements import Context, Element, Point, SchematicError
 
 E = TypeVar("E", bound=Element)
 
+# The ISO 128-20 series of line widths, in mm: each about √2 times the last, so a drawing
+# enlarged or reduced a paper size keeps its widths in the series.
+LINE_WIDTHS_MM = (0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0)
+
+# The schematic's layers by US National CAD Standard (AIA CAD Layer Guidelines) names:
+# discipline, major group, then minor groups. EQPM, GRND and DIAG are the guidelines' own;
+# AREA, CABL under DIAG and CHCK are minor groups of the library's, as the format allows.
+NCS_LAYERS = {
+    "spaces": "T-DIAG-AREA",
+    "equipment": "T-DIAG-EQPM",
+    "cabling": "T-DIAG-CABL",
+    "power": "E-DIAG",
+    "power/bonding": "T-DIAG-GRND",
+    "labels": "G-ANNO-TEXT",
+    "notes": "G-ANNO-NOTE",
+    "checks": "G-ANNO-CHCK",
+}
+
+
+def ncs_layer(name: str) -> str | None:
+    """A schematic layer's US National CAD Standard name: ``NCS_LAYERS``, with a layer's
+    labels on its ``IDEN`` (identification) minor group. ``None`` for a layer it doesn't know.
+
+    >>> ncs_layer("power"), ncs_layer("equipment/labels"), ncs_layer("hvac")
+    ('E-DIAG', 'T-DIAG-EQPM-IDEN', None)
+    """
+    if name in NCS_LAYERS:
+        return NCS_LAYERS[name]
+    parent, _, last = name.rpartition(SEP)
+    if last == "labels" and (base := ncs_layer(parent)):
+        return f"{base}-IDEN"
+    return None
+
+
 STYLES: dict[str, Style] = {
     "wire": Style(stroke=INK),
     "box": Style(fill=PAPER, stroke=INK),
@@ -43,6 +77,7 @@ STYLES: dict[str, Style] = {
     "winding": Style(stroke=INK),
     "outlet": Style(fill=PAPER, stroke=INK, width=0.18),
     "check": Style(color="#c92a2a"),
+    "main": Style(stroke=INK, width=0.7),
     "busbar": Style(fill="#d9d4c7", stroke=INK),
     "bond": Style(stroke="#2b8a3e", dash=True),
 }
@@ -63,7 +98,9 @@ class Schematic:
     margin_mm : float, optional
         Space around the content when the drawing is framed.
     stroke_mm : float, optional
-        Line width.
+        Line width, 0.35 mm by default; ``main()`` draws an element's lines at ``main_mm``,
+        0.7 mm. Both are widths of the ISO 128 series (``LINE_WIDTHS_MM``), wide twice narrow
+        as it pairs them.
     styles : dict of str to Style, optional
         Looks for the named styles over the defaults: ``wire``, ``box``, ``dot``,
         ``terminal``, ``text`` and ``label``, and for the telecom symbols ``rail``, ``room``,
@@ -86,11 +123,16 @@ class Schematic:
     """
 
     def __init__(self, title: str = "", *, unit_mm: float = 10.0, font_mm: float = 2.5,
-                 margin_mm: float = 5.0, stroke_mm: float = 0.35,
+                 margin_mm: float = 5.0, stroke_mm: float = 0.35, main_mm: float = 0.7,
                  styles: dict[str, Style] | None = None,
                  layers: dict[str, Layer] | None = None):  # fmt: skip
         if unit_mm <= 0 or font_mm <= 0:
             raise SchematicError("unit_mm and font_mm must be positive.")
+        for name, width in (("stroke_mm", stroke_mm), ("main_mm", main_mm)):
+            if not any(abs(width - w) < 1e-9 for w in LINE_WIDTHS_MM):
+                series = ", ".join(f"{w:g}" for w in LINE_WIDTHS_MM)
+                raise SchematicError(f"{name} {width:g} is not an ISO 128 line width; use one "
+                                     f"of {series}.")  # fmt: skip
         self.title = title
         self.ctx = Context(unit_mm, font_mm, gap_mm=font_mm * 0.6)
         self.margin_mm = margin_mm
@@ -98,7 +140,7 @@ class Schematic:
         self.styles = {
             name: s.over(STYLES.get(name, Style())) for name, s in (styles or {}).items()
         }
-        self.styles = STYLES | self.styles
+        self.styles = STYLES | {"main": Style(stroke=INK, width=main_mm)} | self.styles
         self.layers = dict(layers or {})
         self.elements: list[Element] = []
         self.here: Point = (0.0, 0.0)
@@ -134,11 +176,12 @@ class Schematic:
         return element
 
     def route(self, start: Point, end: Point, media: str = "", *, label: str = "",
-              margin_mm: float = 3.0, **kw) -> Element:  # fmt: skip
+              margin_mm: float = 3.0, main: bool = False, **kw) -> Element:  # fmt: skip
         """Connect ``start`` to ``end`` (anchors) with runs across and up or down that keep
         ``margin_mm`` clear of the blocks already placed (boxes and symbols; not rooms), and
         return the connection, a ``telecom.Route`` drawn by ``media`` as a ``Link`` is. The
-        chain goes on from ``end``. ``**kw`` (``id``, ``layer``, data) go to the route.
+        chain goes on from ``end``. ``main=True`` draws it heavy, as ``Element.main`` does;
+        ``**kw`` (``id``, ``layer``, data) go to the route.
 
         Raises
         ------
@@ -165,7 +208,8 @@ class Schematic:
         except ValueError as exc:
             raise SchematicError(f"No route from {start} to {end}: {exc}") from None
         points = simplify([tuple(start), *points, tuple(end)])
-        return self.add(Route(points, media, label=label, **kw))
+        route = Route(points, media, label=label, **kw)
+        return self.add(route.main() if main else route)
 
     def legend(self, at: Point | None = None, *, title: str = "Legend") -> Element:
         """Add a framed legend of every symbol used so far, each drawn small beside what it
@@ -303,16 +347,20 @@ class Schematic:
 
         return pdf_pages([self.drawing()], theme=theme)
 
-    def to_dxf(self, theme: dict[str, Style] | None = None) -> bytes:
-        """A DXF file with the schematic's layers; needs ``ictdesigntools[dxf]``."""
+    def to_dxf(self, theme: dict[str, Style] | None = None, *, ncs: bool = False) -> bytes:
+        """A DXF file with the schematic's layers; needs ``ictdesigntools[dxf]``. ``ncs=True``
+        names them as the US National CAD Standard does (``ncs_layer``): *T-DIAG-EQPM*,
+        *E-DIAG*, *T-DIAG-EQPM-IDEN* …"""
         from ..draw.dxf import to_dxf
 
-        return to_dxf(self.drawing(), theme)
+        return to_dxf(self.drawing(), theme, layer_names=ncs_layer if ncs else None)
 
-    def save(self, path: str | Path) -> Path:
-        """Write the schematic to ``path`` as SVG, PDF (at 1:1) or DXF, by its extension."""
+    def save(self, path: str | Path, *, ncs: bool = False) -> Path:
+        """Write the schematic to ``path`` as SVG, PDF (at 1:1) or DXF, by its extension;
+        ``ncs=True`` names a DXF's layers by the US National CAD Standard."""
         path = Path(path)
-        writers = {".svg": self.svg_file, ".pdf": self.pdf_page, ".dxf": self.to_dxf}
+        writers = {".svg": self.svg_file, ".pdf": self.pdf_page,
+                   ".dxf": lambda: self.to_dxf(ncs=ncs)}  # fmt: skip
         if path.suffix.lower() not in writers:
             raise SchematicError(f"Cannot write {path.suffix or 'a file without an extension'};"
                                  " use .svg, .pdf or .dxf.")  # fmt: skip

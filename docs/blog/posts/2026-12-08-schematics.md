@@ -246,7 +246,7 @@ other.
 ## What's next
 
 The five milestones of [#161](https://github.com/eronlloyd/ictdesigntools/issues/161) are
-in. A sixth brings the diagrams up to the drawing standards, and three parts of it are in:
+in. A sixth brings the diagrams up to the drawing standards, and most of it is in:
 
 - `legend()` lists every symbol a schematic uses, drawn small beside what it means, and
   `notes()` adds numbered general notes.
@@ -255,10 +255,12 @@ in. A sixth brings the diagrams up to the drawing standards, and three parts of 
   with their IEEE C37.2 device numbers opposite, listed in the legend.
 - Telecom elements take their TIA-606 identifiers, checked by `check_identifiers()`, and
   `Demarc`, `Busbar` and `Bond` draw the demarcation point and TIA-607 bonding.
+- `main()` draws the main path heavy, in ISO 128 widths, and a DXF can name its layers by
+  the US National CAD Standard.
 
-The Class 3 diagrams above show all three. Still to come: symbols checked against IEC
-60617, with an IEC look beside the IEEE one; line weights after ISO 128; and title and
-revision blocks, with the sheets of #55.
+The Class 3 diagrams above show all of it. Still to come: symbols checked against IEC
+60617, with an IEC look beside the IEEE one, and title and revision blocks, with the sheets
+of #55.
 
 ## Learn more
 
