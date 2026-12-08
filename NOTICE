@@ -3,3 +3,9 @@ Copyright 2026 Eron Lloyd
 
 This product includes software developed by Eron Lloyd and the ictdesigntools contributors.
 Versions 0.3.1 and earlier were released under the MIT License.
+
+The OTDR field table (src/ictdesigntools/data/sor.toml) draws on:
+- OpenSOD, RFC 0001, Copyright 2024 BaldrAI Ltd., Apache License 2.0
+  (https://github.com/BaldrAI/OpenSOD)
+- OTDRFile, Copyright BaldrAI Ltd., Apache License 2.0 (https://github.com/BaldrAI/OTDRFile)
+- sor-format by otdrmaster, CC BY 4.0 (https://github.com/otdrmaster/sor-format)

@@ -96,6 +96,22 @@ These are how the library is already written. Reviewers check them.
 
 Cite every row, as described in [reference data and citations](topics/data.md).
 
+### Clean room: OTDR files
+
+The `.sor` reader is built clean room ([#153](https://github.com/eronlloyd/ictdesigntools/issues/153)).
+A researcher writes [`data/sor.toml`](reference/data/sor.md) from allowed inputs only; the
+implementer codes `optical/otdr/` against the merged table, never the researcher's notes.
+
+- **Allowed:** OpenSOD and OTDRFile (Apache-2.0), sor-format (CC BY 4.0), Wikipedia, vendor
+  manuals and knowledge-base pages, the bytes of sample files, what Fiberizer or another vendor
+  program shows, and other parsers' output run as black boxes outside the repository.
+- **Forbidden:** SR-4731 itself and any summary of it; the source, tests and issue threads of
+  pyOTDR, cljotdr, pubOTDR, otdrs and otdrparser; code from a project whose license is not
+  Apache-2.0 compatible.
+- A row is `confirmed` only when two independent sources agree and one of them is file bytes.
+- Every commit that touches `data/sor.toml` or `optical/otdr/` ends with a
+  `Clean-room-inputs:` trailer listing what was read.
+
 ## Documentation
 
 The documentation is built with [Zensical](https://zensical.org/) from `docs/` and the

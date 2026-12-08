@@ -1,0 +1,1557 @@
+# Byte layout of OTDR trace files (.sor, SR-4731 versions 1 and 2). Read by
+# ictdesigntools.optical.otdr, which walks this table instead of hard-coding offsets.
+#
+# Clean room. Written by the researcher role only from allowed inputs (issue #153):
+#   sor-format  otdrmaster/sor-format, docs/sor-format.md at a3cc69b (CC BY 4.0)
+#   opensod     BaldrAI/OpenSOD, RFC0001.md at 5fee962 (Apache-2.0)
+#   otdrfile    BaldrAI/OTDRFile, the C# reader at 2509557 (Apache-2.0)
+#   bytes       the bytes of the public sample files listed under [[sample]]
+# SR-4731 itself and the forbidden projects' source, tests and issue threads were not read.
+#
+# How to read a row
+# - Rows of one block are in file order. There are no fixed offsets after the first
+#   NUL-terminated string, so each field starts right after the previous one. In versions
+#   listed in [layout] name_prefix_versions, a block starts with its own name and a NUL;
+#   fields start after that prefix.
+# - versions: the format versions that carry the field. verified_versions: the versions whose
+#   files were actually checked. No version 1 file was available, so every version 1 claim
+#   rests on the descriptions alone and stays provisional.
+# - type: u16, i32 and so on are little-endian integers; str is NUL-terminated; str:N is N
+#   bytes with no terminator; T[] is an array whose length is the field named by count.
+# - scale and unit: value = raw * scale, in unit. "ps" values with scale 100 are the 100 ps
+#   ticks used for positions; unit "distance_units" means the unit named by
+#   the field named by unit_field (always FxdParams.distance_units), whose codes its values
+#   table spells out (mt, km, ft, kf, mi).
+# - A [[quirk]] replaces the field's reading for that maker: with type, re-read the field's own
+#   bytes as that type; then value = raw * scale (the quirk's scale replaces the field's) + add.
+# - status:
+#     confirmed    two independent sources agree, and at least one of them is file bytes
+#                  checked by a test that would fail if the row were wrong ([[check]])
+#     provisional  one source, or sources that agree but no byte check could tell
+#     disputed     sources disagree and the bytes cannot settle it yet
+#   OpenSOD and OTDRFile come from the same authors and count as one source between them.
+#   sor-format and OpenSOD both say they build on earlier public reverse engineering, so two
+#   descriptions alone never confirm a row; bytes are required.
+# - conflicts: allowed sources that say otherwise, kept so a reviewer can see what was overruled.
+# - evidence: "<sample id>: <check id>", or a sample group such as "wavetek-*".
+#
+# Values that Fiberizer shows for Eron's VeEX baseline files are not in yet. Rows marked
+# provisional or disputed are the ones those files should settle first.
+
+schema = 1
+byte_order = "little"
+
+[layout]
+directory_block = "Map"
+name_prefix_versions = [2]
+# Find the version by probing [[format_version]] rows in order.
+# A block's size in the Map counts its name prefix too (version 2).
+# A block of size 0 is absent: no prefix, no fields (Wavetek LnkParams, see [[quirk]]).
+source = "sor-format §1, §2; otdrfile OTDRData.cs, BlockHeader.cs; bytes of every sample"
+status = "confirmed"
+evidence = ["*: consumption", "*: map-sum"]
+
+# ---------------------------------------------------------------------------------------------
+# Sources and the sample files used as evidence
+# ---------------------------------------------------------------------------------------------
+
+[[source]]
+id = "sor-format"
+name = "sor-format, The .sor file format"
+url = "https://github.com/otdrmaster/sor-format/blob/a3cc69b7de9167b864ef85409f2a957c537df931/docs/sor-format.md"
+license = "CC-BY-4.0"
+family = "sor-format"
+source = "otdrmaster/sor-format at a3cc69b"
+
+[[source]]
+id = "opensod"
+name = "OpenSOD RFC 0001"
+url = "https://github.com/BaldrAI/OpenSOD/blob/5fee9628243314496eade8169cceb32f2f210893/RFC0001.md"
+license = "Apache-2.0"
+family = "baldrai"
+source = "BaldrAI/OpenSOD at 5fee962"
+
+[[source]]
+id = "otdrfile"
+name = "OTDRFile, C# reader for OpenSOD"
+url = "https://github.com/BaldrAI/OTDRFile/tree/2509557362942beee2365f7e705b6a1cd41fa197"
+license = "Apache-2.0"
+family = "baldrai"
+source = "BaldrAI/OTDRFile at 2509557"
+
+# Public samples. All are version 2, one trace each. They ship in OTDRFile's test data
+# (BaldrAI.OpenOTDR.OTDRFileTests/TestData/SORFiles/) and are not copied into this repository;
+# sha256 pins the exact bytes. Makers are as SupParams reports them.
+
+[[sample]]
+id = "vanguard-ab"
+file = "A-B.1310.500nS.50Km.sor"
+sha256 = "76c7fe9581c85eb905396587a3e0e80274db8c38c63797ca752755406aa67ca2"
+maker = "VanGuard Data"
+model = "OTDR Emulator"
+software = "4.2-001_EA"
+version = 2
+notes = "Synthetic trace from a training emulator. 1310 nm, 500 ns, 50 km range, 12 events with labeled comments."
+source = "otdrfile test data at 2509557"
+
+[[sample]]
+id = "optixs-lowdr"
+file = "sample1310_lowDR.sor"
+sha256 = "9d59c03f108db89a180bbdbc0d3445a04058a42d0f4e75296c6e18368413e118"
+maker = "OptixS"
+model = "OPXOTDR"
+software = "v9.09  VA=110105"
+version = 2
+notes = "1310 nm, 1000 ns, 3 events, negative acquisition offset, populated markers and summary."
+source = "otdrfile test data at 2509557"
+
+[[sample]]
+id = "wavetek-dem013je"
+file = "Dem013je.sor"
+sha256 = "6737da8976ecf578bba1b1c89ea69553209f29d13b048f5dab3b7e4cc1a35706"
+maker = "Wavetek"
+model = "MTS 5100"
+version = 2
+notes = "1310 nm. Scale factor 1470. Nine proprietary blocks and an empty LnkParams."
+source = "otdrfile test data at 2509557"
+
+[[sample]]
+id = "wavetek-dem013jo"
+file = "Dem013jo.sor"
+sha256 = "fe221b9b18564aa82020ec39c23ebede225d43306077ad0d255b241c9865ce73"
+maker = "Wavetek"
+model = "MTS 5100"
+version = 2
+source = "otdrfile test data at 2509557"
+
+[[sample]]
+id = "wavetek-dem015je-jo"
+file = "Dem015je-jo.sor"
+sha256 = "23a0f16677fb207503ed1a7bc0f84799811131301af66c87538c8cc84a797a9d"
+maker = "Wavetek"
+model = "MTS 5100"
+version = 2
+source = "otdrfile test data at 2509557"
+
+[[sample]]
+id = "wavetek-dem015je"
+file = "Dem015je.sor"
+sha256 = "e9e04ffe5167fa543d585e9484e38ea4517b16b1bf51ec34e8d65e9d09e6f0e4"
+maker = "Wavetek"
+model = "MTS 5100"
+version = 2
+notes = "1550 nm, least-squares events with four markers."
+source = "otdrfile test data at 2509557"
+
+[[sample]]
+id = "wavetek-dem015jo"
+file = "Dem015jo.sor"
+sha256 = "d3c80da45f2cd46f743161f597b62d0fe6ce5c34f138819c48d5f053ef739a30"
+maker = "Wavetek"
+model = "MTS 5100"
+version = 2
+source = "otdrfile test data at 2509557"
+
+[[sample]]
+id = "wavetek-dem023je"
+file = "Dem023je.sor"
+sha256 = "8de4205975217d6f9419fceb854dd1e6f09e59c916b834ea2b7e02aedea6076a"
+maker = "Wavetek"
+model = "MTS 5100"
+version = 2
+source = "otdrfile test data at 2509557"
+
+[[sample]]
+id = "wavetek-dem023jo"
+file = "Dem023jo.sor"
+sha256 = "fe37ab273aef16db55efa8ac572b63b3539cb7f402be5d7aecd467eea9fd4164"
+maker = "Wavetek"
+model = "MTS 5100"
+version = 2
+source = "otdrfile test data at 2509557"
+
+[[sample]]
+id = "wavetek-dem025je"
+file = "Dem025je.sor"
+sha256 = "66a211f6c72fba76108114a02acd454384c6c13827df960d7d7124e10c5df608"
+maker = "Wavetek"
+model = "MTS 5100"
+version = 2
+source = "otdrfile test data at 2509557"
+
+[[sample]]
+id = "wavetek-dem025jo"
+file = "Dem025jo.sor"
+sha256 = "81c469c231f78cbe8768b6f986407ef51cdd2ca742044c2046ae65492f032e12"
+maker = "Wavetek"
+model = "MTS 5100"
+version = 2
+source = "otdrfile test data at 2509557"
+
+# Byte checks. Each one fails if the rows it backs are wrong, so it counts as evidence.
+
+[[check]]
+id = "map-sum"
+test = "Map size plus the sum of the directory's block sizes equals the file length."
+result = "Holds for all 11 samples."
+source = "researcher's byte analysis"
+
+[[check]]
+id = "consumption"
+test = "Decoding a block's fields in table order uses exactly the block size the Map gives."
+result = "Holds for GenParams, SupParams, FxdParams, KeyEvents and DataPts in all 11 samples; the KeyEvents summary then takes exactly 22 bytes."
+source = "researcher's byte analysis"
+
+[[check]]
+id = "span"
+test = "Data points times the sample spacing, turned into meters, matches the acquisition range."
+result = "vanguard-ab: 50,000.1 m against 49,999.998 m (file name says 50 km); optixs-lowdr: 79,958 m against 79,945 m; wavetek-*: 40,927 m against 40,000 m. A 10 ps spacing unit would give 1000 times these."
+source = "researcher's byte analysis"
+
+[[check]]
+id = "slope"
+test = "Least-squares slope of the samples between events, as dB/km, equals the next event's lead-in slope field."
+result = "Wavetek (scale factor 1470): 0.178 to 0.199 dB/km against fields 0.180 to 0.196 at 1550 nm, and 0.318 to 0.349 against 0.327 to 0.343 at 1310 nm, only with raw * S * 1e-6; raw / S gives about half. OptixS and VanGuard (S = 1000): within 0.008 dB/km."
+source = "researcher's byte analysis"
+
+[[check]]
+id = "step"
+test = "The step in the trace at each event position, from straight-line fits on both sides, equals the event loss field."
+result = "Wavetek, 9 files: of 90 events with a nonzero loss field, 75 agree with the trace step within 0.01 dB and 87 within 0.03 dB, gains included; the worst is 0.127 dB, near a fiber end. 9 events store 0 where the step is -0.003 to 0.037 dB. OptixS: 0.557 field, 0.556 step. Positions came from the event time at 100 ps."
+source = "researcher's byte analysis"
+
+[[check]]
+id = "summary-loss"
+test = "The end-to-end loss in the KeyEvents summary equals the slopes times section lengths plus the event losses between its markers."
+result = "optixs-lowdr: 6.390 dB stored; 0.557 + 0.334 * 2.020 + 0.343 * 15.045 = 6.392 dB."
+source = "researcher's byte analysis"
+
+[[check]]
+id = "strings"
+test = "Strings decoded in table order land in fields whose meaning matches their text."
+result = "vanguard-ab: cable 'Lesson-VGD201', fiber 'Practical-01', operator 'OTDR Operator', a comment per event ('Typical Splice', 'B End'). Wavetek: operator 'WWG', comment 'WinCable demo traces', module '5026HD'."
+source = "researcher's byte analysis"
+
+[[check]]
+id = "markers"
+test = "Event marker positions sit around their own event and the neighbors."
+result = "optixs-lowdr: marker 2 equals the event time, marker 4 the next event, marker 5 a little after the event. The summary's start markers equal the acquisition offset (-367)."
+source = "researcher's byte analysis"
+
+[[check]]
+id = "checksum"
+test = "The Cksum value matches a CRC-16 over the bytes before it."
+result = "No match in any sample with CRC-16/CCITT-FALSE, nor with 48 common CRC-16 settings over four byte ranges. Equal-length Wavetek pairs share no single polynomial. vanguard-ab stores 0."
+source = "researcher's byte analysis"
+
+# ---------------------------------------------------------------------------------------------
+# Format versions and blocks
+# ---------------------------------------------------------------------------------------------
+
+[[format_version]]
+version = 2
+magic = "Map\u0000"   # the file starts with these 4 bytes
+offset = 4
+type = "u16"
+min = 200
+max = 299
+source = "sor-format §1, §2; otdrfile OTDRData.cs"
+conflicts = ["opensod: says the Map revision is typically 2"]
+status = "confirmed"
+evidence = ["*: map-sum (all store 200)"]
+
+[[format_version]]
+version = 1
+offset = 0
+type = "u16"
+min = 100
+max = 199
+source = "sor-format §1, §2; otdrfile OTDRData.cs (no 'Map' marker means version 1)"
+status = "provisional"
+notes = "No version 1 file seen."
+
+[[block]]
+name = "Map"
+versions = [1, 2]
+required = true
+source = "sor-format §2; opensod Map; otdrfile OTDRData.cs"
+status = "confirmed"
+evidence = ["*: map-sum"]
+
+[[block]]
+name = "GenParams"
+versions = [1, 2]
+required = true
+source = "sor-format §3; opensod General Parameters; otdrfile GenParamsData.cs"
+status = "confirmed"
+evidence = ["*: consumption"]
+
+[[block]]
+name = "SupParams"
+versions = [1, 2]
+required = true
+source = "sor-format §4; opensod Supplier Parameters; otdrfile SupParamsData.cs"
+status = "confirmed"
+evidence = ["*: consumption"]
+
+[[block]]
+name = "FxdParams"
+versions = [1, 2]
+required = true
+source = "sor-format §5; opensod Fixed Parameters; otdrfile FxdParamsData.cs"
+status = "confirmed"
+evidence = ["*: consumption"]
+
+[[block]]
+name = "KeyEvents"
+versions = [1, 2]
+required = false
+source = "sor-format §6, §10; opensod Key Events (at least one of KeyEvents and DataPts)"
+status = "confirmed"
+evidence = ["*: consumption"]
+
+[[block]]
+name = "DataPts"
+versions = [1, 2]
+required = false
+source = "sor-format §8, §10; opensod Data Points (at least one of KeyEvents and DataPts)"
+status = "confirmed"
+evidence = ["*: consumption"]
+
+[[block]]
+name = "LnkParams"
+versions = [1, 2]
+required = false
+decode = false   # landmarks come in M2; keep raw
+source = "sor-format §7 (optional, layout not described); otdrfile LnkParamsData.cs"
+status = "provisional"
+evidence = ["wavetek-*: map-sum (present with size 0)"]
+
+[[block]]
+name = "Cksum"
+versions = [1, 2]
+required = false
+source = "sor-format §9; opensod does not describe it"
+status = "confirmed"
+evidence = ["*: consumption (8 bytes: 'Cksum' prefix and a u16)"]
+
+# Proprietary blocks seen in the samples. Keep raw and list in warnings.
+[[block]]
+name = "VgDataTraceHead"
+versions = [2]
+required = false
+decode = false
+source = "bytes: vanguard-ab"
+status = "confirmed"
+evidence = ["vanguard-ab: map-sum"]
+
+[[block]]
+name = "WaveMTSParams"
+versions = [2]
+required = false
+decode = false
+source = "bytes: wavetek-*. Also WavetekTwoMTS, WavetekThreeMTS, WavetekFour4MTS, JDSUEvenementsMTS, BlocOtdrPrivate (revision 250) and ViaviExtraInfoSignatureBlock in the same files."
+status = "confirmed"
+evidence = ["wavetek-*: map-sum"]
+
+[[block]]
+name = "IITEvents"
+versions = [2]
+required = false
+decode = false
+source = "bytes: optixs-lowdr (revision 201). Also IITParams (revision 210) and EmbData in the same file."
+status = "confirmed"
+evidence = ["optixs-lowdr: map-sum"]
+
+# ---------------------------------------------------------------------------------------------
+# Map
+# ---------------------------------------------------------------------------------------------
+
+[[field]]
+block = "Map"
+name = "marker"
+versions = [2]
+verified_versions = [2]
+type = "str"
+maps_to = "directory.marker"
+source = "sor-format §2; otdrfile OTDRData.cs"
+conflicts = ["opensod: names it 'MAP'; the bytes say 'Map'"]
+status = "confirmed"
+evidence = ["*: map-sum"]
+
+[[field]]
+block = "Map"
+name = "revision"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+scale = 0.01
+maps_to = "format_revision"
+source = "sor-format §1, §2; otdrfile OTDRData.cs (divides by 100)"
+conflicts = ["opensod: 2 for SR-4731 issue 2 files"]
+status = "confirmed"
+evidence = ["*: map-sum (200 in all)"]
+
+[[field]]
+block = "Map"
+name = "map_size"
+versions = [1, 2]
+verified_versions = [2]
+type = "u32"
+unit = "byte"
+maps_to = "directory.map_size"
+notes = "From the start of the file to the end of the last directory entry, marker included. The first block starts here."
+source = "sor-format §2; otdrfile OTDRData.cs; opensod Map ('the end of the Header')"
+status = "confirmed"
+evidence = ["*: map-sum"]
+
+[[field]]
+block = "Map"
+name = "block_count"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+maps_to = "directory.count"
+notes = "Counts the Map itself: the directory has block_count - 1 entries."
+source = "sor-format §2; otdrfile OTDRData.cs (loops from 1)"
+conflicts = ["opensod: the number of blocks in the directory"]
+status = "confirmed"
+evidence = ["*: map-sum (8, 10 and 15 against 7, 9 and 14 entries)"]
+
+[[group]]
+block = "Map"
+name = "entry"
+versions = [1, 2]
+count = "block_count"
+count_adjust = -1
+maps_to = "directory"
+source = "sor-format §2; otdrfile BlockHeader.cs"
+status = "confirmed"
+evidence = ["*: map-sum"]
+
+[[field]]
+block = "Map"
+group = "entry"
+name = "block_name"
+versions = [1, 2]
+verified_versions = [2]
+type = "str"
+maps_to = "directory.block_name"
+source = "sor-format §2; opensod MapData; otdrfile BlockHeader.cs"
+status = "confirmed"
+evidence = ["*: map-sum"]
+
+[[field]]
+block = "Map"
+group = "entry"
+name = "block_revision"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+scale = 0.01
+maps_to = "directory.block_revision"
+source = "sor-format §2; otdrfile BlockHeader.cs"
+status = "confirmed"
+evidence = ["*: map-sum (200, 201, 210, 250 seen)"]
+
+[[field]]
+block = "Map"
+group = "entry"
+name = "block_size"
+versions = [1, 2]
+verified_versions = [2]
+type = "u32"
+unit = "byte"
+maps_to = "directory.block_size"
+notes = "Includes the block's name prefix in version 2. May be 0."
+source = "sor-format §2; opensod MapData; otdrfile BlockHeader.cs"
+status = "confirmed"
+evidence = ["*: map-sum", "*: consumption"]
+
+# ---------------------------------------------------------------------------------------------
+# GenParams
+# ---------------------------------------------------------------------------------------------
+
+[[field]]
+block = "GenParams"
+name = "language"
+versions = [1, 2]
+verified_versions = [2]
+type = "str:2"
+maps_to = "language"
+source = "sor-format §3; opensod General Parameters; otdrfile GenParamsData.cs"
+status = "confirmed"
+evidence = ["vanguard-ab: consumption ('EN')", "wavetek-*: consumption ('FR')"]
+
+[[field]]
+block = "GenParams"
+name = "cable_id"
+versions = [1, 2]
+verified_versions = [2]
+type = "str"
+maps_to = "cable_id"
+source = "sor-format §3; opensod General Parameters; otdrfile GenParamsData.cs"
+status = "confirmed"
+evidence = ["vanguard-ab: strings", "wavetek-*: strings ('Demo')"]
+
+[[field]]
+block = "GenParams"
+name = "fiber_id"
+versions = [1, 2]
+verified_versions = [2]
+type = "str"
+maps_to = "fiber_id"
+source = "sor-format §3; opensod General Parameters; otdrfile GenParamsData.cs"
+status = "confirmed"
+evidence = ["vanguard-ab: strings", "wavetek-*: strings ('1')"]
+
+[[field]]
+block = "GenParams"
+name = "fiber_type"
+versions = [2]
+verified_versions = [2]
+type = "u16"
+maps_to = "fiber_type"
+notes = "ITU-T recommendation number: 652 means G.652."
+source = "sor-format §3; opensod General Parameters"
+conflicts = ["otdrfile GenParamsData.cs reads it in version 1 too; sor-format says version 2 only. No version 1 file to settle it."]
+status = "confirmed"
+evidence = ["vanguard-ab: consumption (652)", "optixs-lowdr: consumption (652)", "wavetek-*: consumption (652)"]
+
+[[field]]
+block = "GenParams"
+name = "nominal_wavelength"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+unit = "nm"
+maps_to = "wavelength_nm"
+source = "sor-format §3; opensod General Parameters; otdrfile GenParamsData.cs"
+status = "confirmed"
+evidence = ["*: consumption (1310, 1550; FxdParams actual wavelength agrees)"]
+
+[[field]]
+block = "GenParams"
+name = "location_a"
+versions = [1, 2]
+verified_versions = [2]
+type = "str"
+maps_to = "location_a"
+source = "sor-format §3; opensod General Parameters; otdrfile GenParamsData.cs"
+status = "confirmed"
+evidence = ["vanguard-ab: strings (' A End')", "wavetek-*: strings ('A')"]
+
+[[field]]
+block = "GenParams"
+name = "location_b"
+versions = [1, 2]
+verified_versions = [2]
+type = "str"
+maps_to = "location_b"
+source = "sor-format §3; opensod General Parameters; otdrfile GenParamsData.cs"
+status = "confirmed"
+evidence = ["vanguard-ab: strings (' B End')", "wavetek-*: strings ('B')"]
+
+[[field]]
+block = "GenParams"
+name = "cable_code"
+versions = [1, 2]
+verified_versions = [2]
+type = "str"
+maps_to = "cable_code"
+source = "sor-format §3; opensod General Parameters; otdrfile GenParamsData.cs"
+status = "confirmed"
+evidence = ["*: consumption"]
+
+[[field]]
+block = "GenParams"
+name = "build_condition"
+versions = [1, 2]
+verified_versions = [2]
+type = "str:2"
+maps_to = "build_condition"
+values = { BC = "as built", CC = "as current", RC = "as repaired", NC = "new condition", OT = "other" }
+source = "sor-format §3; opensod General Parameters; otdrfile GenParamsData.cs"
+status = "confirmed"
+evidence = ["vanguard-ab: consumption ('BC')", "optixs-lowdr: consumption ('BC')"]
+quirks = ["wavetek-build-condition-nul"]
+
+[[field]]
+block = "GenParams"
+name = "user_offset"
+versions = [1, 2]
+verified_versions = [2]
+type = "i32"
+scale = 100
+unit = "ps"
+maps_to = "user_offset_ps"
+notes = "Launch lead length as time. Zero in every sample, so neither type nor scale is tested."
+source = "sor-format §3 (i32, 100 ps)"
+conflicts = ["opensod: u32 distance in FxdParams units times 10", "otdrfile GenParams.cs: i32, converted to distance as if in ns"]
+status = "disputed"
+evidence = ["*: consumption (layout only; value 0)"]
+
+[[field]]
+block = "GenParams"
+name = "user_offset_distance"
+versions = [2]
+verified_versions = [2]
+type = "i32"
+scale = 0.1
+unit = "distance_units"
+unit_field = "FxdParams.distance_units"
+maps_to = "user_offset_distance"
+notes = "Zero in every sample."
+source = "sor-format §3 (0.1 distance unit)"
+conflicts = ["opensod: u32, the same value with decimals dropped", "otdrfile GenParamsData.cs reads it in version 1 too"]
+status = "disputed"
+evidence = ["*: consumption (layout only; value 0)"]
+
+[[field]]
+block = "GenParams"
+name = "operator"
+versions = [1, 2]
+verified_versions = [2]
+type = "str"
+maps_to = "operator"
+source = "sor-format §3; opensod General Parameters; otdrfile GenParamsData.cs"
+status = "confirmed"
+evidence = ["vanguard-ab: strings ('OTDR Operator')", "wavetek-*: strings ('WWG')"]
+
+[[field]]
+block = "GenParams"
+name = "comment"
+versions = [1, 2]
+verified_versions = [2]
+type = "str"
+maps_to = "comment"
+source = "sor-format §3; opensod General Parameters; otdrfile GenParamsData.cs"
+status = "confirmed"
+evidence = ["vanguard-ab: strings", "wavetek-*: strings ('WinCable demo traces')"]
+
+# ---------------------------------------------------------------------------------------------
+# SupParams: seven strings, the same in both versions
+# ---------------------------------------------------------------------------------------------
+
+[[field]]
+block = "SupParams"
+name = "supplier"
+versions = [1, 2]
+verified_versions = [2]
+type = "str"
+maps_to = "maker"
+notes = "Quirks are keyed on this and mainframe."
+source = "sor-format §4; opensod Supplier Parameters; otdrfile SupParamsData.cs"
+status = "confirmed"
+evidence = ["vanguard-ab: strings", "optixs-lowdr: strings", "wavetek-*: strings"]
+
+[[field]]
+block = "SupParams"
+name = "mainframe"
+versions = [1, 2]
+verified_versions = [2]
+type = "str"
+maps_to = "model"
+source = "sor-format §4; opensod Supplier Parameters; otdrfile SupParamsData.cs"
+status = "confirmed"
+evidence = ["vanguard-ab: strings ('OTDR Emulator')", "wavetek-*: strings ('MTS 5100')"]
+
+[[field]]
+block = "SupParams"
+name = "mainframe_serial"
+versions = [1, 2]
+verified_versions = [2]
+type = "str"
+maps_to = "serial_number"
+source = "sor-format §4; opensod Supplier Parameters; otdrfile SupParamsData.cs"
+status = "confirmed"
+evidence = ["*: consumption"]
+
+[[field]]
+block = "SupParams"
+name = "module"
+versions = [1, 2]
+verified_versions = [2]
+type = "str"
+maps_to = "module"
+source = "sor-format §4; opensod Supplier Parameters; otdrfile SupParamsData.cs"
+status = "confirmed"
+evidence = ["vanguard-ab: strings ('SingleMode Emulator Module')", "wavetek-*: strings ('5026HD')"]
+
+[[field]]
+block = "SupParams"
+name = "module_serial"
+versions = [1, 2]
+verified_versions = [2]
+type = "str"
+maps_to = "module_serial_number"
+source = "sor-format §4; opensod Supplier Parameters; otdrfile SupParamsData.cs"
+status = "confirmed"
+evidence = ["*: consumption"]
+
+[[field]]
+block = "SupParams"
+name = "software"
+versions = [1, 2]
+verified_versions = [2]
+type = "str"
+maps_to = "software_version"
+source = "sor-format §4; opensod Supplier Parameters; otdrfile SupParamsData.cs"
+status = "confirmed"
+evidence = ["vanguard-ab: strings ('4.2-001_EA')", "optixs-lowdr: strings ('v9.09  VA=110105')"]
+
+[[field]]
+block = "SupParams"
+name = "other"
+versions = [1, 2]
+verified_versions = [2]
+type = "str"
+maps_to = "supplier_other"
+source = "sor-format §4; opensod Supplier Parameters; otdrfile SupParamsData.cs"
+status = "confirmed"
+evidence = ["*: consumption"]
+
+# ---------------------------------------------------------------------------------------------
+# FxdParams
+# ---------------------------------------------------------------------------------------------
+
+[[field]]
+block = "FxdParams"
+name = "date_time"
+versions = [1, 2]
+verified_versions = [2]
+type = "u32"
+unit = "s"
+maps_to = "measured_at"
+notes = "Seconds since 1970-01-01 UTC."
+source = "sor-format §5; opensod Fixed Parameters; otdrfile ByteExtensions.cs"
+status = "confirmed"
+evidence = ["vanguard-ab: consumption (2018-07-20)", "optixs-lowdr: consumption (2011-11-22)", "wavetek-*: consumption (1999-02-11)"]
+
+[[field]]
+block = "FxdParams"
+name = "distance_units"
+versions = [1, 2]
+verified_versions = [2]
+type = "str:2"
+maps_to = "distance_units"
+values = { mt = "meters", km = "kilometers", ft = "feet", kf = "kilofeet", mi = "miles" }
+notes = "Display units, and the unit of the *_distance fields. Positions never use it."
+source = "sor-format §5; opensod Fixed Parameters; otdrfile Constants.cs"
+status = "confirmed"
+evidence = ["vanguard-ab: consumption ('mt')", "optixs-lowdr: consumption ('km')", "wavetek-*: consumption ('km')"]
+
+[[field]]
+block = "FxdParams"
+name = "actual_wavelength"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+scale = 0.1
+unit = "nm"
+maps_to = "actual_wavelength_nm"
+source = "sor-format §5; opensod Fixed Parameters; otdrfile Constants.cs (WavelengthSF 10)"
+status = "confirmed"
+evidence = ["*: consumption (13100 and 15500 beside GenParams 1310 and 1550)"]
+
+[[field]]
+block = "FxdParams"
+name = "acquisition_offset"
+versions = [1, 2]
+verified_versions = [2]
+type = "i32"
+scale = 100
+unit = "ps"
+maps_to = "acquisition_offset_ps"
+notes = "Time from the front panel to the first sample. Can be negative."
+source = "sor-format §5 (i32, 100 ps)"
+conflicts = ["opensod: 'nanoseconds as a fixed-point decimal with an exponent of 10^4'", "otdrfile FxdParams.cs: converts the raw value as microseconds"]
+status = "confirmed"
+evidence = ["optixs-lowdr: markers (-367, equal to the summary's start markers, which are in 100 ps)"]
+
+[[field]]
+block = "FxdParams"
+name = "acquisition_offset_distance"
+versions = [2]
+verified_versions = [2]
+type = "i32"
+scale = 0.1
+unit = "distance_units"
+unit_field = "FxdParams.distance_units"
+maps_to = "acquisition_offset_distance"
+notes = "Zero in every sample. See acquisition_range_distance, whose one nonzero value suggests scale 1."
+source = "sor-format §5 (0.1 distance unit); opensod (10^1 fixed point)"
+conflicts = ["otdrfile FxdParams.cs: stores the distance unscaled"]
+status = "disputed"
+evidence = ["*: consumption (layout only)"]
+
+[[field]]
+block = "FxdParams"
+name = "pulse_width_count"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+maps_to = "pulse_width_count"
+notes = "Length of the three arrays that follow. 1 in every sample; the reader supports only 1."
+source = "sor-format §5; opensod Fixed Parameters; otdrfile FxdParamsData.cs"
+status = "confirmed"
+evidence = ["*: consumption (1)"]
+
+[[field]]
+block = "FxdParams"
+name = "pulse_widths"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16[]"
+count = "pulse_width_count"
+unit = "ns"
+maps_to = "pulse_width_ns"
+notes = "With a count above 1 the descriptions disagree on layout: sor-format and opensod give three whole arrays in turn, otdrfile reads (width, spacing, points) triples. Raise OtdrError for a count other than 1 until a file shows which."
+source = "sor-format §5; opensod Fixed Parameters"
+conflicts = ["otdrfile FxdParamsData.cs: interleaved triples"]
+status = "confirmed"
+evidence = ["vanguard-ab: span (500, file name '500nS')", "optixs-lowdr: consumption (1000)", "wavetek-*: consumption (1000)"]
+
+[[field]]
+block = "FxdParams"
+name = "sample_spacings"
+versions = [1, 2]
+verified_versions = [2]
+type = "u32[]"
+count = "pulse_width_count"
+scale = 0.01
+unit = "ps"
+maps_to = "sample_spacing_ps"
+notes = "1e-14 s per count: 122585 is 1.22585 ns, 0.25 m at index 1.47."
+source = "sor-format §5 (10 fs)"
+conflicts = ["otdrfile Constants.cs: SampleSpacingSF 100000 to microseconds, 1000 times too large", "opensod: no unit"]
+status = "confirmed"
+evidence = ["vanguard-ab: span", "optixs-lowdr: span", "wavetek-*: span"]
+
+[[field]]
+block = "FxdParams"
+name = "point_counts"
+versions = [1, 2]
+verified_versions = [2]
+type = "u32[]"
+count = "pulse_width_count"
+maps_to = "point_count"
+notes = "Sum equals DataPts.total_points."
+source = "sor-format §5; opensod Fixed Parameters; otdrfile FxdParamsData.cs"
+status = "confirmed"
+evidence = ["*: consumption (equals DataPts in all 11)"]
+
+[[field]]
+block = "FxdParams"
+name = "group_index"
+versions = [1, 2]
+verified_versions = [2]
+type = "u32"
+scale = 0.00001
+maps_to = "group_index"
+source = "sor-format §5; opensod Fixed Parameters; otdrfile Constants.cs"
+status = "confirmed"
+evidence = ["*: span (147000, 147500, 146500)"]
+
+[[field]]
+block = "FxdParams"
+name = "backscatter"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+scale = -0.1
+unit = "dB"
+maps_to = "backscatter_db"
+notes = "Stored as the magnitude of a negative value: 800 is -80.0 dB."
+source = "sor-format §5"
+conflicts = ["opensod: no scale or sign"]
+status = "confirmed"
+evidence = ["optixs-lowdr: consumption (800 at 1310 nm)", "wavetek-*: consumption (790 at 1310 nm, 810 at 1550 nm)"]
+quirks = ["vanguard-signed-backscatter"]
+
+[[field]]
+block = "FxdParams"
+name = "averages"
+versions = [1, 2]
+verified_versions = [2]
+type = "u32"
+maps_to = "averages"
+source = "sor-format §5; opensod Fixed Parameters; otdrfile FxdParamsData.cs"
+status = "confirmed"
+evidence = ["*: consumption (3750, 16380, 42480)"]
+
+[[field]]
+block = "FxdParams"
+name = "averaging_time"
+versions = [2]
+verified_versions = [2]
+type = "u16"
+scale = 0.1
+unit = "s"
+maps_to = "averaging_time_s"
+notes = "Values seen: 25, 150 and 20. The scale needs a file whose averaging time is known; a VeEX 30 s capture would settle it."
+source = "sor-format §5 (0.1 s)"
+conflicts = ["opensod: no unit"]
+status = "provisional"
+evidence = ["*: consumption (layout only)"]
+
+[[field]]
+block = "FxdParams"
+name = "acquisition_range"
+versions = [1, 2]
+verified_versions = [2]
+type = "u32"
+scale = 100
+unit = "ps"
+maps_to = "acquisition_range_ps"
+source = "sor-format §5; opensod Fixed Parameters (us times 10^4); otdrfile Constants.cs"
+status = "confirmed"
+evidence = ["vanguard-ab: span", "optixs-lowdr: span", "wavetek-*: span"]
+
+[[field]]
+block = "FxdParams"
+name = "acquisition_range_distance"
+versions = [2]
+verified_versions = [2]
+type = "i32"
+scale = 1
+unit = "distance_units"
+unit_field = "FxdParams.distance_units"
+maps_to = "acquisition_range_distance"
+notes = "vanguard-ab stores 50000 with units 'mt' beside a 49,999.998 m range: scale 1, not 0.1. The other samples store 0. One maker is not enough."
+source = "otdrfile FxdParams.cs (unscaled); bytes: vanguard-ab"
+conflicts = ["sor-format: 0.1 distance unit", "opensod: 10^1 fixed point", "otdrfile and opensod: u32"]
+status = "disputed"
+evidence = ["vanguard-ab: span"]
+
+[[field]]
+block = "FxdParams"
+name = "front_panel_offset"
+versions = [1, 2]
+verified_versions = [2]
+type = "i32"
+scale = 100
+unit = "ps"
+maps_to = "front_panel_offset_ps"
+notes = "Zero in every sample."
+source = "sor-format §5; opensod Fixed Parameters (no unit)"
+status = "provisional"
+evidence = ["*: consumption (layout only)"]
+
+[[field]]
+block = "FxdParams"
+name = "noise_floor"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+scale = -0.001
+unit = "dB"
+maps_to = "noise_floor_db"
+notes = "Meaning unclear. Pairs seen (level, scale factor): (18, 1000), (2340, 100), (0, 1000). The scale factor is not 1 as described, and neither reading matches the trace's noise level."
+source = "sor-format §5"
+conflicts = ["opensod: no scale"]
+status = "disputed"
+evidence = ["*: consumption (layout only)"]
+
+[[field]]
+block = "FxdParams"
+name = "noise_floor_scale"
+versions = [1, 2]
+verified_versions = [2]
+type = "i16"
+maps_to = "noise_floor_scale"
+source = "sor-format §5; opensod Fixed Parameters; otdrfile FxdParamsData.cs"
+status = "provisional"
+evidence = ["*: consumption (layout only)"]
+
+[[field]]
+block = "FxdParams"
+name = "power_offset"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+scale = 0.001
+unit = "dB"
+maps_to = "power_offset_db"
+notes = "Wavetek stores 35522."
+source = "sor-format §5"
+conflicts = ["opensod: no unit"]
+status = "provisional"
+evidence = ["*: consumption (layout only)"]
+
+[[field]]
+block = "FxdParams"
+name = "loss_threshold"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+scale = 0.001
+unit = "dB"
+maps_to = "loss_threshold_db"
+source = "sor-format §5; opensod Fixed Parameters"
+status = "confirmed"
+notes = "At 0.01 dB per count the threshold would be 2 dB, and the 0.557 dB splice in optixs-lowdr would not be listed."
+evidence = ["optixs-lowdr: step (0.2 dB threshold, 0.557 dB splice listed)"]
+
+[[field]]
+block = "FxdParams"
+name = "reflectance_threshold"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+scale = -0.001
+unit = "dB"
+maps_to = "reflectance_threshold_db"
+notes = "Stored as a magnitude: 40000 is -40.000 dB."
+source = "sor-format §5; opensod Fixed Parameters"
+status = "confirmed"
+evidence = ["optixs-lowdr: consumption (-40 dB threshold; the events at -44.177 and -40.574 dB are coded non-reflective, the one at -38.395 dB reflective)", "vanguard-ab: consumption (40000)", "wavetek-*: consumption (10000)"]
+
+[[field]]
+block = "FxdParams"
+name = "end_of_fiber_threshold"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+scale = 0.001
+unit = "dB"
+maps_to = "end_of_fiber_threshold_db"
+source = "sor-format §5; opensod Fixed Parameters"
+notes = "No byte check could tell the scale."
+status = "provisional"
+evidence = ["vanguard-ab: consumption (3000)", "optixs-lowdr: consumption (3000)"]
+
+[[field]]
+block = "FxdParams"
+name = "trace_type"
+versions = [2]
+verified_versions = [2]
+type = "str:2"
+maps_to = "trace_type"
+values = { ST = "standard", RT = "reverse", DT = "difference", RF = "reference" }
+source = "sor-format §5; opensod Fixed Parameters; otdrfile FxdParamsData.cs"
+status = "confirmed"
+evidence = ["*: consumption ('ST')"]
+
+[[field]]
+block = "FxdParams"
+name = "window"
+versions = [2]
+verified_versions = [2]
+type = "i32[4]"
+maps_to = "display_window"
+notes = "Display window (x1, y1, x2, y2). Not needed to read the trace."
+source = "sor-format §5; opensod Fixed Parameters; otdrfile FxdParamsData.cs"
+status = "confirmed"
+evidence = ["*: consumption (all zero)"]
+
+# ---------------------------------------------------------------------------------------------
+# KeyEvents
+# ---------------------------------------------------------------------------------------------
+
+[[field]]
+block = "KeyEvents"
+name = "event_count"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+maps_to = "event_count"
+source = "sor-format §6; opensod Key Events; otdrfile KeyEventsData.cs"
+status = "confirmed"
+evidence = ["*: consumption"]
+
+[[group]]
+block = "KeyEvents"
+name = "event"
+versions = [1, 2]
+count = "event_count"
+maps_to = "events"
+source = "sor-format §6; opensod Event; otdrfile KeyEventData.cs"
+status = "confirmed"
+evidence = ["*: consumption"]
+
+[[field]]
+block = "KeyEvents"
+group = "event"
+name = "number"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+maps_to = "event.number"
+notes = "Not always contiguous: Wavetek files skip numbers (1, 2, 3, 4, 6, 8)."
+source = "sor-format §6; opensod Event; otdrfile KeyEventData.cs"
+status = "confirmed"
+evidence = ["*: consumption", "wavetek-dem013je: consumption (gaps)"]
+
+[[field]]
+block = "KeyEvents"
+group = "event"
+name = "time"
+versions = [1, 2]
+verified_versions = [2]
+type = "u32"
+scale = 100
+unit = "ps"
+maps_to = "event.time_ps"
+notes = "One-way time from the front panel to the event; see [[formula]] time-to-distance."
+source = "sor-format §6; opensod Event (us times 10^4); otdrfile Constants.cs (TimeOfTravelSF)"
+status = "confirmed"
+evidence = ["wavetek-*: step", "optixs-lowdr: step"]
+
+[[field]]
+block = "KeyEvents"
+group = "event"
+name = "slope"
+versions = [1, 2]
+verified_versions = [2]
+type = "i16"
+scale = 0.001
+unit = "dB/km"
+maps_to = "event.slope_db_per_km"
+notes = "Lead-in section before the event. Always per kilometer, whatever distance_units says."
+source = "sor-format §6; otdrfile KeyEvent.cs (i16, DecibelsSF)"
+conflicts = ["opensod: u16, dB per FxdParams distance unit (vanguard-ab uses 'mt' and stores 330 for 0.33 dB/km)"]
+status = "confirmed"
+evidence = ["wavetek-*: slope", "optixs-lowdr: slope", "vanguard-ab: slope"]
+
+[[field]]
+block = "KeyEvents"
+group = "event"
+name = "loss"
+versions = [1, 2]
+verified_versions = [2]
+type = "i16"
+scale = 0.001
+unit = "dB"
+maps_to = "event.loss_db"
+notes = "Negative is a gain."
+source = "sor-format §6; otdrfile KeyEventData.cs (i16)"
+conflicts = ["opensod: u16"]
+status = "confirmed"
+evidence = ["wavetek-*: step (gains included)", "optixs-lowdr: step"]
+quirks = ["vanguard-loss-not-stored"]
+
+[[field]]
+block = "KeyEvents"
+group = "event"
+name = "reflectance"
+versions = [1, 2]
+verified_versions = [2]
+type = "i32"
+scale = 0.001
+unit = "dB"
+maps_to = "event.reflectance_db"
+notes = "Normally negative; 0 for non-reflective events in these samples."
+source = "sor-format §6; otdrfile KeyEventData.cs (i32)"
+conflicts = ["opensod: u32"]
+status = "confirmed"
+evidence = ["optixs-lowdr: consumption (-44177, -40574, -38395)", "wavetek-dem013je: consumption (-25014 at the end)"]
+quirks = ["vanguard-positive-reflectance"]
+
+[[field]]
+block = "KeyEvents"
+group = "event"
+name = "code"
+versions = [1, 2]
+verified_versions = [2]
+type = "str:6"
+maps_to = "event.code"
+notes = "Character 1 reflective kind, 2 origin, 3 to 6 landmark number ('9999' for none). See [[event_kind]]."
+source = "sor-format §6; opensod Event (R, E, LndMkNo); otdrfile KeyEventData.cs"
+status = "confirmed"
+evidence = ["*: consumption ('0F9999', '1E9999', lowercase in vanguard-ab)"]
+quirks = ["vanguard-lowercase-event-code"]
+
+[[field]]
+block = "KeyEvents"
+group = "event"
+name = "loss_technique"
+versions = [1, 2]
+verified_versions = [2]
+type = "str:2"
+maps_to = "event.loss_technique"
+values = { "2P" = "two-point", LS = "least squares", OT = "other" }
+source = "sor-format §6; opensod Event; otdrfile KeyEvent.cs"
+status = "confirmed"
+evidence = ["wavetek-*: consumption ('2P', 'LS')", "optixs-lowdr: consumption ('LS')"]
+
+[[field]]
+block = "KeyEvents"
+group = "event"
+name = "markers"
+versions = [2]
+verified_versions = [2]
+type = "u32[5]"
+scale = 100
+unit = "ps"
+maps_to = "event.markers_ps"
+notes = "Layout confirmed; meaning provisional. sor-format: 1 near side, 2 near side (least squares) or event edge, 3 and 4 far side, 5 reflectance point. optixs-lowdr fits that. Wavetek two-point events fill only 1 and 2, around the event."
+source = "sor-format §6; opensod Event (Loc1 to Loc5); otdrfile KeyEventData.cs"
+status = "confirmed"
+evidence = ["*: consumption", "optixs-lowdr: markers"]
+
+[[field]]
+block = "KeyEvents"
+group = "event"
+name = "comment"
+versions = [1, 2]
+verified_versions = [2]
+type = "str"
+maps_to = "event.comment"
+source = "sor-format §6; opensod Event; otdrfile KeyEventData.cs"
+status = "confirmed"
+evidence = ["vanguard-ab: strings ('Typical Splice' ... 'B End')"]
+
+# The 22-byte summary after the last event.
+
+[[field]]
+block = "KeyEvents"
+name = "end_to_end_loss"
+versions = [1, 2]
+verified_versions = [2]
+type = "i32"
+scale = 0.001
+unit = "dB"
+maps_to = "summary.loss_db"
+source = "sor-format §6; opensod Key Events; otdrfile KeyEvents.cs"
+status = "confirmed"
+evidence = ["optixs-lowdr: summary-loss"]
+
+[[field]]
+block = "KeyEvents"
+name = "end_to_end_start"
+versions = [1, 2]
+verified_versions = [2]
+type = "i32"
+scale = 100
+unit = "ps"
+maps_to = "summary.loss_start_ps"
+notes = "Signed: equals a negative acquisition offset."
+source = "otdrfile KeyEventsData.cs (i32); bytes: optixs-lowdr"
+conflicts = ["sor-format: u32", "opensod: u32"]
+status = "confirmed"
+evidence = ["optixs-lowdr: markers (stores -367 as 0xFFFFFE91)"]
+
+[[field]]
+block = "KeyEvents"
+name = "end_to_end_finish"
+versions = [1, 2]
+verified_versions = [2]
+type = "i32"
+scale = 100
+unit = "ps"
+maps_to = "summary.loss_finish_ps"
+source = "otdrfile KeyEventsData.cs (i32); sor-format §6 (u32)"
+status = "confirmed"
+evidence = ["optixs-lowdr: summary-loss (839632, the end event's time)"]
+
+[[field]]
+block = "KeyEvents"
+name = "orl"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+scale = 0.001
+unit = "dB"
+maps_to = "summary.orl_db"
+source = "sor-format §6; otdrfile KeyEventsData.cs (u16)"
+conflicts = ["opensod: i32, which would make the summary 24 bytes"]
+status = "confirmed"
+evidence = ["*: consumption (22-byte summary)", "optixs-lowdr: consumption (32392)"]
+
+[[field]]
+block = "KeyEvents"
+name = "orl_start"
+versions = [1, 2]
+verified_versions = [2]
+type = "i32"
+scale = 100
+unit = "ps"
+maps_to = "summary.orl_start_ps"
+source = "otdrfile KeyEventsData.cs (i32); bytes: optixs-lowdr"
+conflicts = ["sor-format: u32", "opensod: u32"]
+status = "confirmed"
+evidence = ["optixs-lowdr: markers (-367)"]
+
+[[field]]
+block = "KeyEvents"
+name = "orl_finish"
+versions = [1, 2]
+verified_versions = [2]
+type = "i32"
+scale = 100
+unit = "ps"
+maps_to = "summary.orl_finish_ps"
+source = "otdrfile KeyEventsData.cs (i32); sor-format §6 (u32)"
+status = "confirmed"
+evidence = ["optixs-lowdr: consumption (839632)"]
+
+[[event_kind]]
+pattern = "(?i)^0"
+kind = "non-reflective"
+source = "sor-format §6; opensod Event"
+status = "confirmed"
+evidence = ["wavetek-*: step", "optixs-lowdr: step"]
+
+[[event_kind]]
+pattern = "(?i)^1"
+kind = "reflective"
+source = "sor-format §6; opensod Event"
+status = "confirmed"
+evidence = ["optixs-lowdr: consumption", "vanguard-ab: strings ('Clocs Connectors01')"]
+
+[[event_kind]]
+pattern = "(?i)^2"
+kind = "saturated reflective"
+source = "sor-format §6; opensod Event"
+status = "provisional"
+notes = "Not seen in the samples."
+
+[[event_kind]]
+pattern = "(?i)^.E"
+kind = "end of fiber"
+source = "sor-format §6; opensod Event"
+status = "confirmed"
+evidence = ["*: consumption (the last event in every sample)"]
+
+[[event_kind]]
+pattern = "(?i)^.F"
+kind = "found by the instrument"
+source = "sor-format §6; opensod Event"
+status = "confirmed"
+evidence = ["*: consumption"]
+
+[[event_kind]]
+pattern = "(?i)^.A"
+kind = "added by the user"
+source = "sor-format §6; opensod Event"
+status = "provisional"
+
+[[event_kind]]
+pattern = "(?i)^.M"
+kind = "moved by the user"
+source = "sor-format §6 (moved); opensod Event (modified)"
+status = "provisional"
+
+[[event_kind]]
+pattern = "(?i)^.D"
+kind = "end of fiber set by the user"
+source = "sor-format §6; opensod Event"
+status = "provisional"
+
+[[event_kind]]
+pattern = "(?i)^.O"
+kind = "outside the measured range"
+source = "sor-format §6; opensod Event"
+status = "provisional"
+
+# ---------------------------------------------------------------------------------------------
+# DataPts
+# ---------------------------------------------------------------------------------------------
+
+[[field]]
+block = "DataPts"
+name = "total_points"
+versions = [1, 2]
+verified_versions = [2]
+type = "u32"
+maps_to = "point_count"
+source = "sor-format §8; opensod Data Points; otdrfile DataPtsData.cs"
+status = "confirmed"
+evidence = ["*: consumption (equals FxdParams point_counts)"]
+
+[[field]]
+block = "DataPts"
+name = "group_count"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+maps_to = "sample_group_count"
+notes = "1 in every sample. sor-format says i16; either reading gives 1."
+source = "opensod Data Points; otdrfile DataPtsData.cs (u16)"
+conflicts = ["sor-format: i16"]
+status = "confirmed"
+evidence = ["*: consumption (1)"]
+
+[[group]]
+block = "DataPts"
+name = "samples"
+versions = [1, 2]
+count = "group_count"
+maps_to = "samples"
+source = "sor-format §8; opensod Trace Array; otdrfile TraceData.cs"
+status = "confirmed"
+evidence = ["*: consumption"]
+
+[[field]]
+block = "DataPts"
+group = "samples"
+name = "points"
+versions = [1, 2]
+verified_versions = [2]
+type = "u32"
+maps_to = "samples.count"
+source = "sor-format §8; opensod Trace Array; otdrfile TraceData.cs"
+status = "confirmed"
+evidence = ["*: consumption"]
+
+[[field]]
+block = "DataPts"
+group = "samples"
+name = "scale_factor"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+maps_to = "samples.scale_factor"
+notes = "1000 usually; Wavetek stores 1470. See [[formula]] sample-level."
+source = "sor-format §8; opensod Trace Array; otdrfile TraceData.cs"
+status = "confirmed"
+evidence = ["wavetek-*: slope", "optixs-lowdr: slope"]
+
+[[field]]
+block = "DataPts"
+group = "samples"
+name = "data"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16[]"
+count = "points"
+maps_to = "samples.raw"
+source = "sor-format §8; opensod Trace Array; otdrfile TraceData.cs"
+status = "confirmed"
+evidence = ["*: consumption", "*: slope"]
+
+# ---------------------------------------------------------------------------------------------
+# Cksum
+# ---------------------------------------------------------------------------------------------
+
+[[field]]
+block = "Cksum"
+name = "value"
+versions = [1, 2]
+verified_versions = [2]
+type = "u16"
+maps_to = "checksum"
+source = "sor-format §9"
+status = "confirmed"
+evidence = ["*: consumption (8-byte block)"]
+
+[checksum]
+algorithm = "crc-16"
+poly = 0x1021
+init = 0xFFFF
+refin = false
+refout = false
+xorout = 0x0000
+block = "Cksum"
+field = "value"
+covers = "every byte of the file before the stored value, the Cksum prefix included"
+notes = "No sample verifies with this, nor with any common CRC-16. Treat a mismatch as a warning, never an error, unless strict=True."
+source = "sor-format §9 (CRC-16/CCITT-FALSE)"
+status = "disputed"
+evidence = ["*: checksum"]
+
+# ---------------------------------------------------------------------------------------------
+# Formulas
+# ---------------------------------------------------------------------------------------------
+
+[[formula]]
+name = "time-to-distance"
+expression = "distance_m = 299792458 * time_s / group_index"
+applies_to = ["KeyEvents.time", "KeyEvents.markers", "KeyEvents summary positions", "FxdParams.acquisition_range", "FxdParams.acquisition_offset"]
+notes = "Times are already one-way: no division by 2."
+source = "sor-format §8; otdrfile Constants.cs (299.792458 m/us)"
+status = "confirmed"
+evidence = ["*: span", "wavetek-*: step"]
+
+[[formula]]
+name = "sample-spacing"
+expression = "spacing_m = 299792458 * (sample_spacing * 1e-14) / group_index"
+source = "sor-format §8"
+conflicts = ["otdrfile FxdParams.cs Resolution: 1000 times larger"]
+status = "confirmed"
+evidence = ["*: span"]
+
+[[formula]]
+name = "sample-position"
+expression = "position_m[i] = distance(acquisition_offset) + i * spacing_m"
+source = "sor-format §8"
+notes = "The offset term is provisional: only optixs-lowdr has a nonzero offset (-7.5 m), too small to test against a 1000 ns trace."
+status = "provisional"
+evidence = ["optixs-lowdr: step"]
+
+[[formula]]
+name = "sample-level"
+expression = "level_db[i] = -raw[i] * scale_factor * 1e-6"
+notes = "Relative dB, not dBm. Raw values grow with distance, so the level falls."
+source = "sor-format §8"
+conflicts = ["otdrfile Trace.cs: raw / scale_factor, which halves Wavetek's slopes"]
+status = "confirmed"
+evidence = ["wavetek-*: slope", "wavetek-*: step", "optixs-lowdr: slope"]
+
+# ---------------------------------------------------------------------------------------------
+# Quirks, keyed by SupParams supplier and mainframe
+# ---------------------------------------------------------------------------------------------
+
+[[quirk]]
+name = "vanguard-positive-reflectance"
+maker = "VanGuard Data"
+model = "OTDR Emulator"
+field = "KeyEvents.reflectance"
+scale = -0.001
+notes = "Reflective events store +40000 (the reflectance threshold's magnitude) where other makers store negative values."
+source = "bytes: vanguard-ab"
+status = "provisional"
+evidence = ["vanguard-ab: consumption"]
+
+[[quirk]]
+name = "vanguard-signed-backscatter"
+maker = "VanGuard Data"
+model = "OTDR Emulator"
+field = "FxdParams.backscatter"
+type = "i16"
+scale = 0.1
+notes = "Stores 64736, which is -800 as i16: -80.0 dB written signed instead of as a magnitude."
+source = "bytes: vanguard-ab"
+status = "provisional"
+evidence = ["vanguard-ab: consumption"]
+
+[[quirk]]
+name = "vanguard-loss-not-stored"
+maker = "VanGuard Data"
+model = "OTDR Emulator"
+field = "KeyEvents.loss"
+notes = "Every event loss is 0 although the trace steps by up to 1.4 dB. Report the stored 0; do not infer."
+source = "bytes: vanguard-ab"
+status = "provisional"
+evidence = ["vanguard-ab: step"]
+
+[[quirk]]
+name = "vanguard-lowercase-event-code"
+maker = "VanGuard Data"
+model = "OTDR Emulator"
+field = "KeyEvents.code"
+notes = "Writes '0f9999' and '1e9999'. Compare event codes without regard to case; keep the raw code."
+source = "bytes: vanguard-ab; otdrfile KeyEvent.cs (upper-cases the code)"
+status = "provisional"
+evidence = ["vanguard-ab: consumption"]
+
+[[quirk]]
+name = "wavetek-build-condition-nul"
+maker = "Wavetek"
+model = "MTS 5100"
+field = "GenParams.build_condition"
+notes = "Two NUL bytes. Read as an empty string."
+source = "bytes: wavetek-*"
+status = "provisional"
+evidence = ["wavetek-*: consumption"]
+
+[[quirk]]
+name = "zero-size-block"
+maker = "*"
+model = "*"
+field = "Map.block_size"
+notes = "Wavetek files list LnkParams with size 0 and no bytes, not even the name prefix. Treat size 0 as an absent block, not damage."
+source = "bytes: wavetek-*"
+status = "provisional"
+evidence = ["wavetek-*: map-sum"]
