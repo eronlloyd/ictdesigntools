@@ -11,7 +11,7 @@ FILES = ["cables", "nema_ve1", "depth", "duraline", "microtrench_cover", "micro_
          "components", "interfaces", "inspection", "clearances", "racks",
          "copper_cables", "copper_links", "poe",
          "copper_interfaces", "copper_components", "copper_testing",
-         "copper_pinouts"]  # fmt: skip
+         "copper_pinouts", "sor"]  # fmt: skip
 TABLES = [("cables", "cable"), ("depth", "requirement"), ("duraline", "microduct"),
           ("duraline", "round"), ("duraline", "flat"), ("duraline", "flex"),
           ("microtrench_cover", "cover"), ("micro_cables", "micro_cable"),

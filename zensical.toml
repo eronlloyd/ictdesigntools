@@ -154,6 +154,7 @@ nav = [
       { "plugs.toml" = "reference/data/plugs.md" },
       { "poe.toml" = "reference/data/poe.md" },
       { "racks.toml" = "reference/data/racks.md" },
+      { "sor.toml" = "reference/data/sor.md" },
     ] },
   ] },
   # reference: end

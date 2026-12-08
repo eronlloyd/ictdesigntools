@@ -42,6 +42,11 @@ between, including new data and functions that keep the API compatible.
   pathway may run through several ICT pathway zones that meet.
 
 ### Added
+- Data: `sor.toml`, the byte layout of OTDR trace files (SR-4731 versions 1 and 2) for the
+  coming `optical.otdr` reader (#153). Each row gives its source, the sample files that back
+  it and a status (confirmed, provisional or disputed); vendor quirks, the checksum and the
+  sample-to-distance formulas are rows too. Written clean room; the contributing guide now
+  states the rules.
 - Docs: a blog with a post for each milestone (0.1, 0.2, 0.3 and 0.4 so far), each with its
   objectives, what it added, sample code run as tests, and drawings made with the library
   (`examples/blog/milestones.py`); a *New features* post on splice diagrams, with a PDF
