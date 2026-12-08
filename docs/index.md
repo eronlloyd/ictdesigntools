@@ -1,4 +1,4 @@
-# ictdesigntools documentation
+# `ictdesigntools` documentation
 
 Everything you need to know about `ictdesigntools`: a Python library of calculations,
 reference data and drawings for information and communications technology (ICT) design. It
