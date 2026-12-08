@@ -8,6 +8,10 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `examples/schematic/class3.py`: a data hall's power and telecom single lines in a BICSI 002
+  Class 3 configuration (N+1 generators and UPSs, A and B paths to dual-corded cabinets;
+  diverse entrances, redundant cores and dual-homed cabinets), shown in the schematics post,
+  which now covers the complete package.
 - Documentation for `schematic` (#161, fifth milestone): a how-to guide, [Draw a single line
   diagram](docs/howto/schematics.md); a topic guide, [Schematics](docs/topics/schematics.md),
   with a gallery of every element and its anchors; and [Coming from
