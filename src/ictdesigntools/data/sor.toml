@@ -20,7 +20,10 @@
 #   bytes with no terminator; T[] is an array whose length is the field named by count.
 # - scale and unit: value = raw * scale, in unit. "ps" values with scale 100 are the 100 ps
 #   ticks used for positions; unit "distance_units" means the unit named by
-#   FxdParams.distance_units (mt, km, ft, kf, mi).
+#   the field named by unit_field (always FxdParams.distance_units), whose codes its values
+#   table spells out (mt, km, ft, kf, mi).
+# - A [[quirk]] replaces the field's reading for that maker: with type, re-read the field's own
+#   bytes as that type; then value = raw * scale (the quirk's scale replaces the field's) + add.
 # - status:
 #     confirmed    two independent sources agree, and at least one of them is file bytes
 #                  checked by a test that would fail if the row were wrong ([[check]])
@@ -596,6 +599,7 @@ verified_versions = [2]
 type = "i32"
 scale = 0.1
 unit = "distance_units"
+unit_field = "FxdParams.distance_units"
 maps_to = "user_offset_distance"
 notes = "Zero in every sample."
 source = "sor-format §3 (0.1 distance unit)"
@@ -773,6 +777,7 @@ verified_versions = [2]
 type = "i32"
 scale = 0.1
 unit = "distance_units"
+unit_field = "FxdParams.distance_units"
 maps_to = "acquisition_offset_distance"
 notes = "Zero in every sample. See acquisition_range_distance, whose one nonzero value suggests scale 1."
 source = "sor-format §5 (0.1 distance unit); opensod (10^1 fixed point)"
@@ -911,6 +916,7 @@ verified_versions = [2]
 type = "i32"
 scale = 1
 unit = "distance_units"
+unit_field = "FxdParams.distance_units"
 maps_to = "acquisition_range_distance"
 notes = "vanguard-ab stores 50000 with units 'mt' beside a 49,999.998 m range: scale 1, not 0.1. The other samples store 0. One maker is not enough."
 source = "otdrfile FxdParams.cs (unscaled); bytes: vanguard-ab"
@@ -1492,7 +1498,7 @@ name = "vanguard-positive-reflectance"
 maker = "VanGuard Data"
 model = "OTDR Emulator"
 field = "KeyEvents.reflectance"
-scale = -1
+scale = -0.001
 notes = "Reflective events store +40000 (the reflectance threshold's magnitude) where other makers store negative values."
 source = "bytes: vanguard-ab"
 status = "provisional"
