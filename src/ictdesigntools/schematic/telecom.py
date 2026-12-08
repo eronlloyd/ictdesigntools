@@ -36,11 +36,11 @@ from ..draw.drawing import annotation
 from ..draw.shapes import Circle, Polygon, Polyline, Rect, Text
 from ..draw.shapes import Line as LineShape
 from ..spaces.floor import SPACE_KINDS
-from .elements import Box, Context, Element2Term, Point, SchematicError, _half_up, _r
+from .elements import Box, Context, Element, Element2Term, Point, SchematicError, _half_up, _r
 
 __all__ = [
     "Room", "Cabinet", "PatchPanel", "Switch", "Carrier", "SpliceClosure", "Outlet", "Link",
-    "MEDIA",
+    "Route", "MEDIA", "media_shapes",
 ]  # fmt: skip
 
 # How a link is drawn, by the NetBox cable types it covers: fiber takes its jacket color.
@@ -51,6 +51,19 @@ MEDIA = {
     "coax": ("coaxial", "rg-6", "rg-8", "rg-11", "rg-59", "rg-62", "rg-213", "lmr-100",
              "lmr-200", "lmr-400"),
 }  # fmt: skip
+
+
+def media_shapes(points, media: str = "") -> list:
+    """The shapes of a cable along ``points`` by its NetBox cable type ``media``: fiber in its
+    TIA-598 jacket color around a dark core, coax dashed, copper and anything else plain."""
+    pts = tuple((float(x), float(y)) for x, y in points)
+    color = jacket(media)
+    if color:
+        return [Polyline(pts, stroke=color[1], width=1.0, style="jacket"),
+                Polyline(pts, width=0.18, style="wire")]  # fmt: skip
+    if media in MEDIA["coax"]:
+        return [Polyline(pts, dash=True, style="coax")]
+    return [Polyline(pts, style="wire")]
 
 
 def _box_anchors(w: float, h: float) -> dict[str, Point]:
@@ -80,6 +93,7 @@ class Room(Box):
     kind = "room"
     default_layer = "spaces"
     moves = False
+    obstacle = False  # routes run through rooms
 
     def __init__(self, text: str, w_mm: float, h_mm: float, *, kind: str = "", **kw):
         if kind and kind not in SPACE_KINDS:
@@ -299,15 +313,7 @@ class Link(Element2Term):
 
     def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
         L = length_mm
-        color = jacket(self.media)
-        shapes: list = []
-        if color:
-            shapes += [LineShape(0, 0, L, 0, color=color[1], width=1.0, style="jacket"),
-                       LineShape(0, 0, L, 0, width=0.18, style="wire")]  # fmt: skip
-        elif self.media in MEDIA["coax"]:
-            shapes.append(LineShape(0, 0, L, 0, dash=True, style="coax"))
-        else:
-            shapes.append(LineShape(0, 0, L, 0, style="wire"))
+        shapes = media_shapes(((0.0, 0.0), (L, 0.0)), self.media)
         if self.count > 1:
             m = L / 2
             shapes.append(Polyline(((m - 0.9, 1.4), (m + 0.9, -1.4)), style="wire"))
@@ -320,3 +326,41 @@ class Link(Element2Term):
         x, y = anchors["center"]
         return [Text(_r(x + 1.4), _r(y + 2.2), str(self.count), ctx.font_mm * 0.8,
                      anchor="start", layer=self._label_layer(), style="label")]  # fmt: skip
+
+
+class Route(Element):
+    """A connection along ``points`` in drawing coordinates, as ``Schematic.route`` finds
+    them: runs across and up or down around the blocks in the way, drawn by ``media`` as a
+    ``Link`` is. Its anchors are ``start``, ``end`` and ``center``, the middle of its longest
+    run, where its labels go."""
+
+    kind = "route"
+    default_layer = "cabling"
+    rotates = False
+    ends = ("start", "end")
+
+    def __init__(self, points, media: str = "", *, label: str = "", **kw):
+        pts = [(float(x), float(y)) for x, y in points]
+        if len(pts) < 2:
+            raise SchematicError("A route needs at least two points.")
+        super().__init__(label, **kw)
+        self.points, self.media = pts, media
+        if media:
+            self.data.setdefault("media", media)
+        self._run = max(range(len(pts) - 1), key=lambda i: math.dist(pts[i], pts[i + 1]))
+        self.at(pts[0])
+
+    def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
+        x0, y0 = self.points[0]
+        rel = [(_r(x - x0), _r(y - y0)) for x, y in self.points]
+        (ax, ay), (bx, by) = rel[self._run], rel[self._run + 1]
+        anchors = {"start": rel[0], "end": rel[-1], "center": ((ax + bx) / 2, (ay + by) / 2)}
+        return media_shapes(rel, self.media), anchors
+
+    def _bounds(self, group, texts, ctx: Context, anchors: dict[str, Point]):
+        (ax, ay), (bx, by) = self.points[self._run], self.points[self._run + 1]
+        return min(ax, bx), min(ay, by), max(ax, bx), max(ay, by)
+
+    def _default_loc(self, theta: float) -> str:
+        (ax, ay), (bx, by) = self.points[self._run], self.points[self._run + 1]
+        return "top" if abs(bx - ax) >= abs(by - ay) else "right"

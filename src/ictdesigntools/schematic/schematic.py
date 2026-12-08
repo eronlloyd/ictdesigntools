@@ -42,6 +42,7 @@ STYLES: dict[str, Style] = {
     "coax": Style(stroke=INK, dash=True),
     "winding": Style(stroke=INK),
     "outlet": Style(fill=PAPER, stroke=INK, width=0.18),
+    "check": Style(color="#c92a2a"),
 }
 
 
@@ -65,7 +66,7 @@ class Schematic:
         Looks for the named styles over the defaults: ``wire``, ``box``, ``dot``,
         ``terminal``, ``text`` and ``label``, and for the telecom symbols ``rail``, ``room``,
         ``caption``, ``port``, ``jacket`` and ``coax``, and for the power symbols
-        ``winding`` and ``outlet``.
+        ``winding`` and ``outlet``, and ``check`` for problems the models found.
     layers : dict of str to Layer, optional
         Layer settings over the standard ones (see ``draw.standard_layers``).
 
@@ -129,6 +130,40 @@ class Schematic:
             self.here = placed.exit
             self.theta = placed.theta % 360.0
         return element
+
+    def route(self, start: Point, end: Point, media: str = "", *, label: str = "",
+              margin_mm: float = 3.0, **kw) -> Element:  # fmt: skip
+        """Connect ``start`` to ``end`` (anchors) with runs across and up or down that keep
+        ``margin_mm`` clear of the blocks already placed (boxes and symbols; not rooms), and
+        return the connection, a ``telecom.Route`` drawn by ``media`` as a ``Link`` is. The
+        chain goes on from ``end``. ``**kw`` (``id``, ``layer``, data) go to the route.
+
+        Raises
+        ------
+        SchematicError
+            When an end is inside a block, or no route gets through.
+        """
+        from ..draw.drawing import shape_bounds, walk
+        from ..draw.route import orthogonal, simplify
+        from .telecom import Route
+
+        boxes = []
+        for e in self.elements:
+            if not e.obstacle:
+                continue
+            g = e.placed.group
+            bs = [b for it, tr, _ in walk(g.items, g.transform)
+                  if (b := shape_bounds(it, tr, self.ctx.font_mm))]  # fmt: skip
+            if bs:
+                x0, y0 = min(b[0] for b in bs), min(b[1] for b in bs)
+                boxes.append((x0, y0, max(b[2] for b in bs) - x0, max(b[3] for b in bs) - y0))
+        a, b = _off(start, boxes, margin_mm), _off(end, boxes, margin_mm)
+        try:
+            points = orthogonal(a, b, boxes, margin=margin_mm)
+        except ValueError as exc:
+            raise SchematicError(f"No route from {start} to {end}: {exc}") from None
+        points = simplify([tuple(start), *points, tuple(end)])
+        return self.add(Route(points, media, label=label, **kw))
 
     def push(self) -> None:
         """Remember the current point and direction, to come back to with ``pop``."""
@@ -203,3 +238,23 @@ class Schematic:
                                  " use .svg, .pdf or .dxf.")  # fmt: skip
         path.write_bytes(writers[path.suffix.lower()]())
         return path
+
+
+def _off(p: Point, boxes, margin_mm: float) -> Point:
+    """``p`` moved ``margin_mm`` straight out from the side of the box it lies on, so a route
+    leaves a block square to its side; ``p`` itself when it is on no box."""
+    x, y = float(p[0]), float(p[1])
+    eps = 1e-6
+    for bx, by, bw, bh in boxes:
+        if not (bx - eps <= x <= bx + bw + eps and by - eps <= y <= by + bh + eps):
+            continue
+        sides = (
+            (abs(y - by) < eps, (0, -1)),
+            (abs(y - by - bh) < eps, (0, 1)),
+            (abs(x - bx) < eps, (-1, 0)),
+            (abs(x - bx - bw) < eps, (1, 0)),
+        )
+        for on, step in sides:
+            if on:
+                return x + step[0] * margin_mm, y + step[1] * margin_mm
+    return x, y
