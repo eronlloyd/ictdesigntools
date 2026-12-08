@@ -56,7 +56,9 @@ def test_times_of_flight_become_meters_with_the_group_index():
     # The toy stores whole picoseconds, so positions are good to about 0.1 mm.
     for got, want in zip(t.events, toy.events, strict=True):
         assert got.position_m == pytest.approx(want.position_m, abs=1e-4)
-    assert t.sample_spacing_m == pytest.approx(10e-9 * 299_792_458.0 / 1.4682 / 2)
+    # One-way times, as data/sor.toml's time-to-distance formula has it.
+    assert t.sample_spacing_m == pytest.approx(10e-9 * 299_792_458.0 / 1.4682)
+    assert t.span_m == pytest.approx(500 * t.sample_spacing_m)  # samples × spacing
 
 
 def test_samples_stay_raw_and_become_db_and_meters_on_demand():
@@ -119,10 +121,30 @@ def test_errors_name_the_file_block_and_offset(tmp_path):
 
 
 def test_without_a_layout_read_uses_the_library_table():
-    # Before data/sor.toml is merged this explains that it is missing; after, the file is empty.
     _layout.library_layout.cache_clear()
-    with pytest.raises(otdr.OtdrError, match=r"sor\.toml|empty"):
+    with pytest.raises(otdr.OtdrError, match="empty"):
         otdr.read(b"")
+
+
+def test_the_library_table_loads_and_names_what_the_reader_fills():
+    """data/sor.toml must load: a table the reader refuses makes every read fail."""
+    _layout.library_layout.cache_clear()
+    table = _layout.library_layout()
+    filled = {f.maps_to for f in table.fields if f.maps_to}
+    for attr in ("wavelength_nm", "pulse_width_ns", "sample_spacing_m", "group_index",
+                 "total_loss_db", "orl_db", "samples", "sample_scale_factor",
+                 "instrument.maker", "instrument.model", "event.position_m", "event.loss_db",
+                 "event.reflectance_db", "event.slope_db_per_km", "event.code",
+                 "directory.size", "directory.block_name", "directory.block_size"):  # fmt: skip
+        assert attr in filled, attr
+    assert {p.version for p in table.probes} == {1, 2}
+
+
+def test_names_the_reader_does_not_fill_stay_in_fields():
+    text = _table('[[field]]\nblock = "Sum"\nname = "extra"\ntype = "u8"\n'
+                  'maps_to = "color"\nsource = "t"\n')  # fmt: skip
+    layout = otdr.Layout.from_toml(text)
+    assert next(f for f in layout.fields if f.name == "extra").maps_to is None
 
 
 # --- values ------------------------------------------------------------------------------------
@@ -303,10 +325,9 @@ def _table(edit: str = "", drop: str = "") -> str:
         ),  # fmt: skip
         (
             _table(
-                '[[field]]\nblock = "Info"\nname = "x"\ntype = "u8"\nmaps_to = "color"\n'
-                'source = "t"\n'
+                '[[field]]\nblock = "Info"\nname = "x"\ntype = "u8"\nmaps_to = 7\nsource = "t"\n'
             ),
-            "maps_to color",
+            "maps_to must be text",
         ),  # fmt: skip
         (_table('[[field]]\nblock = "Info"\nname = "x"\ntype = "u16[]"\nsource = "t"\n'), "count"),
         (
@@ -346,7 +367,7 @@ def _table(edit: str = "", drop: str = "") -> str:
                 '[[group]]\nblock = "Info"\nname = "g"\ncount = "maker"\nmaps_to = "x"\n'
                 'source = "t"\n'
             ),
-            "maps_to must be",
+            "maps_to must be directory, events or samples",
         ),  # fmt: skip
         (_table('[[event_kind]]\npattern = "("\nkind = "x"\nsource = "t"\n'), "regular"),
         (_table('[[quirk]]\nname = "q"\nfield = "Info.nope"\nsource = "t"\n'), "Info.nope"),

@@ -93,7 +93,7 @@ class Block:
     """One block of the file as it was found: its bytes are kept so that nothing is lost."""
 
     name: str
-    version: int | None
+    version: int | float | None
     offset: int  # bytes from the start of the file
     size: int
     data: bytes = field(repr=False)
@@ -125,6 +125,8 @@ class Event:
     reflectance_db: float | None = None
     slope_db_per_km: float | None = None
     code: str = ""
+    comment: str = ""
+    kinds: tuple[str, ...] = ()  # every kind the code matches; kind is the first
     fields: FrozenMap[Value] = field(default_factory=FrozenMap, compare=False, repr=False)
 
     @property
@@ -221,6 +223,8 @@ class Trace:
                     "reflectance_db": _json(e.reflectance_db),
                     "slope_db_per_km": _json(e.slope_db_per_km),
                     "code": e.code,
+                    "comment": e.comment,
+                    "kinds": list(e.kinds),
                     "fields": {k: _json(v) for k, v in e.fields.items()},
                 }
                 for e in self.events

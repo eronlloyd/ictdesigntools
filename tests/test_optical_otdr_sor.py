@@ -232,3 +232,104 @@ def _same(got, shown, what):
         assert round(got, shown["decimals"]) == round(shown["value"], shown["decimals"]), what
     else:
         assert got == shown, what
+
+
+# --- the public samples data/sor.toml lists (scripts/fetch_otdr_samples.py downloads them) ------
+
+PUBLIC = FIXTURES / "public"
+SAMPLES = sorted(PUBLIC.glob("*.sor")) if PUBLIC.is_dir() else []
+needs_samples = pytest.mark.skipif(
+    not SAMPLES, reason="run scripts/fetch_otdr_samples.py to download the public samples"
+)
+
+
+@needs_samples
+@pytest.mark.parametrize("path", SAMPLES, ids=lambda p: p.name)
+def test_every_public_sample_reads(path):
+    """Every public sample reads, warnings allowed; the samples span the acquisition range."""
+    t = otdr.read(path)
+    assert t.format_version == 2
+    assert t.wavelength_nm in (1310.0, 1550.0)
+    assert t.events and t.samples is not None
+    assert len(t.samples_db) == len(t.distances_m) == len(t.samples)
+    assert t.span_m == pytest.approx(len(t.samples) * t.sample_spacing_m)
+    assert any("end of fiber" in e.kinds for e in t.events)
+    json.loads(t.to_json())
+    head = otdr.read(path, samples=False)
+    assert head.samples is None and head.events == t.events
+
+
+def _sample(name: str) -> otdr.Trace:
+    path = PUBLIC / name
+    if not path.is_file():
+        pytest.skip("run scripts/fetch_otdr_samples.py to download the public samples")
+    return otdr.read(path)
+
+
+def test_samples_match_the_tables_span_check():
+    """[[check]] span: points × spacing in meters, against the file's acquisition range."""
+    assert _sample("A-B.1310.500nS.50Km.sor").span_m == pytest.approx(50_000.1, abs=0.1)
+    assert _sample("sample1310_lowDR.sor").span_m == pytest.approx(79_958, abs=1)
+    assert _sample("Dem013je.sor").span_m == pytest.approx(40_927, abs=1)
+
+
+def test_samples_match_the_tables_strings_and_summary_checks():
+    """[[check]] strings, summary-loss and step."""
+    vg = _sample("A-B.1310.500nS.50Km.sor")
+    assert vg.fields["GenParams"]["cable_id"] == "Lesson-VGD201"
+    assert vg.fields["GenParams"]["fiber_id"] == "Practical-01"
+    assert vg.fields["GenParams"]["operator"] == "OTDR Operator"
+    assert vg.events[0].comment == "Typical Splice"
+    assert vg.events[-1].comment == "B End"
+    assert vg.instrument.maker == "VanGuard Data"
+    assert vg.instrument.software == "4.2-001_EA"
+    wt = _sample("Dem013je.sor")
+    assert wt.fields["GenParams"]["operator"] == "WWG"
+    assert wt.fields["SupParams"]["module"] == "5026HD"
+    assert wt.sample_scale_db == pytest.approx(-1470e-6)  # [[formula]] sample-level
+    ox = _sample("sample1310_lowDR.sor")
+    assert ox.total_loss_db == 6.39
+    launch, splice, end = ox.events
+    assert splice.loss_db == 0.557
+    # The section lengths the check uses: 2.020 km and 15.045 km.
+    assert splice.position_m - launch.position_m == pytest.approx(2020, abs=1)
+    assert end.position_m - splice.position_m == pytest.approx(15_045, abs=1)
+    summed = (splice.loss_db + splice.slope_db_per_km * 2.020
+              + end.slope_db_per_km * 15.045)  # fmt: skip
+    assert summed == pytest.approx(6.392, abs=0.001)
+
+
+def test_vanguard_quirks_apply_and_can_be_turned_off():
+    vg = _sample("A-B.1310.500nS.50Km.sor")
+    reflective = [e for e in vg.events if e.kind == "reflective"]
+    assert reflective and all(e.reflectance_db < 0 for e in reflective)
+    assert any("vanguard-positive-reflectance" in w for w in vg.warnings)
+    raw = otdr.read(PUBLIC / "A-B.1310.500nS.50Km.sor", quirks=False)
+    assert all(e.reflectance_db >= 0 for e in raw.events if e.kind == "reflective")
+
+
+def test_the_unconfirmed_checksum_is_left_unknown():
+    """[[check]] checksum: no sample matches a known CRC-16, so the table marks it disputed."""
+    t = _sample("Dem013je.sor")
+    assert t.checksum_ok is None
+    assert not any("checksum" in w for w in t.warnings)
+    otdr.read(PUBLIC / "Dem013je.sor", strict=True)  # not an error either
+
+
+@needs_samples
+@pytest.mark.parametrize("path", SAMPLES[:3], ids=lambda p: p.name)
+def test_public_sample_truncations_and_mutations_raise_only_otdr_error(path):
+    from ictdesigntools.optical.otdr._layout import library_layout
+
+    data = path.read_bytes()
+    layout = library_layout()
+    for n in range(0, min(len(data), 4000), 7):
+        with pytest.raises(otdr.OtdrError):
+            _decode.decode(data[:n], layout, samples=True, strict=False, quirks=True)
+    rng = random.Random(path.name)
+    for _ in range(300):
+        mutated = bytearray(data)
+        for _ in range(rng.randint(1, 6)):
+            mutated[rng.randrange(min(len(mutated), 4000))] = rng.randrange(256)
+        with contextlib.suppress(otdr.OtdrError):
+            _decode.decode(bytes(mutated), layout, samples=True, strict=False, quirks=True)

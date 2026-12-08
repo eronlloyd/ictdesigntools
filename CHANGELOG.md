@@ -45,9 +45,11 @@ between, including new data and functions that keep the API compatible.
   `read_many()` reads a batch in one process or several and can return failures as values;
   `to_dict()` and `to_json()` give versioned, deterministic JSON. Damaged input only ever
   raises `OtdrError`, naming the block and byte. The reader knows no byte layout itself: it
-  walks a field table, and decodes `.sor` files once the clean-room table `data/sor.toml` is
-  merged; until then `Layout.from_toml()` runs it on a table of your own.
-  `scripts/bench_otdr.py` measures it against the issue's performance targets.
+  walks the clean-room field table `data/sor.toml` (or a table of your own, through
+  `Layout.from_toml()`), and reads all 11 public samples the table lists, with each event's
+  comment and every kind its code matches. `scripts/fetch_otdr_samples.py` downloads those
+  samples for the tests, and `scripts/bench_otdr.py` measures the reader against the issue's
+  performance targets.
 - `optical.otdr.draw`: OTDR traces as drawings (#158). `trace_drawing()` draws the curve
   (thinned to keep reflections), event markers, the event table, a second trace over it (the
   other direction, mirrored to the A end, or before and after), the designed events from
