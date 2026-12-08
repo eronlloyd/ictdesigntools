@@ -21,6 +21,9 @@ Elements:
 * ``Label``: text on its own.
 * ``Element`` and ``Element2Term``: the bases for elements of your own.
 
+Telecom symbols, in ``schematic.telecom``: ``Room``, ``Cabinet``, ``PatchPanel``, ``Switch``,
+``Carrier``, ``SpliceClosure``, ``Outlet``, and ``Link``, a cable drawn by its media.
+
 >>> from ictdesigntools.schematic import Arrow, Box, Schematic
 >>> with Schematic(title="Uplink") as d:
 ...     d += (sw := Box("SW-2-01"))
@@ -49,12 +52,16 @@ from .elements import (
     SchematicError,
 )
 from .schematic import STYLES, Schematic
+from .telecom import MEDIA, Cabinet, Carrier, Link, Outlet, PatchPanel, Room, SpliceClosure, Switch
 
 __all__ = [
     # the schematic
     "Schematic", "STYLES", "SchematicError",
     # elements
     "Line", "Arrow", "Gap", "Box", "Dot", "Label",
+    # telecom symbols
+    "Room", "Cabinet", "PatchPanel", "Switch", "Carrier", "SpliceClosure", "Outlet", "Link",
+    "MEDIA",
     # for elements of your own
     "Element", "Element2Term", "Context", "Placed", "Point", "DIRECTIONS", "LOCS",
 ]  # fmt: skip

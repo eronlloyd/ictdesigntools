@@ -20,7 +20,7 @@ engine's standard layers.
 from pathlib import Path
 from typing import TypeVar
 
-from ..draw.drawing import INK, PAPER, SEP, STANDARD_LAYERS, Drawing, Layer, standard_layers
+from ..draw.drawing import INK, MUTED, PAPER, SEP, STANDARD_LAYERS, Drawing, Layer, standard_layers
 from ..draw.shapes import Style
 from ..draw.svg import svg_file, to_svg
 from .elements import Context, Element, Point, SchematicError
@@ -34,6 +34,12 @@ STYLES: dict[str, Style] = {
     "terminal": Style(fill=PAPER, stroke=INK),
     "text": Style(color=INK),
     "label": Style(color=INK),
+    "rail": Style(stroke=MUTED, width=0.18),
+    "room": Style(stroke=MUTED, dash=True),
+    "caption": Style(color=MUTED),
+    "port": Style(fill=PAPER, stroke=INK, width=0.18),
+    "jacket": Style(stroke=MUTED, width=1.0),
+    "coax": Style(stroke=INK, dash=True),
 }
 
 
@@ -54,8 +60,9 @@ class Schematic:
     stroke_mm : float, optional
         Line width.
     styles : dict of str to Style, optional
-        Looks for the named styles (``wire``, ``box``, ``dot``, ``terminal``, ``text``,
-        ``label``), over the defaults.
+        Looks for the named styles over the defaults: ``wire``, ``box``, ``dot``,
+        ``terminal``, ``text`` and ``label``, and for the telecom symbols ``rail``, ``room``,
+        ``caption``, ``port``, ``jacket`` and ``coax``.
     layers : dict of str to Layer, optional
         Layer settings over the standard ones (see ``draw.standard_layers``).
 

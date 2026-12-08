@@ -7,13 +7,21 @@ from ictdesigntools.draw.shapes import Circle
 from ictdesigntools.schematic import (
     Arrow,
     Box,
+    Cabinet,
+    Carrier,
     Dot,
     Element2Term,
     Gap,
     Label,
     Line,
+    Link,
+    Outlet,
+    PatchPanel,
+    Room,
     Schematic,
     SchematicError,
+    SpliceClosure,
+    Switch,
 )
 
 
@@ -432,3 +440,94 @@ def test_the_context_manager_returns_the_schematic():
 def test_drawing_items_are_groups_and_texts():
     items = _sample().drawing().items
     assert all(isinstance(i, (Group, Text)) for i in items)
+
+
+# --- telecom symbols -----------------------------------------------------------------------------
+
+
+def test_a_room_is_a_tinted_frame_under_everything_that_does_not_move_the_chain():
+    d = Schematic()
+    room = d.add(Room("TR-2", 40, 30, kind="telecommunications-room").at((0, 0)).anchor("nw"))
+    assert d.here == (0.0, 0.0)
+    rect = room.placed.group.items[0]
+    assert rect.style == "room" and rect.fill == "#dbe9f8"
+    texts = [t.text for t in room.placed.labels]
+    assert texts == ["TR-2", "Telecommunications room"]
+    d += Box("SW")
+    assert d.drawing().layer_tree()[0].name == "spaces"
+
+
+def test_a_room_kind_must_be_a_space_kind():
+    with pytest.raises(SchematicError, match="space kind"):
+        Room("X", 10, 10, kind="closet")
+
+
+@pytest.mark.parametrize(("media", "shape"), [("fiber", "Circle"), ("copper", "Rect"),
+                                              ("mpo", "Rect")])  # fmt: skip
+def test_a_patch_panel_draws_its_ports(media, shape):
+    d = Schematic()
+    pp = d.add(PatchPanel("FP-01", ports=12, media=media))
+    ports = [s for s in pp.placed.group.items if getattr(s, "style", "") == "port"]
+    assert len(ports) == 12 and {type(p).__name__ for p in ports} == {shape}
+    assert dict(pp.placed.group.meta.data) == {"ports": "12", "media": media}
+
+
+def test_a_big_patch_panel_draws_24_ports_and_says_how_many():
+    d = Schematic()
+    pp = d.add(PatchPanel("FP-02", ports=48))
+    ports = [s for s in pp.placed.group.items if getattr(s, "style", "") == "port"]
+    assert len(ports) == 24 and pp.placed.labels[0].text == "FP-02 (48)"
+
+
+def test_patch_panel_inputs_are_checked():
+    with pytest.raises(SchematicError, match="media"):
+        PatchPanel("X", media="coax")
+    with pytest.raises(SchematicError, match="port"):
+        PatchPanel("X", ports=0)
+
+
+def test_a_switch_has_its_arrows_and_data():
+    d = Schematic()
+    sw = d.add(Switch("SW-1", ports=48, uplinks=4))
+    arrows = [s for s in sw.placed.group.items if getattr(s, "arrow", "")]
+    assert len(arrows) == 2
+    assert dict(sw.placed.group.meta.data) == {"ports": "48", "uplinks": "4"}
+
+
+def test_carrier_splice_closure_outlet_and_cabinet_are_blocks():
+    d = Schematic()
+    for el in (Carrier("Carrier A"), SpliceClosure("SC-01"), Outlet("WA-001"), Cabinet("A01")):
+        d += el.down()
+        assert el.anchors["north"][1] < el.anchors["south"][1]
+    closure = d.elements[1].placed.group.items[0]
+    assert closure.rx == closure.h / 2  # a capsule
+    assert d.elements[3].placed.group.layer == "equipment"
+
+
+@pytest.mark.parametrize(
+    ("media", "color"), [("smf-os2", "#f2c500"), ("mmf-om4", "#00b5ad"), ("mmf-om5", "#8dc63f")]
+)
+def test_fiber_links_are_drawn_in_their_jacket_color_around_a_dark_core(media, color):
+    d = Schematic()
+    link = d.add(Link(media))
+    jacket, core = link.placed.group.items[:2]
+    assert jacket.color == color and jacket.style == "jacket" and core.style == "wire"
+    assert dict(link.placed.group.meta.data) == {"media": media}
+
+
+def test_copper_coax_and_unknown_links():
+    d = Schematic()
+    assert d.add(Link("cat6a")).placed.group.items[0].style == "wire"
+    coax = d.add(Link("rg-6")).placed.group.items[0]
+    assert coax.style == "coax" and coax.dash
+    assert d.add(Link()).placed.group.items[0].style == "wire"
+
+
+def test_a_link_with_several_cables_has_a_slash_and_count():
+    d = Schematic()
+    link = d.add(Link("smf-os2", count=4).down())
+    assert any(type(s).__name__ == "Polyline" for s in link.placed.group.items)
+    assert [t.text for t in link.placed.labels] == ["4"]
+    assert dict(link.placed.group.meta.data)["count"] == "4"
+    with pytest.raises(SchematicError, match="count"):
+        Link(count=0)

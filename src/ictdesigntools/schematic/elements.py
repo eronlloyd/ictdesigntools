@@ -210,9 +210,9 @@ class Element:
     def label(self, text: str, loc: str | None = None, ofst_mm: float = 0.0) -> Element:
         """Label the element. ``loc`` is ``"top"``, ``"bottom"``, ``"left"``, ``"right"`` or
         ``"center"``, on the page whatever the element's direction; by default a label goes
-        above an element that runs across the page and to the right of one that runs up or
-        down. ``ofst_mm`` moves it further out. A newline starts another line; several
-        labels at one place stack outward."""
+        above an element placed going across the page and to the right of one placed going up
+        or down, so it keeps clear of the chain. ``ofst_mm`` moves it further out. A newline
+        starts another line; several labels at one place stack outward."""
         if loc is not None and loc not in LOCS:
             raise SchematicError(f"No label place {loc!r}; use one of {', '.join(LOCS)}.")
         self._labels.append((text, loc, ofst_mm))
@@ -317,8 +317,6 @@ class Element:
                 max(b[2] for b in boxes), max(b[3] for b in boxes))  # fmt: skip
 
     def _default_loc(self, theta: float) -> str:
-        if not self.rotates:
-            return "top"
         return "top" if _quadrant(theta) in (0, 2) else "right"
 
     def _label_texts(self, ctx: Context, bounds, theta: float) -> list[Text]:
