@@ -8,6 +8,19 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `schematic`, a new package for single line diagrams and schematics drawn in code, with an
+  API that follows schemdraw (#161, first milestone). A `Schematic` places each element where
+  the last one ended, in the direction it is given; elements chain `right()`, `left()`,
+  `up()`, `down()`, `theta()`, `at()`, `to()`, `tox()`, `toy()`, `length()`, `anchor()`,
+  `drop()`, `hold()` and `label()`, and `push()`/`pop()` branch and come back. Placed
+  elements expose their anchors (`box.south`, `line.end`). The generic elements are `Line`,
+  `Arrow`, `Gap`, `Box` (sized to its text, kept upright), `Dot` and `Label`, and `Element`
+  and `Element2Term` are the bases for symbols of your own. A schematic is a `draw.Drawing`
+  on the standard layers (boxes on equipment, lines on cabling, labels on each element's
+  labels sublayer), written as SVG, PDF or DXF, with `save()` choosing by extension; element
+  ids and data go into `Meta` for interactive pages. A blog post, *Single line diagrams in
+  code*, shows a power single line, a backbone and one circuit's path, drawn by
+  `examples/schematic/single_line.py`.
 - Layers in every output, from one model in `draw`. A shape is on its own `layer`, else its
   named style's (the new `Style.layer`), else its group's; a slash makes a sublayer
   (`"cabling/fiber"`). `Layer` gains `label`, `visible`, `printable` and `locked`, and

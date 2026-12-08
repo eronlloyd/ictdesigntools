@@ -69,7 +69,9 @@ application codes and FEC thresholds (#69), and installed-link test limits and a
 reports (#70).
 
 **Drawings and construction documents.** REIR detail sheets and row bedsheets (#53, #54), and
-sheets with scales, title blocks and numbering (#55).
+sheets with scales, title blocks and numbering (#55). Single line diagrams and schematics in
+code (#161): the `schematic` package and its generic elements first, then power and telecom
+symbols and diagrams drawn from the models.
 
 **Outside plant data.** More MicroDuct and bundle makers (#24).
 
@@ -101,6 +103,7 @@ proposed for each package:
 | `draw` | Construction-document sheets: scales, title blocks and numbering (#55) |
 | `spaces` | Rack elevations and cross-connects, from a NetBox site |
 | `data` | How a reference table is sourced, checked and extended |
+| `schematic` | Power single lines with IEEE 315 symbols, drawn from the rack and PoE models (#161) |
 | `cli` | Kept up to date in the [`ictutils` post](blog/posts/2026-12-07-ictutils.md) |
 
 ## Toward 1.0
