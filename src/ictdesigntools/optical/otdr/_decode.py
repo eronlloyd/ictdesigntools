@@ -135,6 +135,9 @@ _FMT = {"u8": "B", "u16": "H", "u32": "I", "u64": "Q", "i8": "b", "i16": "h", "i
 def _skip_name(span: _Span, layout: Layout, version: int) -> int:
     if version not in layout.name_prefix_versions:
         return span.start
+    first = next(iter(layout.fields_for(span.block, version)), None)
+    if first is not None and first.role == "directory.marker":
+        return span.start  # the table reads the block's name as its first field
     want = span.block.encode("latin-1") + b"\0"
     span.need(span.start, len(want), f"the name of block {span.block}")
     if span.data[span.start : span.start + len(want)] != want:
@@ -170,7 +173,7 @@ def _place(data: bytes, layout: Layout, version: int, directory: Block, entries:
                             block=directory.name)  # fmt: skip
         if name == directory.name:
             continue
-        listed.append((name, bver if isinstance(bver, int) else None, size))
+        listed.append((name, bver if isinstance(bver, int | float) else None, size))
 
     placed, offset = [], directory.size
     for name, bver, size in listed:
@@ -296,6 +299,8 @@ def _field(span: _Span, f: Field, pos: int, scope: dict[str, Value],
     values.frombytes(span.data[pos : pos + size])
     if (span.order == "<") != (sys.byteorder == "little") and values.itemsize > 1:
         values.byteswap()
+    if f.scale is not None and f.maps_to != "samples":  # a scaled list, such as spacings
+        return tuple(_scaled(v, f) for v in values), pos + size
     return values, pos + size  # type: ignore[return-value]
 
 
@@ -384,6 +389,8 @@ def _checksum(data: bytes, layout: Layout, values: dict, positions: dict, strict
     computed = crc16(data[:end], c.poly, c.init, c.refin, c.refout, c.xorout)
     if computed == stored:
         return True
+    if not c.confirmed:
+        return None  # the table doesn't yet know how makers compute it
     message = f"checksum {stored:#06x} does not match the file's {computed:#06x}"
     if strict:
         raise OtdrError(message, block=c.block, offset=end)
@@ -472,8 +479,18 @@ def _convert(value: Value, f: Field, attr: str, group_index: float | None,
             warnings.append(f"{f.key} is a time of flight but the file gives no group index; "
                             f"{attr} left out")  # fmt: skip
             return None
-        return value * SPEED_OF_LIGHT_M_PER_S / group_index / 2
+        return value * SPEED_OF_LIGHT_M_PER_S / group_index  # one-way time (time-to-distance)
     return float(value if unit == target else value / target_factor)
+
+
+def _single(value: Value, f: Field, attr: str) -> Value:
+    """A per-pulse-width array where the reader wants one value: its only element."""
+    if isinstance(value, array | tuple):
+        if len(value) != 1:
+            raise OtdrError(f"{f.key} holds {len(value)} values for {attr}; files with more "
+                            "than one pulse width are not read yet", block=f.block)  # fmt: skip
+        return value[0]
+    return value
 
 
 def _trace(layout: Layout, version: int, values: dict, records: dict, blocks: list[Block],
@@ -491,11 +508,14 @@ def _trace(layout: Layout, version: int, values: dict, records: dict, blocks: li
     for f in mapped:
         if f.maps_to and f.group is None and not f.maps_to.startswith(("event.", "directory.")):
             raw = values[f.block].get(f.name)
+            if f.maps_to != "samples":
+                raw = _single(raw, f, f.maps_to)
             unit = _unit(f, values, layout, warnings)
             if unit is None:
                 attrs[f.maps_to] = None
             else:
                 attrs[f.maps_to] = _convert(raw, f, f.maps_to, group_index, warnings, unit)
+    _sample_groups(layout, version, records, attrs, warnings)
 
     events = []
     for f_block, recs in records.items():
@@ -513,10 +533,22 @@ def _trace(layout: Layout, version: int, values: dict, records: dict, blocks: li
                     else _convert(rec.get(f.name), f, f.maps_to, group_index, warnings, unit)
                 )  # fmt: skip
             code = str(kw.pop("code", "") or "")
-            events.append(Event(index=i, code=code, kind=_kind(layout, code),
-                                fields=FrozenMap(dict(rec)), **kw))  # fmt: skip
+            kinds = _kinds(layout, code)
+            kw["comment"] = str(kw.get("comment") or "")
+            events.append(Event(index=i, code=code, kind=kinds[0] if kinds else "unknown",
+                                kinds=kinds, fields=FrozenMap(dict(rec)), **kw))  # fmt: skip
 
     samples = attrs.pop("samples", None)
+    # sample-level, from the table's [[formula]]: level_db = -raw * scale_factor * 1e-6.
+    factor = attrs.pop("sample_scale_factor", None)
+    if attrs.get("sample_scale_db") is None and isinstance(factor, int | float):
+        attrs["sample_scale_db"] = -factor * 1e-6
+    points = attrs.pop("point_count", None)
+    if not isinstance(points, int | float) and isinstance(samples, array):
+        points = len(samples)
+    spacing = attrs.get("sample_spacing_m")
+    if attrs.get("span_m") is None and isinstance(points, int | float) and spacing:
+        attrs["span_m"] = points * spacing
     instrument = Instrument(*(str(attrs.pop(f"instrument.{k}", "") or "")
                               for k in ("maker", "model", "serial", "software")))  # fmt: skip
     floats = {k: (float(v) if isinstance(v, int | float) else None) for k, v in attrs.items()}
@@ -534,6 +566,22 @@ def _trace(layout: Layout, version: int, values: dict, records: dict, blocks: li
     )
 
 
+def _sample_groups(layout: Layout, version: int, records: dict, attrs: dict,
+                   warnings: list[str]) -> None:  # fmt: skip
+    """Samples kept in a repeated group, one record per scale factor: the first record's."""
+    for g in layout.groups:
+        if g.maps_to != "samples" or version not in g.versions or g.block not in records:
+            continue
+        recs = records[g.block]
+        if not recs:
+            continue
+        if len(recs) > 1:
+            warnings.append(f"{g.block} holds {len(recs)} sample groups; only the first is read")
+        for f in layout.fields_for(g.block, version, g.name):
+            if f.maps_to in ("samples", "sample_scale_factor", "sample_scale_db"):
+                attrs[f.maps_to] = recs[0].get(f.name)
+
+
 def _events_group(layout: Layout, block: str, version: int) -> str | None:
     for g in layout.groups_for(block, version):
         if g.maps_to == "events":
@@ -541,8 +589,6 @@ def _events_group(layout: Layout, block: str, version: int) -> str | None:
     return None
 
 
-def _kind(layout: Layout, code: str) -> str:
-    for pattern, kind in layout.event_kinds:
-        if pattern.match(code):
-            return kind
-    return "unknown"
+def _kinds(layout: Layout, code: str) -> tuple[str, ...]:
+    """Every kind whose pattern matches the code, in table order."""
+    return tuple(kind for pattern, kind in layout.event_kinds if pattern.match(code))
