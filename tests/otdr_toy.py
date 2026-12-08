@@ -328,7 +328,7 @@ name = "acme-loss-x10"
 maker = "Acme"
 model = "X*"
 field = "Evt.loss"
-scale = 0.1
+scale = 0.0001  # replaces the field's 0.001: this maker writes ten times too much
 source = "toy"
 
 [checksum]

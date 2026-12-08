@@ -377,3 +377,212 @@ def test_a_table_can_leave_versions_out_to_mean_all():
     layout = otdr.Layout.from_toml(TOY_TABLE)
     assert layout.fields_for("Info", 1)[0].versions == (1, 2)
     assert layout.fields_for("Nope", 1) == ()
+
+
+# --- the rest of the table's shape: magic, count_adjust, raw blocks, fixed arrays, unit fields,
+# --- disputed fields and quirks that re-read or only note. A second made-up format, "mini".
+
+MINI_TABLE = """
+schema = 1
+byte_order = "little"
+
+[layout]
+directory_block = "Hd"
+
+[[format_version]]
+version = 3
+magic = "MINI"
+source = "mini"
+
+[[block]]
+name = "Hd"
+required = true
+source = "mini"
+
+[[block]]
+name = "Body"
+source = "mini"
+
+[[block]]
+name = "Raw"
+decode = false
+source = "mini"
+
+[[group]]
+block = "Hd"
+name = "entries"
+count = "n"
+count_adjust = -1
+maps_to = "directory"
+source = "mini"
+
+[[field]]
+block = "Hd"
+name = "magic"
+type = "str:4"
+source = "mini"
+
+[[field]]
+block = "Hd"
+name = "size"
+type = "u16"
+maps_to = "directory.size"
+source = "mini"
+
+[[field]]
+block = "Hd"
+name = "n"
+type = "u16"
+source = "mini"
+
+[[field]]
+block = "Hd"
+group = "entries"
+name = "name"
+type = "str:4"
+maps_to = "directory.block_name"
+source = "mini"
+
+[[field]]
+block = "Hd"
+group = "entries"
+name = "size"
+type = "u16"
+maps_to = "directory.block_size"
+source = "mini"
+
+[[field]]
+block = "Body"
+name = "units"
+type = "str:2"
+values = { mt = "meters", kf = "kilofeet", zz = "furlongs" }
+source = "mini"
+
+[[field]]
+block = "Body"
+name = "span"
+type = "i32"
+scale = 0.1
+unit = "distance_units"
+unit_field = "Body.units"
+maps_to = "span_m"
+source = "mini"
+notes = "kept for people; the reader ignores it"
+verified_versions = [3]
+conflicts = []
+
+[[field]]
+block = "Body"
+name = "coefficients"
+type = "i32[3]"
+scale = 0.5
+source = "mini"
+
+[[field]]
+block = "Body"
+name = "maker"
+type = "str"
+maps_to = "instrument.maker"
+source = "mini"
+
+[[field]]
+block = "Body"
+name = "loss"
+type = "u16"
+scale = 0.01
+unit = "dB"
+maps_to = "total_loss_db"
+status = "disputed"
+source = "mini"
+
+[[quirk]]
+name = "mini-signed-loss"
+maker = "Mini*"
+field = "Body.loss"
+type = "i16"
+scale = 0.001
+add = 0.5
+source = "mini"
+
+[[quirk]]
+name = "span-noted"
+field = "Body.span"
+source = "mini"
+
+[[source]]
+id = "mini"
+title = "an informational table the reader passes over, without a source key"
+"""
+MINI = otdr.Layout.from_toml(MINI_TABLE)
+
+
+def mini(units: bytes = b"mt", maker: bytes = b"Acme", loss: int = 150) -> bytes:
+    import struct
+
+    body = (units + struct.pack("<i", 12345) + struct.pack("<3i", 2, -4, 6) + maker + b"\0"
+            + struct.pack("<H", loss & 0xFFFF))  # fmt: skip
+    raw = b"\x01\x02\x03"
+    entries = b"Body" + struct.pack("<H", len(body)) + b"Raw\0" + struct.pack("<H", len(raw))
+    size = 4 + 2 + 2 + len(entries)
+    return b"MINI" + struct.pack("<HH", size, 3) + entries + body + raw
+
+
+def test_magic_count_adjust_raw_blocks_and_fixed_arrays():
+    t = otdr.read(mini(), layout=MINI)
+    assert t.format_version == 3
+    assert [b.name for b in t.raw] == ["Hd", "Body", "Raw"]
+    raw = t.raw[2]
+    assert raw.known and raw.data == b"\x01\x02\x03"
+    assert "Raw" not in t.fields
+    assert t.fields["Body"]["coefficients"] == (1.0, -2.0, 3.0)
+    assert t.to_dict()["fields"]["Body"]["coefficients"] == [1.0, -2.0, 3.0]
+    assert "Body.loss" in t.unconfirmed  # disputed counts as unconfirmed
+    with pytest.raises(otdr.OtdrError, match="version"):
+        otdr.read(b"MAXI" + mini()[4:], layout=MINI)
+
+
+def test_distance_units_follow_the_unit_field():
+    assert otdr.read(mini(b"mt"), layout=MINI).span_m == pytest.approx(1234.5)
+    assert otdr.read(mini(b"kf"), layout=MINI).span_m == pytest.approx(1234.5 * 304.8)
+    for code in (b"zz", b"??"):  # a meaning that is not a unit, and an unknown code
+        t = otdr.read(mini(code), layout=MINI)
+        assert t.span_m is None
+        assert any("unit code" in w for w in t.warnings)
+
+
+def test_a_quirk_rereads_the_bytes_as_its_type_with_its_own_scale():
+    t = otdr.read(mini(maker=b"MiniCorp", loss=-200), layout=MINI)
+    assert t.total_loss_db == pytest.approx(-0.2 + 0.5)
+    assert any("mini-signed-loss applied" in w for w in t.warnings)
+    plain = otdr.read(mini(maker=b"MiniCorp", loss=-200), layout=MINI, quirks=False)
+    assert plain.total_loss_db == pytest.approx(65336 / 100)
+
+
+def test_a_quirk_without_type_or_scale_is_only_noted():
+    t = otdr.read(mini(), layout=MINI)
+    assert t.span_m == pytest.approx(1234.5)
+    assert any("span-noted noted" in w for w in t.warnings)
+
+
+@pytest.mark.parametrize(
+    ("edit", "message"),
+    [
+        (('magic = "MINI"', "magic = 7"), "magic"),
+        (('unit_field = "Body.units"', 'unit_field = "Body.maker"'), "unit_field"),
+        (("values = { mt", "valuez = { mt"), "unit_field"),
+        (('type = "i16"\nscale = 0.001', 'type = "q8"\nscale = 0.001'), "type must be"),
+        (("add = 0.5", 'add = "half"'), "add must be"),
+        (('type = "i32[3]"', 'type = "i32[x]"'), "i32"),
+        (("count_adjust = -1", "count_adjust = 0.5"), "count_adjust"),
+    ],
+)
+def test_bad_rows_of_the_wider_shape_are_refused(edit, message):
+    with pytest.raises(otdr.OtdrError, match=message):
+        otdr.Layout.from_toml(MINI_TABLE.replace(*edit))
+
+
+def test_every_truncation_of_a_mini_file_raises_otdr_error():
+    data = mini()
+    for n in range(len(data)):
+        with pytest.raises(otdr.OtdrError):
+            otdr.read(data[:n], layout=MINI)

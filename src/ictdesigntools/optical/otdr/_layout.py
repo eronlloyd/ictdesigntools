@@ -11,23 +11,32 @@ The table's shape (``schema = 1``):
 * ``[layout]``: ``directory_block``, the block that lists the others, and
   ``name_prefix_versions``, the versions whose blocks begin with their NUL-terminated name
   (field offsets count from after it).
-* ``[[format_version]]``: ``version``, and a probe (``offset`` from the start of the file,
-  ``type``, ``min``, ``max``) that the value there must fall within. Tried in order.
-* ``[[block]]``: ``name``, ``versions``, ``required``.
+* ``[[format_version]]``: ``version``, an optional ``magic`` (text the file starts with), and
+  a probe (``offset`` from the start of the file, ``type``, ``min``, ``max``) that the value
+  there must fall within. Tried in order.
+* ``[[block]]``: ``name``, ``versions``, ``required``, and ``decode = false`` to keep a known
+  block as bytes.
 * ``[[group]]``: a repeated record in a block: ``block``, ``name``, ``versions``, ``count``
-  (the field holding how many) and ``maps_to`` (``directory`` or ``events``).
+  (the field holding how many), ``count_adjust`` (added to it) and ``maps_to``
+  (``directory`` or ``events``).
 * ``[[field]]``: ``block``, ``name``, ``versions``, ``offset`` (bytes from the block's start, or
-  left out to follow the previous field), ``type``, ``scale``, ``unit``, ``group``, ``count``
-  (for an array type, the field holding its length), ``maps_to``, ``status``, ``evidence``,
-  ``quirks``.
+  left out to follow the previous field), ``type`` (``u8`` to ``i64``, ``f32``, ``f64``, ``str``,
+  ``str:N``, ``bytes:N``, ``u16[]`` with ``count``, or a fixed ``i32[4]``), ``scale``, ``unit``
+  (``distance_units`` with ``unit_field`` naming the field whose ``values`` table gives each
+  code's unit), ``group``, ``maps_to``, ``status`` (``unconfirmed``, ``provisional``,
+  ``disputed`` or ``confirmed``), ``values``, and keys for people the reader passes over:
+  ``evidence``, ``quirks``, ``verified_versions``, ``conflicts``, ``notes``.
 * ``[[event_kind]]``: ``pattern`` (a regular expression matched at the start of an event's
   code) and ``kind``.
 * ``[[quirk]]``: ``name``, ``maker`` and ``model`` (shell-style patterns), ``field``
-  (``Block.name``), and ``scale`` or ``add``.
+  (``Block.name``), and any of ``type`` (re-read the field's bytes as this), ``scale`` (in place
+  of the field's) and ``add``. A quirk with none of them is only noted in the warnings.
 * ``[checksum]``: ``algorithm = "crc-16"`` with ``poly``, ``init``, ``refin``, ``refout`` and
   ``xorout``, and the ``block`` and ``field`` that hold it. It covers the file up to that field.
 
-Every row of every array of tables carries a ``source``.
+Every row of the tables above carries a ``source``. Other tables, such as ``[[source]]``,
+``[[sample]]``, ``[[check]]`` and ``[[formula]]``, are for people and the tests and pass through
+unread.
 """
 
 import re
@@ -41,7 +50,10 @@ from typing import Any
 from ._model import OtdrError
 
 SCHEMA = 1
-STATUSES = ("unconfirmed", "provisional", "confirmed")
+STATUSES = ("unconfirmed", "provisional", "disputed", "confirmed")
+# Tables the reader walks; the others ([[source]], [[sample]], [[check]], [[formula]]) are
+# for people and the tests, and pass through unread.
+READ_TABLES = ("format_version", "block", "group", "field", "event_kind", "quirk")
 
 # Inputs the clean-room rules forbid (docs/contributing.md#clean-room). A row citing one is
 # refused, so a mistake in review cannot reach a release.
@@ -53,7 +65,7 @@ SCALARS = {
     "f32": "f", "f64": "d",
 }  # fmt: skip
 _SIZED = re.compile(r"^(str|bytes):(\d+)$")
-_ARRAY = re.compile(r"^(u8|u16|u32|i16|i32)\[\]$")
+_ARRAY = re.compile(r"^(u8|u16|u32|i16|i32)\[(\d*)\]$")
 
 # Attributes a field may fill, with their unit (a key of UNITS).
 TRACE_ATTRIBUTES = {
@@ -75,11 +87,19 @@ ATTRIBUTES = TRACE_ATTRIBUTES | EVENT_ATTRIBUTES | DIRECTORY_ATTRIBUTES
 
 # Units a field may be given in: unit -> (dimension, factor to the dimension's base unit).
 UNITS = {
-    "m": ("m", 1.0), "km": ("m", 1000.0), "mm": ("m", 0.001),
+    "m": ("m", 1.0), "km": ("m", 1000.0), "mm": ("m", 0.001), "ft": ("m", 0.3048),
+    "kft": ("m", 304.8), "mi": ("m", 1609.344),
     "s": ("s", 1.0), "ms": ("s", 1e-3), "us": ("s", 1e-6), "ns": ("s", 1e-9),
     "ps": ("s", 1e-12), "fs": ("s", 1e-15),
     "nm": ("nm", 1.0), "dB": ("dB", 1.0), "dB/km": ("dB/km", 1.0), "1": ("1", 1.0),
-    "text": ("text", 1.0),
+    "text": ("text", 1.0), "byte": ("byte", 1.0),
+    "distance_units": ("m", 1.0),  # a length in the unit another field names (unit_field)
+}  # fmt: skip
+# Names a unit field's values table may give its codes, and the unit each means.
+UNIT_NAMES = {
+    "m": "m", "meter": "m", "meters": "m", "km": "km", "kilometer": "km", "kilometers": "km",
+    "ft": "ft", "foot": "ft", "feet": "ft", "kft": "kft", "kilofeet": "kft",
+    "mi": "mi", "mile": "mi", "miles": "mi",
 }  # fmt: skip
 
 
@@ -102,6 +122,8 @@ class Field:
     quirks: tuple[str, ...]
     fmt: str | None  # the struct code for a scalar
     size: int | None  # bytes, when fixed
+    unit_field: str | None = None  # Block.name of the field naming the unit (distance_units)
+    values: dict[str, str] | None = None  # code -> meaning
 
     @property
     def key(self) -> str:
@@ -115,15 +137,17 @@ class Group:
     versions: tuple[int, ...]
     count: str
     maps_to: str | None
+    count_adjust: int = 0  # records = the count field's value + count_adjust
 
 
 @dataclass(frozen=True, slots=True)
 class Probe:
     version: int
     offset: int
-    type: str
+    type: str | None
     low: float
     high: float
+    magic: bytes | None = None  # bytes the file must start with
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,8 +156,14 @@ class Quirk:
     maker: str
     model: str
     field: str
-    scale: float
-    add: float
+    type: str | None  # read the field's bytes as this type instead
+    scale: float | None  # replaces the field's own scale
+    add: float | None
+
+    @property
+    def informational(self) -> bool:
+        """Names a known behavior without changing the reading."""
+        return self.type is None and self.scale is None and self.add is None
 
 
 @dataclass(frozen=True, slots=True)
@@ -155,7 +185,7 @@ class Layout:
     directory_block: str
     name_prefix_versions: tuple[int, ...]
     probes: tuple[Probe, ...]
-    blocks: dict[str, tuple[tuple[int, ...], bool]]
+    blocks: dict[str, tuple[tuple[int, ...], bool, bool]]  # versions, required, decode
     groups: tuple[Group, ...]
     fields: tuple[Field, ...]
     event_kinds: tuple[tuple[re.Pattern[str], str], ...]
@@ -204,10 +234,9 @@ def _build(data: dict[str, Any], name: str) -> Layout:
     order = data.get("byte_order")
     if order not in ("little", "big"):
         raise fail('byte_order must be "little" or "big".')
-    for table, rows in data.items():
-        if isinstance(rows, list):
-            for i, row in enumerate(rows, 1):
-                _check_source(row, f"[[{table}]] row {i}", fail)
+    for table in READ_TABLES:
+        for i, row in enumerate(data.get(table, []), 1):
+            _check_source(row, f"[[{table}]] row {i}", fail)
     if "checksum" in data:
         _check_source(data["checksum"], "[checksum]", fail)
     layout = data.get("layout", {})
@@ -215,25 +244,16 @@ def _build(data: dict[str, Any], name: str) -> Layout:
     if not isinstance(directory, str) or not directory:
         raise fail("[layout] needs directory_block, the block that lists the others.")
 
-    probes = tuple(
-        Probe(
-            _int(r, "version", fail),
-            _int(r, "offset", fail),
-            _scalar(r, fail),
-            float(r.get("min", float("-inf"))),
-            float(r.get("max", float("inf"))),
-        )  # fmt: skip
-        for r in data.get("format_version", [])
-    )
+    probes = tuple(_probe(r, fail) for r in data.get("format_version", []))
     if not probes:
         raise fail("needs at least one [[format_version]] row to tell versions apart.")
     known_versions = {p.version for p in probes}
 
-    blocks: dict[str, tuple[tuple[int, ...], bool]] = {}
+    blocks: dict[str, tuple[tuple[int, ...], bool, bool]] = {}
     for i, r in enumerate(data.get("block", []), 1):
         bname = _str(r, "name", fail, f"[[block]] row {i}")
         blocks[bname] = (_versions(r, known_versions, fail, f"[[block]] {bname}"),
-                         bool(r.get("required", False)))  # fmt: skip
+                         bool(r.get("required", False)), bool(r.get("decode", True)))  # fmt: skip
     if directory not in blocks:
         raise fail(f"directory_block {directory} has no [[block]] row.")
 
@@ -242,7 +262,7 @@ def _build(data: dict[str, Any], name: str) -> Layout:
         where = f"[[group]] row {i}"
         g = Group(_str(r, "block", fail, where), _str(r, "name", fail, where),
                   _versions(r, known_versions, fail, where), _str(r, "count", fail, where),
-                  r.get("maps_to"))  # fmt: skip
+                  r.get("maps_to"), _int(r, "count_adjust", fail, 0))  # fmt: skip
         if g.block not in blocks:
             raise fail(f"{where}: block {g.block} has no [[block]] row.")
         if g.maps_to not in (None, "directory", "events"):
@@ -254,6 +274,13 @@ def _build(data: dict[str, Any], name: str) -> Layout:
     for i, r in enumerate(data.get("field", []), 1):
         fields.append(_field(r, f"[[field]] row {i}", blocks, group_names, known_versions, fail))
     _check_counts(fields, groups, fail)
+    by_key = {f.key: f for f in fields}
+    for f in fields:
+        if f.unit == "distance_units":
+            named = by_key.get(f.unit_field or "")
+            if named is None or not named.values:
+                raise fail(f"[[field]] {f.key}: unit distance_units needs unit_field, a field "
+                           "with a values table that names each code's unit.")  # fmt: skip
 
     kinds = []
     for i, r in enumerate(data.get("event_kind", []), 1):
@@ -268,9 +295,12 @@ def _build(data: dict[str, Any], name: str) -> Layout:
     quirks = []
     for i, r in enumerate(data.get("quirk", []), 1):
         where = f"[[quirk]] row {i}"
+        qtype = r.get("type")
+        if qtype is not None and qtype not in SCALARS:
+            raise fail(f"{where}: type must be one of {', '.join(SCALARS)}.")
         q = Quirk(_str(r, "name", fail, where), str(r.get("maker", "*")),
-                  str(r.get("model", "*")), _str(r, "field", fail, where),
-                  float(r.get("scale", 1.0)), float(r.get("add", 0.0)))  # fmt: skip
+                  str(r.get("model", "*")), _str(r, "field", fail, where), qtype,
+                  _number(r, "scale", fail, where), _number(r, "add", fail, where))  # fmt: skip
         if q.field not in keys:
             raise fail(f"{where}: field {q.field} has no [[field]] row.")
         quirks.append(q)
@@ -322,12 +352,15 @@ def _field(r: dict, where: str, blocks: dict, group_names: set, versions: set, f
         size = struct.calcsize("<" + fmt)
     elif (m := _SIZED.match(ftype)) is not None:
         size = int(m.group(2))
-    elif _ARRAY.match(ftype):
-        if not r.get("count"):
-            raise fail(f"{where}: an array type needs count, the field holding its length.")
+    elif (m := _ARRAY.match(ftype)) is not None:
+        if m.group(2):
+            size = int(m.group(2)) * struct.calcsize("<" + SCALARS[m.group(1)])
+        elif not r.get("count"):
+            raise fail(f"{where}: an array type needs count, the field holding its length, "
+                       "or a length, as in u16[4].")  # fmt: skip
     elif ftype != "str":
         raise fail(f"{where}: type {ftype} is not one of {', '.join(SCALARS)}, str, str:N, "
-                   "bytes:N or an array such as u16[].")  # fmt: skip
+                   "bytes:N or an array such as u16[] or u16[4].")  # fmt: skip
     status = r.get("status", "unconfirmed")
     if status not in STATUSES:
         raise fail(f"{where}: status must be one of {', '.join(STATUSES)}.")
@@ -345,9 +378,14 @@ def _field(r: dict, where: str, blocks: dict, group_names: set, versions: set, f
     scale = r.get("scale")
     if scale is not None and not isinstance(scale, int | float):
         raise fail(f"{where}: scale must be a number.")
+    values = r.get("values")
+    if values is not None and not isinstance(values, dict):
+        raise fail(f"{where}: values must be a table of code = meaning.")
+    meanings = None if values is None else {str(k): str(v) for k, v in values.items()}
     return Field(block, fname, _versions(r, versions, fail, where), offset, ftype,
                  None if scale is None else float(scale), unit, group, r.get("count"), maps_to,
-                 status, str(r["source"]), tuple(r.get("quirks", ())), fmt, size)  # fmt: skip
+                 status, str(r["source"]), tuple(r.get("quirks", ())), fmt, size,
+                 r.get("unit_field"), meanings)  # fmt: skip
 
 
 def _check_unit(maps_to: str, unit: str, where: str, fail) -> None:
@@ -404,15 +442,31 @@ def _str(r: dict, key: str, fail, where: str) -> str:
     return value
 
 
-def _int(r: dict, key: str, fail) -> int:
-    value = r.get(key)
+def _int(r: dict, key: str, fail, default: int | None = None) -> int:
+    value = r.get(key, default)
     if not isinstance(value, int) or isinstance(value, bool):
         raise fail(f"{key} must be a whole number.")
     return value
 
 
-def _scalar(r: dict, fail) -> str:
+def _number(r: dict, key: str, fail, where: str) -> float | None:
+    value = r.get(key)
+    if value is None:
+        return None
+    if not isinstance(value, int | float) or isinstance(value, bool):
+        raise fail(f"{where}: {key} must be a number.")
+    return float(value)
+
+
+def _probe(r: dict, fail) -> Probe:
+    magic = r.get("magic")
+    if magic is not None and (not isinstance(magic, str) or not magic):
+        raise fail("[[format_version]] magic must be text, the bytes the file starts with.")
     t = r.get("type")
+    if t is None and magic is not None:
+        return Probe(_int(r, "version", fail), 0, None, 0, 0, magic.encode("latin-1"))
     if t not in SCALARS:
         raise fail(f"[[format_version]] type must be one of {', '.join(SCALARS)}.")
-    return t
+    return Probe(_int(r, "version", fail), _int(r, "offset", fail), t,
+                 float(r.get("min", float("-inf"))), float(r.get("max", float("inf"))),
+                 None if magic is None else magic.encode("latin-1"))  # fmt: skip

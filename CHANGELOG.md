@@ -17,7 +17,6 @@ between, including new data and functions that keep the API compatible.
   walks a field table, and decodes `.sor` files once the clean-room table `data/sor.toml` is
   merged; until then `Layout.from_toml()` runs it on a table of your own.
   `scripts/bench_otdr.py` measures it against the issue's performance targets.
-- A clean-room section in the contributing guide.
 
 ### Changed
 - American spelling throughout, so key terms stay consistent (*fiber*, *meter*, *color*,
