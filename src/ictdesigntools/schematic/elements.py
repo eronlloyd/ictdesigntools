@@ -89,6 +89,10 @@ class Element:
     ----------
     label : str, optional
         A label to place by the element, where ``label()`` would put it by default.
+    device : str, optional
+        Its device function number as IEEE C37.2 gives them (``"52"`` for an AC circuit
+        breaker, ``"50/51G"`` for several functions), drawn on the side opposite its label
+        and listed in a legend.
     id : str, optional
         An id unique in the schematic, written to the element's ``Meta``.
     layer : str, optional
@@ -107,8 +111,15 @@ class Element:
     obstacle = False  # routes keep out of it (``Schematic.route``)
     legend_text = ""  # what it means, in a legend; empty leaves it out
 
-    def __init__(self, label: str = "", *, id: str = "", layer: str = "", **data: object):
+    def __init__(self, label: str = "", *, device: str = "", id: str = "", layer: str = "",
+                 **data: object):  # fmt: skip
+        if device:
+            from .power import device_functions
+
+            device_functions(device)  # a SchematicError for an unknown number
+            data["device"] = device
         self.id = id
+        self.device = device
         self.data = dict(data)
         self._layer = layer
         self._theta: float | None = None
@@ -139,6 +150,11 @@ class Element:
     def text_items(self, ctx: Context, anchors: dict[str, Point]) -> list[Text]:
         """Text drawn upright with the element (a box's name), in drawing coordinates."""
         return []
+
+    def rating_text(self) -> str:
+        """Its ratings in words, from the values it was given (``Breaker(trip_a=600)``), drawn
+        as a label after any others; empty when it has none."""
+        return ""
 
     def legend(self) -> tuple[str, Element] | None:
         """Its row in a legend: what it means and a fresh, unplaced sample of it to draw, or
@@ -290,7 +306,12 @@ class Element:
         group = Group(tuple(shapes), t, layer=self.layer_name, meta=meta)
         texts = self.text_items(ctx, anchors)
         bounds = self._bounds(group, texts, ctx, anchors)
-        labels = tuple(texts) + tuple(self._label_texts(ctx, bounds, theta))
+        extra = []
+        if rating := self.rating_text():
+            extra.append((rating, None, 0.0))
+        if self.device:
+            extra.append((self.device, _OPPOSITE[self._default_loc(theta)], 0.0))
+        labels = tuple(texts) + tuple(self._label_texts(ctx, bounds, theta, extra))
         self.placed = Placed(group, labels, anchors, exit_, theta)
         return self.placed
 
@@ -334,7 +355,7 @@ class Element:
     def _default_loc(self, theta: float) -> str:
         return "top" if _quadrant(theta) in (0, 2) else "right"
 
-    def _label_texts(self, ctx: Context, bounds, theta: float) -> list[Text]:
+    def _label_texts(self, ctx: Context, bounds, theta: float, extra=()) -> list[Text]:
         x0, y0, x1, y1 = bounds
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         size, gap = ctx.font_mm, ctx.gap_mm
@@ -342,7 +363,7 @@ class Element:
         out: list[Text] = []
         used: dict[str, float] = {}  # how far out each place is filled
         layer = self._label_layer()
-        for text, loc, ofst in self._labels:
+        for text, loc, ofst in [*self._labels, *extra]:
             loc = loc or self._default_loc(theta)
             lines = text.split("\n")
             block = pitch * (len(lines) - 1) + size
@@ -371,6 +392,10 @@ class Element:
 
     def _label_layer(self) -> str:
         return annotation(self.layer_name)
+
+
+_OPPOSITE = {"top": "bottom", "bottom": "top", "left": "right", "right": "left",
+             "center": "center"}  # fmt: skip
 
 
 def _r(v: float) -> float:

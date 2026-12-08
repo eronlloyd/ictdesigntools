@@ -114,6 +114,42 @@ and a fresh sample of it. Most set only a `legend_text`; those whose look depend
 option say so, so a draw-out breaker, each media of link and each kind of room has a row of
 its own. Plain lines, boxes and labels give none.
 
+## Ratings and device numbers
+
+A single line shows each device's ratings. Power symbols take them as keywords, keep them in
+their `Meta`, and draw them as a label in the form the drawings use:
+
+| Element | Keywords | Drawn as |
+| --- | --- | --- |
+| `Breaker` | `trip_a`, `frame_a`, `poles`, `aic_ka` | 600AT/800AF 3P, 65 kAIC |
+| `Fuse` | `amps_a`, `aic_ka` | 200 A, 200 kAIC |
+| `Disconnect`, `TransferSwitch` | `amps_a`, `poles` | 1200 A 4P |
+| `Transformer` | `kva`, `primary`, `secondary`, `z_pct` | 300 kVA, 480–208Y/120 V, Z 5.75% |
+| `Utility` | `volts`, `fault_ka` | 13.2 kV, 25 kA available |
+| `Generator` | `kw`, `volts` | 1500 kW, 480Y/277 V |
+| `UPS` | `kva`, `kw`, `redundancy` | 750 kW, N+1 |
+| `Battery` | `minutes` | 10 min |
+| `Panelboard`, `RackPDU` | `volts`, `bus_a`, `sccr_ka`, `amps_a` | inside the box, under its name |
+| `Feeder` | `conductors`, `conduit`, `length_m` | 4#4/0, 1#4 G, 2" C, 45 m |
+
+`device` gives an element's IEEE C37.2 device function number, drawn on the side opposite its
+label, and the legend lists each number used with its name:
+
+```pycon
+>>> from ictdesigntools.schematic import Breaker
+>>> from ictdesigntools.schematic.power import device_functions
+>>> d = Schematic()
+>>> d += (mb := Breaker("MB", trip_a=600, frame_a=800, poles=3, aic_ka=65, device="52")).down()
+>>> [t.text for t in mb.placed.labels]
+['MB', '600AT/800AF 3P', '65 kAIC', '52']
+>>> device_functions("50/51G")
+[('50', 'Instantaneous overcurrent relay'), ('51G', 'AC time overcurrent relay')]
+```
+
+The names come from
+[`device_numbers.toml`](https://github.com/eronlloyd/ictdesigntools/blob/main/src/ictdesigntools/data/device_numbers.toml),
+which holds the numbers a data center's single line commonly shows.
+
 ## The gallery
 
 Every element, drawn on its own. Red dots are its anchors; each is named unless it is a

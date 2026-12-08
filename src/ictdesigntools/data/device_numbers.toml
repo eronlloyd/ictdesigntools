@@ -1,0 +1,87 @@
+# Device function numbers for power single lines: the numbers of IEEE C37.2 that a data
+# center's single line commonly shows. Read by ictdesigntools.schematic.power.
+#
+# [[device]]: the function number (slug and number) and its name. A drawing writes several functions of one
+# device with a slash (50/51) and adds letter suffixes for where it applies (51G, ground;
+# 59N, neutral) and numeric ones to tell like devices apart (52-1).
+#
+# IEEE C37.2 is a paid standard. These names come from the public list of ANSI device numbers
+# and are to be checked against IEEE C37.2-2008 (needs validation, #161).
+
+[[device]]
+slug = "25"
+number = 25
+name = "Synchronizing or synchronism-check device"
+source = "IEEE C37.2-2008, as listed in Wikipedia, ANSI device number; needs validation (#161)"
+
+[[device]]
+slug = "27"
+number = 27
+name = "Undervoltage relay"
+source = "IEEE C37.2-2008, as listed in Wikipedia, ANSI device number; needs validation (#161)"
+
+[[device]]
+slug = "32"
+number = 32
+name = "Directional power relay"
+source = "IEEE C37.2-2008, as listed in Wikipedia, ANSI device number; needs validation (#161)"
+
+[[device]]
+slug = "43"
+number = 43
+name = "Manual transfer or selector device"
+source = "IEEE C37.2-2008, as listed in Wikipedia, ANSI device number; needs validation (#161)"
+
+[[device]]
+slug = "50"
+number = 50
+name = "Instantaneous overcurrent relay"
+source = "IEEE C37.2-2008, as listed in Wikipedia, ANSI device number; needs validation (#161)"
+
+[[device]]
+slug = "51"
+number = 51
+name = "AC time overcurrent relay"
+source = "IEEE C37.2-2008, as listed in Wikipedia, ANSI device number; needs validation (#161)"
+
+[[device]]
+slug = "52"
+number = 52
+name = "AC circuit breaker"
+source = "IEEE C37.2-2008, as listed in Wikipedia, ANSI device number; needs validation (#161)"
+
+[[device]]
+slug = "59"
+number = 59
+name = "Overvoltage relay"
+source = "IEEE C37.2-2008, as listed in Wikipedia, ANSI device number; needs validation (#161)"
+
+[[device]]
+slug = "72"
+number = 72
+name = "DC circuit breaker"
+source = "IEEE C37.2-2008, as listed in Wikipedia, ANSI device number; needs validation (#161)"
+
+[[device]]
+slug = "81"
+number = 81
+name = "Frequency relay"
+source = "IEEE C37.2-2008, as listed in Wikipedia, ANSI device number; needs validation (#161)"
+
+[[device]]
+slug = "86"
+number = 86
+name = "Lockout relay"
+source = "IEEE C37.2-2008, as listed in Wikipedia, ANSI device number; needs validation (#161)"
+
+[[device]]
+slug = "87"
+number = 87
+name = "Differential protective relay"
+source = "IEEE C37.2-2008, as listed in Wikipedia, ANSI device number; needs validation (#161)"
+
+[[device]]
+slug = "89"
+number = 89
+name = "Line switch"
+source = "IEEE C37.2-2008, as listed in Wikipedia, ANSI device number; needs validation (#161)"

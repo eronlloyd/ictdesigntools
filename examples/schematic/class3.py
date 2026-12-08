@@ -52,8 +52,8 @@ def power() -> Schematic:
     # Generators, N+1 (two carry the load), on a paralleling bus.
     gens = []
     for i in range(3):
-        d += Generator(f"GEN-{i + 1}\n1.5 MW").down().at((-150 + i * 34, -12))
-        d += Breaker().length(14).label("2000 A")
+        d += Generator(f"GEN-{i + 1}", kw=1500).down().at((-150 + i * 34, -12))
+        d += Breaker(trip_a=2000, frame_a=2000, poles=3, aic_ka=65, device="52").length(16)
         gens.append(d.here)
     d += (
         (
@@ -70,27 +70,45 @@ def power() -> Schematic:
     for x, y in gens:
         d += Line().down().at((x, y)).toy(pg.north[1])
     # Utility service.
-    d += Utility("Utility\n13.2 kV").down().at((40, 0))
-    d += Transformer().length(16).label("T-1  2.5 MVA\n13.2 kV : 480Y/277 V")
-    d += Breaker().length(12).label("MB  4000 A")
-    d += (sw := Panelboard("SWGR-1  480Y/277 V", taps=2, w_mm=200))
+    d += Utility("Utility", volts="13.2 kV", fault_ka=25).down().at((40, -6))
+    d += Transformer("T-1", kva=2500, primary="13.2 kV", secondary="480Y/277", z_pct=5.75).length(
+        18
+    )
+    d += Breaker("MB", trip_a=4000, frame_a=4000, poles=3, aic_ka=65, device="52").length(14)
+    d += (sw := Panelboard("SWGR-1", taps=2, w_mm=200, volts="480Y/277 V", bus_a=4000))
     d += Line().right().at(sw.east).length(6)
     d += Ground()
     rpps = {}
     for side, tap, gen_tap in (("A", sw.tap1, pg.tap1), ("B", sw.tap2, pg.tap2)):
-        d += Breaker().down().at(tap).length(14).label("1600 A")
-        d += Line().toy(sw.south[1] + 40)
-        d += (ats := TransferSwitch(f"ATS-{side}", w_mm=16)).anchor("normal")
-        d.route(gen_tap, ats.alternate)
-        d += Breaker().down().at(ats.load).length(12).label("1200 A")
         d += (
-            ups := UPS(f"UPS-{side}  4 × 250 kW (N+1)\ndouble conversion", id=f"ups-{side.lower()}")
+            Breaker(trip_a=1600, frame_a=1600, poles=3, aic_ka=65, device="52")
+            .down()
+            .at(tap)
+            .length(16)
+        )
+        d += Line().toy(sw.south[1] + 40)
+        d += (ats := TransferSwitch(f"ATS-{side}", w_mm=16, amps_a=1200, poles=4)).anchor("normal")
+        d.route(gen_tap, ats.alternate)
+        d += Breaker(trip_a=1200, frame_a=1200, poles=3, device="52").down().at(ats.load).length(14)
+        d += (
+            ups := UPS(
+                f"UPS-{side}", kw=750, redundancy="4 × 250 kW, N+1", id=f"ups-{side.lower()}"
+            )
         )
         d += Label(f"Path {side}", align="end").at(ups.west, -6, 1)
-        d += Breaker().length(12).label("800 A")
-        d += Transformer().length(16).label(f"PDU-{side}  300 kVA\n480 : 208Y/120 V")
+        d += Breaker(trip_a=800, frame_a=800, poles=3, device="52").length(14)
+        d += Transformer(f"PDU-{side}", kva=300, primary=480, secondary="208Y/120").length(16)
         d += Line().length(4)
-        d += (rpp := Panelboard(f"RPP-{side}  208Y/120 V", taps=len(CABINETS), w_mm=84))
+        d += (
+            rpp := Panelboard(
+                f"RPP-{side}",
+                taps=len(CABINETS),
+                w_mm=84,
+                volts="208Y/120 V",
+                bus_a=400,
+                sccr_ka=22,
+            )
+        )
         rpps[side] = rpp
     # Dual-corded cabinets: a rack PDU on each path, each on a branch circuit of its own.
     top = rpps["A"].south[1] + 10

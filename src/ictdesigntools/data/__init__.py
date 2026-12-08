@@ -23,7 +23,8 @@ and splitter limits), ``interfaces.toml`` (optical transceiver interfaces) and
 ``copper_links.toml`` (twisted-pair channel and permanent link limits),
 ``copper_components.toml`` (connecting hardware by category and coaxial splitters),
 ``copper_interfaces.toml`` (BASE-T, DOCSIS and SDI) and ``poe.toml``
-(Power over Ethernet types, classes and conductor resistance).
+(Power over Ethernet types, classes and conductor resistance) and ``device_numbers.toml``
+(IEEE C37.2 device function numbers for power single lines).
 """
 
 import tomllib
