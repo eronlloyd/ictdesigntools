@@ -22,7 +22,7 @@ Generic racks and equipment come from ``data/racks.toml`` (``rack_types()``, ``d
 (True, 3.0)
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cache
 
 from ..data import LENGTH_MM, rows, value
@@ -39,6 +39,7 @@ from ..draw import (
     Text,
     Use,
     fit_size,
+    standard_layers,
     translate,
     truncate,
 )
@@ -461,15 +462,18 @@ def _port_shapes(i: int, dev: Device, face: str, x0: float, y: float, side: str)
         label_mm = PORT_LABEL_MM + k * share
         right = RACK_WIDTH_MM - 2 * RAIL_MM - label_mm - share
         places = panel_layout(t.count, slug, dt.u_height, label_mm=label_mm, right_mm=right)
-        out += adapters(places, slug, x0, y)
+        out += [replace(u, layer=PORTS) for u in adapters(places, slug, x0, y)]
         for place, name in zip(places, t.names(), strict=True):
             meta = Meta.of(id=f"device-{i}-{side}-port-{_key(name)}", kind="port",
                            device=dev.label, port=name, type=t.type, side=side,
                            positions=str(t.positions))  # fmt: skip
             out.append(Use(connector_component(slug), translate(x0 + place.x, y + place.y),
                            title=f"{dev.label} · {side} port {name} · {t.type}",
-                           meta=meta))  # fmt: skip
+                           meta=meta, layer=PORTS))  # fmt: skip
     return out
+
+
+PORTS = "equipment/ports"  # the layer of ports placed on devices
 
 
 def elevation(rack: Rack, faces: tuple[str, ...] = FACES, report: RackReport | None = None,
@@ -490,16 +494,16 @@ def elevation(rack: Rack, faces: tuple[str, ...] = FACES, report: RackReport | N
     pitch = RACK_WIDTH_MM + GAP_MM
     left = 30.0  # unit numbers
     styles = {
-        "rail": Style(fill="#d6d5cf", stroke=MUTED, width=0.5),
-        "opening": Style(fill="#fbfbf9", stroke=MUTED, width=0.5),
-        "unit": Style(stroke="#e3e3df", width=0.35),
-        "unit-label": Style(color=MUTED),
-        "face-title": Style(color=INK),
-        "behind": Style(fill="#efeeea", stroke="#b5b4ad", width=0.35, dash=True),
-        "behind-label": Style(color=MUTED),
-        "problem": Style(stroke="#b42318", width=1.2),
-        "device": Style(fill="#898781", stroke="#52514e", width=0.35),
-        "device-label": Style(color="#ffffff"),
+        "rail": Style(layer="equipment", fill="#d6d5cf", stroke=MUTED, width=0.5),
+        "opening": Style(layer="equipment", fill="#fbfbf9", stroke=MUTED, width=0.5),
+        "unit": Style(layer="equipment", stroke="#e3e3df", width=0.35),
+        "unit-label": Style(layer="equipment/labels", color=MUTED),
+        "face-title": Style(layer="notes", color=INK),
+        "behind": Style(layer="equipment", fill="#efeeea", stroke="#b5b4ad", width=0.35, dash=True),
+        "behind-label": Style(layer="equipment/labels", color=MUTED),
+        "problem": Style(layer="checks", stroke="#b42318", width=1.2),
+        "device": Style(layer="equipment", fill="#898781", stroke="#52514e", width=0.35),
+        "device-label": Style(layer="equipment/labels", color="#ffffff"),
     }
     if ports:
         from ..cabling.connectors import PORT_STYLES
@@ -509,14 +513,16 @@ def elevation(rack: Rack, faces: tuple[str, ...] = FACES, report: RackReport | N
         role = dev.device_type.role
         if role:
             styles[f"role-{_key(role.slug)}"] = Style(fill=role.color, stroke="#52514e",
-                                                      width=0.35)  # fmt: skip
-            styles[f"role-{_key(role.slug)}-label"] = Style(color=_on(role.color))
+                                                      width=0.35, layer="equipment")  # fmt: skip
+            styles[f"role-{_key(role.slug)}-label"] = Style(
+                color=_on(role.color), layer="equipment/labels"
+            )
     width = left + pitch * len(faces) - GAP_MM + 4
     d = Drawing(
         view=(-left, -title_h, width, height + title_h + 6), units="mm", stroke=0.35,
         font=UNIT_LABEL_MM, title=f"Elevation of {rack.label}",
         desc=f"{rt.u_height}U {rt.model}, {len(rack.devices)} devices, "
-        f"{report.u_used:g}U used.", styles=styles,
+        f"{report.u_used:g}U used.", styles=styles, layers=standard_layers(),
     )  # fmt: skip
 
     def unit_top(u: float, h: float) -> float:

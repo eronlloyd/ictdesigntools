@@ -30,7 +30,8 @@ hold:
   a submittal and DXF for CAD. SVG needs only the standard library; PDF and DXF are optional
   extras.
 - **Drawn like CAD.** Parts drawn once and placed many times become CAD blocks; dimensions,
-  hatches and layers carry through to DXF.
+  hatches and layers carry through to DXF, and [layers](2026-12-08-drawing-layers.md) switch
+  on and off in PDF viewers and Inkscape too.
 - **Interactive on the web.** Each part can say what it is, so a page can make a rack, a port or
   a cable hoverable and selectable, under a strict Content-Security-Policy.
 
@@ -170,5 +171,7 @@ On the [roadmap](../../roadmap.md):
 - [0.3: one drawing engine for every tool](2026-12-05-0-3-drawing-engine.md): components, DXF
   blocks, fitted labels and interactive SVG.
 - [Data hall design](2026-12-07-data-hall-design.md): the engine drawing a whole data hall.
+- [Layers in every drawing](2026-12-08-drawing-layers.md): one layer model for PDF, Inkscape
+  and CAD.
 - [Lay out a data hall](../../howto/floor-plan.md) and
   [coordinate a data hall in height](../../howto/hall-views.md): the how-to guides that use it.

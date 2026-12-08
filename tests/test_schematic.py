@@ -1,0 +1,434 @@
+import xml.etree.ElementTree as ET
+
+import pytest
+
+from ictdesigntools.draw import Group, Text
+from ictdesigntools.draw.shapes import Circle
+from ictdesigntools.schematic import (
+    Arrow,
+    Box,
+    Dot,
+    Element2Term,
+    Gap,
+    Label,
+    Line,
+    Schematic,
+    SchematicError,
+)
+
+
+def close(p, q):
+    return p == pytest.approx(q, abs=1e-6)  # anchors are rounded to a micrometer
+
+
+# --- chaining and direction ----------------------------------------------------------------
+
+
+def test_elements_chain_from_where_the_last_one_ended():
+    d = Schematic(unit_mm=10)
+    a = d.add(Line())
+    b = d.add(Line())
+    assert a.start == (0.0, 0.0) and a.end == (10.0, 0.0)
+    assert b.start == a.end and b.end == (20.0, 0.0)
+    assert d.here == (20.0, 0.0)
+
+
+@pytest.mark.parametrize(
+    ("method", "end"),
+    [("right", (10, 0)), ("up", (0, -10)), ("left", (-10, 0)), ("down", (0, 10))],
+)
+def test_directions_are_as_on_the_page(method, end):
+    d = Schematic()
+    line = d.add(getattr(Line(), method)())
+    assert close(line.end, end)
+
+
+def test_theta_is_counter_clockwise_from_right():
+    d = Schematic()
+    line = d.add(Line().theta(45).length(10))
+    assert close(line.end, (7.0710678, -7.0710678))
+
+
+def test_direction_carries_on_to_the_next_element():
+    d = Schematic()
+    d += Line().down()
+    line = d.add(Line())
+    assert close(line.end, (0, 20))
+
+
+def test_at_starts_elsewhere_and_offsets():
+    d = Schematic()
+    line = d.add(Line().at((5, 5), dx_mm=1, dy_mm=-1))
+    assert line.start == (6.0, 4.0)
+
+
+def test_length():
+    d = Schematic()
+    assert d.add(Line().length(25)).end == (25.0, 0.0)
+    with pytest.raises(SchematicError, match="positive"):
+        Line().length(0)
+
+
+def test_to_reaches_any_point():
+    d = Schematic()
+    line = d.add(Line().to((3, 4)))
+    assert close(line.end, (3, 4))
+    assert d.theta == pytest.approx(360 - 53.130102, abs=1e-6)
+
+
+def test_tox_and_toy_keep_the_direction():
+    d = Schematic()
+    d.move_to((2, 2))
+    assert close(d.add(Line().right().tox(30)).end, (30, 2))
+    assert close(d.add(Line().down().toy((0, 12))).end, (30, 12))
+
+
+def test_tox_behind_turns_the_element_around():
+    d = Schematic()
+    line = d.add(Line().right().tox(-15))
+    assert close(line.end, (-15, 0)) and d.theta == 180
+
+
+def test_tox_across_its_direction_is_refused():
+    with pytest.raises(SchematicError, match="turn the element"):
+        Schematic().add(Line().up().tox(5))
+
+
+def test_to_its_own_start_is_refused():
+    with pytest.raises(SchematicError, match="start point"):
+        Schematic().add(Line().to((0, 0)))
+
+
+def test_anchor_puts_a_named_point_at_the_start():
+    d = Schematic()
+    line = d.add(Line().right().length(10).anchor("end").at((50, 0)))
+    assert line.start == (40.0, 0.0) and line.end == (50.0, 0.0)
+
+
+def test_drop_and_hold_choose_where_the_chain_goes_on():
+    d = Schematic()
+    box = d.add(Box("A").down().drop("east"))
+    assert d.here == box.east
+    d.add(Line().hold())
+    assert d.here == box.east
+
+
+def test_push_and_pop():
+    d = Schematic()
+    d += Line()
+    d.push()
+    d += Line().up()
+    assert d.theta == 90
+    d.pop()
+    assert d.here == (10.0, 0.0) and d.theta == 0
+    with pytest.raises(SchematicError, match="push"):
+        d.pop()
+
+
+def test_move():
+    d = Schematic()
+    d.move(3, 4)
+    assert d.here == (3.0, 4.0)
+
+
+# --- blocks ----------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("method", "entered", "left"),
+    [
+        ("right", "west", "east"),
+        ("left", "east", "west"),
+        ("down", "north", "south"),
+        ("up", "south", "north"),
+    ],  # fmt: skip
+)
+def test_a_box_is_entered_and_left_by_its_direction(method, entered, left):
+    d = Schematic()
+    d.move_to((100, 100))
+    box = d.add(getattr(Box("Switch"), method)())
+    assert box.anchors[entered] == (100.0, 100.0)
+    assert d.here == box.anchors[left]
+
+
+def test_a_box_fits_its_text_to_half_a_millimeter():
+    d = Schematic(unit_mm=10, font_mm=2.5)
+    box = d.add(Box("A rather long name"))
+    w = box.east[0] - box.west[0]
+    assert w * 2 == int(w * 2) and w > 10
+    tall = d.add(Box("one\ntwo\nthree"))
+    assert tall.south[1] - tall.north[1] == pytest.approx(2.5 * 3.4 + 4)
+
+
+def test_a_box_keeps_a_given_size_and_its_text_upright():
+    d = Schematic()
+    box = d.add(Box("TR-1", w_mm=30, h_mm=20).theta(30))
+    assert box.se[0] - box.nw[0] == 30 and box.se[1] - box.nw[1] == 20
+    assert box.placed.group.transform.b == 0  # not turned
+
+
+def test_boxes_have_no_reach():
+    with pytest.raises(SchematicError, match="two-terminal"):
+        Schematic().add(Box("A").tox(20))
+
+
+def test_dots_and_labels_do_not_move_the_chain():
+    d = Schematic()
+    d += Line()
+    dot = d.add(Dot())
+    d.add(Label("note").at((50, 50)))
+    assert dot.center == (10.0, 0.0) and d.here == (10.0, 0.0)
+
+
+def test_an_open_dot_is_a_terminal():
+    d = Schematic()
+    dot = d.add(Dot(open=True))
+    assert dot.placed.group.items[0].style == "terminal"
+
+
+def test_label_alignment_is_checked():
+    with pytest.raises(SchematicError, match="align"):
+        Label("x", align="left")
+
+
+def test_a_gap_draws_nothing_but_moves_on():
+    d = Schematic()
+    gap = d.add(Gap().label("spare"))
+    assert gap.placed.group.items == () and d.here == (10.0, 0.0)
+    assert [t.text for t in gap.placed.labels] == ["spare"]
+
+
+def test_an_arrow_points_at_its_end_or_both():
+    d = Schematic()
+    assert d.add(Arrow()).placed.group.items[0].arrow == "end"
+    assert d.add(Arrow(double=True)).placed.group.items[0].arrow == "both"
+
+
+# --- anchors and errors ----------------------------------------------------------------------
+
+
+def test_anchors_are_read_once_placed():
+    line = Line()
+    with pytest.raises(SchematicError, match="not placed"):
+        _ = line.end
+    Schematic().add(line)
+    with pytest.raises(AttributeError, match="no anchor 'north'"):
+        _ = line.north
+
+
+def test_an_unknown_anchor_is_named_in_the_error():
+    with pytest.raises(SchematicError, match=r"no anchor 'top'.*north"):
+        Schematic().add(Box("A").anchor("top"))
+    with pytest.raises(SchematicError, match="no anchor"):
+        Schematic().add(Line().drop("middle"))
+
+
+def test_an_element_is_placed_once():
+    d = Schematic()
+    line = d.add(Line())
+    with pytest.raises(SchematicError, match="already placed"):
+        d.add(line)
+
+
+def test_ids_are_unique():
+    d = Schematic()
+    d += Box("A", id="a")
+    with pytest.raises(SchematicError, match="id 'a'"):
+        d += Box("B", id="a")
+
+
+def test_bad_sizes_and_places_are_refused():
+    with pytest.raises(SchematicError):
+        Schematic(unit_mm=0)
+    with pytest.raises(SchematicError, match="label place"):
+        Line().label("x", "above")
+
+
+# --- labels ------------------------------------------------------------------------------------
+
+
+def _labels(el):
+    return [(t.text, t.x, t.y, t.anchor) for t in el.placed.labels]
+
+
+def test_labels_go_above_lines_across_and_beside_lines_down():
+    d = Schematic(font_mm=2.5)
+    across = d.add(Line().right().label("A"))
+    down = d.add(Line().down().label("B"))
+    (_, x, y, _), = _labels(across)  # fmt: skip
+    assert x == 5 and y < 0
+    (_, x, y, anchor), = _labels(down)  # fmt: skip
+    assert x > 10 and anchor == "start"
+
+
+@pytest.mark.parametrize("loc", ["top", "bottom", "left", "right", "center"])
+def test_labels_go_where_they_are_told_whatever_the_direction(loc):
+    d = Schematic()
+    box = d.add(Box("X", w_mm=20, h_mm=10).theta(77).label("L", loc))
+    (_, x, y, anchor), = [lab for lab in _labels(box) if lab[0] == "L"]  # fmt: skip
+    x0, y0 = box.nw
+    x1, y1 = box.se
+    where = {
+        "top": y < y0,
+        "bottom": y > y1,
+        "left": x < x0 and anchor == "end",
+        "right": x > x1 and anchor == "start",
+        "center": x0 < x < x1 and y0 < y < y1,
+    }
+    assert where[loc]
+
+
+def test_labels_at_one_place_stack_outward_and_lines_split():
+    d = Schematic()
+    line = d.add(Line().label("first").label("second\nthird"))
+    ys = {text: y for text, _, y, _ in _labels(line)}
+    assert ys["second"] < ys["third"] < ys["first"] < 0
+
+
+def test_label_offset_moves_it_out():
+    d = Schematic()
+    near = d.add(Line().label("a"))
+    far = d.add(Line().label("a", ofst_mm=3))
+    assert far.placed.labels[0].y == pytest.approx(near.placed.labels[0].y - 3)
+
+
+def test_constructor_label():
+    d = Schematic()
+    assert [t.text for t in d.add(Line("400 A")).placed.labels] == ["400 A"]
+
+
+# --- layers, styles and meta -----------------------------------------------------------------
+
+
+def test_elements_go_on_standard_layers_with_labels_on_sublayers():
+    d = Schematic()
+    box = d.add(Box("UPS", layer="power").label("80 kVA"))
+    line = d.add(Line().label("feed"))
+    cab = d.add(Box("A01"))
+    assert box.placed.group.layer == "power"
+    assert {t.layer for t in box.placed.labels} == {"power/labels"}
+    assert line.placed.group.layer == "cabling" and cab.placed.group.layer == "equipment"
+    names = [n.name for n in d.drawing().layer_tree()]
+    assert names == ["equipment", "power", "cabling"]
+
+
+def test_a_layer_can_be_set_by_chaining():
+    d = Schematic()
+    assert d.add(Line().layer("power")).placed.group.layer == "power"
+
+
+def test_a_free_label_is_on_its_own_layer():
+    d = Schematic()
+    note = d.add(Label("Note"))
+    assert note.placed.labels[0].layer == "labels"
+
+
+def test_meta_carries_id_kind_and_data():
+    d = Schematic()
+    box = d.add(Box("UPS-A", id="ups-a", kva=80))
+    meta = box.placed.group.meta
+    assert (meta.id, meta.kind, dict(meta.data)) == ("ups-a", "box", {"kva": "80"})
+    assert not d.add(Line()).placed.group.meta
+
+
+def test_styles_override_the_defaults():
+    from ictdesigntools.draw import Style
+
+    d = Schematic(styles={"box": Style(fill="#eef")})
+    s = d.drawing().styles["box"]
+    assert s.fill == "#eef" and s.stroke is not None
+    assert d.drawing().styles["wire"].stroke
+
+
+def test_the_drawing_is_framed_with_the_margin():
+    d = Schematic(margin_mm=5)
+    d += Line().length(40)
+    x, _, w, _ = d.drawing().view
+    assert (x, w) == (-5.0, 50.0)
+
+
+# --- custom elements ---------------------------------------------------------------------------
+
+
+class Breaker(Element2Term):
+    """A test symbol: a circle in the middle of the line."""
+
+    kind = "breaker"
+    default_layer = "power"
+    symbol_mm = 4.0
+
+    def symbol(self, ctx):
+        return [Circle(0, 0, 2, style="terminal")]
+
+    def symbol_anchors(self, ctx):
+        return {"top": (0.0, -2.0)}
+
+
+def test_a_two_terminal_symbol_gets_leads_and_its_own_anchors():
+    d = Schematic()
+    brk = d.add(Breaker().down().length(20))
+    items = brk.placed.group.items
+    assert [type(i).__name__ for i in items] == ["Line", "Line", "Group"]
+    assert (items[0].x2, items[1].x1) == (8.0, 12.0)
+    assert close(brk.top, (2.0, 10.0))  # the symbol's top, turned with it
+    assert brk.placed.group.layer == "power"
+
+
+# --- outputs -----------------------------------------------------------------------------------
+
+
+def _sample() -> Schematic:
+    d = Schematic("Sample")
+    d += (ups := Box("UPS-A", layer="power", id="ups")).down()
+    d += Line(layer="power").label("225 A")
+    d += Box("PDU-A01")
+    d += Arrow().right().at(ups.east).length(20).label("monitoring")
+    return d
+
+
+def test_svg_has_inkscape_layers_and_parses():
+    s = _sample()
+    root = ET.fromstring(s.svg_file())
+    ink = "{http://www.inkscape.org/namespaces/inkscape}"
+    labels = [g.get(ink + "label") for g in root.iter() if g.get(ink + "groupmode") == "layer"]
+    assert labels[:2] == ["Equipment", "Labels"] and "Power" in labels and "Cabling" in labels
+    assert 'data-id="ups"' in s.to_svg(interactive=True)
+
+
+def test_svg_file_is_standalone():
+    data = _sample().svg_file()
+    assert data.startswith(b"<?xml") and b'width="' in data
+
+
+def test_pdf_has_optional_content():
+    pytest.importorskip("reportlab")
+    s = _sample()
+    for pdf in (s.pdf_file(), s.pdf_page()):
+        assert pdf.startswith(b"%PDF") and b"/OCProperties" in pdf
+
+
+def test_dxf_has_the_layers():
+    ezdxf = pytest.importorskip("ezdxf")
+    import io
+
+    doc = ezdxf.read(io.StringIO(_sample().to_dxf().decode()))
+    names = {layer.dxf.name for layer in doc.layers}
+    assert {"power", "power-labels", "equipment", "cabling"} <= names
+
+
+def test_save_by_extension(tmp_path):
+    s = _sample()
+    assert s.save(tmp_path / "a.svg").read_bytes().startswith(b"<?xml")
+    with pytest.raises(SchematicError, match=r"\.png"):
+        s.save(tmp_path / "a.png")
+
+
+def test_the_context_manager_returns_the_schematic():
+    with Schematic() as d:
+        d += Line()
+    assert isinstance(d, Schematic) and len(d.elements) == 1
+
+
+def test_drawing_items_are_groups_and_texts():
+    items = _sample().drawing().items
+    assert all(isinstance(i, (Group, Text)) for i in items)

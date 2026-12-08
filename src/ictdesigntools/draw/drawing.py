@@ -2,7 +2,7 @@
 
 import math
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from .shapes import (
     Arc,
@@ -35,12 +35,121 @@ def hex6(color: str) -> str:
     return "#" + c[:6].lower()
 
 
+class LayerError(ValueError):
+    """A layer name that the outputs cannot write."""
+
+
+SEP = "/"  # between a parent layer's name and its sublayer's: "cabling/fiber"
+_BAD = set("<>\\\":;?*|='`")  # characters CAD programs refuse in a layer name
+
+
 @dataclass(frozen=True, slots=True)
 class Layer:
-    """A CAD layer: an AutoCAD color index and an optional linetype."""
+    """A layer: shapes shown, hidden, printed and edited together in every output.
+
+    A shape names its layer (``layer="cabling"``); a name with a slash (``"cabling/fiber"``)
+    is a sublayer, hidden when its parent is. These settings, declared once in
+    ``Drawing.layers``, are what each output understands of them:
+
+    * ``color`` (an AutoCAD color index) and ``linetype``: DXF.
+    * ``label``: the name a viewer shows (PDF and Inkscape), the DXF layer's description;
+      empty gives the last part of the layer's name.
+    * ``visible``: shown when the file is opened. Hidden layers are off in PDF and DXF and
+      ``display="none"`` in SVG.
+    * ``printable``: printed from PDF (whether shown or not) and plotted from DXF.
+    * ``locked``: locked in Inkscape and DXF, and in the PDF viewer's layer panel.
+    """
 
     color: int = 7
     linetype: str = ""
+    label: str = ""
+    visible: bool = True
+    printable: bool = True
+    locked: bool = False
+
+
+# The layers drawings share, bottom to top, so every generated drawing names and stacks its
+# content alike: a reader who hides "labels" in one drawing knows what to hide in the next.
+STANDARD_LAYERS: dict[str, Layer] = {
+    "frame": Layer(7, label="Frame and title block"),
+    "spaces": Layer(8, label="Spaces"),
+    "grid": Layer(8, label="Grid"),
+    "underfloor": Layer(6, label="Underfloor pathways"),
+    "equipment": Layer(5, label="Equipment"),
+    "pathways": Layer(6, label="Pathways"),
+    "power": Layer(1, label="Power"),
+    "cabling": Layer(3, label="Cabling"),
+    "labels": Layer(7, label="Labels"),
+    "dimensions": Layer(2, label="Dimensions"),
+    "checks": Layer(1, label="Checks"),
+    "notes": Layer(7, label="Notes"),
+}
+
+
+# The kinds of annotation. Each goes on a sublayer of what it annotates ("cabling/labels",
+# "equipment/dimensions"), so it shows and hides with it; the top-level "labels", "dimensions"
+# and "notes" layers hold what annotates the sheet as a whole (a title, a legend, a scale).
+ANNOTATIONS = ("labels", "dimensions", "notes")
+
+
+def annotation(layer: str, kind: str = "labels") -> str:
+    """The sublayer of ``layer`` for its annotations of ``kind`` (labels, dimensions or notes).
+
+    >>> annotation("cabling"), annotation("spaces/clearances", "dimensions")
+    ('cabling/labels', 'spaces/clearances/dimensions')
+    """
+    if kind not in ANNOTATIONS:
+        raise LayerError(f"No annotation kind {kind!r}; use one of {', '.join(ANNOTATIONS)}.")
+    return f"{check_layer_name(layer)}{SEP}{kind}"
+
+
+def standard_layers(*names: str, **extra: Layer) -> dict[str, Layer]:
+    """``Drawing.layers`` for the named standard layers (all of them when none are named), in
+    the standard order, then the ``extra`` ones in the order given.
+
+    >>> list(standard_layers("labels", "cabling"))
+    ['cabling', 'labels']
+    """
+    unknown = [n for n in names if n not in STANDARD_LAYERS]
+    if unknown:
+        raise LayerError(f"No standard layer {unknown[0]!r}; use one of "
+                         f"{', '.join(STANDARD_LAYERS)} or pass it as a keyword.")  # fmt: skip
+    chosen = {n: lay for n, lay in STANDARD_LAYERS.items() if not names or n in names}
+    return chosen | extra
+
+
+def check_layer_name(name: str) -> str:
+    """``name`` if every output can write it, else a ``LayerError`` that says why."""
+    parts = name.split(SEP)
+    if not name or not all(p.strip() for p in parts):
+        raise LayerError(f"Layer name {name!r} has an empty part; write it as 'parent/child'.")
+    bad = sorted(set(name) & _BAD)
+    if bad:
+        raise LayerError(f"Layer name {name!r} has {''.join(bad)!r}, which CAD programs refuse.")
+    return name
+
+
+@dataclass(frozen=True, slots=True)
+class LayerNode:
+    """A layer as the outputs write it: its full ``name``, its settings, the content on it in
+    drawing order (groups cut down to their parts on this layer) and its sublayers."""
+
+    name: str
+    layer: Layer
+    items: tuple = ()
+    sublayers: tuple[LayerNode, ...] = ()
+
+    @property
+    def label(self) -> str:
+        """The declared label, else the last part of the name with a capital: "Fiber"."""
+        last = self.name.rsplit(SEP, 1)[-1]
+        return self.layer.label or last[:1].upper() + last[1:]
+
+    def walk(self) -> Iterator[LayerNode]:
+        """This layer and every layer below it, parents first."""
+        yield self
+        for sub in self.sublayers:
+            yield from sub.walk()
 
 
 DEFAULT_STYLE = Style(dash=False, color=INK, cad_color=False)  # closed shapes: no stroke unless set
@@ -104,9 +213,81 @@ class Drawing:
         visit(self.items)
         return list(found.values())
 
+    def layer_of(self, it, inherited: str = "0") -> str:
+        """The layer a shape is on: its own ``layer`` unless that is "0", else its named
+        style's ``layer`` (the drawing's styles), else ``inherited``, its group's. A group or
+        a placed component is on its own layer, else ``inherited``."""
+        if isinstance(it, (Group, Use)):
+            return it.layer or inherited
+        own = getattr(it, "layer", "0")
+        if own != "0":
+            return own
+        name = getattr(it, "style", "")
+        styled = self.styles[name].layer if name in self.styles else None
+        return styled or inherited
+
+    def layer(self, name: str) -> Layer:
+        """The settings of layer ``name``: as declared, else its nearest declared parent's
+        (without that parent's label), else the defaults."""
+        if name in self.layers:
+            return self.layers[name]
+        parts = name.split(SEP)
+        for i in range(len(parts) - 1, 0, -1):
+            parent = SEP.join(parts[:i])
+            if parent in self.layers:
+                return replace(self.layers[parent], label="")
+        return Layer()
+
+    def layer_tree(self) -> tuple[LayerNode, ...]:
+        """The drawing's content by layer, bottom to top, for the outputs that write layers;
+        empty when everything is on layer "0".
+
+        Layers stack in the order of ``layers``, with layer "0" (unless declared) first, then
+        standard layers used but not declared, in their standard order, then any others in the
+        order they first appear. Among sublayers, annotation sublayers ("labels", "dimensions",
+        "notes") come last, so a part's annotations sit over it and its other sublayers.
+        Content keeps its order within a layer. A group whose parts are on several layers is
+        written once in each, with its transform and meta; a placed component (``Use``) sits
+        whole on its own layer, or the layer it inherits."""
+        parts: dict[str, list] = {}
+        for name, it in _split(self, self.items, "0"):
+            parts.setdefault(name, []).append(it)
+        if set(parts) <= {"0"}:
+            return ()
+        for name in [*parts, *self.layers]:
+            check_layer_name(name)
+
+        def used(name: str) -> bool:
+            return any(n == name or n.startswith(name + SEP) for n in parts)
+
+        order = ["0"] if "0" in parts and "0" not in self.layers else []
+        order += [n for n in self.layers if used(n)]
+        order += [n for n in STANDARD_LAYERS if used(n) and n not in order]
+        order += [n for n in parts if n not in order]
+        nodes: dict[str, dict] = {}
+        top: list[str] = []
+        for name in order:
+            chain = name.split(SEP)
+            for i in range(1, len(chain) + 1):
+                path = SEP.join(chain[:i])
+                if path in nodes:
+                    continue
+                nodes[path] = {"subs": []}
+                (nodes[SEP.join(chain[: i - 1])]["subs"] if i > 1 else top).append(path)
+
+        def last(path: str) -> int:  # annotations above the parts they annotate, in kind order
+            kind = path.rsplit(SEP, 1)[-1]
+            return ANNOTATIONS.index(kind) + 1 if kind in ANNOTATIONS else 0
+
+        def freeze(path: str) -> LayerNode:
+            subs = tuple(freeze(p) for p in sorted(nodes[path]["subs"], key=last))
+            return LayerNode(path, self.layer(path), tuple(parts.get(path, ())), subs)
+
+        return tuple(freeze(p) for p in top)
+
     def walk(self) -> Iterator[tuple[object, Transform, str]]:
         """Every shape with its transform to the drawing and its layer, components expanded."""
-        yield from walk(self.items)
+        yield from walk(self.items, drawing=self)
 
     def bounds(self) -> tuple[float, float, float, float] | None:
         """The content's extent (x0, y0, x1, y1), or None when empty."""
@@ -125,15 +306,34 @@ class Drawing:
         return self
 
 
-def walk(items, transform: Transform = IDENTITY, layer: str = "0"):
+def walk(items, transform: Transform = IDENTITY, layer: str = "0", drawing: Drawing | None = None):
+    """Every shape in ``items`` with its transform and layer (by ``drawing.layer_of`` when a
+    drawing is given, which knows its styles' layers)."""
+    d = drawing or Drawing()
     for it in items:
         if isinstance(it, Group):
-            yield from walk(it.items, transform @ it.transform, it.layer or layer)
+            yield from walk(it.items, transform @ it.transform, d.layer_of(it, layer), drawing)
         elif isinstance(it, Use):
-            yield from walk(it.component.items, transform @ it.transform, it.layer or layer)
+            inner = it.component.items
+            yield from walk(inner, transform @ it.transform, d.layer_of(it, layer), drawing)
         else:
-            own = getattr(it, "layer", "0")
-            yield it, transform, own if own != "0" else layer
+            yield it, transform, d.layer_of(it, layer)
+
+
+def _split(d: Drawing, items, inherited: str) -> Iterator[tuple[str, object]]:
+    """(layer, item) for each item, groups cut into one copy for each layer they reach."""
+    for it in items:
+        if isinstance(it, Group):
+            here = d.layer_of(it, inherited)
+            byname: dict[str, list] = {}
+            for name, sub in _split(d, it.items, here):
+                byname.setdefault(name, []).append(sub)
+            if not byname:
+                yield here, it
+            for name, subs in byname.items():
+                yield name, replace(it, items=tuple(subs))
+        else:
+            yield d.layer_of(it, inherited), it
 
 
 # --- derived geometry, shared by the outputs ---------------------------------------------------

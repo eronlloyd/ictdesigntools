@@ -5,6 +5,11 @@ their titles as ``<title>`` (hover text and an accessible name), so a page can m
 interactive with a small script and no framework. Components are written once in ``<defs>``
 and placed with ``<use>``. Nothing is styled inline, so the SVG works under a strict
 Content-Security-Policy.
+
+A drawing with layers (see ``Drawing.layer_tree``) is written as Inkscape layers: a group for
+each, bottom to top, with ``inkscape:groupmode="layer"``, its label as ``inkscape:label``, its
+name as ``data-layer`` (for a page's script or stylesheet) and an id from its name, sublayers
+nested inside their parent. Other SVG viewers draw the groups as usual.
 """
 
 import re
@@ -12,8 +17,10 @@ from xml.sax.saxutils import escape, quoteattr
 
 from .drawing import (
     MUTED,
+    SEP,
     SOIL,
     Drawing,
+    LayerNode,
     arc_points,
     arrowheads,
     dim_geometry,
@@ -41,7 +48,8 @@ from .transform import _f
 
 def to_svg(drawing: Drawing, css_class: str = "", standalone: bool = False,
            theme: dict[str, Style] | None = None, id_prefix: str = "", classes: bool = False,
-           class_prefix: str = "d-", interactive: bool = False) -> str:  # fmt: skip
+           class_prefix: str = "d-", interactive: bool = False,
+           layers: bool = True) -> str:  # fmt: skip
     """The drawing as an ``<svg>`` element.
 
     ``standalone`` adds the namespace and a physical size for a file; ``id_prefix`` keeps
@@ -50,13 +58,18 @@ def to_svg(drawing: Drawing, css_class: str = "", standalone: bool = False,
     a page's stylesheet can restyle it (a dark theme, a highlight) over the colors written as
     attributes, which stay as the fallback. ``interactive`` marks the drawing for the optional
     script (``interactive_script()``): hover, select, keyboard focus and a ``draw:select``
-    event for parts that carry a ``Meta`` id."""
+    event for parts that carry a ``Meta`` id. ``layers`` writes the drawing's layers as
+    Inkscape layers; ``False`` keeps the content in drawing order, without them."""
     x, y, w, h = drawing.view
+    tree = drawing.layer_tree() if layers else ()
+    locked = any(n.layer.locked for top in tree for n in top.walk())
     out = [
         f'<svg viewBox="{_f(x)} {_f(y)} {_f(w)} {_f(h)}" role="img"',
         f' class="{escape(css_class)}"' if css_class else "",
         " data-draw-interactive" if interactive else "",
         ' xmlns="http://www.w3.org/2000/svg"' if standalone else "",
+        f' xmlns:inkscape="{INKSCAPE}"' if tree else "",
+        f' xmlns:sodipodi="{SODIPODI}"' if locked else "",
         f' width="{_f(w)}{drawing.units}" height="{_f(h)}{drawing.units}"' if standalone else "",
         ' font-family="Helvetica, Arial, sans-serif">',
         f"<title>{escape(drawing.title)}</title>" if drawing.title else "",
@@ -71,7 +84,11 @@ def to_svg(drawing: Drawing, css_class: str = "", standalone: bool = False,
             r.items(c.items, out)
             out.append("</g>")
         out.append("</defs>")
-    r.items(drawing.items, out)
+    if tree:
+        for node in tree:
+            r.layer(node, out)
+    else:
+        r.items(drawing.items, out)
     out.append("</svg>")
     return "".join(out)
 
@@ -83,6 +100,8 @@ def svg_file(drawing: Drawing, theme: dict[str, Style] | None = None) -> bytes:
 
 
 _KEY = re.compile(r"[^a-z0-9-]+")
+INKSCAPE = "http://www.inkscape.org/namespaces/inkscape"
+SODIPODI = "http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
 
 
 def meta_attrs(meta: Meta) -> str:
@@ -134,6 +153,24 @@ class _Renderer:
             return ' fill="none"'
         alpha = f' fill-opacity="{_f(s.opacity)}"' if s.opacity is not None else ""
         return f' fill="{s.fill}"{alpha}'
+
+    def layer_id(self, name: str) -> str:
+        return f"{self.prefix}layer-" + _KEY.sub("-", name.replace(SEP, "--").lower()).strip("-")
+
+    def layer(self, node: LayerNode, out: list[str]) -> None:
+        """An Inkscape layer: hidden ones get ``display="none"`` (an attribute, not a style, for
+        a strict Content-Security-Policy) and locked ones ``sodipodi:insensitive``."""
+        out.append(
+            f'<g id="{self.layer_id(node.name)}" inkscape:groupmode="layer"'
+            f" inkscape:label={quoteattr(node.label)} data-layer={quoteattr(node.name)}"
+            + ("" if node.layer.visible else ' display="none"')
+            + (' sodipodi:insensitive="true"' if node.layer.locked else "")
+            + ">"
+        )  # fmt: skip
+        self.items(node.items, out)
+        for sub in node.sublayers:
+            self.layer(sub, out)
+        out.append("</g>")
 
     def items(self, items, out: list[str]) -> None:
         for it in items:
