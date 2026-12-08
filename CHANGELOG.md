@@ -8,6 +8,9 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Downloads for the schematics post that show its layers: `class3-single-lines.pdf`, both
+  Class 3 diagrams with switchable layers, and a cabling view of the telecom diagram with
+  *Bonding* and *Notes* hidden. `examples/schematic/class3.py` gains `pdf()` and `hide()`.
 - Line weights and CAD layer names for schematics (#161, M6). `Element.main()` draws an
   element's lines at the schematic's `main_mm` (0.7 mm) against `stroke_mm` (0.35 mm), and
   `Schematic.route(main=True)` a route; both widths must be in the ISO 128 series

@@ -187,6 +187,35 @@ Both are drawn by
 [`examples/schematic/class3.py`](https://github.com/eronlloyd/ictdesigntools/blob/main/examples/schematic/class3.py),
 in under 200 lines.
 
+### Download them and switch the layers
+
+!!! tip "Try the layers yourself"
+
+    - [class3-single-lines.pdf](../files/class3-single-lines.pdf): both diagrams, a page
+      each at full size. Open the viewer's layer panel (*Layers* in Acrobat, Firefox and
+      most PDF readers) and switch *Power*, *Bonding*, *Notes* or any *Labels* off and on.
+      The two pages share one switch per layer.
+    - [class3-power.svg](../images/class3-power.svg) and
+      [class3-telecom.svg](../images/class3-telecom.svg): the same diagrams as SVG. Open
+      them in Inkscape and its *Layers and Objects* panel lists the same layers, labeled,
+      with sublayers nested.
+
+Every element sits on a layer for what it is: rooms on *Spaces*, switches, panels and
+cabinets on *Equipment*, power symbols on *Power*, links and routes on *Cabling*, the
+TIA-607 busbars and bonding conductors on *Power › Bonding*, and the legend and general notes
+on *Notes*. Each layer's labels are on its own *Labels* sublayer, so the ratings and
+identifiers come and go with what they name. Here is the telecom diagram as a cabling crew
+would want it, with *Bonding* and *Notes* switched off. Nothing has been taken out of the
+file; the layers are only hidden:
+
+![The Class C3 telecom single line with its bonding and notes layers hidden: the rooms, equipment and links remain](../images/class3-telecom-cabling.svg)
+
+The layers carry through to CAD as well. `save("class3-telecom.dxf", ncs=True)` names them by
+the US National CAD Standard (*T-DIAG-EQPM*, *T-DIAG-GRND*, *G-ANNO-NOTE* …); see
+[line weights and CAD layers](../../topics/schematics.md#line-weights-and-cad-layers). The
+same engine feature is behind every drawing in the library, and the
+[layers post](2026-12-08-drawing-layers.md) covers it in full.
+
 ## Drawn from the models
 
 A single line drawn by hand goes out of date the day the design changes. NFPA 70E expects
