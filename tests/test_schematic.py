@@ -3,6 +3,7 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
+import ictdesigntools.schematic as sch
 from ictdesigntools.cabling.assemblies import assembly
 from ictdesigntools.cabling.channels import Channel, Equipment, Part
 from ictdesigntools.copper.poe import Port, budget
@@ -740,3 +741,105 @@ def test_a_channel_flags_its_problems():
     ch = Channel((Equipment("SW-A", "sc", 2), cord, Equipment("SW-B", "lc", 2)))
     d = from_channel(ch)
     assert any(isinstance(e, Label) and e.style == "check" for e in d.elements)
+
+
+# --- legend and notes (#161, M6) --------------------------------------------------------------
+
+
+def _legend_schematic():
+    from ictdesigntools.schematic import Breaker, Dot, Link, Panelboard, Room, Switch
+
+    d = Schematic()
+    d += Breaker().down().length(12)
+    d += Breaker(drawout=True).length(12)
+    d += Breaker().length(12)
+    d += (pp := Panelboard("PP-1", taps=2))
+    d += Link("smf-os2").right().at((40, 0)).length(20)
+    d += Switch("SW-1")
+    d += Dot()
+    d += Room("MDA", 30, 20, kind="mda").anchor("nw").at((38, -10))
+    d.route(pp.tap2, (80, 60), "cat6a")
+    return d
+
+
+def test_legend_entries_once_each_in_order():
+    from ictdesigntools.schematic.legend import legend_entries
+
+    texts = [t for t, _ in legend_entries(_legend_schematic().elements)]
+    assert texts == [
+        "Circuit breaker", "Circuit breaker, draw-out", "Panelboard or switchboard",
+        "Singlemode fiber, OS2", "Network switch", "Junction", "Main distribution area",
+        "Category 6A copper",
+    ]  # fmt: skip
+
+
+def test_legend_is_framed_right_of_the_drawing_on_notes():
+    from ictdesigntools.schematic.legend import Frame
+
+    d = _legend_schematic()
+    right = d.bounds()[2]
+    n = len(d.elements)
+    frame = d.legend()
+    assert isinstance(frame, Frame)
+    assert frame.nw[0] == pytest.approx(right + 10)
+    added = d.elements[n:]
+    assert added[0] is frame  # under what it frames
+    assert {e.layer_name for e in added} == {"notes"}
+    texts = [e.text for e in added if isinstance(e, sch.Label)]
+    assert texts[0] == "Legend" and "Network switch" in texts
+    x0, y0, x1, y1 = frame.nw + frame.se
+    assert sch.Schematic().bounds() is None
+    # Everything added sits inside the frame.
+    inner = sch.Schematic()
+    inner.elements = added[1:]
+    ix0, iy0, ix1, iy1 = inner.bounds()
+    assert x0 <= ix0 and y0 <= iy0 and ix1 <= x1 and iy1 <= y1
+
+
+def test_legend_leaves_the_pen_and_its_own_samples_alone():
+    d = _legend_schematic()
+    here, theta = d.here, d.theta
+    first = d.legend()
+    assert (d.here, d.theta) == (here, theta)
+    second = d.legend(at=(0, 200))
+    rows = [e.text for e in d.elements if isinstance(e, sch.Label) and e.text != "Legend"]
+    assert len(rows) == 2 * 8
+    assert second.nw == (0, 200) and first is not second
+
+
+def test_legend_needs_a_symbol():
+    d = Schematic()
+    d += sch.Line().right()
+    with pytest.raises(sch.SchematicError, match="legend"):
+        d.legend()
+
+
+def test_notes_go_under_the_legend_numbered_and_wrapped():
+    d = _legend_schematic()
+    legend = d.legend()
+    notes = d.notes(["Short.", "A longer note " * 8], width_mm=60)
+    assert notes.nw == (legend.sw[0], legend.sw[1] + 6)
+    texts = [e.text for e in d.elements if isinstance(e, sch.Label)]
+    i = texts.index("General notes")
+    assert texts[i + 1 : i + 4] == ["1.", "Short.", "2."]
+    assert len(texts) - i - 4 > 1  # the long note wrapped onto several lines
+    assert notes.se[0] - notes.sw[0] == pytest.approx(60)
+    with pytest.raises(sch.SchematicError):
+        d.notes([])
+
+
+def test_legend_is_written_to_every_output():
+    d = _legend_schematic()
+    d.legend()
+    d.notes(["One note."])
+    svg = d.to_svg()
+    assert "Network switch" in svg and "General notes" in svg
+    assert [n.name for n in d.drawing().layer_tree()][-1] == "notes"
+
+
+def test_media_name():
+    from ictdesigntools.schematic.telecom import media_name
+
+    assert media_name("smf") == "Singlemode fiber"
+    assert media_name("coaxial") == "Coax"
+    assert media_name("power") == "Cable, power"

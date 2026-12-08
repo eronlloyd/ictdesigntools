@@ -57,6 +57,7 @@ class Breaker(Element2Term):
     in single line form). ``drawout=True`` adds the chevrons of a draw-out breaker."""
 
     kind = "breaker"
+    legend_text = "Circuit breaker"
     default_layer = "power"
     symbol_mm = 4.0
 
@@ -65,6 +66,10 @@ class Breaker(Element2Term):
         self.drawout = drawout
         if drawout:
             self.symbol_mm = 8.0
+
+    def legend(self) -> tuple[str, Element] | None:
+        text = "Circuit breaker, draw-out" if self.drawout else self.legend_text
+        return text, Breaker(drawout=self.drawout)
 
     def symbol(self, ctx: Context) -> list:
         shapes: list = [Arc(0, 0, 2.0, 0, 180, style="wire")]
@@ -80,6 +85,7 @@ class Fuse(Element2Term):
     """A fuse: a rectangle with the line running through it."""
 
     kind = "fuse"
+    legend_text = "Fuse"
     default_layer = "power"
     symbol_mm = 5.0
 
@@ -92,6 +98,7 @@ class Disconnect(Element2Term):
     draws it closed."""
 
     kind = "disconnect"
+    legend_text = "Disconnect switch"
     default_layer = "power"
     symbol_mm = 5.0
 
@@ -110,6 +117,7 @@ class Transformer(Element2Term):
     ``secondary`` are the windings' centers."""
 
     kind = "transformer"
+    legend_text = "Transformer"
     default_layer = "power"
     r_mm = 2.5
     symbol_mm = 2 * r_mm + 2 * 0.7 * r_mm
@@ -128,6 +136,7 @@ class Battery(Element2Term):
     """A battery: a long plate (positive, toward ``start``) and a short one."""
 
     kind = "battery"
+    legend_text = "Battery"
     default_layer = "power"
     symbol_mm = 1.4
 
@@ -164,6 +173,7 @@ class Utility(_Round):
     """The utility service: a circle with a sine wave, for an AC source."""
 
     kind = "utility"
+    legend_text = "Utility source"
 
     def glyph(self, ctx: Context) -> list:
         a, h = self.r_mm * 0.6, self.r_mm * 0.3
@@ -176,6 +186,7 @@ class Generator(_Round):
     """A generator: a circle with a "G"."""
 
     kind = "generator"
+    legend_text = "Generator"
 
     def glyph(self, ctx: Context) -> list:
         return [Text(0, 0, "G", self.r_mm * 0.9, style="text")]
@@ -190,6 +201,7 @@ class TransferSwitch(Box):
     ``alternate="east"`` to take the alternate source on the right."""
 
     kind = "transfer-switch"
+    legend_text = "Transfer switch"
     default_layer = "power"
 
     def __init__(self, text: str = "ATS", *, alternate: str = "west", **kw):
@@ -212,6 +224,7 @@ class UPS(Box):
     for a UPS placed across the page, as the link is where a chain going down leaves it."""
 
     kind = "ups"
+    legend_text = "Uninterruptible power supply (UPS)"
     default_layer = "power"
 
     def __init__(self, label: str = "", *, battery: bool = False, **kw):
@@ -250,6 +263,7 @@ class Panelboard(Box):
     enough for a tap every two units."""
 
     kind = "panelboard"
+    legend_text = "Panelboard or switchboard"
     default_layer = "power"
 
     def __init__(self, text: str = "", taps: int = 1, **kw):
@@ -257,6 +271,9 @@ class Panelboard(Box):
             raise SchematicError("A panelboard needs at least one tap.")
         super().__init__(text, **kw)
         self.taps = taps
+
+    def legend(self) -> tuple[str, Element] | None:
+        return self.legend_text, Panelboard(w_mm=14.0)
 
     def size(self, ctx: Context) -> tuple[float, float]:
         w, h = super().size(ctx)
@@ -283,6 +300,7 @@ class RackPDU(Box):
     """A rack PDU: a box with its name and a row of ``outlets`` (drawn, not counted)."""
 
     kind = "rack-pdu"
+    legend_text = "Rack power distribution unit (PDU)"
     default_layer = "power"
 
     def __init__(self, text: str = "", *, outlets: int = 6, **kw):
@@ -316,6 +334,7 @@ class Ground(Element):
     it whatever the chain's direction. It does not move the chain."""
 
     kind = "ground"
+    legend_text = "Ground"
     default_layer = "power"
     rotates = False
     moves = False

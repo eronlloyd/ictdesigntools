@@ -4,7 +4,8 @@ component or path can be taken out for maintenance without dropping the load.
 
     python examples/schematic/class3.py [out_dir]
 
-Writes ``class3-power.svg`` and ``class3-telecom.svg``.
+Writes ``class3-power.svg`` and ``class3-telecom.svg``, each with a legend of its symbols and
+general notes.
 
 Power (Class F3): a utility service and N+1 generators on a paralleling bus feed two transfer
 switches, each to its own N+1 UPS, PDU transformer and remote power panel, so every cabinet
@@ -105,6 +106,14 @@ def power() -> Schematic:
             d += Line().right().tox(pdu.north)
             d += Line().down().toy(pdu.north)
     d += Label("Branch circuits\n30 A 2P, 208 V", align="end").at((sw.center[0] - 96, top + 18))
+    d.legend()
+    d.notes(
+        [
+            "Drawn to BICSI 002 Class 3 (F3): N+1 components and two distribution paths.",
+            "Every cabinet is fed from both paths; either path carries the whole load.",
+            "Ratings are for illustration; size every device from the load study.",
+        ]
+    )
     return d
 
 
@@ -175,6 +184,14 @@ def telecom() -> Schematic:
             d += (go.down() if leaf.west[1] > hub.center[1] else go.up()).toy(leaf.west)
             d += Link("smf-os2").right().tox(leaf.west)
         d += Label(label, align="start").at((hub.center[0] + 2, leaves[1, side].west[1] - 2.5))
+    d.legend()
+    d.notes(
+        [
+            "Drawn to BICSI 002 Class 3 (C3): diverse entrances and redundant core and backbone.",
+            "Outside plant pathways 1 and 2 are at least 20 m apart over their whole length.",
+            "Backbones A and B run in separate pathways; no single pathway carries both.",
+        ]
+    )
     return d
 
 

@@ -165,6 +165,34 @@ class Schematic:
         points = simplify([tuple(start), *points, tuple(end)])
         return self.add(Route(points, media, label=label, **kw))
 
+    def legend(self, at: Point | None = None, *, title: str = "Legend") -> Element:
+        """Add a framed legend of every symbol used so far, each drawn small beside what it
+        means, with its top left at ``at`` (by default 10 mm right of the drawing, at its
+        top), and return its frame. See ``schematic.legend``."""
+        from .legend import legend
+
+        return legend(self, at, title=title)
+
+    def notes(self, texts, at: Point | None = None, *, title: str = "General notes",
+              width_mm: float = 90.0) -> Element:  # fmt: skip
+        """Add framed, numbered general notes wrapped to ``width_mm``, with their top left at
+        ``at`` (by default under the legend, if there is one), and return their frame."""
+        from .legend import notes
+
+        return notes(self, texts, at, title=title, width_mm=width_mm)
+
+    def bounds(self) -> tuple[float, float, float, float] | None:
+        """The extent of everything placed, labels included, as ``(x0, y0, x1, y1)``, or
+        ``None`` while the schematic is empty."""
+        return Drawing(items=self._items(), font=self.ctx.font_mm).bounds()
+
+    def _items(self) -> list:
+        items: list = []
+        for e in self.elements:
+            items.append(e.placed.group)
+            items.extend(e.placed.labels)
+        return items
+
     def push(self) -> None:
         """Remember the current point and direction, to come back to with ``pop``."""
         self._stack.append((self.here, self.theta))
@@ -192,10 +220,7 @@ class Schematic:
         unless it says otherwise), with its ``Meta``; its labels are on that layer's
         ``labels`` sublayer, so they show and hide with it.
         """
-        items: list = []
-        for e in self.elements:
-            items.append(e.placed.group)
-            items.extend(e.placed.labels)
+        items = self._items()
         used = {e.layer_name.split(SEP)[0] for e in self.elements}
         layers = standard_layers(*sorted(used & set(STANDARD_LAYERS))) | self.layers
         d = Drawing(items=items, title=self.title, layers=layers, styles=dict(self.styles),
