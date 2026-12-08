@@ -40,6 +40,8 @@ STYLES: dict[str, Style] = {
     "port": Style(fill=PAPER, stroke=INK, width=0.18),
     "jacket": Style(stroke=MUTED, width=1.0),
     "coax": Style(stroke=INK, dash=True),
+    "winding": Style(stroke=INK),
+    "outlet": Style(fill=PAPER, stroke=INK, width=0.18),
 }
 
 
@@ -62,7 +64,8 @@ class Schematic:
     styles : dict of str to Style, optional
         Looks for the named styles over the defaults: ``wire``, ``box``, ``dot``,
         ``terminal``, ``text`` and ``label``, and for the telecom symbols ``rail``, ``room``,
-        ``caption``, ``port``, ``jacket`` and ``coax``.
+        ``caption``, ``port``, ``jacket`` and ``coax``, and for the power symbols
+        ``winding`` and ``outlet``.
     layers : dict of str to Layer, optional
         Layer settings over the standard ones (see ``draw.standard_layers``).
 

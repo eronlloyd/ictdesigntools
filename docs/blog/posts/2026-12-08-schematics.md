@@ -67,40 +67,45 @@ labels.
 
 ## From UPS to PDU
 
-Here is the start of a power single line: a UPS feeding a panelboard, and a branch circuit to
-the PDU in each of three cabinets. `move_to()` starts each branch from a point along the
-panelboard, and `layer="power"` puts the power equipment on the *Power* layer:
+[`schematic.power`](../../reference/schematic/power.md) has the power symbols, after the
+single line conventions of IEEE 315: `Breaker`, `Fuse`, `Disconnect`, `Transformer` and
+`Battery` sit on a line and turn with it; `Utility` and `Generator` are circles; a
+`TransferSwitch`, a `UPS` (a rectifier and an inverter), a `Panelboard` and a `RackPDU` are
+blocks; and `Ground` hangs below a point. Here is the start of a power single line: a UPS
+feeding a panelboard through its output breaker, and a branch breaker to the PDU in each of
+three cabinets. A panelboard has a `tap` anchor for each branch along its bus:
 
 ```pycon
+>>> from ictdesigntools.schematic import UPS, Breaker, Panelboard, RackPDU
 >>> d = Schematic("UPS to PDU")
->>> d += (ups := Box("UPS-A\n80 kVA", layer="power", id="ups-a", kva=80)).down()
->>> d += Line(layer="power").label("225 A")
->>> d += (pp := Box("PP-2A", w_mm=60, layer="power"))
->>> for x in (-20, 0, 20):
-...     d.move_to((pp.center[0] + x, pp.south[1]))
-...     d += Line(layer="power").down().length(12).label("30 A")
-...     d += Box("PDU")
->>> len(d.elements), d.here
-(9, (20.0, 44.5))
+>>> d += (ups := UPS("UPS-A  80 kVA", id="ups-a", kva=80)).down()
+>>> d += Breaker().length(14).label("225 A")
+>>> d += (pp := Panelboard("PP-2A", taps=3))
+>>> for i in (1, 2, 3):
+...     d += Breaker().down().at(pp.anchors[f"tap{i}"]).length(12).label("30 A")
+...     d += RackPDU(f"PDU-A0{i}-A")
+>>> len(d.elements), pp.tap1, pp.tap3
+(9, (-20.0, 32.0), (20.0, 32.0))
 ```
 
-The full diagram, with the utility, the generator and the transfer switch above the UPS and a
-cabinet under each PDU, is in [the example script](https://github.com/eronlloyd/ictdesigntools/blob/main/examples/schematic/single_line.py):
+The full diagram, with the utility, its transformer, the generator and the transfer switch
+above the UPS, a transformer down to 208Y/120 V, and a cabinet under each PDU, is in
+[the example script](https://github.com/eronlloyd/ictdesigntools/blob/main/examples/schematic/single_line.py):
 
-![A power single line from the utility and generator through a transfer switch and a UPS to a panelboard, with a branch circuit, a rack PDU and a cabinet for each of four cabinets](../images/power-single-line.svg)
+![A power single line from the utility and generator through a transfer switch, a UPS and a transformer to a panelboard, with a branch breaker, a rack PDU and a cabinet for each of four cabinets](../images/power-single-line.svg)
 
 ## Built on the drawing engine, layers and all
 
 A schematic is a [`Drawing`](../../reference/draw/drawing.md) underneath, so it writes SVG,
 PDF and DXF through the engine with no new dependency. Its elements go on the engine's
-standard layers: boxes on *Equipment* unless they say otherwise, lines and junctions on
-*Cabling*. Each element's labels go on its layer's *Labels* sublayer, as in every other
+standard layers: power symbols on *Power*, equipment on *Equipment*, rooms on *Spaces*, and
+lines, links and junctions on *Cabling*. Each element's labels go on its layer's *Labels* sublayer, as in every other
 drawing since [layers](2026-12-08-drawing-layers.md) came in, so hiding *Power* hides the
 breaker ratings with the breakers:
 
 ```pycon
 >>> [(n.name, [s.name for s in n.sublayers]) for n in d.drawing().layer_tree()]
-[('equipment', ['equipment/labels']), ('power', ['power/labels'])]
+[('power', ['power/labels'])]
 ```
 
 `save()` picks the format from the file name: an SVG, a PDF at full size with its layers
@@ -110,7 +115,7 @@ can show them when you hover over the UPS:
 
 ```pycon
 >>> ups.placed.group.meta
-Meta(id='ups-a', kind='box', data=(('kva', '80'),))
+Meta(id='ups-a', kind='ups', data=(('kva', '80'),))
 ```
 
 Elements carry data but check nothing. A breaker against its load, or a PoE budget, is
@@ -155,20 +160,19 @@ horizontal cross-connects to a switch port, with each cable's type and length:
 
 ## What's next
 
-The first two milestones of [#161](https://github.com/eronlloyd/ictdesigntools/issues/161)
-are in: the `Schematic`, chaining and the generic elements (`Box`, `Line`, `Arrow`, `Gap`,
-`Dot` and `Label`), and the telecom symbols. Power symbols come next, after IEEE 315:
-utility, transformer, generator, transfer switch, UPS, panelboard, breaker, rack PDU and
-ground. After that come builders that draw a schematic straight from the models
-(`from_rack_power`, `from_poe`, `from_channel`), with routed connections and automatic
-layout. `Element2Term` and `Element` are there now for symbols of your own: draw the symbol,
-name its anchors, and the schematic does the rest.
+Three milestones of [#161](https://github.com/eronlloyd/ictdesigntools/issues/161) are in:
+the `Schematic`, chaining and the generic elements (`Box`, `Line`, `Arrow`, `Gap`, `Dot` and
+`Label`); the telecom symbols; and the power symbols. Next come builders that draw a
+schematic straight from the models (`from_rack_power`, `from_poe`, `from_channel`), with
+routed connections and automatic layout. `Element2Term` and `Element` are there now for
+symbols of your own: draw the symbol, name its anchors, and the schematic does the rest.
 
 ## Learn more
 
 - [`schematic` reference](../../reference/schematic/index.md), with
   [`schematic.elements`](../../reference/schematic/elements.md),
-  [`schematic.telecom`](../../reference/schematic/telecom.md) and
+  [`schematic.telecom`](../../reference/schematic/telecom.md),
+  [`schematic.power`](../../reference/schematic/power.md) and
   [`schematic.schematic`](../../reference/schematic/schematic.md).
 - [`cabling.splices`](../../reference/cabling/splices.md): the TIA-598 jacket colors links
   are drawn in, and [`spaces.floor`](../../reference/spaces/floor.md): the space kinds rooms

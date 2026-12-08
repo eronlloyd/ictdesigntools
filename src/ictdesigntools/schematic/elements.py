@@ -26,7 +26,7 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from ..draw.drawing import annotation, shape_bounds
+from ..draw.drawing import annotation, shape_bounds, walk
 from ..draw.shapes import Circle, Group, Meta, Rect, Text
 from ..draw.shapes import Line as LineShape
 from ..draw.text import text_width
@@ -310,7 +310,8 @@ class Element:
 
     def _bounds(self, group: Group, texts: Iterable[Text], ctx: Context,
                 anchors: dict[str, Point]) -> tuple[float, float, float, float]:  # fmt: skip
-        boxes = [b for it in group.items if (b := shape_bounds(it, group.transform, ctx.font_mm))]
+        shapes = walk(group.items, group.transform)  # into a symbol's own group too
+        boxes = [b for it, tr, _ in shapes if (b := shape_bounds(it, tr, ctx.font_mm))]
         boxes += [b for it in texts if (b := shape_bounds(it, IDENTITY, ctx.font_mm))]
         boxes += [(x, y, x, y) for x, y in anchors.values()]
         return (min(b[0] for b in boxes), min(b[1] for b in boxes),

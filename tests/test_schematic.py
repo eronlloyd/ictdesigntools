@@ -5,23 +5,35 @@ import pytest
 from ictdesigntools.draw import Group, Text
 from ictdesigntools.draw.shapes import Circle
 from ictdesigntools.schematic import (
+    UPS,
     Arrow,
+    Battery,
     Box,
+    Breaker,
     Cabinet,
     Carrier,
+    Disconnect,
     Dot,
     Element2Term,
+    Fuse,
     Gap,
+    Generator,
+    Ground,
     Label,
     Line,
     Link,
     Outlet,
+    Panelboard,
     PatchPanel,
+    RackPDU,
     Room,
     Schematic,
     SchematicError,
     SpliceClosure,
     Switch,
+    TransferSwitch,
+    Transformer,
+    Utility,
 )
 
 
@@ -358,7 +370,7 @@ def test_the_drawing_is_framed_with_the_margin():
 # --- custom elements ---------------------------------------------------------------------------
 
 
-class Breaker(Element2Term):
+class ToyBreaker(Element2Term):
     """A test symbol: a circle in the middle of the line."""
 
     kind = "breaker"
@@ -374,7 +386,7 @@ class Breaker(Element2Term):
 
 def test_a_two_terminal_symbol_gets_leads_and_its_own_anchors():
     d = Schematic()
-    brk = d.add(Breaker().down().length(20))
+    brk = d.add(ToyBreaker().down().length(20))
     items = brk.placed.group.items
     assert [type(i).__name__ for i in items] == ["Line", "Line", "Group"]
     assert (items[0].x2, items[1].x1) == (8.0, 12.0)
@@ -531,3 +543,88 @@ def test_a_link_with_several_cables_has_a_slash_and_count():
     assert dict(link.placed.group.meta.data)["count"] == "4"
     with pytest.raises(SchematicError, match="count"):
         Link(count=0)
+
+
+# --- power symbols -------------------------------------------------------------------------------
+
+
+def _kinds(el):
+    return [type(s).__name__ for s in el.placed.group.items]
+
+
+def test_a_breaker_is_an_arc_over_a_gap_and_can_be_drawout():
+    d = Schematic()
+    brk = d.add(Breaker().down())
+    symbol = brk.placed.group.items[2]
+    assert [type(s).__name__ for s in symbol.items] == ["Arc"]
+    out = d.add(Breaker(drawout=True))
+    assert len(out.placed.group.items[2].items) == 5
+
+
+def test_two_terminal_power_symbols_turn_with_the_chain():
+    d = Schematic()
+    for el in (Fuse(), Disconnect(), Disconnect(closed=True), Transformer(), Battery()):
+        d += el.down()
+        assert el.end[1] - el.start[1] == 10 and el.placed.group.layer == "power"
+    t = d.elements[3]
+    assert t.primary[1] < t.secondary[1]  # the windings follow the direction
+
+
+def test_labels_clear_a_symbol_on_a_vertical_line():
+    d = Schematic()
+    t = d.add(Transformer().down().length(16).label("T-1"))
+    (label,) = t.placed.labels
+    assert label.x > t.start[0] + Transformer.r_mm  # beside the windings, not on them
+
+
+def test_sources_are_upright_circles():
+    d = Schematic()
+    u = d.add(Utility("Utility").down())
+    g = d.add(Generator().at((40, 0)))
+    assert u.south == (0.0, 9.0) and _kinds(u) == ["Circle", "Polyline"]
+    assert _kinds(g) == ["Circle", "Text"] and g.placed.group.items[1].text == "G"
+
+
+def test_a_transfer_switch_names_its_sources_and_load():
+    d = Schematic()
+    ats = d.add(TransferSwitch().down())
+    assert (ats.normal, ats.alternate, ats.load) == (ats.north, ats.west, ats.south)
+    right = d.add(TransferSwitch(alternate="east"))
+    assert right.alternate == right.east
+    with pytest.raises(SchematicError, match="alternate"):
+        TransferSwitch(alternate="north")
+
+
+def test_a_ups_is_a_rectifier_and_an_inverter():
+    d = Schematic(unit_mm=10)
+    ups = d.add(UPS("UPS-A").down())
+    assert ups.east[0] - ups.west[0] == 20 and ups.south[1] - ups.north[1] == 10
+    assert [t.text for t in ups.placed.group.items if isinstance(t, Text)] == ["~", "=", "=", "~"]
+    assert ups.placed.labels[0].text == "UPS-A"
+    battery = d.add(UPS(battery=True).right().at((50, 50)))
+    assert battery.battery[1] > battery.south[1]
+
+
+def test_a_panelboard_has_taps_along_its_bus():
+    d = Schematic(unit_mm=10)
+    pp = d.add(Panelboard("PP-2A", taps=4).down())
+    xs = [pp.anchors[f"tap{i}"][0] for i in range(1, 5)]
+    assert xs == sorted(xs) and pp.tap1[1] == pp.south[1]
+    assert pp.east[0] - pp.west[0] >= 80
+    with pytest.raises(SchematicError, match="tap"):
+        Panelboard("X", taps=0)
+
+
+def test_a_rack_pdu_draws_its_outlets():
+    d = Schematic()
+    pdu = d.add(RackPDU("PDU-A01-A", outlets=8))
+    assert sum(getattr(s, "style", "") == "outlet" for s in pdu.placed.group.items) == 8
+
+
+def test_ground_hangs_below_whatever_the_direction():
+    d = Schematic()
+    d += Line().left()
+    gnd = d.add(Ground())
+    assert d.here == gnd.start
+    bottom = max(s.y2 for s in gnd.placed.group.items)
+    assert bottom > 0 and all(s.y1 >= 0 for s in gnd.placed.group.items)
