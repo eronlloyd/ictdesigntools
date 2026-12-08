@@ -76,7 +76,7 @@ from .power import (
     Transformer,
     Utility,
 )
-from .schematic import STYLES, Schematic
+from .schematic import LINE_WIDTHS_MM, NCS_LAYERS, STYLES, Schematic, ncs_layer
 from .telecom import (
     MEDIA,
     Bond,
@@ -94,7 +94,7 @@ from .telecom import (
 
 __all__ = [
     # the schematic
-    "Schematic", "STYLES", "SchematicError",
+    "Schematic", "STYLES", "SchematicError", "LINE_WIDTHS_MM", "NCS_LAYERS", "ncs_layer",
     # elements
     "Line", "Arrow", "Gap", "Box", "Dot", "Label",
     # telecom symbols

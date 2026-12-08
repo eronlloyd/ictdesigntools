@@ -404,7 +404,7 @@ class Panelboard(Box):
     def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
         shapes, anchors = super().local(ctx, length_mm)
         w, h = self.size(ctx)
-        shapes.append(_w(1.5, h - 1.5, w - 1.5, h - 1.5, width=0.9))
+        shapes.append(_w(1.5, h - 1.5, w - 1.5, h - 1.5, width=1.0))
         for i in range(self.taps):
             anchors[f"tap{i + 1}"] = (_r(w * (i + 0.5) / self.taps), h)
         return shapes, anchors

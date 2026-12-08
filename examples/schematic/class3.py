@@ -5,7 +5,8 @@ component or path can be taken out for maintenance without dropping the load.
     python examples/schematic/class3.py [out_dir]
 
 Writes ``class3-power.svg`` and ``class3-telecom.svg``, each with a legend of its symbols and
-general notes.
+general notes, and a PDF and a DXF of each (its layers by US National CAD Standard names)
+when ``ictdesigntools[pdf]`` and ``ictdesigntools[dxf]`` are installed.
 
 Power (Class F3): a utility service and N+1 generators on a paralleling bus feed two transfer
 switches, each to its own N+1 UPS, PDU transformer and remote power panel, so every cabinet
@@ -57,7 +58,7 @@ def power() -> Schematic:
     gens = []
     for i in range(3):
         d += Generator(f"GEN-{i + 1}", kw=1500).down().at((-150 + i * 34, -12))
-        d += Breaker(trip_a=2000, frame_a=2000, poles=3, aic_ka=65, device="52").length(16)
+        d += Breaker(trip_a=2000, frame_a=2000, poles=3, aic_ka=65, device="52").length(16).main()
         gens.append(d.here)
     d += (
         (
@@ -72,13 +73,15 @@ def power() -> Schematic:
         .at((gens[1][0], gens[1][1] + 8))
     )
     for x, y in gens:
-        d += Line().down().at((x, y)).toy(pg.north[1])
+        d += Line().down().at((x, y)).toy(pg.north[1]).main()
     # Utility service.
     d += Utility("Utility", volts="13.2 kV", fault_ka=25).down().at((40, -6))
-    d += Transformer("T-1", kva=2500, primary="13.2 kV", secondary="480Y/277", z_pct=5.75).length(
-        18
+    d += (
+        Transformer("T-1", kva=2500, primary="13.2 kV", secondary="480Y/277", z_pct=5.75)
+        .length(18)
+        .main()
     )
-    d += Breaker("MB", trip_a=4000, frame_a=4000, poles=3, aic_ka=65, device="52").length(14)
+    d += Breaker("MB", trip_a=4000, frame_a=4000, poles=3, aic_ka=65, device="52").length(14).main()
     d += (sw := Panelboard("SWGR-1", taps=2, w_mm=200, volts="480Y/277 V", bus_a=4000))
     d += Line().right().at(sw.east).length(6)
     d += Ground()
@@ -89,20 +92,29 @@ def power() -> Schematic:
             .down()
             .at(tap)
             .length(16)
+            .main()
         )
-        d += Line().toy(sw.south[1] + 40)
+        d += Line().toy(sw.south[1] + 40).main()
         d += (ats := TransferSwitch(f"ATS-{side}", w_mm=16, amps_a=1200, poles=4)).anchor("normal")
-        d.route(gen_tap, ats.alternate)
-        d += Breaker(trip_a=1200, frame_a=1200, poles=3, device="52").down().at(ats.load).length(14)
+        d.route(gen_tap, ats.alternate, main=True)
+        d += (
+            Breaker(trip_a=1200, frame_a=1200, poles=3, device="52")
+            .down()
+            .at(ats.load)
+            .length(14)
+            .main()
+        )
         d += (
             ups := UPS(
                 f"UPS-{side}", kw=750, redundancy="4 × 250 kW, N+1", id=f"ups-{side.lower()}"
             )
         )
         d += Label(f"Path {side}", align="end").at(ups.west, -6, 1)
-        d += Breaker(trip_a=800, frame_a=800, poles=3, device="52").length(14)
-        d += Transformer(f"PDU-{side}", kva=300, primary=480, secondary="208Y/120").length(16)
-        d += Line().length(4)
+        d += Breaker(trip_a=800, frame_a=800, poles=3, device="52").length(14).main()
+        d += (
+            Transformer(f"PDU-{side}", kva=300, primary=480, secondary="208Y/120").length(16).main()
+        )
+        d += Line().length(4).main()
         d += (
             rpp := Panelboard(
                 f"RPP-{side}",
@@ -134,6 +146,7 @@ def power() -> Schematic:
             "Drawn to BICSI 002 Class 3 (F3): N+1 components and two distribution paths.",
             "Every cabinet is fed from both paths; either path carries the whole load.",
             "Ratings are for illustration; size every device from the load study.",
+            "Heavy lines are the main path to each RPP; branch circuits are light (ISO 128).",
         ]
     )
     return d
@@ -249,6 +262,6 @@ if __name__ == "__main__":
     for name, sch in (("class3-power", power()), ("class3-telecom", telecom())):
         for ext in (".svg", ".pdf", ".dxf"):
             try:
-                print(f"Wrote {sch.save(out / (name + ext))}")
+                print(f"Wrote {sch.save(out / (name + ext), ncs=True)}")
             except ImportError as e:
                 print(f"{ext[1:].upper()} output needs an extra: {e}")

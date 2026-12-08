@@ -8,6 +8,13 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Line weights and CAD layer names for schematics (#161, M6). `Element.main()` draws an
+  element's lines at the schematic's `main_mm` (0.7 mm) against `stroke_mm` (0.35 mm), and
+  `Schematic.route(main=True)` a route; both widths must be in the ISO 128 series
+  (`LINE_WIDTHS_MM`). `Schematic.save(path, ncs=True)` and `to_dxf(ncs=True)` name the DXF's
+  layers by the US National CAD Standard (`NCS_LAYERS`, `ncs_layer`); `draw.dxf.to_dxf`
+  takes `layer_names` for any mapping. Bonding busbars and conductors move to the
+  *power/bonding* layer.
 - TIA-606 identifiers and TIA-607 bonding on telecom single lines (#161, M6). Rooms,
   cabinets, patch panels, links and routes take `ident`, a `Space`, `Rack`, `Panel` or
   `Cable` from `identifiers` or its text, parsed and kept in `Meta`;
