@@ -6,7 +6,9 @@ component or path can be taken out for maintenance without dropping the load.
 
 Writes ``class3-power.svg`` and ``class3-telecom.svg``, each with a legend of its symbols and
 general notes, and a PDF and a DXF of each (its layers by US National CAD Standard names)
-when ``ictdesigntools[pdf]`` and ``ictdesigntools[dxf]`` are installed.
+when ``ictdesigntools[pdf]`` and ``ictdesigntools[dxf]`` are installed. ``drawings()`` adds
+``class3-telecom-cabling.svg``, the telecom diagram with its bonding and notes layers hidden,
+and ``pdf()`` puts both diagrams in one PDF whose layers a viewer can switch.
 
 Power (Class F3): a utility service and N+1 generators on a paralleling bus feed two transfer
 switches, each to its own N+1 UPS, PDU transformer and remote power panel, so every cabinet
@@ -18,9 +20,10 @@ separate pathway.
 
 import itertools
 import sys
+from dataclasses import replace
 from pathlib import Path
 
-from ictdesigntools.draw import Drawing
+from ictdesigntools.draw import Drawing, svg_file
 from ictdesigntools.schematic import (
     UPS,
     Bond,
@@ -249,11 +252,31 @@ def telecom() -> Schematic:
     return d
 
 
+def hide(d: Drawing, *names: str) -> Drawing:
+    """A copy of ``d`` with the named layers hidden: still in the file, switched off."""
+    layers = dict(d.layers)
+    for n in names:
+        layers[n] = replace(d.layer(n), visible=False)
+    return replace(d, layers=layers)
+
+
 def drawings() -> dict[str, Drawing]:
+    telecom_ = telecom().drawing()
     return {
         "class3-power.svg": power().drawing(),
-        "class3-telecom.svg": telecom().drawing(),
+        "class3-telecom.svg": telecom_,
+        # What a cabling crew needs: bonding, labels on spaces and the notes switched off.
+        "class3-telecom-cabling.svg": hide(telecom_, "power", "notes"),
     }
+
+
+def pdf() -> bytes:
+    """Both single lines in one PDF, a page each at full size, sharing one set of layer
+    switches; needs ``ictdesigntools[pdf]``."""
+    from ictdesigntools.draw.pdf import pdf_pages
+
+    pages = [power().drawing(), telecom().drawing()]
+    return pdf_pages(pages, title="Data hall · BICSI Class 3 single lines")
 
 
 if __name__ == "__main__":
@@ -265,3 +288,12 @@ if __name__ == "__main__":
                 print(f"Wrote {sch.save(out / (name + ext), ncs=True)}")
             except ImportError as e:
                 print(f"{ext[1:].upper()} output needs an extra: {e}")
+    cabling = out / "class3-telecom-cabling.svg"
+    cabling.write_bytes(svg_file(drawings()[cabling.name]))
+    print(f"Wrote {cabling}")
+    try:
+        both = out / "class3-single-lines.pdf"
+        both.write_bytes(pdf())
+        print(f"Wrote {both}")
+    except ImportError as e:
+        print(f"PDF output needs an extra: {e}")

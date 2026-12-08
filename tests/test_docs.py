@@ -91,6 +91,24 @@ def test_examples_run(script, tmp_path, monkeypatch):
     assert any(out.iterdir())
 
 
+def test_class3_layers():
+    """The Class 3 downloads show layers: a cabling view with bonding and notes switched off,
+    and one PDF whose two pages share a switch per layer."""
+    import importlib.util
+
+    file = ROOT / "examples/schematic/class3.py"
+    spec = importlib.util.spec_from_file_location("class3", file)
+    class3 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(class3)
+    cabling = class3.drawings()["class3-telecom-cabling.svg"]
+    assert not cabling.layer("power").visible and not cabling.layer("notes").visible
+    assert cabling.layer("cabling").visible and cabling.items == class3.telecom().drawing().items
+    pytest.importorskip("reportlab")
+    pdf = class3.pdf()
+    assert pdf.count(b"/Type /Page\n") + pdf.count(b"/Type /Page ") == 2
+    assert b"(Bonding)" in pdf and b"(Power)" in pdf
+
+
 def _undocumented() -> set[str]:
     """Public modules, classes and functions with no docstring of their own."""
     import importlib
