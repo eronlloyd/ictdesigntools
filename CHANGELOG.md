@@ -8,6 +8,14 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `schematic.power`: power symbols for single line diagrams, after IEEE 315 (#161, third
+  milestone). Two-terminal `Breaker` (with a draw-out form), `Fuse`, `Disconnect`,
+  `Transformer` (with `primary` and `secondary` anchors) and `Battery`; the sources
+  `Utility` and `Generator`; the blocks `TransferSwitch` (`normal`, `alternate` and `load`
+  anchors), `UPS` (rectifier and inverter, optionally with its battery), `Panelboard` (a bus
+  with `tap1` … `tapN` anchors) and `RackPDU`; and `Ground`. Labels now keep clear of a
+  symbol drawn inside an element, such as a transformer's windings on a vertical line. The
+  power single line example and the schematics post use the new symbols.
 - `schematic.telecom`: telecom symbols for single line diagrams (#161, second milestone).
   `Room` (a dashed frame on the spaces layer, tinted and captioned by its kind from
   `spaces.floor.SPACE_KINDS`), `Cabinet`, `PatchPanel` (fiber, copper or MPO ports),

@@ -24,6 +24,10 @@ Elements:
 Telecom symbols, in ``schematic.telecom``: ``Room``, ``Cabinet``, ``PatchPanel``, ``Switch``,
 ``Carrier``, ``SpliceClosure``, ``Outlet``, and ``Link``, a cable drawn by its media.
 
+Power symbols, in ``schematic.power`` (after IEEE 315): ``Breaker``, ``Fuse``,
+``Disconnect``, ``Transformer``, ``Battery``, ``Utility``, ``Generator``, ``TransferSwitch``,
+``UPS``, ``Panelboard``, ``RackPDU`` and ``Ground``.
+
 >>> from ictdesigntools.schematic import Arrow, Box, Schematic
 >>> with Schematic(title="Uplink") as d:
 ...     d += (sw := Box("SW-2-01"))
@@ -51,6 +55,20 @@ from .elements import (
     Point,
     SchematicError,
 )
+from .power import (
+    UPS,
+    Battery,
+    Breaker,
+    Disconnect,
+    Fuse,
+    Generator,
+    Ground,
+    Panelboard,
+    RackPDU,
+    TransferSwitch,
+    Transformer,
+    Utility,
+)
 from .schematic import STYLES, Schematic
 from .telecom import MEDIA, Cabinet, Carrier, Link, Outlet, PatchPanel, Room, SpliceClosure, Switch
 
@@ -62,6 +80,9 @@ __all__ = [
     # telecom symbols
     "Room", "Cabinet", "PatchPanel", "Switch", "Carrier", "SpliceClosure", "Outlet", "Link",
     "MEDIA",
+    # power symbols
+    "Breaker", "Fuse", "Disconnect", "Transformer", "Battery", "Utility", "Generator",
+    "TransferSwitch", "UPS", "Panelboard", "RackPDU", "Ground",
     # for elements of your own
     "Element", "Element2Term", "Context", "Placed", "Point", "DIRECTIONS", "LOCS",
 ]  # fmt: skip
