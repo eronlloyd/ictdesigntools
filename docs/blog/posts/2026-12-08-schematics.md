@@ -8,6 +8,9 @@ slug: schematics
 tags:
   - schematic
   - draw
+  - spaces
+  - copper
+  - cabling
 ---
 
 # New feature: single line diagrams in code
@@ -158,21 +161,68 @@ horizontal cross-connects to a switch port, with each cable's type and length:
 
 ![One circuit's path from the carrier through the demarc in the entrance room, the main and horizontal cross-connects and a patch panel to a switch port](../images/entrance-to-rack.svg)
 
+## Drawn from the models
+
+A single line drawn by hand goes out of date the day the design changes. NFPA 70E expects
+them kept current, and the library already holds the designs they come from, so
+[`schematic.models`](../../reference/schematic/models.md) draws them straight from the
+models. Each builder lays its diagram out and draws what the model worked out, and nothing it
+worked out for itself: problems the model found go on the *checks* layer, in red, beside what
+they concern.
+
+`from_rack_power` takes a rack from [`spaces.racks`](../../reference/spaces/racks.md): a
+branch breaker and rack PDU for each feed, a bus down each side, every device with its planned
+draw fed from both, and the rack's total against its budget. This rack is planned 50 W over:
+
+```pycon
+>>> from ictdesigntools.schematic.models import from_channel, from_poe, from_rack_power
+>>> from ictdesigntools.spaces.racks import Device, Rack, device_type, rack_type
+>>> rack = Rack(rack_type("generic-cabinet-42u-600x1070"), name="A03", power_budget_w=1000)
+>>> rack.devices += [
+...     Device(device_type("server-2u"), 30, name="ESX-01"),
+...     Device(device_type("server-1u"), 10, name="NAS-01"),
+... ]
+>>> d = from_rack_power(rack, panels=("PP-2A", "PP-2B"))
+>>> [e.text for e in d.elements if getattr(e, "style", "") == "check"]
+['Planned draw 1050 W is over the power budget of 1000 W.']
+```
+
+![The power single line of rack A03: a breaker and PDU for each of feeds A and B, a bus down each side, and six devices fed from both, with the rack planned over its budget in red](../images/rack-power.svg)
+
+`from_poe` takes a switch's budget from [`copper.poe`](../../reference/copper/poe.md): the
+switch with its budget and supply, and each powered device with its class, the power the PSE
+sends it over its cable and the cable's length, on a home run of its own. Below, a camera's
+cable is too long for its gauge, and the switch would deny two devices for want of budget:
+
+![A PoE single line: a switch over ten powered devices in two rows, each on its own home run, with the ports that fail or would be denied flagged in red](../images/poe-budget.svg)
+
+`from_channel` takes a channel from [`cabling.channels`](../../reference/cabling/channels.md),
+the same one as [the tutorial](../../intro/tutorial01.md): its equipment, panels and cables
+left to right, each cable drawn by its media, and the channel's loss:
+
+![A channel single line: two switches joined by cords through two patch panels and a 1.2 km permanent link, with its loss at 1310 nm](../images/channel-single-line.svg)
+
+Builders that lay out a diagram need connections that find their own way, so `route()`
+joins two anchors with runs across and up or down that keep clear of the blocks already
+placed: the backbone above routes its trunks from the splice closures to the MDA's panel that
+way.
+
 ## What's next
 
-Three milestones of [#161](https://github.com/eronlloyd/ictdesigntools/issues/161) are in:
-the `Schematic`, chaining and the generic elements (`Box`, `Line`, `Arrow`, `Gap`, `Dot` and
-`Label`); the telecom symbols; and the power symbols. Next come builders that draw a
-schematic straight from the models (`from_rack_power`, `from_poe`, `from_channel`), with
-routed connections and automatic layout. `Element2Term` and `Element` are there now for
-symbols of your own: draw the symbol, name its anchors, and the schematic does the rest.
+Four milestones of [#161](https://github.com/eronlloyd/ictdesigntools/issues/161) are in:
+the `Schematic` and its generic elements, telecom symbols, power symbols, and diagrams drawn
+from the models. The last brings the documentation: a how-to guide, a gallery of every
+element with its anchors, and a page comparing the API with schemdraw's. After that come
+the standards: symbols checked against IEC 60617, an automatic legend, title blocks, and the
+identifiers of TIA-606.
 
 ## Learn more
 
 - [`schematic` reference](../../reference/schematic/index.md), with
   [`schematic.elements`](../../reference/schematic/elements.md),
   [`schematic.telecom`](../../reference/schematic/telecom.md),
-  [`schematic.power`](../../reference/schematic/power.md) and
+  [`schematic.power`](../../reference/schematic/power.md),
+  [`schematic.models`](../../reference/schematic/models.md) and
   [`schematic.schematic`](../../reference/schematic/schematic.md).
 - [`cabling.splices`](../../reference/cabling/splices.md): the TIA-598 jacket colors links
   are drawn in, and [`spaces.floor`](../../reference/spaces/floor.md): the space kinds rooms

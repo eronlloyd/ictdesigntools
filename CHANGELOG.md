@@ -8,6 +8,15 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `schematic.models`: single line diagrams drawn straight from the models (#161, fourth
+  milestone). `from_rack_power` (a rack's feeds, PDUs, buses and loads, and its draw against
+  its budget, from `spaces.racks`), `from_poe` (a switch's budget and supply and each powered
+  device on its own home run, from `copper.poe.budget`) and `from_channel` (a channel's
+  equipment, panels, splices and cables left to right with its loss, from
+  `cabling.channels`). The models' problems are drawn in red on the checks layer.
+  `Schematic.route()` joins two anchors with orthogonal runs that keep clear of the blocks
+  placed, as a `telecom.Route`; `telecom.media_shapes()` draws a cable by its media; `Label`
+  takes a `style`. `examples/schematic/from_models.py` draws a diagram from each model.
 - `schematic.power`: power symbols for single line diagrams, after IEEE 315 (#161, third
   milestone). Two-terminal `Breaker` (with a draw-out form), `Fuse`, `Disconnect`,
   `Transformer` (with `primary` and `secondary` anchors) and `Battery`; the sources
