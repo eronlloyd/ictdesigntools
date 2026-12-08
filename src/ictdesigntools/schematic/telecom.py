@@ -14,10 +14,17 @@ kept plain so they read at 2.5 mm text and print in black and white:
 * ``Carrier``: a cloud, for a service provider's network.
 * ``SpliceClosure``: a capsule, as closures are drawn on outside plant prints.
 * ``Outlet``: a triangle, the telecommunications outlet of TIA-606 and BICSI drawings.
+* ``Demarc``: the demarcation point, a box with a double outline.
+* ``Busbar`` and ``Bond``: the bonding busbars (PBB, SBB, RBB) and conductors (TBB, TBC,
+  BBC) of ANSI/TIA-607, on the *power* layer; bonds are dashed in green.
 * ``Link``: a cable from ``start`` to ``end``, drawn by its NetBox cable type: fiber in its
   TIA-598 jacket color (yellow singlemode, aqua OM3 and OM4 …) with a dark core so it still
   prints, copper as a plain line, coax dashed. ``count`` draws the slash and number for
   several cables in one run.
+
+Rooms, cabinets, patch panels, links and routes take their ANSI/TIA-606 identifier as
+``ident`` (a ``Space``, ``Rack``, ``Panel`` or ``Cable`` of ``ictdesigntools.identifiers``, or
+its text), and ``Schematic.check_identifiers`` reports what is missing or repeated.
 
 >>> from ictdesigntools.schematic import Schematic
 >>> from ictdesigntools.schematic.telecom import Link, PatchPanel, Switch
@@ -35,12 +42,14 @@ from ..cabling.splices import jacket
 from ..draw.drawing import annotation
 from ..draw.shapes import Circle, Polygon, Polyline, Rect, Text
 from ..draw.shapes import Line as LineShape
+from ..identifiers import Cable, Panel, Rack, Space
 from ..spaces.floor import SPACE_KINDS
 from .elements import Box, Context, Element, Element2Term, Point, SchematicError, _half_up, _r
 
 __all__ = [
     "Room", "Cabinet", "PatchPanel", "Switch", "Carrier", "SpliceClosure", "Outlet", "Link",
-    "Route", "MEDIA", "media_name", "media_shapes",
+    "Route", "Demarc", "Busbar", "Bond", "BUSBARS", "BONDS", "MEDIA", "media_name",
+    "media_shapes",
 ]  # fmt: skip
 
 # How a link is drawn, by the NetBox cable types it covers: fiber takes its jacket color.
@@ -108,6 +117,7 @@ class Room(Box):
     """
 
     kind = "room"
+    ident_type = Space
     default_layer = "spaces"
     moves = False
     obstacle = False  # routes run through rooms
@@ -149,6 +159,7 @@ class Cabinet(Box):
     """A cabinet or rack: a tall box with its rails drawn inside and its name in the middle."""
 
     kind = "cabinet"
+    ident_type = Rack
     legend_text = "Cabinet or rack"
     default_layer = "equipment"
 
@@ -180,6 +191,7 @@ class PatchPanel(Box):
     (long slots)."""
 
     kind = "patch-panel"
+    ident_type = Panel
     default_layer = "equipment"
 
     def __init__(self, text: str = "", *, ports: int = 24, media: str = "copper", **kw):
@@ -328,6 +340,110 @@ class Outlet(Box):
         return [tri], anchors
 
 
+class Demarc(Box):
+    """The demarcation point, where an access provider's network ends and the owner's begins:
+    a box with a double outline, named ``DEMARC`` unless it is given a name."""
+
+    kind = "demarc"
+    legend_text = "Demarcation point"
+    default_layer = "equipment"
+
+    def __init__(self, text: str = "DEMARC", **kw):
+        super().__init__(text, **kw)
+
+    def legend(self) -> tuple[str, Element] | None:
+        return self.legend_text, Demarc("D")
+
+    def size(self, ctx: Context) -> tuple[float, float]:
+        w, h = super().size(ctx)
+        return _r(w + (1.6 if self.w_mm is None else 0.0)), _r(h + (1.6 if self.h_mm is None
+                                                                   else 0.0))  # fmt: skip
+
+    def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
+        shapes, anchors = super().local(ctx, length_mm)
+        w, h = self.size(ctx)
+        return [*shapes, Rect(0.8, 0.8, w - 1.6, h - 1.6, style="box")], anchors
+
+
+BUSBARS = {
+    "PBB": "Primary bonding busbar (PBB)",
+    "SBB": "Secondary bonding busbar (SBB)",
+    "RBB": "Rack bonding busbar (RBB)",
+}
+BONDS = {
+    "TBB": "Telecommunications bonding backbone (TBB)",
+    "TBC": "Telecommunications bonding conductor (TBC)",
+    "BBC": "Backbone bonding conductor (BBC)",
+    "": "Bonding conductor",
+}
+
+
+class Busbar(Box):
+    """A bonding busbar of ANSI/TIA-607: a long bar with a row of holes, its name above it as
+    a label. ``role`` is ``"PBB"`` (the primary bonding busbar, once the TMGB), ``"SBB"`` (a
+    secondary bonding busbar, once a TGB) or ``"RBB"`` (a rack's). Its ``tap1`` … ``tapN``
+    anchors along the bottom take bonding conductors."""
+
+    kind = "busbar"
+    default_layer = "power"
+
+    def __init__(self, label: str = "", *, role: str = "SBB", taps: int = 3, w_mm: float = 24.0,
+                 **kw):  # fmt: skip
+        if role not in BUSBARS:
+            raise SchematicError(f"role is one of {', '.join(BUSBARS)}, not {role!r}.")
+        if taps < 1:
+            raise SchematicError("A busbar needs at least one tap.")
+        super().__init__("", w_mm=w_mm, h_mm=3.0, label=label or role, **kw)
+        self.role, self.taps = role, taps
+        self.data.setdefault("role", role)
+
+    def legend(self) -> tuple[str, Element] | None:
+        return BUSBARS[self.role], Busbar(role=self.role, w_mm=12.0, taps=1)
+
+    def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
+        w, h = self.size(ctx)
+        holes = max(2, int(w // 3))
+        shapes = [Rect(0, 0, w, h, style="busbar")]
+        shapes += [Circle(_r(w * (i + 0.5) / holes), h / 2, 0.5, style="port")
+                   for i in range(holes)]  # fmt: skip
+        anchors = _box_anchors(w, h)
+        for i in range(self.taps):
+            anchors[f"tap{i + 1}"] = (_r(w * (i + 0.5) / self.taps), h)
+        return shapes, anchors
+
+
+class Bond(Element2Term):
+    """A bonding conductor of ANSI/TIA-607, dashed in green: ``conductor`` is ``"TBB"`` (the
+    backbone between busbars), ``"TBC"`` (from the PBB to the service equipment ground),
+    ``"BBC"`` (between TBBs on one floor) or empty, and ``size`` the conductor as drawings
+    write it (``"#3/0 AWG"``). Both are drawn as its rating."""
+
+    kind = "bond"
+    default_layer = "power"
+
+    def __init__(self, conductor: str = "TBB", *, size: str = "", **kw):
+        if conductor not in BONDS:
+            raise SchematicError(f"conductor is one of {', '.join(c for c in BONDS if c)} or "
+                                 f"empty, not {conductor!r}.")  # fmt: skip
+        super().__init__(**kw)
+        self.conductor, self.size = conductor, size
+        if conductor:
+            self.data.setdefault("conductor", conductor)
+        if size:
+            self.data.setdefault("size", size)
+
+    def legend(self) -> tuple[str, Element] | None:
+        return BONDS[self.conductor], Bond(self.conductor)
+
+    def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
+        L = length_mm
+        anchors = {"start": (0.0, 0.0), "end": (L, 0.0), "center": (L / 2, 0.0)}
+        return [Polyline(((0.0, 0.0), (L, 0.0)), style="bond")], anchors
+
+    def rating_text(self) -> str:
+        return " ".join(p for p in (self.conductor, self.size) if p)
+
+
 class Link(Element2Term):
     """A cable or cord, drawn by its media: ``media`` is a NetBox cable type (``smf-os2``,
     ``mmf-om4``, ``cat6a``, ``rg-6`` …). Fiber is drawn in its TIA-598 jacket color around a
@@ -336,6 +452,7 @@ class Link(Element2Term):
     The media and count go into the link's ``Meta``."""
 
     kind = "link"
+    ident_type = Cable
     default_layer = "cabling"
 
     def __init__(self, media: str = "", *, count: int = 1, label: str = "", **kw):
@@ -375,6 +492,7 @@ class Route(Element):
     run, where its labels go."""
 
     kind = "route"
+    ident_type = Cable
     default_layer = "cabling"
     rotates = False
     ends = ("start", "end")

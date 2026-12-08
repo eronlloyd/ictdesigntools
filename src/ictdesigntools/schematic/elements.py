@@ -93,6 +93,11 @@ class Element:
         Its device function number as IEEE C37.2 gives them (``"52"`` for an AC circuit
         breaker, ``"50/51G"`` for several functions), drawn on the side opposite its label
         and listed in a legend.
+    ident : str or identifier, optional
+        Its ANSI/TIA-606 identifier, for elements that have one (a room's ``Space``, a
+        cabinet's ``Rack``, a panel's ``Panel``, a link's ``Cable``, from
+        ``ictdesigntools.identifiers``), or its text, which is parsed and so checked. It is
+        written to the element's ``Meta``, and a block with no text of its own shows it.
     id : str, optional
         An id unique in the schematic, written to the element's ``Meta``.
     layer : str, optional
@@ -110,9 +115,13 @@ class Element:
     ends: tuple[str, str] | None = None  # entry and exit anchors, whatever the direction
     obstacle = False  # routes keep out of it (``Schematic.route``)
     legend_text = ""  # what it means, in a legend; empty leaves it out
+    ident_type: type | None = None  # its TIA-606 identifier's class, if it takes one
 
-    def __init__(self, label: str = "", *, device: str = "", id: str = "", layer: str = "",
-                 **data: object):  # fmt: skip
+    def __init__(self, label: str = "", *, device: str = "", ident: object = None, id: str = "",
+                 layer: str = "", **data: object):  # fmt: skip
+        self.ident = self._parse_ident(ident) if ident is not None else None
+        if self.ident is not None:
+            data["ident"] = str(self.ident)
         if device:
             from .power import device_functions
 
@@ -150,6 +159,19 @@ class Element:
     def text_items(self, ctx: Context, anchors: dict[str, Point]) -> list[Text]:
         """Text drawn upright with the element (a box's name), in drawing coordinates."""
         return []
+
+    def _parse_ident(self, ident: object) -> object:
+        kind = self.ident_type
+        if kind is None:
+            raise SchematicError(f"A {type(self).__name__} takes no TIA-606 identifier.")
+        if isinstance(ident, kind):
+            return ident
+        if not isinstance(ident, str):
+            raise SchematicError(f"ident is a {kind.__name__} or its text, not {ident!r}.")
+        try:
+            return kind.parse(ident)
+        except ValueError as exc:
+            raise SchematicError(f"{type(self).__name__} ident: {exc}") from None
 
     def rating_text(self) -> str:
         """Its ratings in words, from the values it was given (``Breaker(trip_a=600)``), drawn
@@ -511,7 +533,7 @@ class Box(Element):
                  pad_mm: float = 2.0, rx_mm: float = 0.0, label: str = "", id: str = "",
                  layer: str = "", **data: object):  # fmt: skip
         super().__init__(label, id=id, layer=layer, **data)
-        self.text = text
+        self.text = text or (str(self.ident) if self.ident is not None else "")
         self.w_mm, self.h_mm, self.pad_mm, self.rx_mm = w_mm, h_mm, pad_mm, rx_mm
 
     def size(self, ctx: Context) -> tuple[float, float]:

@@ -8,6 +8,13 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- TIA-606 identifiers and TIA-607 bonding on telecom single lines (#161, M6). Rooms,
+  cabinets, patch panels, links and routes take `ident`, a `Space`, `Rack`, `Panel` or
+  `Cable` from `identifiers` or its text, parsed and kept in `Meta`;
+  `Schematic.check_identifiers()` reports missing and repeated identifiers and what an
+  administration class asks for, and can flag them on the checks layer. New symbols:
+  `Demarc`, the demarcation point; `Busbar` (PBB, SBB, RBB) and `Bond` (TBB, TBC, BBC). The
+  Class 3 telecom example uses them.
 - Ratings and device numbers on power single lines (#161, M6). Power symbols take their
   ratings as keywords (`Breaker(trip_a=600, frame_a=800, poles=3, aic_ka=65)`,
   `Transformer(kva=300, primary=480, secondary="208Y/120", z_pct=5.75)` …) and draw them in

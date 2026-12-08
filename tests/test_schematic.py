@@ -931,3 +931,70 @@ def test_a_legend_of_device_numbers_alone():
     d += sch.Line(device="52").right()
     frame = d.legend()
     assert frame.placed is not None
+
+
+# --- TIA-606 identifiers, demarc and TIA-607 bonding (#161, M6) ---------------------------------
+
+
+def test_ident_is_parsed_kept_and_shown():
+    from ictdesigntools.identifiers import Rack, Space
+
+    cab = sch.Cabinet(ident="1DC.AD02")
+    assert cab.ident == Rack("AD", "02", Space("1DC")) and cab.text == "1DC.AD02"
+    assert cab.data["ident"] == "1DC.AD02"
+    named = sch.PatchPanel("FP-01", ident="AD02-35", media="fiber")
+    assert named.text == "FP-01" and str(named.ident) == "AD02-35"
+    assert sch.Room("", 10, 10, kind="mda", ident=Space("1MDA")).text == "1MDA"
+    link = sch.Link("smf-os2", ident="AD02-35:01 / AG13-07:A1")
+    assert link.data["ident"] == "AD02-35:01 / AG13-07:A1"
+
+
+def test_ident_errors():
+    with pytest.raises(sch.SchematicError, match="takes no TIA-606"):
+        sch.Switch("SW", ident="1DC")
+    with pytest.raises(sch.SchematicError, match="not a rack"):
+        sch.Cabinet(ident="1DC-")
+    with pytest.raises(sch.SchematicError, match="text"):
+        sch.Cabinet(ident=42)
+
+
+def test_check_identifiers():
+    d = Schematic()
+    d += sch.Cabinet("A01", ident="1DC.AD01").right()
+    d += sch.Link("cat6a").length(20)
+    d += sch.Cabinet("A02", ident="1DC.AD01")
+    d += sch.PatchPanel("PP-1", ident="2-1DC.AD03-40").right().at((0, 40))
+    d += sch.Room("TR", 30, 20, kind="telecommunications-room").anchor("nw").at((-5, 30))
+    d += sch.Room("Office", 30, 20).anchor("nw").at((60, 30))  # no TIA kind: no identifier
+    problems = d.check_identifiers()
+    assert problems == [
+        "The link 'cat6a' has no TIA-606 identifier.",
+        "Two elements are identified 1DC.AD01.",
+        "The room 'TR' has no TIA-606 identifier.",
+    ]
+    assert d.check_identifiers(3)[3:] == ["Class 3 names the building: 1DC has none."]
+    n = len(d.elements)
+    d.check_identifiers(flag=True)
+    flags = d.elements[n:]
+    assert len(flags) == 3 and {e.layer_name for e in flags} == {"checks"}
+    assert d.check_identifiers() == problems  # its own flags are not checked again
+
+
+def test_demarc_busbar_and_bond():
+    d = Schematic()
+    d += (dm := sch.Demarc()).right()
+    assert dm.text == "DEMARC" and len(dm.placed.group.items) == 2
+    d += (bar := sch.Busbar(role="PBB", taps=2)).right().at((0, 30))
+    assert [t.text for t in bar.placed.labels] == ["PBB"]
+    assert bar.tap1 == (6.0, bar.south[1]) and bar.tap2 == (18.0, bar.south[1])
+    d += (bond := sch.Bond("TBC", size="#3/0 AWG")).down().at(bar.tap1).length(10)
+    assert [t.text for t in bond.placed.labels] == ["TBC #3/0 AWG"]
+    assert bond.layer_name == "power" and dict(bond.placed.group.meta.data)["conductor"] == "TBC"
+    with pytest.raises(sch.SchematicError):
+        sch.Busbar(role="TMGB")
+    with pytest.raises(sch.SchematicError):
+        sch.Bond("GE")
+    d.legend()
+    texts = [e.text for e in d.elements if isinstance(e, sch.Label)]
+    assert {"Demarcation point", "Primary bonding busbar (PBB)",
+            "Telecommunications bonding conductor (TBC)"} <= set(texts)  # fmt: skip

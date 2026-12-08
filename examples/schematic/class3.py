@@ -15,15 +15,19 @@ switches, and each horizontal distribution area takes a backbone from each core 
 separate pathway.
 """
 
+import itertools
 import sys
 from pathlib import Path
 
 from ictdesigntools.draw import Drawing
 from ictdesigntools.schematic import (
     UPS,
+    Bond,
     Breaker,
+    Busbar,
     Cabinet,
     Carrier,
+    Demarc,
     Dot,
     Generator,
     Ground,
@@ -146,9 +150,10 @@ def telecom() -> Schematic:
         d += Link("smf-os2").length(34).label(f"OSP pathway {n}, MH-{n}\n144f")
         d += (sc := SpliceClosure(f"SC-0{n}"))
         d += Link("smf-os2").length(14)
-        d += (dm := PatchPanel(f"Demarc {n}", ports=24, media="fiber"))
+        d += (dm := Demarc(f"DEMARC {n}"))
         d += Link("smf-os2").length(36).label(f"Trunk {n}, OS2 48f")
-        d += (fp := PatchPanel(f"FP-MDA-0{n}", ports=48, media="fiber"))
+        d += (fp := PatchPanel(f"FP-MDA-0{n}", ports=48, media="fiber",
+                               ident=f"1MDA.A0{n}-42"))  # fmt: skip
         d += Link("smf-os2").length(12)
         d += (core := Switch(f"Core-{n}", ports=32, id=f"core-{n}"))
         rows[n] = (c, sc, dm, fp, core)
@@ -158,13 +163,13 @@ def telecom() -> Schematic:
     sc1, sc2, dm1 = rows[1][1], rows[2][1], rows[1][2]
     d += (
         Room("ER-1", dm1.east[0] - sc1.west[0] + 14, sc2.south[1] - sc1.north[1] + 26,
-             kind="entrance-room")
+             kind="entrance-room", ident="1ER")
         .anchor("nw").at((sc1.west[0] - 7, sc1.north[1] - 13))
     )  # fmt: skip
     fp1, fp2 = rows[1][3], rows[2][3]
     d += (
         Room("MDA", c1.east[0] - fp1.west[0] + 14, fp2.south[1] - fp1.north[1] + 26,
-             kind="mda")
+             kind="mda", ident="1MDA")
         .anchor("nw").at((fp1.west[0] - 7, fp1.north[1] - 13))
     )  # fmt: skip
     # Each HDA has a leaf switch on each core. Backbone A (Core-1) and backbone B (Core-2) run
@@ -179,15 +184,16 @@ def telecom() -> Schematic:
             pair.append(leaf)
         d += (
             Room(f"HDA-{h}", pair[0].east[0] - pair[0].west[0] + 14,
-                 pair[1].south[1] - pair[0].north[1] + 26, kind="hda")
+                 pair[1].south[1] - pair[0].north[1] + 26, kind="hda", ident=f"1HDA{h}")
             .anchor("nw").at((pair[0].west[0] - 7, pair[0].north[1] - 13))
         )  # fmt: skip
         # Dual-homed equipment cabinets: a link from each leaf to each cabinet.
         cabs = []
         for i, leaf in enumerate(pair):
             at = (leaf.east[0] + 40, leaf.center[1])
-            d += (eda := Cabinet(f"EDA B0{2 * h - 1 + i}", w_mm=22, h_mm=14).right().at(at)
-                  .anchor("west"))  # fmt: skip
+            cab = f"B0{2 * h - 1 + i}"
+            d += (eda := Cabinet(f"EDA {cab}", w_mm=22, h_mm=14, ident=f"1DC.{cab}").right()
+                  .at(at).anchor("west"))  # fmt: skip
             cabs.append(eda)
         for leaf in pair:
             for eda in cabs:
@@ -202,12 +208,29 @@ def telecom() -> Schematic:
             d += (go.down() if leaf.west[1] > hub.center[1] else go.up()).toy(leaf.west)
             d += Link("smf-os2").right().tox(leaf.west)
         d += Label(label, align="start").at((hub.center[0] + 2, leaves[1, side].west[1] - 2.5))
+    # Bonding (TIA-607): the PBB in the entrance room, an SBB in each other room, joined by
+    # the TBB, and the TBC from the PBB to the electrical service's grounding electrode.
+    rooms = [e for e in d.elements if isinstance(e, Room)]
+    y = max(r.south[1] for r in rooms) + 16
+    bars = []
+    x = -1e9
+    for room in sorted(rooms, key=lambda r: (r.center[0], r.center[1])):
+        role = "PBB" if room.space_kind == "entrance-room" else "SBB"
+        x = max(room.center[0], x + 60)  # HDAs one above the other: side by side here
+        bar = Busbar(f"{role} {room.text}", role=role, taps=1, w_mm=20)
+        d += bar.right().at((x, y)).anchor("center")
+        bars.append(bar)
+    for a, b in itertools.pairwise(bars):
+        d += Bond("TBB", size="#3/0 AWG").right().at(a.east).tox(b.west)
+    d += Bond("TBC", size="#3/0 AWG").down().at(bars[0].tap1).length(12)
+    d += Ground()
     d.legend()
     d.notes(
         [
             "Drawn to BICSI 002 Class 3 (C3): diverse entrances and redundant core and backbone.",
             "Outside plant pathways 1 and 2 are at least 20 m apart over their whole length.",
             "Backbones A and B run in separate pathways; no single pathway carries both.",
+            "Identifiers follow ANSI/TIA-606; bonding follows ANSI/TIA-607.",
         ]
     )
     return d
