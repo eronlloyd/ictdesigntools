@@ -67,7 +67,7 @@ def images() -> dict[Path, Drawing]:
     for name in ("hall-plan.svg", "row-b-front.svg", "section-a.svg", "section-b.svg",
                  "section-checks.svg"):  # fmt: skip
         out[ROOT / "docs/howto/images" / name] = views[name]
-    for script in ("milestones", "assemblies", "splice_diagrams", "drawing_engine"):
+    for script in ("milestones", "assemblies", "splice_diagrams", "drawing_engine", "layers"):
         for name, d in example(f"blog/{script}.py").drawings().items():
             out[ROOT / "docs/blog/images" / name] = d
     return out
@@ -82,6 +82,7 @@ def files() -> dict[Path, bytes]:
     rl_config.invariant = 1
     try:
         out[ROOT / "docs/blog/files/splice-diagrams.pdf"] = example("blog/splice_diagrams.py").pdf()
+        out[ROOT / "docs/blog/files/hall-layers.pdf"] = example("blog/layers.py").pdf()
     finally:
         rl_config.invariant = 0
     return out

@@ -45,7 +45,9 @@ class Hatch:
 @dataclass(frozen=True, slots=True)
 class Style:
     """A named look. ``None`` leaves a value to the next style down (the drawing's, then the
-    built-in default); colors are CSS hex strings."""
+    built-in default); colors are CSS hex strings. ``layer`` puts the shapes drawn in this style
+    on a layer, as a CAD layer carries a look: a shape's own ``layer`` comes first, then its
+    style's, then its group's (see ``Drawing.layer_of``)."""
 
     fill: str | None = None
     stroke: str | None = None
@@ -55,6 +57,7 @@ class Style:
     hatch: Hatch | None = None  # CAD fill for closed shapes
     cad_color: bool | None = None  # carry the stroke color into CAD as a true color
     opacity: float | None = None  # of the fill, 0 to 1; SVG and PDF (CAD fills stay opaque)
+    layer: str | None = None  # the layer of shapes in this style that name none of their own
 
     def over(self, base: Style) -> Style:
         """This style with ``base`` filling what it leaves unset."""
@@ -63,7 +66,7 @@ class Style:
 
 
 def _fields(s: Style) -> tuple:
-    return (s.fill, s.stroke, s.width, s.dash, s.color, s.hatch, s.cad_color, s.opacity)
+    return (s.fill, s.stroke, s.width, s.dash, s.color, s.hatch, s.cad_color, s.opacity, s.layer)
 
 
 @dataclass(frozen=True, slots=True)

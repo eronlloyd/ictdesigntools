@@ -8,6 +8,24 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Layers in every output, from one model in `draw`. A shape is on its own `layer`, else its
+  named style's (the new `Style.layer`), else its group's; a slash makes a sublayer
+  (`"cabling/fiber"`). `Layer` gains `label`, `visible`, `printable` and `locked`, and
+  `Drawing.layer_of()` and `Drawing.layer_tree()` give every output the same answer. PDF writes
+  optional content groups that viewers can switch, nested, shared across pages and kept by a
+  `to_reportlab` drawing on a canvas of your own; SVG writes Inkscape layers
+  (`inkscape:groupmode="layer"`, labels, `data-layer`, hidden and locked layers); DXF carries
+  each layer's label, visibility, printing and lock, with sublayers as `cabling-fiber`.
+  `to_svg`, `to_reportlab`, `pdf_file` and `pdf_pages` take `layers=False` to leave them out.
+  `standard_layers()` names the layers the library's drawings share, bottom to top (frame,
+  spaces, grid, underfloor, equipment, pathways, power, cabling, labels, dimensions, checks,
+  notes), and floor plans, hall elevations and sections, rack elevations and views,
+  cross-connects, splice diagrams, bedsheets and channel drawings now use them. Annotations
+  go on a sublayer of what they annotate (`annotation("cabling")` is `"cabling/labels"`,
+  stacked over its parent's other sublayers), so rack names, aisle widths and tray tags show
+  and hide with their racks, spaces and trays; the top-level labels, dimensions and notes
+  layers keep what annotates the sheet as a whole. A blog post,
+  *Layers in every drawing*, shows them with a layered PDF of the data hall.
 - `optical.otdr`: a reader for OTDR trace files, built as a library for scripts and pipelines
   (#153). `read()` takes a path, bytes or a binary file and gives a frozen `Trace` with its
   events, instrument and samples (an `array('H')`, in dB and meters on demand);
