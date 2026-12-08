@@ -57,6 +57,11 @@ between, including new data and functions that keep the API compatible.
   as one `Drawing` for SVG, PDF and DXF. `check()` gives the same pass or fail as values.
   `plot()` draws on a matplotlib `Axes` for notebooks and PNG, with the new `plot` extra
   (`pip install ictdesigntools[plot]`).
+- `draw.png`: drawings as PNG images through Pillow, the new `png` extra
+  (`pip install ictdesigntools[png]`). `png_file()` and `to_image()` draw every shape the
+  engine has at a resolution in dpi, or scaled to `width_px` for a floor plan drawn at full
+  size, supersampled so lines and text are smooth, with see-through fills, dashes, rotated
+  text and themes.
 
 ### Changed
 - American spelling throughout, so key terms stay consistent (*fiber*, *meter*, *color*,
