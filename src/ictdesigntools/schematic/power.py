@@ -6,16 +6,20 @@ they read at 2.5 mm text on a sheet:
 
 * Two-terminal symbols, which turn to face their direction and stretch their leads to the
   element's length: ``Breaker`` (an arc over a gap), ``Fuse``, ``Disconnect`` (an open
-  blade), ``Transformer`` (two overlapping windings) and ``Battery``.
+  blade), ``Transformer`` (two overlapping windings) and ``Battery``, and ``Feeder``, a
+  plain line labeled with its conductors, raceway and length.
 * Sources, drawn as circles: ``Utility`` (a sine wave) and ``Generator`` ("G").
 * Equipment, drawn as blocks that keep their text upright: ``TransferSwitch``, ``UPS`` (a
   rectifier and an inverter), ``Panelboard`` (a bus with ``tap1`` … ``tapN`` anchors along its
   bottom) and ``RackPDU``. Cabinets are ``schematic.telecom.Cabinet``.
 * ``Ground``: the earth symbol, hung below a point.
 
-Power symbols go on the *power* layer. Like every element they carry
-ratings as data for labels and ``Meta``, and check nothing: whether a breaker suits its load
-is for the models (``copper.poe``, ``spaces.racks``) to say.
+Power symbols go on the *power* layer. Each takes the ratings a single line shows as keywords
+(``Breaker(trip_a=600, frame_a=800, poles=3, aic_ka=65)``): they go into its ``Meta`` and are
+drawn as a label in the usual form. ``device`` gives the IEEE C37.2 device function number,
+drawn on the other side and listed in a legend; ``device_functions`` names them. Elements
+check nothing: whether a breaker suits its load is for the models (``copper.poe``,
+``spaces.racks``) to say.
 
 >>> from ictdesigntools.schematic import Schematic
 >>> from ictdesigntools.schematic.power import Breaker, Panelboard, RackPDU
@@ -28,6 +32,7 @@ True
 """
 
 import math
+import re
 
 from ..draw.shapes import Arc, Circle, Polyline, Rect, Text
 from ..draw.shapes import Line as LineShape
@@ -35,14 +40,54 @@ from .elements import Box, Context, Element, Element2Term, Point, SchematicError
 
 __all__ = [
     # two-terminal symbols
-    "Breaker", "Fuse", "Disconnect", "Transformer", "Battery",
+    "Breaker", "Fuse", "Disconnect", "Transformer", "Battery", "Feeder",
     # sources
     "Utility", "Generator",
     # equipment
     "TransferSwitch", "UPS", "Panelboard", "RackPDU",
     # earth
     "Ground",
+    # device function numbers
+    "device_functions",
 ]  # fmt: skip
+
+
+def device_functions(device: str) -> list[tuple[str, str]]:
+    """Each function of a device number as drawings write them (``"52"``, ``"50/51G"``,
+    ``"52-1"``), with the name IEEE C37.2 gives its number.
+
+    >>> device_functions("50/51G")
+    [('50', 'Instantaneous overcurrent relay'), ('51G', 'AC time overcurrent relay')]
+
+    Raises
+    ------
+    SchematicError
+        For a number the library's table doesn't hold (``data/device_numbers.toml``).
+    """
+    from ..data import rows
+
+    names = {row["number"]: row["name"] for row in rows("device_numbers", "device")}
+    out = []
+    for part in device.split("/"):
+        m = re.fullmatch(r"(\d+)([A-Z]*)(-\d+)?", part.strip())
+        if not m or int(m[1]) not in names:
+            raise SchematicError(f"No IEEE C37.2 device number {part!r} in the table; it has "
+                                 f"{', '.join(str(n) for n in sorted(names))}.")  # fmt: skip
+        out.append((part.strip(), names[int(m[1])]))
+    return out
+
+
+def _num(v: object) -> str:
+    """A rating as drawn: 600 not 600.0."""
+    return f"{v:g}" if isinstance(v, float) else str(v)
+
+
+def _lines(*lines: str) -> str:
+    return "\n".join(s for s in lines if s)
+
+
+def _join(*parts: str) -> str:
+    return ", ".join(p for p in parts if p)
 
 
 def _w(x1: float, y1: float, x2: float, y2: float, **kw) -> LineShape:
@@ -80,6 +125,15 @@ class Breaker(Element2Term):
                        _w(2.0, 0, 4.0, 0)]  # fmt: skip
         return shapes
 
+    def rating_text(self) -> str:
+        d = self.data
+        trip = f"{_num(d['trip_a'])}AT" if "trip_a" in d else ""
+        frame = f"{_num(d['frame_a'])}AF" if "frame_a" in d else ""
+        poles = f"{_num(d['poles'])}P" if "poles" in d else ""
+        aic = f"{_num(d['aic_ka'])} kAIC" if "aic_ka" in d else ""
+        return _lines(" ".join(p for p in ("/".join(p for p in (trip, frame) if p), poles) if p),
+                      aic)  # fmt: skip
+
 
 class Fuse(Element2Term):
     """A fuse: a rectangle with the line running through it."""
@@ -91,6 +145,11 @@ class Fuse(Element2Term):
 
     def symbol(self, ctx: Context) -> list:
         return [Rect(-2.5, -1.0, 5.0, 2.0, style="box"), _w(-2.5, 0, 2.5, 0)]
+
+    def rating_text(self) -> str:
+        d = self.data
+        amps = f"{_num(d['amps_a'])} A" if "amps_a" in d else ""
+        return _lines(amps, f"{_num(d['aic_ka'])} kAIC" if "aic_ka" in d else "")
 
 
 class Disconnect(Element2Term):
@@ -110,6 +169,12 @@ class Disconnect(Element2Term):
         tip = (2.5, 0.0) if self.closed else (2.0, -2.2)
         return [_w(-2.5, 0, *tip), Circle(-2.5, 0, 0.45, style="terminal"),
                 Circle(2.5, 0, 0.45, style="terminal")]  # fmt: skip
+
+    def rating_text(self) -> str:
+        d = self.data
+        amps = f"{_num(d['amps_a'])} A" if "amps_a" in d else ""
+        poles = f"{_num(d['poles'])}P" if "poles" in d else ""
+        return " ".join(p for p in (amps, poles) if p)
 
 
 class Transformer(Element2Term):
@@ -131,6 +196,13 @@ class Transformer(Element2Term):
         c = 0.7 * self.r_mm
         return {"primary": (-c, 0.0), "secondary": (c, 0.0)}
 
+    def rating_text(self) -> str:
+        d = self.data
+        kva = f"{_num(d['kva'])} kVA" if "kva" in d else ""
+        volts = "–".join(str(d[k]) for k in ("primary", "secondary") if k in d)
+        z = f"Z {_num(d['z_pct'])}%" if "z_pct" in d else ""
+        return _lines(kva, f"{volts} V" if volts else "", z)
+
 
 class Battery(Element2Term):
     """A battery: a long plate (positive, toward ``start``) and a short one."""
@@ -142,6 +214,30 @@ class Battery(Element2Term):
 
     def symbol(self, ctx: Context) -> list:
         return [_w(-0.7, -2.5, -0.7, 2.5), _w(0.7, -1.2, 0.7, 1.2, width=0.7)]
+
+    def rating_text(self) -> str:
+        d = self.data
+        return f"{_num(d['minutes'])} min" if "minutes" in d else ""
+
+
+class Feeder(Element2Term):
+    """A feeder: a plain line on the *power* layer, labeled with its conductors (``conductors``,
+    as the drawings write them: ``"4#500 kcmil, 1#1/0 G"``), its raceway (``conduit``) and its
+    length (``length_m``).
+
+    >>> f = Feeder(conductors="4#4/0, 1#4 G", conduit='2" C', length_m=45)
+    >>> f.rating_text()
+    '4#4/0, 1#4 G\n2" C, 45 m'
+    """
+
+    kind = "feeder"
+    default_layer = "power"
+
+    def rating_text(self) -> str:
+        d = self.data
+        run = _join(str(d.get("conduit", "")), f"{_num(d['length_m'])} m" if "length_m" in d
+                    else "")  # fmt: skip
+        return _lines(str(d.get("conductors", "")), run)
 
 
 # --- sources --------------------------------------------------------------------------------------
@@ -181,6 +277,11 @@ class Utility(_Round):
                     for i in range(25))  # fmt: skip
         return [Polyline(pts, style="wire")]
 
+    def rating_text(self) -> str:
+        d = self.data
+        return _lines(str(d.get("volts", "")),
+                      f"{_num(d['fault_ka'])} kA available" if "fault_ka" in d else "")  # fmt: skip
+
 
 class Generator(_Round):
     """A generator: a circle with a "G"."""
@@ -190,6 +291,10 @@ class Generator(_Round):
 
     def glyph(self, ctx: Context) -> list:
         return [Text(0, 0, "G", self.r_mm * 0.9, style="text")]
+
+    def rating_text(self) -> str:
+        d = self.data
+        return _join(f"{_num(d['kw'])} kW" if "kw" in d else "", str(d.get("volts", "")))
 
 
 # --- equipment ------------------------------------------------------------------------------------
@@ -215,6 +320,12 @@ class TransferSwitch(Box):
         anchors |= {"normal": anchors["north"], "alternate": anchors[self.alternate_side],
                     "load": anchors["south"]}  # fmt: skip
         return shapes, anchors
+
+    def rating_text(self) -> str:
+        d = self.data
+        amps = f"{_num(d['amps_a'])} A" if "amps_a" in d else ""
+        poles = f"{_num(d['poles'])}P" if "poles" in d else ""
+        return " ".join(p for p in (amps, poles) if p)
 
 
 class UPS(Box):
@@ -256,6 +367,12 @@ class UPS(Box):
             anchors["battery"] = (s, y + 1.4)
         return shapes, anchors
 
+    def rating_text(self) -> str:
+        d = self.data
+        size = " / ".join(f"{_num(d[k])} {u}" for k, u in (("kva", "kVA"), ("kw", "kW"))
+                          if k in d)  # fmt: skip
+        return _join(size, str(d.get("redundancy", "")))
+
 
 class Panelboard(Box):
     """A panelboard or switchboard: its name over a bus bar, with ``taps`` anchors along the
@@ -270,6 +387,7 @@ class Panelboard(Box):
         if taps < 1:
             raise SchematicError("A panelboard needs at least one tap.")
         super().__init__(text, **kw)
+        self.text = _lines(text, self.ratings())
         self.taps = taps
 
     def legend(self) -> tuple[str, Element] | None:
@@ -295,6 +413,13 @@ class Panelboard(Box):
         return [Text(t.x, _r(t.y - 0.75), t.text, t.size, layer=t.layer, style=t.style)
                 for t in super().text_items(ctx, anchors)]  # fmt: skip
 
+    def ratings(self) -> str:
+        """Its ratings in words, drawn inside it under its name, clear of its neighbors."""
+        d = self.data
+        bus = f"{_num(d['bus_a'])} A bus" if "bus_a" in d else ""
+        sccr = f"{_num(d['sccr_ka'])} kA SCCR" if "sccr_ka" in d else ""
+        return _join(str(d.get("volts", "")), bus, sccr)
+
 
 class RackPDU(Box):
     """A rack PDU: a box with its name and a row of ``outlets`` (drawn, not counted)."""
@@ -305,6 +430,7 @@ class RackPDU(Box):
 
     def __init__(self, text: str = "", *, outlets: int = 6, **kw):
         super().__init__(text, **kw)
+        self.text = _lines(text, self.ratings())
         self.outlets = outlets
 
     def size(self, ctx: Context) -> tuple[float, float]:
@@ -324,6 +450,11 @@ class RackPDU(Box):
     def text_items(self, ctx: Context, anchors: dict[str, Point]) -> list[Text]:
         return [Text(t.x, _r(t.y - 1.0), t.text, t.size, layer=t.layer, style=t.style)
                 for t in super().text_items(ctx, anchors)]  # fmt: skip
+
+    def ratings(self) -> str:
+        """Its ratings in words, drawn inside it under its name, clear of its neighbors."""
+        d = self.data
+        return _join(str(d.get("volts", "")), f"{_num(d['amps_a'])} A" if "amps_a" in d else "")
 
 
 # --- earth ----------------------------------------------------------------------------------------

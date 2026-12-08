@@ -21,6 +21,7 @@ none, and two elements with the same description share a row.
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 
 from ..draw.text import text_width, wrap
@@ -55,6 +56,23 @@ def legend_entries(elements) -> list[tuple[str, Element]]:
         if entry and entry[0] not in seen:
             seen[entry[0]] = entry[1]
     return list(seen.items())
+
+
+def device_entries(elements) -> list[tuple[str, str]]:
+    """Each IEEE C37.2 device function among ``elements``, by number, with its name.
+
+    >>> from ictdesigntools.schematic import Breaker, Disconnect
+    >>> device_entries([Breaker(device="52"), Disconnect(device="89"), Breaker(device="52")])
+    [('52', 'AC circuit breaker'), ('89', 'Line switch')]
+    """
+    from .power import device_functions
+
+    seen: dict[str, str] = {}
+    for e in elements:
+        if e.device and e.layer_name.split("/")[0] != LAYER:
+            for code, name in device_functions(e.device):
+                seen.setdefault(code, name)
+    return sorted(seen.items(), key=lambda kv: (int(re.match(r"\d+", kv[0])[0]), kv[0]))
 
 
 def _sample(entry_of: Element) -> Element:
@@ -92,9 +110,9 @@ def _framed(d: Schematic, at: Point | None, build) -> Frame:
 
 
 def legend(d: Schematic, at: Point | None = None, *, title: str = "Legend") -> Frame:
-    """Add a legend of every symbol in ``d``, framed, with its top left at ``at`` (by default
-    10 mm right of the drawing, at its top). Return the frame, whose anchors place what
-    comes next.
+    """Add a legend of every symbol in ``d``, and of the IEEE C37.2 device numbers it uses,
+    framed, with its top left at ``at`` (by default 10 mm right of the drawing, at its top).
+    Return the frame, whose anchors place what comes next.
 
     Raises
     ------
@@ -104,7 +122,8 @@ def legend(d: Schematic, at: Point | None = None, *, title: str = "Legend") -> F
     from .elements import SchematicError
 
     entries = legend_entries(d.elements)
-    if not entries:
+    devices = device_entries(d.elements)
+    if not entries and not devices:
         raise SchematicError("Nothing to put in a legend: no element in it has a description.")
     font = d.ctx.font_mm
     owners = [_owner(d.elements, text) for text, _ in entries]
@@ -114,7 +133,7 @@ def legend(d: Schematic, at: Point | None = None, *, title: str = "Legend") -> F
         d.add(Label(title, align="start", size_mm=font * 1.2).layer(LAYER).at((x, y + font * 0.6)))
         y += font * 1.2 + 2.5
         sizes = [_measure(d, _sample(owner)) for owner in owners]
-        col = max(x1 - x0 for x0, _, x1, _ in sizes)
+        col = max([x1 - x0 for x0, _, x1, _ in sizes] + [text_width(c, font) for c, _ in devices])
         widest = 0.0
         for owner, (text, _), (x0, y0, x1, y1) in zip(owners, entries, sizes, strict=True):
             h = max(y1 - y0, font)
@@ -123,6 +142,18 @@ def legend(d: Schematic, at: Point | None = None, *, title: str = "Legend") -> F
             d.add(Label(text, align="start").layer(LAYER).at((x + col + 4.0, cy)))
             widest = max(widest, text_width(text, font))
             y += h + 2.5
+        if devices:
+            head = "Device numbers (IEEE C37.2)"
+            y += 1.0
+            d.add(Label(head, align="start").layer(LAYER).at((x, y + font / 2)))
+            widest = max(widest, text_width(head, font) - col - 4.0)
+            y += font + 2.5
+            for code, name in devices:
+                d.add(Label(code, align="start").layer(LAYER).at((x, y + font / 2)))
+                d.add(Label(name, align="start").layer(LAYER).at((x + col + 4.0, y + font / 2)))
+                widest = max(widest, text_width(name, font))
+                y += font + 2.0
+            y += 0.5
         col += 4.0
         width = max(col + widest, text_width(title, font * 1.2))
         return width, y - 2.5 - nw[1]

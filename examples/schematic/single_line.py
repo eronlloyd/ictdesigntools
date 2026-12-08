@@ -55,7 +55,7 @@ def power() -> Schematic:
     d += Line().length(4)
     d += Generator("GEN-1\n500 kW, 480 V")
     d += Breaker().down().at(ats.load).length(14).label("400 A")
-    d += UPS("UPS-A  80 kVA\ndouble conversion", id="ups-a", kva=80)
+    d += UPS("UPS-A\ndouble conversion", id="ups-a", kva=80)
     d += Breaker().length(14).label("225 A")
     d += Transformer().length(16).label("T-2  75 kVA\n480 : 208Y/120 V")
     d += Line().length(4)

@@ -28,8 +28,9 @@ A legend and general notes, in ``schematic.legend``: ``Schematic.legend()`` list
 used, drawn small beside what it means, and ``Schematic.notes()`` adds numbered notes.
 
 Power symbols, in ``schematic.power`` (after IEEE 315): ``Breaker``, ``Fuse``,
-``Disconnect``, ``Transformer``, ``Battery``, ``Utility``, ``Generator``, ``TransferSwitch``,
-``UPS``, ``Panelboard``, ``RackPDU`` and ``Ground``.
+``Disconnect``, ``Transformer``, ``Battery``, ``Feeder``, ``Utility``, ``Generator``,
+``TransferSwitch``, ``UPS``, ``Panelboard``, ``RackPDU`` and ``Ground``. Each takes its ratings
+as keywords, drawn as a label, and ``device``, its IEEE C37.2 device number.
 
 >>> from ictdesigntools.schematic import Arrow, Box, Schematic
 >>> with Schematic(title="Uplink") as d:
@@ -63,6 +64,7 @@ from .power import (
     Battery,
     Breaker,
     Disconnect,
+    Feeder,
     Fuse,
     Generator,
     Ground,
@@ -84,7 +86,7 @@ __all__ = [
     "Room", "Cabinet", "PatchPanel", "Switch", "Carrier", "SpliceClosure", "Outlet", "Link",
     "MEDIA",
     # power symbols
-    "Breaker", "Fuse", "Disconnect", "Transformer", "Battery", "Utility", "Generator",
+    "Breaker", "Fuse", "Disconnect", "Transformer", "Battery", "Feeder", "Utility", "Generator",
     "TransferSwitch", "UPS", "Panelboard", "RackPDU", "Ground",
     # for elements of your own
     "Element", "Element2Term", "Context", "Placed", "Point", "DIRECTIONS", "LOCS",

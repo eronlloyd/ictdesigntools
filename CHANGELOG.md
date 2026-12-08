@@ -8,6 +8,14 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Ratings and device numbers on power single lines (#161, M6). Power symbols take their
+  ratings as keywords (`Breaker(trip_a=600, frame_a=800, poles=3, aic_ka=65)`,
+  `Transformer(kva=300, primary=480, secondary="208Y/120", z_pct=5.75)` …) and draw them in
+  the usual form; panelboards and rack PDUs draw them inside, under their name. Any element
+  takes `device`, its IEEE C37.2 device function number, drawn opposite its label and listed
+  in the legend; `power.device_functions` names them from the new
+  `data/device_numbers.toml`. `power.Feeder` is a line labeled with its conductors, raceway
+  and length.
 - `schematic.legend` (#161, M6, standards conformance): `Schematic.legend()` adds a framed
   legend of every symbol the schematic uses, once each, drawn small beside what it means;
   `Schematic.notes()` adds numbered general notes, wrapped and framed under it. Elements

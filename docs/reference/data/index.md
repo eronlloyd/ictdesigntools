@@ -18,6 +18,7 @@ Every data file the library reads, generated from the TOML each time the documen
 | [`copper_pinouts.toml`](copper_pinouts.md) | pair, scheme, signal, poe | 11 | provisional |
 | [`copper_testing.toml`](copper_testing.md) | accuracy_level | 6 | provisional |
 | [`depth.toml`](depth.md) | requirement | 4 | provisional |
+| [`device_numbers.toml`](device_numbers.md) | device | 13 |  |
 | [`duraline.toml`](duraline.md) | microduct, round, flat, flex | 75 |  |
 | [`fiber_colors.toml`](fiber_colors.md) | color, stripe, jacket | 24 | provisional |
 | [`fibers.toml`](fibers.md) | fiber, cabling | 28 | provisional |

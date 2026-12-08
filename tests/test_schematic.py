@@ -843,3 +843,91 @@ def test_media_name():
     assert media_name("smf") == "Singlemode fiber"
     assert media_name("coaxial") == "Coax"
     assert media_name("power") == "Cable, power"
+
+
+# --- ratings and device numbers (#161, M6) -----------------------------------------------------
+
+
+def _label_texts(el):
+    return [t.text for t in el.placed.labels]
+
+
+@pytest.mark.parametrize(
+    ("make", "expected"),
+    [
+        (lambda: sch.Breaker(trip_a=600, frame_a=800, poles=3, aic_ka=65),
+         "600AT/800AF 3P\n65 kAIC"),
+        (lambda: sch.Breaker(trip_a=20.0), "20AT"),
+        (lambda: sch.Fuse(amps_a=200, aic_ka=200), "200 A\n200 kAIC"),
+        (lambda: sch.Disconnect(amps_a=400, poles=3), "400 A 3P"),
+        (lambda: sch.Transformer(kva=300, primary=480, secondary="208Y/120", z_pct=5.75),
+         "300 kVA\n480–208Y/120 V\nZ 5.75%"),
+        (lambda: sch.Battery(minutes=10), "10 min"),
+        (lambda: sch.Utility(volts="13.2 kV", fault_ka=25), "13.2 kV\n25 kA available"),
+        (lambda: sch.Generator(kw=1500, volts="480Y/277 V"), "1500 kW, 480Y/277 V"),
+        (lambda: sch.TransferSwitch(amps_a=1200, poles=4), "1200 A 4P"),
+        (lambda: sch.UPS(kva=500, kw=450, redundancy="N+1"), "500 kVA / 450 kW, N+1"),
+        (lambda: sch.Feeder(conductors="4#4/0, 1#4 G", conduit='2" C', length_m=45),
+         '4#4/0, 1#4 G\n2" C, 45 m'),
+        (lambda: sch.Breaker(), ""),
+    ],
+)  # fmt: skip
+def test_rating_text(make, expected):
+    assert make().rating_text() == expected
+
+
+def test_ratings_are_drawn_after_labels_and_kept_in_meta():
+    d = Schematic()
+    d += (b := sch.Breaker("MB", trip_a=600, frame_a=800, poles=3)).down()
+    assert _label_texts(b) == ["MB", "600AT/800AF 3P"]
+    assert dict(b.placed.group.meta.data)["trip_a"] == "600"
+    right = b.placed.labels[1]
+    assert right.anchor == "start" and right.x > b.start[0]
+
+
+def test_panelboard_and_pdu_ratings_go_inside():
+    pp = sch.Panelboard("RPP-A", taps=2, volts="208Y/120 V", bus_a=400, sccr_ka=22)
+    assert pp.text == "RPP-A\n208Y/120 V, 400 A bus, 22 kA SCCR"
+    assert pp.rating_text() == ""
+    assert sch.RackPDU("PDU-1", volts="208 V", amps_a=30).text == "PDU-1\n208 V, 30 A"
+
+
+def test_device_number_goes_opposite_the_label():
+    d = Schematic()
+    d += (v := sch.Breaker("MB", device="52")).down()
+    d += (h := sch.Breaker("CB", device="52").right())
+    (name, num), (hname, hnum) = v.placed.labels, h.placed.labels
+    assert num.text == "52" and num.anchor == "end" and num.x < v.start[0] < name.x
+    assert hnum.y > h.start[1] > hname.y  # below a horizontal breaker, its label above
+    assert dict(v.placed.group.meta.data)["device"] == "52"
+
+
+def test_device_numbers_are_checked():
+    from ictdesigntools.schematic.power import device_functions
+
+    assert device_functions("52-1") == [("52-1", "AC circuit breaker")]
+    assert device_functions("87G / 86") == [("87G", "Differential protective relay"),
+                                            ("86", "Lockout relay")]  # fmt: skip
+    for bad in ("9999", "fifty", "52x"):
+        with pytest.raises(sch.SchematicError, match="device number"):
+            sch.Breaker(device=bad)
+
+
+def test_legend_lists_device_numbers():
+    d = Schematic()
+    d += sch.Breaker(device="52").down()
+    d += sch.Disconnect(device="89")
+    d += sch.Breaker(device="50/51")
+    d.legend()
+    texts = [e.text for e in d.elements if isinstance(e, sch.Label)]
+    i = texts.index("Device numbers (IEEE C37.2)")
+    assert texts[i + 1 :] == ["50", "Instantaneous overcurrent relay", "51",
+                              "AC time overcurrent relay", "52", "AC circuit breaker", "89",
+                              "Line switch"]  # fmt: skip
+
+
+def test_a_legend_of_device_numbers_alone():
+    d = Schematic()
+    d += sch.Line(device="52").right()
+    frame = d.legend()
+    assert frame.placed is not None

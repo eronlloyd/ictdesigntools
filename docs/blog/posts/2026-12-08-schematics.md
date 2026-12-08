@@ -83,7 +83,7 @@ three cabinets. A panelboard has a `tap` anchor for each branch along its bus:
 ```pycon
 >>> from ictdesigntools.schematic import UPS, Breaker, Panelboard, RackPDU
 >>> d = Schematic("UPS to PDU")
->>> d += (ups := UPS("UPS-A  80 kVA", id="ups-a", kva=80)).down()
+>>> d += (ups := UPS("UPS-A", id="ups-a", kva=80)).down()
 >>> d += Breaker().length(14).label("225 A")
 >>> d += (pp := Panelboard("PP-2A", taps=3))
 >>> for i in (1, 2, 3):
@@ -246,14 +246,16 @@ other.
 ## What's next
 
 The five milestones of [#161](https://github.com/eronlloyd/ictdesigntools/issues/161) are
-in. A sixth brings the diagrams up to the drawing standards. The first part is in: `legend()`
+in. A sixth brings the diagrams up to the drawing standards. Two parts are in. `legend()`
 lists every symbol a schematic uses, drawn small beside what it means, and `notes()` adds
-numbered general notes, as the Class 3 diagrams above show. Still to come:
+numbered general notes. Power symbols take their ratings as keywords and draw them in the
+usual form (`Breaker(trip_a=600, frame_a=800, poles=3, aic_ka=65)` reads *600AT/800AF 3P,
+65 kAIC*), with their IEEE C37.2 device numbers opposite, listed in the legend. The Class 3
+power single line above shows both. Still to come:
 
 - symbols checked against IEC 60617, with an IEC look beside the IEEE one;
 - line weights after ISO 128;
 - title and revision blocks, with the sheets of #55;
-- device ratings and IEEE C37.2 device numbers on power single lines;
 - TIA-606 identifiers and TIA-607 bonding on telecom single lines.
 
 ## Learn more

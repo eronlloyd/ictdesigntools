@@ -157,6 +157,7 @@ nav = [
       { "copper_pinouts.toml" = "reference/data/copper_pinouts.md" },
       { "copper_testing.toml" = "reference/data/copper_testing.md" },
       { "depth.toml" = "reference/data/depth.md" },
+      { "device_numbers.toml" = "reference/data/device_numbers.md" },
       { "duraline.toml" = "reference/data/duraline.md" },
       { "fiber_colors.toml" = "reference/data/fiber_colors.md" },
       { "fibers.toml" = "reference/data/fibers.md" },
