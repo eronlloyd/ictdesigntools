@@ -103,6 +103,8 @@ class Element:
     default_layer = "equipment"
     rotates = True
     moves = True
+    ends: tuple[str, str] | None = None  # entry and exit anchors, whatever the direction
+    obstacle = False  # routes keep out of it (``Schematic.route``)
 
     def __init__(self, label: str = "", *, id: str = "", layer: str = "", **data: object):
         self.id = id
@@ -260,7 +262,10 @@ class Element:
             raise SchematicError(f"A {type(self).__name__} has its own size; to, tox and toy "
                                  "are for two-terminal elements.")  # fmt: skip
         shapes, local = self.local(ctx, length_mm)
-        entry, leave = ("start", "end") if self.rotates else _BLOCK_ENDS[_quadrant(theta)]
+        if self.ends:
+            entry, leave = self.ends
+        else:
+            entry, leave = ("start", "end") if self.rotates else _BLOCK_ENDS[_quadrant(theta)]
         if not self.moves:
             leave = entry
         anchor = self._anchor or entry
@@ -466,6 +471,7 @@ class Box(Element):
     kind = "box"
     default_layer = "equipment"
     rotates = False
+    obstacle = True
 
     def __init__(self, text: str = "", w_mm: float | None = None, h_mm: float | None = None, *,
                  pad_mm: float = 2.0, rx_mm: float = 0.0, label: str = "", id: str = "",
@@ -533,7 +539,8 @@ class Dot(Element):
 
 class Label(Element):
     """Text on its own, at a point: a note, a title over a group, a name on a line. It does
-    not move the chain. ``align`` is ``"start"``, ``"middle"`` or ``"end"``."""
+    not move the chain. ``align`` is ``"start"``, ``"middle"`` or ``"end"``; ``style`` names
+    its look (``"check"`` for a problem, in red)."""
 
     kind = "label"
     default_layer = "labels"
@@ -541,11 +548,11 @@ class Label(Element):
     moves = False
 
     def __init__(self, text: str, *, align: str = "middle", size_mm: float | None = None,
-                 **kw):  # fmt: skip
+                 style: str = "label", **kw):  # fmt: skip
         if align not in ("start", "middle", "end"):
             raise SchematicError(f"align must be start, middle or end, not {align!r}.")
         super().__init__("", **kw)
-        self.text, self.align, self.size_mm = text, align, size_mm
+        self.text, self.align, self.size_mm, self.style = text, align, size_mm, style
 
     def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
         p = (0.0, 0.0)
@@ -561,7 +568,7 @@ class Label(Element):
         layer = self._label_layer()
         return [
             Text(_r(x), _r(first + i * size * 1.2), s, size, anchor=self.align, layer=layer,
-                 style="label")
+                 style=self.style)
             for i, s in enumerate(lines)
         ]  # fmt: skip
 

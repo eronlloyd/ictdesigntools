@@ -144,6 +144,7 @@ class _Round(Element):
     kind = "source"
     default_layer = "power"
     rotates = False
+    obstacle = True
 
     def __init__(self, label: str = "", *, r_mm: float = 4.5, **kw):
         super().__init__(label, **kw)

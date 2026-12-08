@@ -71,16 +71,6 @@ def power() -> Schematic:
     return d
 
 
-def elbow(d: Schematic, start, end, media: str = "", label: str = "") -> None:
-    """A link from ``start`` to ``end`` that runs across, then up or down, then across, as a
-    single line diagram draws it (routed connections come with #161's M4)."""
-    mid = (start[0] + end[0]) / 2
-    d += Link(media).right().at(start).tox(mid)
-    if abs(end[1] - start[1]) > 1e-6:
-        d += Link(media).down().toy(end[1])
-    d += Link(media, label=label).right().tox(end[0])
-
-
 def backbone() -> Schematic:
     """Two carriers spliced in the entrance room, a trunk on to the main distribution area,
     and a backbone up to a panel and switch in each telecom room, in the telecom symbols of
@@ -97,8 +87,8 @@ def backbone() -> Schematic:
     d += (
         mc := PatchPanel("FP-MDA-01", ports=48, media="fiber").right().at((sa.east[0] + 52, mid_y))
     )
-    elbow(d, sa.east, mc.west, "smf-os2", "OS2 24f")
-    elbow(d, sb.east, mc.west, "smf-os2")
+    d.route(sa.east, mc.west, "smf-os2", label="OS2 24f")  # around what is in the way
+    d.route(sb.east, mc.west, "smf-os2")
     d += Link("smf-os2").right().at(mc.east).length(14).label("LC cord")
     d += (core := Switch("Core-1", ports=48, uplinks=8, id="core-1"))
     d += (

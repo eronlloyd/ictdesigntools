@@ -1,7 +1,12 @@
+import itertools
 import xml.etree.ElementTree as ET
 
 import pytest
 
+from ictdesigntools.cabling.assemblies import assembly
+from ictdesigntools.cabling.channels import Channel, Equipment, Part
+from ictdesigntools.copper.poe import Port, budget
+from ictdesigntools.copper.poe import Switch as PoeSwitch
 from ictdesigntools.draw import Group, Text
 from ictdesigntools.draw.shapes import Circle
 from ictdesigntools.schematic import (
@@ -35,6 +40,9 @@ from ictdesigntools.schematic import (
     Transformer,
     Utility,
 )
+from ictdesigntools.schematic.models import from_channel, from_poe, from_rack_power
+from ictdesigntools.schematic.telecom import Route
+from ictdesigntools.spaces.racks import Device, Rack, device_type, rack_type
 
 
 def close(p, q):
@@ -523,7 +531,7 @@ def test_fiber_links_are_drawn_in_their_jacket_color_around_a_dark_core(media, c
     d = Schematic()
     link = d.add(Link(media))
     jacket, core = link.placed.group.items[:2]
-    assert jacket.color == color and jacket.style == "jacket" and core.style == "wire"
+    assert jacket.stroke == color and jacket.style == "jacket" and core.style == "wire"
     assert dict(link.placed.group.meta.data) == {"media": media}
 
 
@@ -628,3 +636,107 @@ def test_ground_hangs_below_whatever_the_direction():
     assert d.here == gnd.start
     bottom = max(s.y2 for s in gnd.placed.group.items)
     assert bottom > 0 and all(s.y1 >= 0 for s in gnd.placed.group.items)
+
+
+# --- routes and diagrams from the models ---------------------------------------------------------
+
+
+def test_a_route_goes_around_blocks_and_leaves_square_to_their_sides():
+    from ictdesigntools.draw.route import _crosses
+
+    d = Schematic()
+    a = d.add(Box("A").right())
+    b = d.add(Box("B").at((40, 20)))
+    wall = d.add(Box("wall", w_mm=10, h_mm=30).at((20, 5)))
+    r = d.route(a.south, b.north, "smf-os2", label="OS2")
+    pts = r.points
+    assert pts[0] == a.south and pts[-1] == b.north
+    assert pts[1][0] == a.south[0] and pts[-2][0] == b.north[0]  # straight out and in
+    box = (wall.nw[0], wall.nw[1], wall.se[0] - wall.nw[0], wall.se[1] - wall.nw[1])
+    assert not any(_crosses(p, q, box) for p, q in itertools.pairwise(pts))
+    assert d.here == b.north and [t.text for t in r.placed.labels] == ["OS2"]
+    assert r.placed.group.items[0].style == "jacket"
+
+
+def test_routes_run_through_rooms_and_report_no_way_through():
+    d = Schematic()
+    d += Room("TR", 100, 100).anchor("nw").at((-50, -50))
+    a = d.add(Box("A"))
+    assert d.route(a.east, (30, 0)).points[-1] == (30.0, 0.0)
+    with pytest.raises(SchematicError, match="No route"):
+        d.route(a.center, (60, 0))
+
+
+def test_a_route_needs_two_points():
+    with pytest.raises(SchematicError, match="two points"):
+        Route([(0, 0)])
+
+
+def _rack():
+    r = Rack(rack_type("generic-cabinet-42u-600x1070"), name="A03", power_budget_w=1000)
+    r.devices += [Device(device_type("pdu-1u"), None, name="PDU-X"),
+                  Device(device_type("server-1u"), 10, name="srv-low"),
+                  Device(device_type("server-2u"), 30, name="srv-high")]  # fmt: skip
+    return r
+
+
+def test_rack_power_feeds_every_load_from_each_bus_top_first():
+    d = from_rack_power(_rack())
+    boxes = [e for e in d.elements if type(e) is Box]
+    assert [b.id for b in boxes] == ["srv-high", "srv-low"]
+    assert boxes[0].north[1] < boxes[1].north[1]
+    pdus = [e for e in d.elements if isinstance(e, RackPDU)]
+    assert [p.text for p in pdus] == ["PDU-X", "PDU-A03-B"]
+    assert sum(isinstance(e, Dot) for e in d.elements) == 4  # two loads, two buses
+
+
+def test_rack_power_writes_the_checks_problems_in_red():
+    d = from_rack_power(_rack())
+    flags = [e for e in d.elements if isinstance(e, Label) and e.style == "check"]
+    assert flags and "over the power budget" in flags[0].text
+    assert flags[0].placed.labels[0].layer == "checks"
+    assert "checks" in [n.name for n in d.drawing().layer_tree()]
+
+
+def test_rack_power_with_one_feed_and_bad_feeds():
+    d = from_rack_power(_rack(), feeds=("A",))
+    assert sum(isinstance(e, RackPDU) for e in d.elements) == 1
+    with pytest.raises(SchematicError, match="one feed or two"):
+        from_rack_power(_rack(), feeds=())
+
+
+def test_poe_draws_each_device_with_its_home_run_and_flags():
+    ports = [Port(f"AP-{i}", pd_class=6) for i in range(5)]
+    ports.append(Port("CAM-9", draw_w=12, length_m=95, cord_m=10, awg=26))
+    r = budget(PoeSwitch("SW-1", budget_w=200), ports)
+    d = from_poe(r, columns=3)
+    pds = [e for e in d.elements if type(e) is Box]
+    assert len(pds) == 6 and pds[3].north[1] > pds[0].south[1]  # a second row
+    assert sum(isinstance(e, Link) for e in d.elements) == 3  # the first row, straight down
+    assert sum(isinstance(e, Route) for e in d.elements) == 3
+    flagged = " ".join(e.text for e in d.elements if isinstance(e, Label) and e.style == "check")
+    assert "Denied" in flagged and "ohm" in flagged
+    with pytest.raises(SchematicError, match="columns"):
+        from_poe(r, columns=0)
+
+
+def test_a_channel_is_drawn_left_to_right_with_its_loss():
+    cord = assembly("lc-lc-duplex-os2-3m")
+    ch = Channel((Equipment("SW-A", "lc", 2), cord, Part("lc-adapter", panel="1MC.AA01"), cord,
+                  Equipment("SW-B", "lc", 2)), name="A to B")  # fmt: skip
+    d = from_channel(ch)
+    kinds = [type(e).__name__ for e in d.elements]
+    assert kinds[:5] == ["Switch", "Link", "PatchPanel", "Link", "Switch"]
+    xs = [e.anchors["center"][0] for e in d.elements[:5]]
+    assert xs == sorted(xs)
+    link = d.elements[1]
+    assert dict(link.placed.group.meta.data)["part"] == "cord"
+    assert [t.text for t in link.placed.labels] == [cord.name]  # its length is in its name
+    assert any(isinstance(e, Label) and e.text.startswith("Loss at 1310 nm") for e in d.elements)
+
+
+def test_a_channel_flags_its_problems():
+    cord = assembly("lc-lc-duplex-os2-3m")
+    ch = Channel((Equipment("SW-A", "sc", 2), cord, Equipment("SW-B", "lc", 2)))
+    d = from_channel(ch)
+    assert any(isinstance(e, Label) and e.style == "check" for e in d.elements)
