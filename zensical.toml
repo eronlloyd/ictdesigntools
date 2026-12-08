@@ -124,6 +124,11 @@ nav = [
       { "draw.text" = "reference/draw/text.md" },
       { "draw.transform" = "reference/draw/transform.md" },
     ] },
+    { "Schematics" = [
+      "reference/schematic/index.md",
+      { "schematic.elements" = "reference/schematic/elements.md" },
+      { "schematic.schematic" = "reference/schematic/schematic.md" },
+    ] },
     { "Geometry" = [
       "reference/geometry/index.md",
       { "geometry.packing" = "reference/geometry/packing.md" },
@@ -256,5 +261,5 @@ categories_allowed = ["Milestones", "Progress", "New features"]
 [project.plugins.tags]
 tags_allowed = [
     "cabling", "cli", "copper", "data", "draw", "geometry", "network", "optical", "parts",
-    "pathways", "spaces",
+    "pathways", "schematic", "spaces",
 ]

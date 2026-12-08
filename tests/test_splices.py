@@ -8,6 +8,7 @@ from ictdesigntools.cabling.splices import (
     FiberCable,
     Splice,
     SplicePlan,
+    bedsheet,
     check,
     color_of,
     colors,
@@ -290,3 +291,14 @@ class TestProposalRules:
             angles = [math.atan2(q[1] - p[1], q[0] - p[0]) for p, q in itertools.pairwise(pts)]
             assert sum(1 for a, b in itertools.pairwise(angles) if a != b) <= 2
             assert all(abs(a) < math.pi / 2 for a in angles), "Splices run from A to B"
+
+
+def test_diagram_and_bedsheet_layers():
+    d = splice_diagram(plan_144_to_two_72())
+    tree = d.layer_tree()
+    assert [n.name for n in tree] == ["frame", "cabling"]
+    assert [s.name for s in tree[1].sublayers] == ["cabling/splices", "cabling/labels"]
+    splices = tree[1].sublayers[0]
+    assert splices.name == "cabling/splices" and len(splices.items) == 48
+    sheet = bedsheet([plan_144_to_two_72(), plan_144_to_two_72()], title="Network")
+    assert [n.name for n in sheet.layer_tree()] == ["frame", "cabling"]

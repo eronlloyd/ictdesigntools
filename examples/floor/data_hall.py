@@ -274,7 +274,7 @@ def _scaled(d: Drawing, k: float) -> Drawing:
     x, y, w, h = d.view
     return Drawing(view=(x / k, y / k, w / k, h / k), items=[Group(tuple(d.items), scale(1 / k))],
                    title=d.title, desc=d.desc, units=d.units, stroke=d.stroke / k,
-                   font=d.font / k, styles=d.styles)  # fmt: skip
+                   font=d.font / k, styles=d.styles, layers=d.layers)  # fmt: skip
 
 
 if __name__ == "__main__":

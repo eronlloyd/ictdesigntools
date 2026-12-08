@@ -111,3 +111,13 @@ class TestViews:
     def test_two_post_frame_draws(self):
         rack = Rack(rack_type("generic-2-post-45u"), [Device(device_type("patch-panel-24-1u"), 40)])
         assert to_svg(rack_views(rack)).startswith("<svg")
+
+
+def test_views_are_on_standard_layers():
+    d = rack_views(cabinet(Device(device_type("server-2u"), 10)),
+                   clearance("tia-569-equipment-room"))  # fmt: skip
+    tree = d.layer_tree()
+    assert [n.name for n in tree] == ["spaces", "equipment", "notes"]
+    names = {s.name for n in tree for s in n.walk()}
+    assert {"spaces/clearances/labels", "spaces/clearances/dimensions", "equipment/labels",
+            "equipment/dimensions"} <= names  # fmt: skip

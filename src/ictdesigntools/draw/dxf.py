@@ -1,14 +1,17 @@
 """DXF output through ezdxf, an optional dependency: ``pip install ictdesigntools[dxf]``.
 
-The drawing is written at full size in its units (AutoCAD 2018 format). Layers carry over,
-components become blocks placed by INSERTs, closed shapes with a ``Hatch`` style are hatched,
-dimensions are native DIMENSIONs and soil is a native EARTH hatch, so it stays editable in CAD.
+The drawing is written at full size in its units (AutoCAD 2018 format). Layers carry over
+with their settings (see ``Layer``): a sublayer ``"cabling/fiber"`` becomes ``"cabling-fiber"``,
+as CAD names have no slash and no nesting; its label is the layer's description; hidden layers
+are off, unprintable ones don't plot and locked ones are locked. Components become blocks
+placed by INSERTs, closed shapes with a ``Hatch`` style are hatched, dimensions are native
+DIMENSIONs and soil is a native EARTH hatch, so it stays editable in CAD.
 DXF has y up, so the drawing is flipped on the way out. Circles must not be scaled unevenly.
 """
 
 import io
 
-from .drawing import Drawing, arc_points, arrowheads, earth_pieces, hex6
+from .drawing import SEP, Drawing, arc_points, arrowheads, check_layer_name, earth_pieces, hex6
 from .shapes import (
     Arc,
     Circle,
@@ -44,6 +47,11 @@ def _m44(t: Transform):
     return Matrix44([t.a, t.b, 0, 0, t.c, t.d, 0, 0, 0, 0, 1, 0, t.e, t.f, 0, 1])
 
 
+def layer_name(name: str) -> str:
+    """A layer's name in DXF: sublayers joined with a hyphen (``"cabling-fiber"``)."""
+    return check_layer_name(name).replace(SEP, "-")
+
+
 def block_name(c: Component) -> str:
     return "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in c.name)
 
@@ -58,14 +66,25 @@ def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None) -> bytes:
     doc = ezdxf.new("R2018", setup=True)
     doc.units = units.MM if drawing.units == "mm" else units.IN
     doc.header["$MEASUREMENT"] = 1 if drawing.units == "mm" else 0
-    for name, layer in drawing.layers.items():
-        attribs = {"linetype": layer.linetype} if layer.linetype else {}
-        doc.layers.add(name, color=layer.color, dxfattribs=attribs)
 
     def layer(name: str) -> str:
-        if name not in doc.layers:
-            doc.layers.add(name, color=7)
-        return name
+        cad = layer_name(name)
+        if cad not in doc.layers:
+            settings = drawing.layer(name)
+            attribs = {"linetype": settings.linetype} if settings.linetype else {}
+            entry = doc.layers.add(cad, color=settings.color, dxfattribs=attribs)
+            if settings.label:
+                entry.description = settings.label
+            if not settings.visible:
+                entry.off()
+            if settings.locked:
+                entry.lock()
+            if not settings.printable:
+                entry.dxf.plot = 0
+        return cad
+
+    for name in drawing.layers:
+        layer(name)
 
     font = drawing.font
 
@@ -91,8 +110,7 @@ def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None) -> bytes:
             return r * k
 
         def attrs(it, s: Style | None = None, color: str | None = None):
-            own = getattr(it, "layer", "0")
-            a = {"layer": layer(own if own != "0" else inherited or "0")}
+            a = {"layer": layer(drawing.layer_of(it, inherited or "0"))}
             if s is not None and s.dash:
                 a["linetype"] = "DASHED"
             if color:
@@ -114,10 +132,10 @@ def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None) -> bytes:
 
         for it in items:
             if isinstance(it, Group):
-                emit(space, it.items, t @ it.transform, it.layer or inherited, in_block)
+                emit(space, it.items, t @ it.transform, drawing.layer_of(it, inherited), in_block)
             elif isinstance(it, Use):
                 name = block_name(it.component)
-                on = layer(it.layer or inherited or "0")
+                on = layer(drawing.layer_of(it, inherited or "0"))
                 ref = space.add_blockref(name, (0, 0), dxfattribs={"layer": on})
                 place = FLIP @ t @ it.transform @ FLIP  # the block is already flipped inside
                 if not place.is_identity:

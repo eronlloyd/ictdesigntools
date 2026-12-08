@@ -11,7 +11,19 @@ their NetBox ``color`` (else by cable type), and say what they are in their titl
 import math
 from dataclasses import dataclass
 
-from ..draw import INK, RACK_UNIT_MM, Drawing, Group, Meta, Polyline, Style, Text, Use, translate
+from ..draw import (
+    INK,
+    RACK_UNIT_MM,
+    Drawing,
+    Group,
+    Meta,
+    Polyline,
+    Style,
+    Text,
+    Use,
+    standard_layers,
+    translate,
+)
 from ..draw.route import nudge, orthogonal, simplify
 from ..spaces.racks import RACK_WIDTH_MM, Rack, elevation
 from .connections import Plant, Termination
@@ -75,7 +87,7 @@ def cross_connect(plant: Plant, racks: list[Rack], face: str = "front",
     styles: dict[str, Style] = {}
     for e in elevations:
         styles.update(e.styles)
-    styles["rack-name"] = Style(color=INK)
+    styles["rack-name"] = Style(color=INK, layer="equipment/labels")
     heights = [e.view[3] + e.view[1] - 6 for e in elevations]  # the rack's own height
     top = max(heights)
 
@@ -121,7 +133,7 @@ def cross_connect(plant: Plant, racks: list[Rack], face: str = "front",
         bits = [f"Cable {i + 1}", what, f"{a} to {b}"]
         if length:
             bits.append(f"{length[0]:g} {length[1]}")
-        items.append(Polyline(tuple(points), stroke=_color(plant, i), width=1.2,
+        items.append(Polyline(tuple(points), stroke=_color(plant, i), width=1.2, layer="cabling",
                               title=" · ".join(b for b in bits if b),
                               meta=Meta.of(id=f"cable-{i}", kind="cable", a=str(a), b=str(b),
                                            status=cable.status)))  # fmt: skip
@@ -134,7 +146,7 @@ def cross_connect(plant: Plant, racks: list[Rack], face: str = "front",
         desc += f" Not drawn (an end is not on this face): {', '.join(missing[:5])}{more}."
     d = Drawing(view=(0, high, width, top - high + 10), units="mm", stroke=0.35,
                 font=9.0, title=title or f"Cross-connects, {face}", desc=desc,
-                styles=styles)  # fmt: skip
+                styles=styles, layers=standard_layers())  # fmt: skip
     d.add(*items)
     return d
 

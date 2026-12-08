@@ -11,6 +11,8 @@ Subpackages:
 * ``spaces``: racks and cabinets, with NetBox DCIM names
 * ``geometry``: circle packing for cable cross-sections
 * ``draw``: drawings described once and written as SVG, PDF or DXF, and network topologies
+* ``schematic``: single line diagrams and schematics, drawn by adding elements one after
+  another
 
 The package has no runtime dependencies. ``draw`` writes SVG with the standard library; its PDF
 and DXF outputs need the optional extras ``ictdesigntools[pdf]`` (reportlab) and
