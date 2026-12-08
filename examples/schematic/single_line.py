@@ -6,43 +6,63 @@ entrance room to a switch port.
 
 Writes ``power-single-line.svg``, ``backbone-single-line.svg`` and ``entrance-to-rack.svg``,
 and a PDF and DXF of each
-when ``ictdesigntools[pdf]`` and ``ictdesigntools[dxf]`` are installed. The elements here are
-the generic ones (boxes, lines, dots and labels); symbols for breakers, transfer switches and
-UPS come later (#161).
+when ``ictdesigntools[pdf]`` and ``ictdesigntools[dxf]`` are installed. The power single line uses
+the IEEE 315 symbols of ``schematic.power``; the telecom diagrams use the generic elements
+(boxes, lines, dots and labels) until telecom symbols come (#161).
 """
 
 import sys
 from pathlib import Path
 
 from ictdesigntools.draw import Drawing
-from ictdesigntools.schematic import Arrow, Box, Dot, Label, Line, Schematic
+from ictdesigntools.schematic import (
+    UPS,
+    Arrow,
+    Box,
+    Breaker,
+    Cabinet,
+    Dot,
+    Generator,
+    Ground,
+    Label,
+    Line,
+    Panelboard,
+    RackPDU,
+    Schematic,
+    Transformer,
+    TransferSwitch,
+    Utility,
+)
 
 CABINETS = ("A01", "A02", "A03", "A04")
 
 
 def power() -> Schematic:
     """Utility and generator through a transfer switch and a UPS to a panelboard, and a branch
-    circuit and rack PDU for each cabinet. Power equipment and feeders are on the power layer,
-    cabinets on equipment."""
+    breaker, rack PDU and cabinet for each cabinet, in the IEEE 315 symbols of
+    ``schematic.power``. Power equipment is on the power layer, cabinets on equipment."""
     d = Schematic("TR-2 power single line")
-    d += Box("Utility\n480 V 3Ø", layer="power").down()
-    d += Arrow(layer="power").length(12).label("400 A")
-    d += (ats := Box("ATS-1", w_mm=24, layer="power"))
-    d += Line(layer="power").left().at(ats.west).length(16)
-    d += Box("GEN-1\n500 kW", layer="power")
-    d += Line(layer="power").down().at(ats.south).length(12).label("400 A")
-    d += Box("UPS-A\n80 kVA, double conversion", layer="power", id="ups-a", kva=80)
-    d += Line(layer="power").length(12).label("225 A")
-    d += (pp := Box("PP-2A  208/120 V  42 circuits", w_mm=110, layer="power"))
-    pitch = 26
-    x0 = pp.center[0] - pitch * (len(CABINETS) - 1) / 2
+    d += Utility("Utility\n13.2 kV").down()
+    d += Transformer().length(16).label("T-1  500 kVA\n13.2 kV : 480Y/277 V")
+    d += Breaker().length(12).label("MB  800 A")
+    d += (ats := TransferSwitch(w_mm=22))
+    d += Breaker().left().at(ats.alternate).length(14).label("400 A")
+    d += Line().length(4)
+    d += Generator("GEN-1\n500 kW, 480 V")
+    d += Breaker().down().at(ats.load).length(14).label("400 A")
+    d += UPS("UPS-A  80 kVA\ndouble conversion", battery=True, id="ups-a", kva=80)
+    d += Breaker().length(14).label("225 A")
+    d += Transformer().length(16).label("T-2  75 kVA\n480 : 208Y/120 V")
+    d += Line().length(4)
+    d += (pp := Panelboard("PP-2A  208Y/120 V  42 circuits", taps=len(CABINETS), w_mm=104))
+    d += Line().left().at(pp.west).length(6)
+    d += Ground()
     for i, rack in enumerate(CABINETS):
-        d.move_to((x0 + i * pitch, pp.south[1]))
-        d += Line(layer="power").down().length(14).label(f"{2 * i + 1},{2 * i + 3}\n30 A", "right")
-        d += Box(f"PDU-{rack}-A", layer="power", id=f"pdu-{rack}-a")
-        d += Line(layer="power").length(6)
-        d += Box(f"Cabinet\n{rack}", w_mm=20, h_mm=16, id=f"cab-{rack}")
-    d += Label("Branch circuits 2-pole, 30 A, L6-30R", align="start").at(pp.sw, 0, 46)
+        tap = getattr(pp, f"tap{i + 1}")
+        d += Breaker().down().at(tap).length(14).label(f"{2 * i + 1},{2 * i + 3}\n30 A 2P")
+        d += RackPDU(f"PDU-{rack}-A", id=f"pdu-{rack}-a")
+        d += Line().length(5)
+        d += Cabinet(f"Cabinet\n{rack}", id=f"cab-{rack}")
     return d
 
 

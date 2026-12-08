@@ -21,6 +21,10 @@ Elements:
 * ``Label``: text on its own.
 * ``Element`` and ``Element2Term``: the bases for elements of your own.
 
+Power symbols, in ``schematic.power`` (after IEEE 315): ``Breaker``, ``Fuse``,
+``Disconnect``, ``Transformer``, ``Battery``, ``Utility``, ``Generator``, ``TransferSwitch``,
+``UPS``, ``Panelboard``, ``RackPDU``, ``Cabinet`` and ``Ground``.
+
 >>> from ictdesigntools.schematic import Arrow, Box, Schematic
 >>> with Schematic(title="Uplink") as d:
 ...     d += (sw := Box("SW-2-01"))
@@ -48,6 +52,21 @@ from .elements import (
     Point,
     SchematicError,
 )
+from .power import (
+    UPS,
+    Battery,
+    Breaker,
+    Cabinet,
+    Disconnect,
+    Fuse,
+    Generator,
+    Ground,
+    Panelboard,
+    RackPDU,
+    TransferSwitch,
+    Transformer,
+    Utility,
+)
 from .schematic import STYLES, Schematic
 
 __all__ = [
@@ -55,6 +74,9 @@ __all__ = [
     "Schematic", "STYLES", "SchematicError",
     # elements
     "Line", "Arrow", "Gap", "Box", "Dot", "Label",
+    # power symbols
+    "Breaker", "Fuse", "Disconnect", "Transformer", "Battery", "Utility", "Generator",
+    "TransferSwitch", "UPS", "Panelboard", "RackPDU", "Cabinet", "Ground",
     # for elements of your own
     "Element", "Element2Term", "Context", "Placed", "Point", "DIRECTIONS", "LOCS",
 ]  # fmt: skip
