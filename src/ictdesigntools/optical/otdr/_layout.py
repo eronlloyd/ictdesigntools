@@ -34,6 +34,13 @@ The table's shape (``schema = 1``):
 * ``[checksum]``: ``algorithm = "crc-16"`` with ``poly``, ``init``, ``refin``, ``refout`` and
   ``xorout``, and the ``block`` and ``field`` that hold it. It covers the file up to that field.
 
+A ``maps_to`` may use the names ``data/sor.toml`` gives (``maker``, ``summary.loss_db``,
+``event.time_ps``, ``samples.raw`` and the others in ``ALIASES``). One the reader doesn't fill
+is no error: the value stays in ``Trace.fields``. A group with ``maps_to = "samples"`` holds
+the samples and their scale factor. Times of flight are one-way, as the table's
+time-to-distance formula has it, and a checksum whose ``status`` is not ``confirmed`` is
+computed but never warned about.
+
 Every row of the tables above carries a ``source``. Other tables, such as ``[[source]]``,
 ``[[sample]]``, ``[[check]]`` and ``[[formula]]``, are for people and the tests and pass through
 unread.
@@ -71,19 +78,31 @@ _ARRAY = re.compile(r"^(u8|u16|u32|i16|i32)\[(\d*)\]$")
 TRACE_ATTRIBUTES = {
     "wavelength_nm": "nm", "pulse_width_ns": "ns", "sample_spacing_m": "m",
     "group_index": "1", "span_m": "m", "total_loss_db": "dB", "orl_db": "dB",
-    "sample_scale_db": "dB", "samples": "1",
+    "sample_scale_db": "dB", "samples": "1", "sample_scale_factor": "1", "point_count": "1",
     "instrument.maker": "text", "instrument.model": "text", "instrument.serial": "text",
     "instrument.software": "text",
 }  # fmt: skip
 EVENT_ATTRIBUTES = {
     "event.position_m": "m", "event.loss_db": "dB", "event.reflectance_db": "dB",
-    "event.slope_db_per_km": "dB/km", "event.code": "text",
+    "event.slope_db_per_km": "dB/km", "event.code": "text", "event.comment": "text",
 }  # fmt: skip
 DIRECTORY_ATTRIBUTES = {
-    "directory.size": "1", "directory.block_name": "text", "directory.block_version": "1",
-    "directory.block_size": "1",
+    "directory.size": "byte", "directory.block_name": "text", "directory.block_version": "1",
+    "directory.block_size": "byte",
 }  # fmt: skip
 ATTRIBUTES = TRACE_ATTRIBUTES | EVENT_ATTRIBUTES | DIRECTORY_ATTRIBUTES
+# The names data/sor.toml gives some of these. A maps_to that is neither an attribute nor an
+# alias is kept: the value is in Trace.fields (or Event.fields) under the field's name.
+ALIASES = {
+    "maker": "instrument.maker", "model": "instrument.model",
+    "serial_number": "instrument.serial", "software_version": "instrument.software",
+    "summary.loss_db": "total_loss_db", "summary.orl_db": "orl_db",
+    "event.time_ps": "event.position_m", "sample_spacing_ps": "sample_spacing_m",
+    "samples.raw": "samples", "samples.scale_factor": "sample_scale_factor",
+    "samples.count": None, "directory.map_size": "directory.size",
+    "directory.revision": "directory.block_version",
+    "directory.block_revision": "directory.block_version",
+}  # fmt: skip
 
 # Units a field may be given in: unit -> (dimension, factor to the dimension's base unit).
 UNITS = {
@@ -124,6 +143,7 @@ class Field:
     size: int | None  # bytes, when fixed
     unit_field: str | None = None  # Block.name of the field naming the unit (distance_units)
     values: dict[str, str] | None = None  # code -> meaning
+    role: str | None = None  # maps_to as the table wrote it
 
     @property
     def key(self) -> str:
@@ -175,6 +195,7 @@ class Checksum:
     refin: bool
     refout: bool
     xorout: int
+    confirmed: bool = True  # False: computed and reported, never a warning or an error
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -265,8 +286,8 @@ def _build(data: dict[str, Any], name: str) -> Layout:
                   r.get("maps_to"), _int(r, "count_adjust", fail, 0))  # fmt: skip
         if g.block not in blocks:
             raise fail(f"{where}: block {g.block} has no [[block]] row.")
-        if g.maps_to not in (None, "directory", "events"):
-            raise fail(f"{where}: maps_to must be directory or events.")
+        if g.maps_to not in (None, "directory", "events", "samples"):
+            raise fail(f"{where}: maps_to must be directory, events or samples.")
         groups.append(g)
     group_names = {(g.block, g.name) for g in groups}
 
@@ -313,7 +334,8 @@ def _build(data: dict[str, Any], name: str) -> Layout:
         checksum = Checksum(_str(c, "block", fail, "[checksum]"),
                             _str(c, "field", fail, "[checksum]"), _int(c, "poly", fail),
                             _int(c, "init", fail), bool(c.get("refin", False)),
-                            bool(c.get("refout", False)), int(c.get("xorout", 0)))  # fmt: skip
+                            bool(c.get("refout", False)), int(c.get("xorout", 0)),
+                            c.get("status", "confirmed") == "confirmed")  # fmt: skip
         if f"{checksum.block}.{checksum.field}" not in keys:
             raise fail(f"[checksum] field {checksum.block}.{checksum.field} has no [[field]] row.")
 
@@ -371,9 +393,13 @@ def _field(r: dict, where: str, blocks: dict, group_names: set, versions: set, f
     if unit not in UNITS:
         raise fail(f"{where}: unit {unit} is not one of {', '.join(UNITS)}.")
     maps_to = r.get("maps_to")
+    if maps_to is not None and not isinstance(maps_to, str):
+        raise fail(f"{where}: maps_to must be text.")
+    role = maps_to
+    maps_to = ALIASES.get(maps_to, maps_to) if maps_to else None
+    if maps_to is not None and maps_to not in ATTRIBUTES:
+        maps_to = None  # a name the reader doesn't fill: the value stays in fields
     if maps_to is not None:
-        if maps_to not in ATTRIBUTES:
-            raise fail(f"{where}: maps_to {maps_to} is not one of {', '.join(ATTRIBUTES)}.")
         _check_unit(maps_to, unit, where, fail)
     scale = r.get("scale")
     if scale is not None and not isinstance(scale, int | float):
@@ -385,14 +411,14 @@ def _field(r: dict, where: str, blocks: dict, group_names: set, versions: set, f
     return Field(block, fname, _versions(r, versions, fail, where), offset, ftype,
                  None if scale is None else float(scale), unit, group, r.get("count"), maps_to,
                  status, str(r["source"]), tuple(r.get("quirks", ())), fmt, size,
-                 r.get("unit_field"), meanings)  # fmt: skip
+                 r.get("unit_field"), meanings, role)  # fmt: skip
 
 
 def _check_unit(maps_to: str, unit: str, where: str, fail) -> None:
     want = UNITS[ATTRIBUTES[maps_to]][0]
     have = UNITS[unit][0]
     # A length may be given as a time of flight; the reader converts it with the group index.
-    if have == want or (want == "m" and have == "s"):
+    if have == want or (want == "m" and have == "s") or (want == "byte" and have == "1"):
         return
     raise fail(f"{where}: unit {unit} can't fill {maps_to}, which is in {ATTRIBUTES[maps_to]}.")
 

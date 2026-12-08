@@ -384,8 +384,8 @@ class Toy:
     with_checksum: bool = True
 
     def time_ps(self, position_m: float) -> int:
-        """The round-trip time of flight to ``position_m``, as the toy file stores it."""
-        return round(position_m * 2 * self.group_index / C_M_PER_S * 1e12)
+        """The one-way time of flight to ``position_m``, as the toy file stores it."""
+        return round(position_m * self.group_index / C_M_PER_S * 1e12)
 
 
 def _cstr(text: str) -> bytes:
