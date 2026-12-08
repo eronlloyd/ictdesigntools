@@ -38,7 +38,7 @@ uv run pytest -q
 | `N` | PEP 8 names. Single capitals for notation (`G` for a graph, `L` for a length) are allowed |
 | `PT` | pytest style: tuple `parametrize` names, no asserts in `except` |
 | `T20` | `print()` in the library. Scripts, examples and tests may print |
-| `TID253` | An optional dependency (`ezdxf`, `reportlab`, `networkx`, `numpy`, `sympy`) imported at module level in the library |
+| `TID253` | An optional dependency (`ezdxf`, `matplotlib`, `reportlab`, `networkx`, `numpy`, `sympy`) imported at module level in the library |
 | `RUF` | Unused unpacked names, `itertools.pairwise`, unused `noqa`, ambiguous `and`/`or` |
 
 The rules left out, and why, are commented in `pyproject.toml`. Lines are 100 characters.
