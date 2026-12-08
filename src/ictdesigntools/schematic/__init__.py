@@ -24,6 +24,9 @@ Elements:
 Telecom symbols, in ``schematic.telecom``: ``Room``, ``Cabinet``, ``PatchPanel``, ``Switch``,
 ``Carrier``, ``SpliceClosure``, ``Outlet``, and ``Link``, a cable drawn by its media.
 
+A legend and general notes, in ``schematic.legend``: ``Schematic.legend()`` lists every symbol
+used, drawn small beside what it means, and ``Schematic.notes()`` adds numbered notes.
+
 Power symbols, in ``schematic.power`` (after IEEE 315): ``Breaker``, ``Fuse``,
 ``Disconnect``, ``Transformer``, ``Battery``, ``Utility``, ``Generator``, ``TransferSwitch``,
 ``UPS``, ``Panelboard``, ``RackPDU`` and ``Ground``.

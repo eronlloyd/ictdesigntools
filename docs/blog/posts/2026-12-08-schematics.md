@@ -246,11 +246,13 @@ other.
 ## What's next
 
 The five milestones of [#161](https://github.com/eronlloyd/ictdesigntools/issues/161) are
-in. A sixth brings the diagrams up to the drawing standards:
+in. A sixth brings the diagrams up to the drawing standards. The first part is in: `legend()`
+lists every symbol a schematic uses, drawn small beside what it means, and `notes()` adds
+numbered general notes, as the Class 3 diagrams above show. Still to come:
 
 - symbols checked against IEC 60617, with an IEC look beside the IEEE one;
 - line weights after ISO 128;
-- an automatic legend, general notes, and title and revision blocks;
+- title and revision blocks, with the sheets of #55;
 - device ratings and IEEE C37.2 device numbers on power single lines;
 - TIA-606 identifiers and TIA-607 bonding on telecom single lines.
 
@@ -264,7 +266,8 @@ in. A sixth brings the diagrams up to the drawing standards:
   [`schematic.elements`](../../reference/schematic/elements.md),
   [`schematic.telecom`](../../reference/schematic/telecom.md),
   [`schematic.power`](../../reference/schematic/power.md),
-  [`schematic.models`](../../reference/schematic/models.md) and
+  [`schematic.models`](../../reference/schematic/models.md),
+  [`schematic.legend`](../../reference/schematic/legend.md) and
   [`schematic.schematic`](../../reference/schematic/schematic.md).
 - [`cabling.splices`](../../reference/cabling/splices.md): the TIA-598 jacket colors links
   are drawn in, and [`spaces.floor`](../../reference/spaces/floor.md): the space kinds rooms

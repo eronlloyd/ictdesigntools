@@ -105,6 +105,7 @@ class Element:
     moves = True
     ends: tuple[str, str] | None = None  # entry and exit anchors, whatever the direction
     obstacle = False  # routes keep out of it (``Schematic.route``)
+    legend_text = ""  # what it means, in a legend; empty leaves it out
 
     def __init__(self, label: str = "", *, id: str = "", layer: str = "", **data: object):
         self.id = id
@@ -138,6 +139,14 @@ class Element:
     def text_items(self, ctx: Context, anchors: dict[str, Point]) -> list[Text]:
         """Text drawn upright with the element (a box's name), in drawing coordinates."""
         return []
+
+    def legend(self) -> tuple[str, Element] | None:
+        """Its row in a legend: what it means and a fresh, unplaced sample of it to draw, or
+        ``None`` to leave it out. Elements whose look depends on an option (a breaker's
+        draw-out, a link's media) describe that look."""
+        if not self.legend_text:
+            return None
+        return self.legend_text, type(self)()
 
     # --- chaining ---------------------------------------------------------------------------
 
@@ -526,6 +535,9 @@ class Dot(Element):
     def __init__(self, label: str = "", *, open: bool = False, r_mm: float = 0.6, **kw):
         super().__init__(label, **kw)
         self.open, self.r_mm = open, r_mm
+
+    def legend(self) -> tuple[str, Element] | None:
+        return ("Terminal" if self.open else "Junction"), Dot(open=self.open)
 
     def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
         style = "terminal" if self.open else "dot"

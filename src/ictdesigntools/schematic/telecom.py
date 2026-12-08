@@ -40,7 +40,7 @@ from .elements import Box, Context, Element, Element2Term, Point, SchematicError
 
 __all__ = [
     "Room", "Cabinet", "PatchPanel", "Switch", "Carrier", "SpliceClosure", "Outlet", "Link",
-    "Route", "MEDIA", "media_shapes",
+    "Route", "MEDIA", "media_name", "media_shapes",
 ]  # fmt: skip
 
 # How a link is drawn, by the NetBox cable types it covers: fiber takes its jacket color.
@@ -64,6 +64,23 @@ def media_shapes(points, media: str = "") -> list:
     if media in MEDIA["coax"]:
         return [Polyline(pts, dash=True, style="coax")]
     return [Polyline(pts, style="wire")]
+
+
+def media_name(media: str) -> str:
+    """A cable's NetBox type in words, for a legend.
+
+    >>> media_name("smf-os2"), media_name("mmf-om4"), media_name("cat6a"), media_name("rg-6")
+    ('Singlemode fiber, OS2', 'Multimode fiber, OM4', 'Category 6A copper', 'Coax, RG-6')
+    """
+    kind, _, grade = media.partition("-")
+    if kind in ("smf", "mmf"):
+        name = "Singlemode fiber" if kind == "smf" else "Multimode fiber"
+        return f"{name}, {grade.upper()}" if grade else name
+    if media in MEDIA["copper"]:
+        return f"Category {media[3:].upper()} copper"
+    if media in MEDIA["coax"]:
+        return "Coax" if media == "coaxial" else f"Coax, {media.upper()}"
+    return f"Cable, {media}" if media else "Cable"
 
 
 def _box_anchors(w: float, h: float) -> dict[str, Point]:
@@ -100,6 +117,14 @@ class Room(Box):
             raise SchematicError(f"No space kind {kind!r}; use one of {', '.join(SPACE_KINDS)}.")
         super().__init__(text, w_mm, h_mm, **kw)
         self.space_kind = kind
+        self._caption = True
+
+    def legend(self) -> tuple[str, Element] | None:
+        if not self.space_kind:
+            return None
+        sample = Room("", 10.0, 6.0, kind=self.space_kind)
+        sample._caption = False
+        return SPACE_KINDS[self.space_kind][1], sample
 
     def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
         w, h = self.size(ctx)
@@ -113,7 +138,7 @@ class Room(Box):
         size = ctx.font_mm
         out = [Text(_r(x + 1.5), _r(y + 1.5 + size / 2), self.text, size, anchor="start",
                     layer=layer, style="text")]  # fmt: skip
-        if self.space_kind:
+        if self.space_kind and self._caption:
             name = SPACE_KINDS[self.space_kind][1]
             out.append(Text(_r(x + 1.5), _r(y + 1.5 + size * 1.6), name, size * 0.8,
                             anchor="start", layer=layer, style="caption"))  # fmt: skip
@@ -124,7 +149,11 @@ class Cabinet(Box):
     """A cabinet or rack: a tall box with its rails drawn inside and its name in the middle."""
 
     kind = "cabinet"
+    legend_text = "Cabinet or rack"
     default_layer = "equipment"
+
+    def legend(self) -> tuple[str, Element] | None:
+        return self.legend_text, Cabinet("", 7.0, 10.0)
 
     def size(self, ctx: Context) -> tuple[float, float]:
         w, h = super().size(ctx)
@@ -162,6 +191,10 @@ class PatchPanel(Box):
         self.ports, self.media = ports, media
         self.data.setdefault("ports", ports)
         self.data.setdefault("media", media)
+
+    def legend(self) -> tuple[str, Element] | None:
+        name = {"fiber": "fiber", "copper": "copper", "mpo": "MPO"}[self.media]
+        return f"Patch panel, {name}", PatchPanel(ports=6, media=self.media)
 
     def _drawn(self) -> int:
         return min(self.ports, 24)
@@ -207,6 +240,7 @@ class Switch(Box):
     ``ports`` and ``uplinks``, when given, are carried as data."""
 
     kind = "switch"
+    legend_text = "Network switch"
     default_layer = "equipment"
 
     def __init__(self, text: str = "", *, ports: int | None = None,
@@ -238,6 +272,7 @@ class Carrier(Box):
     """A carrier or service provider's network: a cloud with the provider's name in it."""
 
     kind = "carrier"
+    legend_text = "Access provider network"
     default_layer = "equipment"
 
     def size(self, ctx: Context) -> tuple[float, float]:
@@ -261,6 +296,7 @@ class SpliceClosure(Box):
     """A splice closure: a capsule with its name in it."""
 
     kind = "splice-closure"
+    legend_text = "Splice closure"
     default_layer = "equipment"
 
     def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
@@ -278,6 +314,7 @@ class Outlet(Box):
     a label. Its anchors are its sides' and corners'; ``north`` is the middle of its top."""
 
     kind = "outlet"
+    legend_text = "Telecommunications outlet"
     default_layer = "equipment"
 
     def __init__(self, label: str = "", *, size_mm: float = 4.0, **kw):
@@ -310,6 +347,9 @@ class Link(Element2Term):
             self.data.setdefault("media", media)
         if count > 1:
             self.data.setdefault("count", count)
+
+    def legend(self) -> tuple[str, Element] | None:
+        return (media_name(self.media), Link(self.media)) if self.media else None
 
     def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
         L = length_mm
@@ -349,6 +389,9 @@ class Route(Element):
             self.data.setdefault("media", media)
         self._run = max(range(len(pts) - 1), key=lambda i: math.dist(pts[i], pts[i + 1]))
         self.at(pts[0])
+
+    def legend(self) -> tuple[str, Element] | None:
+        return (media_name(self.media), Link(self.media)) if self.media else None
 
     def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
         x0, y0 = self.points[0]

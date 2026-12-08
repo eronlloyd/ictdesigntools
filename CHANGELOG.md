@@ -8,6 +8,12 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `schematic.legend` (#161, M6, standards conformance): `Schematic.legend()` adds a framed
+  legend of every symbol the schematic uses, once each, drawn small beside what it means;
+  `Schematic.notes()` adds numbered general notes, wrapped and framed under it. Elements
+  describe themselves through `Element.legend()` and `legend_text`; `telecom.media_name`
+  names a cable type in words; `Schematic.bounds()` gives the extent of what is placed. The
+  Class 3 example draws both.
 - `examples/schematic/class3.py`: a data hall's power and telecom single lines in a BICSI 002
   Class 3 configuration (N+1 generators and UPSs, A and B paths to dual-corded cabinets;
   diverse entrances, redundant cores and dual-homed cabinets), shown in the schematics post,

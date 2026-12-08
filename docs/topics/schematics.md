@@ -86,6 +86,34 @@ with it. An element's look comes from named styles (`wire`, `box`, `label`, `jac
 `Schematic(styles=...)` can override for the whole schematic. An element's `id` and any
 values given to it are kept in its `Meta`, for an interactive page to show.
 
+## Legend and notes
+
+Drawing standards ask for a legend on every diagram, and general notes for what the symbols
+can't say. `legend()` lists every symbol the schematic uses, once each, in the order they
+first appear, drawn small beside what it means. It is built from the schematic as it
+stands, so call it once the diagram is drawn. `notes(texts)` adds numbered general notes,
+wrapped to a width. Both are framed on the *notes* layer, by default to the right of the
+drawing, with the notes under the legend:
+
+```pycon
+>>> from ictdesigntools.schematic import Breaker, Panelboard, Schematic, Utility
+>>> d = Schematic()
+>>> d += Utility("Utility").down()
+>>> d += Breaker().length(12)
+>>> d += Panelboard("PP-1")
+>>> frame = d.legend()
+>>> [e.text for e in d.elements if e.kind == "label"]
+['Legend', 'Utility source', 'Circuit breaker', 'Panelboard or switchboard']
+>>> notes = d.notes(["Ratings are for illustration."])
+>>> notes.nw == (frame.sw[0], frame.sw[1] + 6)
+True
+```
+
+An element says how it appears in a legend through `legend()`, which returns what it means
+and a fresh sample of it. Most set only a `legend_text`; those whose look depends on an
+option say so, so a draw-out breaker, each media of link and each kind of room has a row of
+its own. Plain lines, boxes and labels give none.
+
 ## The gallery
 
 Every element, drawn on its own. Red dots are its anchors; each is named unless it is a
