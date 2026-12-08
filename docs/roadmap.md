@@ -71,7 +71,8 @@ reports (#70).
 **Drawings and construction documents.** REIR detail sheets and row bedsheets (#53, #54), and
 sheets with scales, title blocks and numbering (#55). Single line diagrams and schematics in
 code (#161): the `schematic` package, its generic elements, telecom and power symbols, and
-diagrams drawn from the models are in; the documentation comes next.
+diagrams drawn from the models are in, with a how-to guide, a topic guide with a gallery of
+every element, and a page for readers coming from schemdraw.
 
 **Outside plant data.** More MicroDuct and bundle makers (#24).
 
@@ -103,7 +104,7 @@ proposed for each package:
 | `draw` | Construction-document sheets: scales, title blocks and numbering (#55) |
 | `spaces` | Rack elevations and cross-connects, from a NetBox site |
 | `data` | How a reference table is sourced, checked and extended |
-| `schematic` | A gallery of every schematic element, with its anchors (#161) |
+| `schematic` | Schematics drawn to the standards: symbols, a legend and identifiers (#161) |
 | `cli` | Kept up to date in the [`ictutils` post](blog/posts/2026-12-07-ictutils.md) |
 
 ## Toward 1.0

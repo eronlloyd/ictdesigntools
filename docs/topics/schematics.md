@@ -1,0 +1,118 @@
+# Schematics
+
+[`schematic`](../reference/schematic/index.md) draws single line diagrams and schematics in
+code. This guide explains how it places elements, what an element's anchors are, and how a
+schematic becomes a drawing. It ends with a gallery of every element. For a worked example,
+see [Draw a single line diagram](../howto/schematics.md); for the story of how it came about,
+the [single line diagrams](../blog/posts/2026-12-08-schematics.md) post.
+
+## A chain with a pen
+
+A `Schematic` keeps a current point, `here`, and a current direction, `theta`, like a pen.
+Adding an element places it at the pen in the pen's direction, and the pen moves to where the
+element ends. So a run of equipment is written in the order it is drawn, and each element
+needs only what differs from the last: a new direction, a length, a label.
+
+An element can break the chain in a few ways:
+
+- `at(point)` starts it somewhere else, usually at an anchor of an element already placed.
+- `anchor(name)` puts one of its anchors at the start point, instead of its entry anchor.
+- `drop(name)` moves the pen to one of its anchors afterward, instead of its exit anchor.
+- `hold()` leaves the pen where it was.
+
+The schematic has `push()` and `pop()` to remember a point and direction and come back to it,
+and `move()` and `move_to()` to lift the pen.
+
+Coordinates are millimeters on the sheet, with y down as on the page and in the rest of the
+[drawing engine](../reference/draw/drawing.md). A two-terminal element is `unit_mm` long
+(10 mm) unless it is given a length or a point to reach, and text is `font_mm` high (2.5 mm),
+a common minimum on construction documents.
+
+## Two kinds of element
+
+Elements that sit on a line, such as a `Line`, a `Link`, a `Breaker` or a `Transformer`, are
+two-terminal elements. They run from `start` to `end` and turn to face their direction.
+
+Blocks, such as a `Box`, a `Switch`, a `UPS` or a `Utility`, stay upright whichever way the
+chain is going, so their text always reads across the page. Their direction picks which side
+the chain enters and leaves by: going right, a block is entered at `west` and left from
+`east`; going down, entered at `north` and left from `south`.
+
+A few elements don't move the pen at all: a `Dot` marks a junction or a terminal, a `Label`
+is text on its own, a `Room` frames what is in it, and `Ground` hangs below a point.
+
+## Anchors
+
+An anchor is a named point on an element. Once the element is placed, its anchors are points
+on the drawing, read as attributes (`ups.south`) or from `anchors`. Every block has `north`,
+`south`, `east`, `west`, the four corners (`nw`, `ne`, `sw`, `se`) and `center`. Two-terminal
+elements have `start`, `end` and `center`. Many symbols add anchors of their own: a
+panelboard's `tap1`, `tap2` … along its bus, a transformer's `primary` and `secondary`, a
+transfer switch's `normal`, `alternate` and `load`, and a UPS's `input` and `output`.
+
+## Labels
+
+`label(text, loc)` puts a label beside an element: `"top"`, `"bottom"`, `"left"`, `"right"`
+or `"center"`, on the page whatever the element's direction. Without a `loc`, a label goes
+above a horizontal element and to the right of a vertical one, clear of the element's whole
+outline. Labels are always upright.
+
+## Routes
+
+When two anchors aren't in line, `route()` joins them with runs across and up or down that
+keep clear of the blocks already placed, and stubs that leave each block square to its side.
+It is drawn by media, as a `Link` is, and the pen goes on from its end. The
+[models](../reference/schematic/models.md) lay out their diagrams with it.
+
+## From schematic to drawing
+
+`drawing()` turns a schematic into a [`Drawing`](../reference/draw/drawing.md), framed with
+`margin_mm` around its content. From there it is an SVG, a PDF or a DXF like any other
+drawing, and `save()` picks by the file's extension.
+
+Each element goes on a standard layer, by its `default_layer` unless `layer()` says
+otherwise:
+
+| Layer | Elements |
+| --- | --- |
+| *spaces* | rooms |
+| *equipment* | boxes, cabinets, panels, switches, carriers, splice closures, outlets |
+| *power* | power symbols |
+| *cabling* | lines, arrows, links, routes and junctions |
+| *checks* | problems the models found |
+
+An element's labels go on its layer's *labels* sublayer, so hiding a layer hides its labels
+with it. An element's look comes from named styles (`wire`, `box`, `label`, `jacket` …) that
+`Schematic(styles=...)` can override for the whole schematic. An element's `id` and any
+values given to it are kept in its `Meta`, for an interactive page to show.
+
+## The gallery
+
+Every element, drawn on its own. Red dots are its anchors; each is named unless it is a
+corner or the center, which every block has.
+
+### Generic elements
+
+![The generic elements: Line, Arrow, Gap, Box, Dot, open Dot and Label, with their anchors marked](images/gallery-generic.svg)
+
+### Telecom symbols
+
+From [`schematic.telecom`](../reference/schematic/telecom.md). A `Link` is drawn by its
+NetBox cable type: fiber in its TIA-598 jacket color, copper as a plain line, coax dashed.
+
+![The telecom symbols: Room, Cabinet, fiber, copper and MPO patch panels, Switch, Carrier, SpliceClosure, Outlet and three kinds of Link, with their anchors marked](images/gallery-telecom.svg)
+
+### Power symbols
+
+From [`schematic.power`](../reference/schematic/power.md), after the single line conventions
+of IEEE 315.
+
+![The power symbols: Breaker, drawout Breaker, Fuse, Disconnect, Transformer, Battery, Utility, Generator, TransferSwitch, UPS, Panelboard, RackPDU and Ground, with their anchors marked](images/gallery-power.svg)
+
+The gallery is drawn by
+[`examples/schematic/gallery.py`](https://github.com/eronlloyd/ictdesigntools/blob/main/examples/schematic/gallery.py).
+
+## Coming from schemdraw
+
+The API follows [schemdraw](https://schemdraw.readthedocs.io/)'s.
+[Coming from schemdraw](schemdraw.md) maps one onto the other.

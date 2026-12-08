@@ -67,6 +67,8 @@ def test_docs_images_are_up_to_date():
         "blog/layers.py",
         "schematic/single_line.py",
         "schematic/from_models.py",
+        "schematic/feeder.py",
+        "schematic/gallery.py",
     ],
 )
 def test_examples_run(script, tmp_path, monkeypatch):

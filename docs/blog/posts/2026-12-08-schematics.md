@@ -63,10 +63,10 @@ The chaining methods are schemdraw's, so they will be familiar to anyone who has
 | `label(text, loc)` | A label above, below, left, right or in the center |
 | `push()`, `pop()` | Remember a point and direction and come back to it |
 
-Two things differ from schemdraw. Text always stays upright: a box placed going down is
-entered at its `north` anchor and left from its `south`, rather than turned on its side. And a
-label's place (`"top"`, `"right"` …) is on the page, whatever the direction of the line it
-labels.
+One thing differs from schemdraw: a block stays upright. A box placed going down is entered
+at its `north` anchor and left from its `south`, rather than turned on its side, so its text
+always reads across the page. [Coming from schemdraw](../../topics/schemdraw.md) lists the
+other differences.
 
 ## From UPS to PDU
 
@@ -209,15 +209,19 @@ way.
 
 ## What's next
 
-Four milestones of [#161](https://github.com/eronlloyd/ictdesigntools/issues/161) are in:
-the `Schematic` and its generic elements, telecom symbols, power symbols, and diagrams drawn
-from the models. The last brings the documentation: a how-to guide, a gallery of every
-element with its anchors, and a page comparing the API with schemdraw's. After that come
-the standards: symbols checked against IEC 60617, an automatic legend, title blocks, and the
-identifiers of TIA-606.
+All five milestones of [#161](https://github.com/eronlloyd/ictdesigntools/issues/161) are
+in: the `Schematic` and its generic elements, telecom symbols, power symbols, diagrams drawn
+from the models, and the documentation. [Draw a single line
+diagram](../../howto/schematics.md) works through an example,
+[Schematics](../../topics/schematics.md) explains the ideas with a gallery of every element
+and its anchors, and [Coming from schemdraw](../../topics/schemdraw.md) maps one API onto the
+other. After that come the standards: symbols checked against IEC 60617, an automatic legend,
+title blocks, and the identifiers of TIA-606.
 
 ## Learn more
 
+- [Draw a single line diagram](../../howto/schematics.md), [Schematics](../../topics/schematics.md)
+  and [Coming from schemdraw](../../topics/schemdraw.md): the guides.
 - [`schematic` reference](../../reference/schematic/index.md), with
   [`schematic.elements`](../../reference/schematic/elements.md),
   [`schematic.telecom`](../../reference/schematic/telecom.md),
