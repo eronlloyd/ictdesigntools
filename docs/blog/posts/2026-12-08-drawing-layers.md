@@ -25,9 +25,10 @@ one layer model that every output writes in its own terms.
 
 A shape says what layer it is on, a named style can say it for every shape drawn in that style,
 and a group can say it for the shapes inside it that don't. A slash makes a sublayer:
-`"cabling/fiber"` is hidden whenever `"cabling"` is. A `Layer` holds the settings: a label for
-viewers, whether it is shown and printed, whether it is locked, and its CAD color and
-linetype. Every output reads the same model:
+`"cabling/fiber"` is hidden whenever `"cabling"` is. Annotations go on a sublayer of what they
+annotate: `annotation("cabling")` is `"cabling/labels"`, so a cable's tags show and hide with
+the cables. A `Layer` holds the settings: a label for viewers, whether it is shown and printed,
+whether it is locked, and its CAD color and linetype. Every output reads the same model:
 
 | Output | Layers become |
 | --- | --- |
@@ -36,12 +37,20 @@ linetype. Every output reads the same model:
 | DXF | CAD layers, with the label as description; sublayers flatten to `cabling-fiber` |
 
 ```pycon
->>> from ictdesigntools.draw import Drawing, Layer, Line, Rect, Style, Text, standard_layers
+>>> from ictdesigntools.draw import (
+...     Drawing,
+...     Layer,
+...     Line,
+...     Rect,
+...     Style,
+...     Text,
+...     annotation,
+...     standard_layers,
+... )
 >>> d = Drawing(
 ...     view=(0, 0, 100, 60),
-...     layers=standard_layers("equipment", "cabling", "labels")
-...     | {"cabling/fiber": Layer(4, label="Fiber")},
-...     styles={"tag": Style(color="#333", layer="labels")},
+...     layers=standard_layers("equipment", "cabling") | {"cabling/fiber": Layer(4, label="Fiber")},
+...     styles={"tag": Style(color="#333", layer=annotation("cabling"))},
 ... )
 >>> d = d.add(
 ...     Rect(5, 5, 40, 20, stroke="#000", layer="equipment"),
@@ -49,13 +58,14 @@ linetype. Every output reads the same model:
 ...     Text(50, 35, "F1", 3, style="tag"),
 ... )
 >>> [(node.name, node.label) for node in d.layer_tree()]
-[('equipment', 'Equipment'), ('cabling', 'Cabling'), ('labels', 'Labels')]
->>> d.layer_tree()[1].sublayers[0].label
-'Fiber'
+[('equipment', 'Equipment'), ('cabling', 'Cabling')]
+>>> [sub.label for sub in d.layer_tree()[1].sublayers]
+['Fiber', 'Labels']
 ```
 
 `layer_tree()` is what the outputs write: the layers bottom to top, each with its content in
-drawing order. A group whose parts sit on several layers is written once in each, keeping its
+drawing order, with annotation sublayers over the rest of their parent. A group whose parts
+sit on several layers is written once in each, keeping its
 transform and its meta, so an interactive page still finds every part of it.
 
 ## PDF: switch layers in the viewer
@@ -95,7 +105,8 @@ True
 ```
 
 Here is the hall plan with every layer on, then with *Spaces*, *Grid*, *Power*, *Dimensions*
-and *Notes* hidden, as a cabling crew might print it. Both are the same drawing; only the
+and *Notes* hidden, as a cabling crew might print it. The space names and aisle widths go
+with *Spaces*, because they're its sublayers; the rack names stay with *Equipment*. Both are the same drawing; only the
 layer settings differ.
 
 ![The data hall plan with every layer shown](../images/layers-plan.svg)
@@ -113,7 +124,7 @@ one doesn't plot, a locked one is locked, and the label becomes the layer's desc
 >>> from ictdesigntools.draw.dxf import to_dxf
 >>> doc = ezdxf.read(io.StringIO(to_dxf(d).decode()))
 >>> sorted(layer.dxf.name for layer in doc.layers if layer.dxf.name[0] != "D")
-['0', 'cabling', 'cabling-fiber', 'equipment', 'labels']
+['0', 'cabling', 'cabling-fiber', 'cabling-labels', 'equipment']
 ```
 
 ## Standard layers across the library
@@ -123,8 +134,12 @@ drawings share, bottom to top: frame, spaces, grid, underfloor, equipment, pathw
 cabling, labels, dimensions, checks and notes. The floor plans, hall elevations and sections,
 rack elevations and views, cross-connects, splice diagrams and bedsheets in
 [`spaces`](../../reference/spaces/index.md) and [`cabling`](../../reference/cabling/index.md)
-now put everything they draw on them, mostly through their named styles, so hiding *Labels*
-in one drawing hides the same kind of thing in the next. Channel drawings are the one
+now put everything they draw on them, mostly through their named styles, so hiding a layer in
+one drawing hides the same kind of thing in the next. Their labels and dimensions sit with what
+they describe: rack names on *Equipment › Labels*, aisle widths on *Spaces › Dimensions*, tray
+tags on *Pathways › Labels*, splice fiber labels on *Cabling › Labels*. The top-level *Labels*,
+*Dimensions* and *Notes* layers keep only what describes the sheet as a whole: its title,
+legend, north arrow, scale and level marks. Channel drawings are the one
 deliberate exception: their cables run under the parts they plug into, so *Cabling* sits
 below *Equipment* there.
 
@@ -141,6 +156,7 @@ below *Equipment* there.
 ## Learn more
 
 - [`draw.drawing` reference](../../reference/draw/drawing.md): `Layer`, `standard_layers()`,
+  `annotation()`,
   `Drawing.layer_of()` and `Drawing.layer_tree()`.
 - [`draw.pdf`](../../reference/draw/pdf.md), [`draw.svg`](../../reference/draw/svg.md) and
   [`draw.dxf`](../../reference/draw/dxf.md): what each output makes of layers.

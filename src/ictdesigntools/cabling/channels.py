@@ -169,6 +169,7 @@ class _Side:
 
 # A channel drawing's layers, bottom to top. Cables and plugs run under the parts they enter, so
 # here cabling sits below equipment, unlike the standard order.
+CABLE_LABELS, PART_LABELS = "cabling/labels", "equipment/labels"
 CHANNEL_LAYERS = {n: STANDARD_LAYERS[n] for n in ("cabling", "equipment", "labels", "dimensions",
                                                   "notes")}  # fmt: skip
 
@@ -605,7 +606,7 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
             pts = tuple((c + r * _cos(a), y - r + r * _sin(a)) for a in range(0, 361, 10))
             wire(lambda st, pts=pts: Polyline(pts, style=st), "cable", ctype)
         notes.append(Text(cx, y - 2 * r - 3, f"{_fmt_m(length_m)} coiled", 2.6,
-                          style="quiet"))  # fmt: skip
+                          style="quiet", layer=CABLE_LABELS))  # fmt: skip
 
     for i, it in enumerate(items):
         if isinstance(it, Equipment):
@@ -619,7 +620,8 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
             for y in ys:
                 px = face - 6 if first else face
                 front.append(Rect(px, y - 2.5, 6, 5, rx=0.5, style="port"))
-            notes.append(Text(x0 + EQUIPMENT_MM / 2, top - 3, it.name, 3.0, style="label"))
+            notes.append(Text(x0 + EQUIPMENT_MM / 2, top - 3, it.name, 3.0, style="label",
+                              layer=PART_LABELS))  # fmt: skip
             spans.append((i, face, face, ""))
             x = x0 + EQUIPMENT_MM
             continue
@@ -657,12 +659,12 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
                     px = x + (9.0 if turned else j.length_mm - 9.0)
                 bottom = max(a_ys + b_ys) + j.height_mm / 2
                 front.append(Rect(px - 0.8, top - 8, 1.6, bottom - top + 16, style="panel"))
-                notes.append(Text(px, top - 11, it.panel, 2.4, style="quiet"))
+                notes.append(Text(px, top - 11, it.panel, 2.4, style="quiet", layer=PART_LABELS))
                 top -= 8
             label = it.label or j.name
             boxed = 3.0 if j.kind in ("cassette", "splitter") else 0.0
             notes.append(Text(x + j.length_mm / 2, top - boxed - (7 if it.panel else 3), label,
-                              2.6, style="label"))  # fmt: skip
+                              2.6, style="label", layer=PART_LABELS))  # fmt: skip
             spans.append((i, x, x + j.length_mm, _fmt_m(j.length_mm / 1000)))
             x += j.length_mm
             continue
@@ -714,7 +716,7 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
             name += f" · {chain.descriptor()}"
         notes.append(Text((ja + jb) / 2, min(ys_a + ys_b) - pitch / 2 - 2
                           - (2 * COIL_R_MM + 4 if coil_w else 0), name, 2.6,
-                          style="label"))  # fmt: skip
+                          style="label", layer=CABLE_LABELS))  # fmt: skip
         text = _fmt_m(length)
         spans.append((i, fa if end_a else ea, fb if end_b else eb, text))
         x = fb - depth(i + 1) if end_b else eb
@@ -732,8 +734,9 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
                 desc=f"Parts and plugs 1:1; cable lengths 1:{1000 / scale:g}"
                 f"{f', runs over {coil_over_m:g} m coiled and not to scale' if coiled else ''}."
                 )  # fmt: skip
-    for layer, part in (("cabling", back), ("equipment", front), ("labels", notes)):
+    for layer, part in (("cabling", back), ("equipment", front)):
         d.add(*(replace(it, layer=layer) for it in part))
+    d.add(*notes)
     y = bottom
     row = 0
     for i, x1, x2, text in spans:
@@ -746,7 +749,7 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
                     y + 6 + 9 * (row % 2),
                     text,
                     -3,
-                    layer="dimensions",
+                    layer="cabling/dimensions",
                 )
             )
             row += 1
@@ -755,7 +758,15 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
     inner = [sp for sp in spans if not isinstance(items[sp[0]], Equipment)] or spans
     x_first, x_last = inner[0][1], inner[-1][2]
     d.add(
-        Dim(x_first, y + 6, x_last, y + 6, f"Channel {_fmt_m(ch.length_m)}", -3, layer="dimensions")
+        Dim(
+            x_first,
+            y + 6,
+            x_last,
+            y + 6,
+            f"Channel {_fmt_m(ch.length_m)}",
+            -3,
+            layer="cabling/dimensions",
+        )
     )
     d.add(Text(x_last, y + 13, "Not to scale", 2.4, anchor="end", style="quiet", layer="notes"))
     y += 16
@@ -763,16 +774,18 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
         head = (f"Insertion loss at {mhz:g} MHz (TIA-568.2-D limits)" if mhz
                 else f"Loss at {wavelength_nm} nm (TIA-568.3 maxima)")  # fmt: skip
         budget = ch.loss(wavelength_nm or 1310, mhz=mhz)
-        d.add(Text(x_first, y, head, 3.0, anchor="start", style="label", layer="notes"))
+        d.add(Text(x_first, y, head, 3.0, anchor="start", style="label", layer="cabling/notes"))
         for r in budget:
             y += 5
-            d.add(Text(x_first, y, r.what, 2.6, anchor="start", style="quiet", layer="notes"))
+            d.add(
+                Text(x_first, y, r.what, 2.6, anchor="start", style="quiet", layer="cabling/notes")
+            )
             d.add(Text(x_first + 90, y, f"{r.db:.2f} dB", 2.6, anchor="end", style="quiet",
-                       layer="notes"))  # fmt: skip
+                       layer="cabling/notes"))  # fmt: skip
         y += 5
-        d.add(Text(x_first, y, "Total", 2.6, anchor="start", style="label", layer="notes"))
+        d.add(Text(x_first, y, "Total", 2.6, anchor="start", style="label", layer="cabling/notes"))
         d.add(Text(x_first + 90, y, f"{sum(r.db for r in budget):.2f} dB", 2.6,
-                   anchor="end", style="label", layer="notes"))  # fmt: skip
+                   anchor="end", style="label", layer="cabling/notes"))  # fmt: skip
         y += 6
     if title or ch.name:
         d.add(Text(min(0.0, x_first), top, title or ch.name, 4.0, anchor="start",

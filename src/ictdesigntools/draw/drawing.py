@@ -86,6 +86,23 @@ STANDARD_LAYERS: dict[str, Layer] = {
 }
 
 
+# The kinds of annotation. Each goes on a sublayer of what it annotates ("cabling/labels",
+# "equipment/dimensions"), so it shows and hides with it; the top-level "labels", "dimensions"
+# and "notes" layers hold what annotates the sheet as a whole (a title, a legend, a scale).
+ANNOTATIONS = ("labels", "dimensions", "notes")
+
+
+def annotation(layer: str, kind: str = "labels") -> str:
+    """The sublayer of ``layer`` for its annotations of ``kind`` (labels, dimensions or notes).
+
+    >>> annotation("cabling"), annotation("spaces/clearances", "dimensions")
+    ('cabling/labels', 'spaces/clearances/dimensions')
+    """
+    if kind not in ANNOTATIONS:
+        raise LayerError(f"No annotation kind {kind!r}; use one of {', '.join(ANNOTATIONS)}.")
+    return f"{check_layer_name(layer)}{SEP}{kind}"
+
+
 def standard_layers(*names: str, **extra: Layer) -> dict[str, Layer]:
     """``Drawing.layers`` for the named standard layers (all of them when none are named), in
     the standard order, then the ``extra`` ones in the order given.
@@ -227,10 +244,11 @@ class Drawing:
 
         Layers stack in the order of ``layers``, with layer "0" (unless declared) first, then
         standard layers used but not declared, in their standard order, then any others in the
-        order they first appear. Content keeps its
-        order within a layer. A group whose parts are on several layers is written once in
-        each, with its transform and meta; a placed component (``Use``) sits whole on its own
-        layer, or the layer it inherits."""
+        order they first appear. Among sublayers, annotation sublayers ("labels", "dimensions",
+        "notes") come last, so a part's annotations sit over it and its other sublayers.
+        Content keeps its order within a layer. A group whose parts are on several layers is
+        written once in each, with its transform and meta; a placed component (``Use``) sits
+        whole on its own layer, or the layer it inherits."""
         parts: dict[str, list] = {}
         for name, it in _split(self, self.items, "0"):
             parts.setdefault(name, []).append(it)
@@ -257,8 +275,12 @@ class Drawing:
                 nodes[path] = {"subs": []}
                 (nodes[SEP.join(chain[: i - 1])]["subs"] if i > 1 else top).append(path)
 
+        def last(path: str) -> int:  # annotations above the parts they annotate, in kind order
+            kind = path.rsplit(SEP, 1)[-1]
+            return ANNOTATIONS.index(kind) + 1 if kind in ANNOTATIONS else 0
+
         def freeze(path: str) -> LayerNode:
-            subs = tuple(freeze(p) for p in nodes[path]["subs"])
+            subs = tuple(freeze(p) for p in sorted(nodes[path]["subs"], key=last))
             return LayerNode(path, self.layer(path), tuple(parts.get(path, ())), subs)
 
         return tuple(freeze(p) for p in top)

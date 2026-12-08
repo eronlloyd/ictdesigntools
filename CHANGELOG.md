@@ -20,7 +20,11 @@ between, including new data and functions that keep the API compatible.
   `standard_layers()` names the layers the library's drawings share, bottom to top (frame,
   spaces, grid, underfloor, equipment, pathways, power, cabling, labels, dimensions, checks,
   notes), and floor plans, hall elevations and sections, rack elevations and views,
-  cross-connects, splice diagrams, bedsheets and channel drawings now use them. A blog post,
+  cross-connects, splice diagrams, bedsheets and channel drawings now use them. Annotations
+  go on a sublayer of what they annotate (`annotation("cabling")` is `"cabling/labels"`,
+  stacked over its parent's other sublayers), so rack names, aisle widths and tray tags show
+  and hide with their racks, spaces and trays; the top-level labels, dimensions and notes
+  layers keep what annotates the sheet as a whole. A blog post,
   *Layers in every drawing*, shows them with a layered PDF of the data hall.
 - `optical.otdr`: a reader for OTDR trace files, built as a library for scripts and pipelines
   (#153). `read()` takes a path, bytes or a binary file and gives a frozen `Trace` with its

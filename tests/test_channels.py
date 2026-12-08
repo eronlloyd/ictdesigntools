@@ -268,4 +268,7 @@ def test_jacks_are_copper_joins():
 
 def test_drawing_puts_cables_under_equipment_on_layers():
     tree = channel_drawing(structured(), wavelength_nm=850).layer_tree()
-    assert [n.name for n in tree] == ["cabling", "equipment", "labels", "dimensions", "notes"]
+    assert [n.name for n in tree] == ["cabling", "equipment", "notes"]
+    subs = [s.name for s in tree[0].sublayers]  # annotations go with what they annotate
+    assert subs == ["cabling/labels", "cabling/dimensions", "cabling/notes"]
+    assert [s.name for s in tree[1].sublayers] == ["equipment/labels"]

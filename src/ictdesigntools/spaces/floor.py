@@ -1011,7 +1011,7 @@ def pack(
 PLAN_STYLES = {
     "floor": Style(layer="spaces", fill="#ffffff", stroke=INK, width=60.0),
     "keepout": Style(layer="spaces/keepouts", fill="#c3c2b7", stroke="#52514e", width=8.0),
-    "keepout-label": Style(layer="labels", color="#52514e"),
+    "keepout-label": Style(layer="spaces/keepouts/labels", color="#52514e"),
     "keepout-working-space": Style(
         layer="spaces/keepouts",
         fill="#f08c00",
@@ -1024,10 +1024,10 @@ PLAN_STYLES = {
         layer="spaces/keepouts", fill="#d6e4ea", stroke="#52514e", width=8.0
     ),
     "tile": Style(layer="grid", stroke="#e3e3df", width=4.0),
-    "tile-label": Style(layer="grid", color=MUTED),
+    "tile-label": Style(layer="grid/labels", color=MUTED),
     "column-grid": Style(layer="grid", stroke="#9b9a93", width=6.0, dash=True),
     "column-bubble": Style(layer="grid", fill="#ffffff", stroke="#52514e", width=6.0),
-    "space-label": Style(layer="labels", color="#3d3c39"),
+    "space-label": Style(layer="spaces/labels", color="#3d3c39"),
     "clearance": Style(
         layer="spaces/clearances",
         fill="#e34948",
@@ -1036,24 +1036,24 @@ PLAN_STYLES = {
         width=6.0,
         dash=True,
     ),
-    "cold-aisle-label": Style(layer="labels", color="#1c5aa3"),
-    "hot-aisle-label": Style(layer="labels", color="#b42318"),
-    "row-label": Style(layer="labels", color=INK),
+    "cold-aisle-label": Style(layer="spaces/labels", color="#1c5aa3"),
+    "hot-aisle-label": Style(layer="spaces/labels", color="#b42318"),
+    "row-label": Style(layer="equipment/labels", color=INK),
     "rack": Style(layer="equipment", fill="#898781", stroke=INK, width=10.0),
     "rack-front": Style(layer="equipment", stroke=INK, width=30.0),
-    "rack-label": Style(layer="labels", color="#ffffff"),
+    "rack-label": Style(layer="equipment/labels", color="#ffffff"),
     "problem": Style(layer="checks", stroke="#b42318", width=40.0),
     "candidate": Style(
         layer="spaces/candidates", fill="#eef7ee", stroke="#1baf7a", width=8.0, dash=True
     ),
-    "candidate-label": Style(layer="labels", color="#127a55"),
+    "candidate-label": Style(layer="spaces/candidates/labels", color="#127a55"),
     "candidate-front": Style(layer="spaces/candidates", stroke="#127a55", width=30.0),
     "overhead": Style(layer="pathways", stroke="#c27c00", width=14.0, dash=True),
     "underfloor": Style(
         layer="underfloor", fill="#f1ecfb", stroke="#6250d6", width=10.0, dash=True
     ),
-    "pathway-label": Style(layer="labels", color="#7a4e00"),
-    "pathway-tag": Style(layer="labels", fill="#fffaf0", stroke="#c27c00", width=6.0),
+    "pathway-label": Style(layer="pathways/labels", color="#7a4e00"),
+    "pathway-tag": Style(layer="pathways/labels", fill="#fffaf0", stroke="#c27c00", width=6.0),
     "title": Style(layer="notes", color=INK),
     "note": Style(layer="notes", color=MUTED),
     "perforated": Style(layer="grid/perforated", fill="#d4e8fb", stroke="#2a78d6", width=6.0),
@@ -1081,11 +1081,11 @@ PLAN_STYLES = {
     "containment-door": Style(
         layer="equipment/containment", fill="#ffffff", stroke="#1c5aa3", width=12.0
     ),
-    "zone-label": Style(layer="labels", color="#3d3c39"),
+    "zone-label": Style(layer="spaces/zones/labels", color="#3d3c39"),
     "drop": Style(layer="pathways", fill="#ffffff", stroke="#c27c00", width=12.0),
-    "route-label": Style(layer="labels", color=INK),
+    "route-label": Style(layer="cabling/labels", color=INK),
     "hierarchy": Style(layer="cabling/hierarchy", stroke="#3d3c39", width=30.0),
-    "hierarchy-label": Style(layer="labels", color="#3d3c39"),
+    "hierarchy-label": Style(layer="cabling/hierarchy/labels", color="#3d3c39"),
     "north": Style(layer="notes", fill=INK),
     "scale-dark": Style(layer="notes", fill=INK),
     "scale-light": Style(layer="notes", fill="#ffffff", stroke=INK, width=6.0),
@@ -1275,11 +1275,11 @@ def floor_plan(
         for i, x in xs:
             d.add(Line(x, y0 - 900, x, y1, style="column-grid"))
             d.add(Circle(x, y0 - 1150, 250, style="column-bubble"))
-            d.add(Text(x, y0 - 1150, g.x_label(i), 220, style="title", layer="grid"))
+            d.add(Text(x, y0 - 1150, g.x_label(i), 220, style="title", layer="grid/labels"))
         for j, y in ys:
             d.add(Line(x0 - 900, y, x1, y, style="column-grid"))
             d.add(Circle(x0 - 1150, y, 250, style="column-bubble"))
-            d.add(Text(x0 - 1150, y, g.y_label(j), 220, style="title", layer="grid"))
+            d.add(Text(x0 - 1150, y, g.y_label(j), 220, style="title", layer="grid/labels"))
     for c in candidates or ():
         for b in c.boxes():
             d.add(Rect(b[0], b[1], b[2] - b[0], b[3] - b[1], style="candidate"))
@@ -1359,7 +1359,7 @@ def floor_plan(
         cx, ty = (b[0] + b[2]) / 2, b[1] - 170  # a tag just north of the rack
         d.add(Rect(cx - tw / 2, ty - 110, tw, 220, rx=40, style=f"{key}-tag"))
         d.styles[f"{key}-tag"] = Style(fill="#ffffff", stroke=ROUTE_COLORS[n % len(ROUTE_COLORS)],
-                                       width=14.0, layer="labels")  # fmt: skip
+                                       width=14.0, layer="cabling/labels")  # fmt: skip
         d.add(Text(cx, ty, text, 130, style="route-label"))
     _coordination(d, layout, sections or (), elevations or ())
     if hierarchy:
@@ -1397,9 +1397,9 @@ def floor_plan(
             front = bx[3] if ps[0].facing == "south" else bx[1]
             yy = bx[1] + 250
             if bx[0] > x0:
-                d.add(Dim(x0, yy, bx[0], yy, f"{bx[0] - x0:g}", 0, layer="dimensions"))
+                d.add(Dim(x0, yy, bx[0], yy, f"{bx[0] - x0:g}", 0, layer="equipment/dimensions"))
             if bx[2] < x1:
-                d.add(Dim(bx[2], yy, x1, yy, f"{x1 - bx[2]:g}", 0, layer="dimensions"))
+                d.add(Dim(bx[2], yy, x1, yy, f"{x1 - bx[2]:g}", 0, layer="equipment/dimensions"))
             d.add(
                 Dim(
                     bx[2] + 150,
@@ -1409,7 +1409,7 @@ def floor_plan(
                     f"{front - y0:g}",
                     0,
                     vertical=True,
-                    layer="dimensions",
+                    layer="equipment/dimensions",
                 )
             )
     for _, _, kind, width, box in layout.aisles():
@@ -1422,7 +1422,7 @@ def floor_plan(
                 f"{width:g}",
                 0,
                 vertical=True,
-                layer="dimensions",
+                layer="spaces/dimensions",
             )
         )
         d.add(Text((box[0] + box[2]) / 2, (box[1] + box[3]) / 2,
@@ -1441,8 +1441,8 @@ def floor_plan(
         else:
             d.add(Text((bx[0] + bx[2]) / 2, bx[1] - 160, name, 170, style="row-label"))
     # dimensions, north arrow, scale bar and title
-    d.add(Dim(x0, y1, x1, y1, f"{x1 - x0:g}", -900, layer="dimensions"))
-    d.add(Dim(x1, y0, x1, y1, f"{y1 - y0:g}", 900, vertical=True, layer="dimensions"))
+    d.add(Dim(x0, y1, x1, y1, f"{x1 - x0:g}", -900, layer="spaces/dimensions"))
+    d.add(Dim(x1, y0, x1, y1, f"{y1 - y0:g}", 900, vertical=True, layer="spaces/dimensions"))
     nx, ny = x1 + 1600, y0 + 300
     d.add(Polygon(((nx, ny - 450), (nx + 220, ny + 250), (nx, ny + 120), (nx - 220, ny + 250)),
                   style="north"))  # fmt: skip

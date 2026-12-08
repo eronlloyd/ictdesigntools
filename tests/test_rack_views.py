@@ -116,5 +116,8 @@ class TestViews:
 def test_views_are_on_standard_layers():
     d = rack_views(cabinet(Device(device_type("server-2u"), 10)),
                    clearance("tia-569-equipment-room"))  # fmt: skip
-    names = [n.name for n in d.layer_tree()]
-    assert names == ["spaces", "equipment", "labels", "dimensions", "notes"]
+    tree = d.layer_tree()
+    assert [n.name for n in tree] == ["spaces", "equipment", "notes"]
+    names = {s.name for n in tree for s in n.walk()}
+    assert {"spaces/clearances/labels", "spaces/clearances/dimensions", "equipment/labels",
+            "equipment/dimensions"} <= names  # fmt: skip

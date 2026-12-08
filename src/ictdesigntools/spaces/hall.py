@@ -409,18 +409,18 @@ STYLES = {
     "tray": Style(layer="pathways", fill="#fff3d6", stroke="#c27c00", width=6.0),
     "tray-power": Style(layer="power", fill="#fbe3ea", stroke="#a61e4d", width=6.0),
     "tray-under": Style(layer="underfloor", fill="#f1ecfb", stroke="#6250d6", width=6.0),
-    "tray-label": Style(layer="labels", color="#7a4e00"),
+    "tray-label": Style(layer="pathways/labels", color="#7a4e00"),
     "keepout-high": Style(layer="spaces/keepouts", fill="#dee2e6", stroke="#495057", width=4.0),
-    "keepout-label": Style(layer="labels", color="#495057"),
+    "keepout-label": Style(layer="spaces/keepouts/labels", color="#495057"),
     "containment": Style(layer="equipment/containment", stroke="#1c5aa3", width=14.0),
     "containment-hot": Style(layer="equipment/containment", stroke="#b42318", width=14.0),
-    "containment-label": Style(layer="labels", color="#1c5aa3"),
+    "containment-label": Style(layer="equipment/containment/labels", color="#1c5aa3"),
     "level": Style(layer="dimensions", fill=INK),
     "level-label": Style(layer="dimensions", color=INK),
-    "rack-label": Style(layer="labels", color=INK),
-    "aisle-label": Style(layer="labels", color="#1c5aa3"),
-    "hot-label": Style(layer="labels", color="#b42318"),
-    "zone-label": Style(layer="labels", color="#3d3c39"),
+    "rack-label": Style(layer="equipment/labels", color=INK),
+    "aisle-label": Style(layer="spaces/labels", color="#1c5aa3"),
+    "hot-label": Style(layer="spaces/labels", color="#b42318"),
+    "zone-label": Style(layer="spaces/zones/labels", color="#3d3c39"),
     "title": Style(layer="notes", color=INK),
     "note": Style(layer="notes", color=MUTED),
     "problem": Style(layer="checks", stroke="#b42318", width=24.0),
@@ -711,7 +711,7 @@ def row_elevation(layout: Layout, group: str, face: str = "front", problems: boo
             f"{tallest:g}",
             -150,
             vertical=True,
-            layer="dimensions",
+            layer="equipment/dimensions",
         )
     )
     _levels(d, hi + 200, levels)
@@ -759,7 +759,7 @@ def section(layout: Layout, line: SectionLine, problems: bool = True,
             continue
         u0, u1 = v.span(box)
         y = -150
-        d.add(Dim(u0, y, u1, y, f"{width:g}", 0, layer="dimensions"))
+        d.add(Dim(u0, y, u1, y, f"{width:g}", 0, layer="spaces/dimensions"))
         d.add(Text((u0 + u1) / 2, -450, f"{kind.upper()} AISLE", 110,
                    style="aisle-label" if kind == "cold" else "hot-label"))  # fmt: skip
         for c in layout.containment:

@@ -4,6 +4,7 @@ import math
 import pytest
 
 from ictdesigntools.draw import (
+    ANNOTATIONS,
     RACK_UNIT_MM,
     Arc,
     Circle,
@@ -25,6 +26,7 @@ from ictdesigntools.draw import (
     Text,
     Transform,
     Use,
+    annotation,
     circle_hull,
     fit_size,
     grid,
@@ -465,3 +467,43 @@ class TestLayers:
         assert not notes.is_on() and notes.is_locked() and notes.dxf.plot == 0
         on = {e.dxf.text: e.dxf.layer for e in doc.modelspace().query("TEXT")}
         assert on == {"F1": "labels", "Hidden note": "notes"}
+
+
+class TestAnnotations:
+    def test_annotation_sublayers(self):
+        assert annotation("cabling") == "cabling/labels"
+        assert annotation("equipment/ports", "dimensions") == "equipment/ports/dimensions"
+        assert ANNOTATIONS == ("labels", "dimensions", "notes")
+        with pytest.raises(LayerError, match="No annotation kind"):
+            annotation("cabling", "tags")
+
+    def test_annotations_stack_over_their_parts_and_hide_with_them(self):
+        d = Drawing(layers={"cabling": Layer(3, visible=False)})
+        d.add(Text(0, 0, "C1", 2, layer="cabling/labels"),
+              Dim(0, 0, 10, 0, "10", 2, layer="cabling/dimensions"),
+              Line(0, 0, 10, 0, layer="cabling/fiber"),
+              Line(0, 1, 10, 1, layer="cabling"))  # fmt: skip
+        (cabling,) = d.layer_tree()
+        assert [s.name for s in cabling.sublayers] == ["cabling/fiber", "cabling/labels",
+                                                       "cabling/dimensions"]  # fmt: skip
+        assert not d.layer("cabling/labels").visible  # hidden with the cables they annotate
+        svg = to_svg(d)
+        assert svg.index('data-layer="cabling/fiber"') < svg.index('data-layer="cabling/labels"')
+
+    def test_pdf_panel_merges_each_pages_order(self):
+        pytest.importorskip("reportlab")
+        import re
+
+        from ictdesigntools.draw.pdf import pdf_pages
+
+        first = Drawing(
+            items=[Line(0, 0, 1, 1, layer="equipment"), Line(0, 0, 1, 1, layer="notes")]
+        )
+        second = Drawing(items=[Line(0, 0, 1, 1, layer="equipment"),
+                                Text(0, 0, "E1", 1, layer="equipment/labels"),
+                                Line(0, 0, 1, 1, layer="cabling")])  # fmt: skip
+        raw = pdf_pages([first, second])
+        names = dict(re.findall(rb"(\d+) 0 obj\s*<<\s*/Name \(([^)]*)\) /Type /OCG", raw))
+        order = re.search(rb"/Order \[([^\]]*\[[^\]]*\][^\]]*)\]", raw).group(1)
+        refs = [names[n] for n in re.findall(rb"(\d+) 0 R", order)]
+        assert refs == [b"Equipment", b"Labels", b"Cabling", b"Notes"]  # page 2's order kept

@@ -373,8 +373,8 @@ def splice_diagram(plan: SplicePlan, all_fibers: bool = False, id_prefix: str = 
         "title": Style(layer="frame", color=FACE_INK),
         "face": Style(layer="cabling", fill="#ffffff", stroke=FACE_INK, width=0.3),
         "header": Style(layer="cabling", fill=FACE_FILL, stroke=FACE_INK, width=0.3),
-        "label": Style(layer="labels", color=FACE_INK),
-        "spare": Style(layer="labels", color=FACE_GRAY),
+        "label": Style(layer="cabling/labels", color=FACE_INK),
+        "spare": Style(layer="cabling/labels", color=FACE_GRAY),
         "tube": Style(layer="cabling", fill="#ffffff", stroke=FACE_INK, width=0.3),
     }
     # Color by where a splice goes: one color for each pair of cables or equipment joined.

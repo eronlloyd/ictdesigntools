@@ -296,8 +296,9 @@ class TestProposalRules:
 def test_diagram_and_bedsheet_layers():
     d = splice_diagram(plan_144_to_two_72())
     tree = d.layer_tree()
-    assert [n.name for n in tree] == ["frame", "cabling", "labels"]
+    assert [n.name for n in tree] == ["frame", "cabling"]
+    assert [s.name for s in tree[1].sublayers] == ["cabling/splices", "cabling/labels"]
     splices = tree[1].sublayers[0]
     assert splices.name == "cabling/splices" and len(splices.items) == 48
     sheet = bedsheet([plan_144_to_two_72(), plan_144_to_two_72()], title="Network")
-    assert [n.name for n in sheet.layer_tree()] == ["frame", "cabling", "labels"]
+    assert [n.name for n in sheet.layer_tree()] == ["frame", "cabling"]

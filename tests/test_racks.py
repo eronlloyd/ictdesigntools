@@ -173,6 +173,6 @@ def test_elevation_layers():
     r = rack(Device(device_type("patch-panel-24-1u"), 42, name="PP-A"),
              Device(device_type("server-2u"), 20, name="Host 1"))  # fmt: skip
     tree = elevation(r, ports=True).layer_tree()
-    assert [n.name for n in tree] == ["equipment", "labels"]
-    assert [s.name for s in tree[0].sublayers] == ["equipment/ports"]
+    assert [n.name for n in tree] == ["equipment", "notes"]  # notes: the face titles
+    assert [s.name for s in tree[0].sublayers] == ["equipment/ports", "equipment/labels"]
     assert all(isinstance(it, Use) for it in tree[0].sublayers[0].items)

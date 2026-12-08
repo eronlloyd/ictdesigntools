@@ -220,6 +220,8 @@ class _OptionalContent:
 
         self.canvas, self.doc = canvas, canvas._doc
         self.groups: dict[str, tuple[str, object, Layer]] = {}  # name: key, group, settings
+        self.order: list[str] = []  # every page's layers merged, in drawing order
+        self.last = ""  # the layer drawn last on this page
         self.page: dict[str, object] = {}  # key: reference, for the page being drawn
         oc = self
 
@@ -247,7 +249,7 @@ class _OptionalContent:
             if self.page and len(pages) > before:
                 pages[-1].__class__ = Page
                 pages[-1]._oc = dict(self.page)
-            self.page = {}
+            self.page, self.last = {}, ""
 
         canvas.showPage = show_page
 
@@ -275,6 +277,10 @@ class _OptionalContent:
             })  # fmt: skip
             self.doc.Reference(group, f"ictOCG.{key}")
             self.groups[name] = (key, group, settings)
+            # After the layer drawn before it on this page, so the panel keeps each page's order.
+            at = self.order.index(self.last) + 1 if self.last else 0
+            self.order.insert(at, name)
+        self.last = name
         key, group, _ = self.groups[name]
         self.page[key] = self.doc.Reference(group)
         return key
@@ -284,7 +290,7 @@ class _OptionalContent:
         panel's nesting, which groups start off and are locked, and print by ``PrintState``."""
         from reportlab.pdfbase.pdfdoc import PDFArray, PDFDictionary, PDFName, PDFString
 
-        ref = {name: self.doc.Reference(g) for name, (_, g, _) in self.groups.items()}
+        ref = {name: self.doc.Reference(self.groups[name][1]) for name in self.order}
 
         def order(names: list[str]) -> list:
             out: list = []

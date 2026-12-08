@@ -334,7 +334,10 @@ def test_plan_is_on_standard_layers():
     lay.row([cab() for _ in range(4)], (1200, 1330), "south", RackGroup("a", "Row A"),
             clearance=COLD)  # fmt: skip
     lay.pathways.append(Pathway("Ladder", ((600, 800), (4000, 800)), 450, 2700))
-    names = [n.name for n in floor_plan(lay, dimensions=True).layer_tree()]
-    assert "0" not in names  # everything is on a named layer
-    order = ["spaces", "grid", "equipment", "pathways", "labels", "dimensions", "notes"]
-    assert [n for n in names if n in order] == order
+    tree = floor_plan(lay, dimensions=True).layer_tree()
+    names = [n.name for n in tree]
+    assert names == ["spaces", "grid", "equipment", "pathways", "notes"]
+    subs = {s.name for n in tree for s in n.walk()}
+    for annotated in ("spaces/labels", "spaces/dimensions", "grid/labels", "equipment/labels",
+                      "equipment/dimensions", "pathways/labels"):  # fmt: skip
+        assert annotated in subs, annotated

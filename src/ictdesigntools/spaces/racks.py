@@ -497,13 +497,13 @@ def elevation(rack: Rack, faces: tuple[str, ...] = FACES, report: RackReport | N
         "rail": Style(layer="equipment", fill="#d6d5cf", stroke=MUTED, width=0.5),
         "opening": Style(layer="equipment", fill="#fbfbf9", stroke=MUTED, width=0.5),
         "unit": Style(layer="equipment", stroke="#e3e3df", width=0.35),
-        "unit-label": Style(layer="labels", color=MUTED),
-        "face-title": Style(layer="labels", color=INK),
+        "unit-label": Style(layer="equipment/labels", color=MUTED),
+        "face-title": Style(layer="notes", color=INK),
         "behind": Style(layer="equipment", fill="#efeeea", stroke="#b5b4ad", width=0.35, dash=True),
-        "behind-label": Style(layer="labels", color=MUTED),
+        "behind-label": Style(layer="equipment/labels", color=MUTED),
         "problem": Style(layer="checks", stroke="#b42318", width=1.2),
         "device": Style(layer="equipment", fill="#898781", stroke="#52514e", width=0.35),
-        "device-label": Style(layer="labels", color="#ffffff"),
+        "device-label": Style(layer="equipment/labels", color="#ffffff"),
     }
     if ports:
         from ..cabling.connectors import PORT_STYLES
@@ -514,7 +514,9 @@ def elevation(rack: Rack, faces: tuple[str, ...] = FACES, report: RackReport | N
         if role:
             styles[f"role-{_key(role.slug)}"] = Style(fill=role.color, stroke="#52514e",
                                                       width=0.35, layer="equipment")  # fmt: skip
-            styles[f"role-{_key(role.slug)}-label"] = Style(color=_on(role.color), layer="labels")
+            styles[f"role-{_key(role.slug)}-label"] = Style(
+                color=_on(role.color), layer="equipment/labels"
+            )
     width = left + pitch * len(faces) - GAP_MM + 4
     d = Drawing(
         view=(-left, -title_h, width, height + title_h + 6), units="mm", stroke=0.35,

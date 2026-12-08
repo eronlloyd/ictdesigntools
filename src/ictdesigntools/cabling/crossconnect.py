@@ -87,7 +87,7 @@ def cross_connect(plant: Plant, racks: list[Rack], face: str = "front",
     styles: dict[str, Style] = {}
     for e in elevations:
         styles.update(e.styles)
-    styles["rack-name"] = Style(color=INK, layer="labels")
+    styles["rack-name"] = Style(color=INK, layer="equipment/labels")
     heights = [e.view[3] + e.view[1] - 6 for e in elevations]  # the rack's own height
     top = max(heights)
 
