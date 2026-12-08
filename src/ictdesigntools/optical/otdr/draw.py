@@ -2,7 +2,7 @@
 pass or fail against limits.
 
 ``trace_drawing()`` gives one ``Drawing`` in mm, so ``draw.to_svg``, ``draw.pdf.pdf_file`` and
-``draw.dxf.to_dxf`` write it as SVG, PDF or DXF without another dependency. ``check()`` gives
+``draw.dxf.to_dxf`` write it as SVG, PDF or DXF, and ``draw.png.png_file`` as PNG. ``check()`` gives
 the same pass or fail as values, for a script that needs the answer without the picture.
 ``plot()`` draws the same curves, events and results on a matplotlib ``Axes``, for pan and
 zoom in a notebook or a PNG; it needs ``ictdesigntools[plot]``.

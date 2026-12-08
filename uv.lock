@@ -551,6 +551,9 @@ pdf = [
 plot = [
     { name = "matplotlib" },
 ]
+png = [
+    { name = "pillow" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -560,6 +563,7 @@ dev = [
     { name = "matplotlib" },
     { name = "networkx" },
     { name = "numpy" },
+    { name = "pillow" },
     { name = "pytest" },
     { name = "reportlab" },
     { name = "ruff" },
@@ -575,9 +579,10 @@ docs = [
 requires-dist = [
     { name = "ezdxf", marker = "extra == 'dxf'", specifier = ">=1.4" },
     { name = "matplotlib", marker = "extra == 'plot'", specifier = ">=3.10" },
+    { name = "pillow", marker = "extra == 'png'", specifier = ">=11" },
     { name = "reportlab", marker = "extra == 'pdf'", specifier = ">=4.4" },
 ]
-provides-extras = ["pdf", "dxf", "plot"]
+provides-extras = ["pdf", "dxf", "png", "plot"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -587,6 +592,7 @@ dev = [
     { name = "matplotlib", specifier = ">=3.11" },
     { name = "networkx", specifier = ">=3.5" },
     { name = "numpy", specifier = ">=2.5.4" },
+    { name = "pillow", specifier = ">=11" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "reportlab", specifier = ">=5.1.0" },
     { name = "ruff", specifier = ">=0.17.5" },

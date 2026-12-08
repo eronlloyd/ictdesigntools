@@ -1,0 +1,130 @@
+"""PNG output through Pillow: every shape, colors, opacity, dashes, text and sizing."""
+
+import io
+
+import pytest
+
+from ictdesigntools.draw import (
+    Arc,
+    Circle,
+    Component,
+    Dim,
+    Drawing,
+    Earth,
+    Group,
+    Line,
+    Polygon,
+    Polyline,
+    Rect,
+    Ring,
+    Style,
+    Text,
+    Use,
+    rotate,
+    translate,
+)
+
+pytest.importorskip("PIL")
+
+from ictdesigntools.draw.png import _dashes, png_file, to_image
+
+WHITE = (255, 255, 255, 255)
+
+
+def square(fill="#ff0000", **style) -> Drawing:
+    d = Drawing(view=(0, 0, 10, 10), styles={"s": Style(fill=fill, **style)})
+    return d.add(Rect(2, 2, 6, 6, style="s"))
+
+
+def test_size_follows_dpi_and_units():
+    img = to_image(square(), dpi=25.4)  # one pixel a millimeter
+    assert img.size == (10, 10) and img.mode == "RGBA"
+    assert img.getpixel((5, 5)) == (255, 0, 0, 255) and img.getpixel((0, 0)) == WHITE
+    inches = Drawing(view=(0, 0, 2, 1), units="in")
+    assert to_image(inches, dpi=50).size == (100, 50)
+    assert to_image(square(), width_px=400).size == (400, 400)
+
+
+def test_png_bytes_carry_the_dpi():
+    from PIL import Image
+
+    data = png_file(square(), dpi=96)
+    img = Image.open(io.BytesIO(data))
+    assert data.startswith(b"\x89PNG") and round(img.info["dpi"][0]) == 96
+
+
+def test_opacity_blends_with_what_is_under_it():
+    px = to_image(square(opacity=0.5), dpi=25.4, supersample=1).getpixel((5, 5))
+    assert px[3] == 255 and px[0] == 255 and 120 < px[1] < 135  # half red over white
+    clear = to_image(square(opacity=0.5), dpi=25.4, supersample=1, background=None)
+    assert clear.getpixel((0, 0))[3] == 0 and 120 < clear.getpixel((5, 5))[3] < 135
+
+
+def test_every_shape_draws():
+    comp = Component("dot", (Circle(0, 0, 1, fill="#00f"),))
+    d = Drawing(view=(0, 0, 60, 40), styles={"thin": Style(stroke="#333", width=0.2, dash=True)})
+    d.add(
+        Rect(1, 1, 10, 6, fill="#eee", stroke="#000", rx=1),
+        Circle(20, 5, 3, fill="#0a0"),
+        Ring(30, 5, 3, 2, color="#fc0", edge="#000"),
+        Polygon(((40, 2), (46, 2), (43, 8)), fill="#a0a"),
+        Polyline(((1, 12), (10, 16), (20, 12)), style="thin"),
+        Arc(30, 15, 4, 0, 180, stroke="#00a"),
+        Line(40, 12, 55, 12, arrow="both"),
+        Text(5, 25, "Rotated", 3, rotate=90),
+        Text(20, 25, "Plain – text", 3, anchor="start"),
+        Dim(1, 35, 20, 35, "19", offset=2),
+        Earth(40, 20, 15, 10, tile=5),
+        Group((Rect(0, 0, 2, 2, fill="#f00"),), translate(50, 35) @ rotate(30)),
+        Use(comp, translate(57, 37)),
+    )
+    img = to_image(d, dpi=100)
+    assert img.getpixel(to_px(img, d, 20, 5))[:3] == (0, 170, 0)
+    assert img.getpixel(to_px(img, d, 43, 4))[:3] == (170, 0, 170)
+    colors = img.convert("RGB").getcolors(maxcolors=1_000_000)
+    assert len(colors) > 50  # smoothed edges, text and every shape's colors
+
+
+def to_px(img, d, x, y):
+    vx, vy, vw, vh = d.view
+    return round((x - vx) / vw * img.size[0]), round((y - vy) / vh * img.size[1])
+
+
+def test_dashes_split_a_line():
+    runs = _dashes([(0.0, 0.0), (100.0, 0.0)], 6.0, 4.0)
+    assert len(runs) == 10 and runs[0] == [(0.0, 0.0), (6.0, 0.0)]
+    assert runs[1][0] == (10.0, 0.0)
+    corner = _dashes([(0.0, 0.0), (5.0, 0.0), (5.0, 5.0)], 8.0, 2.0)
+    assert corner[0] == [(0.0, 0.0), (5.0, 0.0), (5.0, 3.0)]
+
+
+def test_a_theme_restyles():
+    img = to_image(square(), dpi=25.4, theme={"s": Style(fill="#0000ff")})
+    assert img.getpixel((5, 5)) == (0, 0, 255, 255)
+
+
+def test_bad_sizes_are_refused():
+    with pytest.raises(ValueError, match="dpi"):
+        to_image(square(), dpi=0)
+    with pytest.raises(ValueError, match="width_px"):
+        to_image(square(), width_px=0)
+    big = Drawing(view=(0, 0, 50_000, 50_000))
+    with pytest.raises(ValueError, match="give width_px"):
+        to_image(big, dpi=200)
+    assert to_image(big, width_px=500).size == (500, 500)
+
+
+def test_an_unknown_shape_is_refused():
+    d = Drawing().add(object())
+    with pytest.raises(TypeError, match="Cannot draw"):
+        to_image(d, dpi=10)
+
+
+def test_an_otdr_trace_draws_as_png():
+    from ictdesigntools.optical.otdr.draw import Limits, trace_drawing
+    from tests.test_optical_otdr_draw import synthetic
+
+    d = trace_drawing(synthetic(), limits=Limits(reflective_loss_db=0.5))
+    img = to_image(d, dpi=150)
+    assert img.size[0] > 1000
+    assert any(c[1][:3] == (0x1F, 0x6F, 0xEB) for c in img.getcolors(maxcolors=1_000_000))

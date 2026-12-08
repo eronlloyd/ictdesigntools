@@ -24,6 +24,7 @@ classifiers = [
 [project.optional-dependencies]
 pdf = ["reportlab>=4.4"]
 dxf = ["ezdxf>=1.4"]
+png = ["pillow>=11"]
 plot = ["matplotlib>=3.10"]
 
 [project.scripts]
@@ -52,6 +53,7 @@ dev = [
     "twine>=6.2.0",
     "networkx>=3.5",
     "matplotlib>=3.11",
+    "pillow>=11",
 ]
 docs = [
     "mkdocstrings-python>=2.0.11",
@@ -107,5 +109,5 @@ extend-ignore-names = ["?"]
 # The core has no runtime dependencies. An optional one is imported inside the function that
 # needs it, never at module level, so `import ictdesigntools` works without it.
 banned-module-level-imports = [
-    "ezdxf", "matplotlib", "networkx", "numpy", "reportlab", "sympy",
+    "PIL", "ezdxf", "matplotlib", "networkx", "numpy", "reportlab", "sympy",
 ]

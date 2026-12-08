@@ -1,0 +1,276 @@
+"""PNG output through Pillow, an optional dependency: ``pip install ictdesigntools[png]``.
+
+``to_image`` gives a Pillow ``Image`` of a drawing at a resolution in dots per inch, and
+``png_file`` the bytes of a PNG file. Shapes are drawn at ``supersample`` times the size and
+scaled down, so lines and text come out smooth. Text uses Pillow's built-in font unless
+``font`` names a TrueType or OpenType file, so its widths differ a little from the SVG's
+Helvetica.
+
+>>> from ictdesigntools.draw import Drawing, Rect, Text
+>>> from ictdesigntools.draw.png import png_file
+>>> d = Drawing(title="Panel").add(Rect(0, 0, 48, 10, stroke="#000"), Text(24, 5, "Panel", 4))
+>>> png_file(d.fit(2), dpi=96)[:8]
+b'\\x89PNG\\r\\n\\x1a\\n'
+"""
+
+import itertools
+import math
+
+from .drawing import (
+    MUTED,
+    SOIL,
+    Drawing,
+    arc_points,
+    arrowheads,
+    dim_geometry,
+    earth_strokes,
+    hex6,
+    rect_points,
+)
+from .shapes import Arc, Circle, Dim, Earth, Line, Polygon, Polyline, Rect, Ring, Style, Text
+from .transform import Transform
+
+MAX_PIXELS = 40_000_000  # of the supersampled canvas, about 160 MB as RGBA
+# Sans-serif fonts tried in turn, by file name, before Pillow's built-in font.
+FONTS = ("Arial.ttf", "Helvetica.ttc", "DejaVuSans.ttf", "LiberationSans-Regular.ttf")
+# Pillow's built-in font lacks a few glyphs the drawings use; these stand in for them.
+_FALLBACK = str.maketrans({"\u2013": "-", "\u2014": "-", "\u2212": "-", "\u00d7": "x"})
+
+
+def _pillow():
+    try:
+        import PIL  # noqa: F401
+    except ImportError as e:  # pragma: no cover - depends on the environment
+        raise ImportError("PNG output needs Pillow: pip install ictdesigntools[png]") from e
+
+
+def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | None = None,
+             background: str | None = "#ffffff", supersample: int = 2, font: str | None = None,
+             width_px: int | None = None):  # fmt: skip
+    """The drawing as a Pillow ``Image`` (RGBA), at its real size and ``dpi``, or scaled to
+    ``width_px`` pixels across (for a floor plan drawn at full size).
+
+    Parameters
+    ----------
+    drawing
+        The drawing; its ``view`` is the area drawn.
+    dpi
+        Pixels per inch of the drawing's units at full size.
+    theme
+        Named styles that override the drawing's, as for ``to_svg``.
+    background
+        The page color, or None for a transparent page.
+    supersample
+        How many times larger to draw before scaling down; 1 draws directly, 2 or 3 smooths.
+    width_px
+        The image's width in pixels, its height in proportion; ``dpi`` is then only recorded
+        in the file.
+    font
+        A TrueType or OpenType font file for text. By default the first of ``FONTS`` that is
+        installed, else Pillow's built-in font (with ``-`` and ``x`` for dashes, minus signs
+        and ``×``, which it lacks).
+
+    Raises
+    ------
+    ValueError
+        ``dpi`` or ``supersample`` is not positive, or the image would be over 40 million
+        pixels while drawing (lower ``dpi`` or ``supersample``).
+    """
+    _pillow()
+    from PIL import Image, ImageDraw, ImageFont
+
+    if not dpi > 0 or supersample < 1 or (width_px is not None and width_px < 1):
+        raise ValueError("dpi must be more than 0, supersample 1 or more, and width_px 1 or more.")
+    vx, vy, vw, vh = drawing.view
+    per_inch = 25.4 if drawing.units == "mm" else 1.0
+    k = (width_px / vw if width_px else dpi / per_inch) * supersample  # pixels per unit
+    w, h = max(1, round(vw * k)), max(1, round(vh * k))
+    if w * h > MAX_PIXELS:
+        raise ValueError(f"The image would be {w} × {h} pixels while drawing; lower dpi "
+                         f"({dpi:g}) or supersample ({supersample}), "
+                         "or give width_px.")  # fmt: skip
+    img = Image.new("RGBA", (w, h), _rgba(background) if background else (0, 0, 0, 0))
+    canvas = ImageDraw.Draw(img, "RGBA")
+    page = Transform(k, 0, 0, k, -vx * k, -vy * k)
+    fonts: dict[int, object] = {}
+    face = font or _system_font(ImageFont)
+
+    def get_font(px: float):
+        size = max(1, round(px))
+        if size not in fonts:
+            fonts[size] = (ImageFont.truetype(face, size) if face
+                           else ImageFont.load_default(size))  # fmt: skip
+        return fonts[size]
+
+    sw = drawing.stroke
+
+    def px(t: Transform, pts) -> list[tuple[float, float]]:
+        return [t.apply(x, y) for x, y in pts]
+
+    def line_px(t: Transform, width: float) -> int:
+        return max(1, round(width * t.scale_factor))
+
+    def stroke_path(pts, color, width_px: int, dashed: bool, closed: bool, unit: float):
+        if not color or len(pts) < 2:
+            return
+        if closed:
+            pts = [*pts, pts[0]]
+        rgba = _rgba(color)
+        runs = _dashes(pts, sw * 6 * unit, sw * 4 * unit) if dashed else [pts]
+        for run in runs:
+            if len(run) > 1:
+                canvas.line(run, fill=rgba, width=width_px, joint="curve")
+
+    def fill_poly(pts, s: Style):
+        if not s.fill or len(pts) < 3:
+            return
+        rgba = _rgba(s.fill, s.opacity)
+        if rgba[3] == 255:
+            canvas.polygon(pts, fill=rgba)
+            return
+        # Pillow replaces an RGBA image's pixels rather than blending, so a see-through fill is
+        # drawn on a layer the size of its bounds and composited.
+        x0, y0 = (
+            max(0, math.floor(min(p[0] for p in pts))),
+            max(0, math.floor(min(p[1] for p in pts))),
+        )
+        x1 = min(w, math.ceil(max(p[0] for p in pts)) + 1)
+        y1 = min(h, math.ceil(max(p[1] for p in pts)) + 1)
+        if x1 <= x0 or y1 <= y0:
+            return
+        layer = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0))
+        ImageDraw.Draw(layer).polygon([(x - x0, y - y0) for x, y in pts], fill=rgba)
+        img.alpha_composite(layer, (x0, y0))
+
+    def styled(pts, t: Transform, s: Style, closed: bool):
+        if closed:
+            fill_poly(pts, s)
+        width = s.width if s.width is not None else sw
+        stroke_path(pts, s.stroke, line_px(t, width), bool(s.dash), closed, t.scale_factor)
+
+    def text(t: Transform, x, y, value, size, color, anchor, rotate):
+        if not value:
+            return
+        if not face:
+            value = value.translate(_FALLBACK)
+        ox, oy = t.apply(x, y)
+        dx, dy = t.vector(*Transform.rotate(rotate).vector(1.0, 0.0))
+        angle = math.degrees(math.atan2(-dy, dx))
+        f = get_font(size * t.scale_factor)
+        a = {"start": "lm", "middle": "mm", "end": "rm"}[anchor]
+        if abs(angle) < 0.01:
+            canvas.text((ox, oy), value, font=f, fill=_rgba(color or "#000000"), anchor=a)
+            return
+        box = canvas.textbbox((0, 0), value, font=f, anchor=a)
+        side = 2 * math.ceil(max(abs(v) for v in box)) + 4
+        tile = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+        c = side / 2
+        ImageDraw.Draw(tile).text((c, c), value, font=f, fill=_rgba(color or "#000000"), anchor=a)
+        tile = tile.rotate(angle, resample=Image.Resampling.BICUBIC, center=(c, c))
+        img.alpha_composite(tile, (round(ox - c), round(oy - c)))
+
+    for it, t0, _layer in drawing.walk():
+        t = page @ t0
+        if isinstance(it, Earth):
+            for a, b, c, e in earth_strokes(it):
+                stroke_path(px(t, [(a, b), (c, e)]), SOIL, line_px(t, sw * 0.5), False, False, 1)
+        elif isinstance(it, Rect):
+            styled(px(t, rect_points(it)), t, drawing.style(it, theme), True)
+        elif isinstance(it, Circle):
+            s = drawing.style(it, theme)
+            styled(px(t, _circle(it.cx, it.cy, it.r)), t, s, True)
+        elif isinstance(it, Ring):
+            mid, width = (it.r_outer + it.r_inner) / 2, it.r_outer - it.r_inner
+            fill_poly(px(t, _circle(it.cx, it.cy, it.r_inner)), Style(fill=it.bore))
+            stroke_path(px(t, _circle(it.cx, it.cy, mid)), it.color, line_px(t, width), False,
+                        True, 1)  # fmt: skip
+            if it.edge:
+                for r in (it.r_outer, it.r_inner):
+                    stroke_path(px(t, _circle(it.cx, it.cy, r)), it.edge, line_px(t, sw * 0.6),
+                                False, True, 1)  # fmt: skip
+        elif isinstance(it, Polygon):
+            styled(px(t, it.points), t, drawing.style(it, theme), True)
+        elif isinstance(it, Polyline):
+            styled(px(t, it.points), t, drawing.style(it, theme), False)
+        elif isinstance(it, Arc):
+            styled(px(t, arc_points(it)), t, drawing.style(it, theme), False)
+        elif isinstance(it, Line):
+            s = drawing.style(it, theme)
+            styled(px(t, [(it.x1, it.y1), (it.x2, it.y2)]), t, s, False)
+            width = s.width if s.width is not None else sw
+            for head in arrowheads(it, max(width * 6, drawing.font * 0.6)):
+                canvas.polygon(px(t, head), fill=_rgba(s.stroke or "#000000"))
+        elif isinstance(it, Text):
+            s = drawing.style(it, theme)
+            text(t, it.x, it.y, it.text, it.size, s.color, it.anchor, it.rotate)
+        elif isinstance(it, Dim):
+            line, ext, ticks, (tx, ty, rot) = dim_geometry(it, drawing.font)
+            for a, b, c, e in (line, *ext, *ticks):
+                stroke_path(px(t, [(a, b), (c, e)]), MUTED, line_px(t, sw), False, False, 1)
+            text(t, tx, ty, it.text, drawing.font, MUTED, "middle", rot)
+        else:
+            raise TypeError(f"Cannot draw {type(it).__name__}.")
+    if supersample > 1:
+        img = img.resize((max(1, round(w / supersample)), max(1, round(h / supersample))),
+                         Image.Resampling.LANCZOS)  # fmt: skip
+    img.info["dpi"] = (dpi, dpi)
+    return img
+
+
+def png_file(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | None = None,
+             background: str | None = "#ffffff", supersample: int = 2, font: str | None = None,
+             width_px: int | None = None) -> bytes:  # fmt: skip
+    """The drawing as the bytes of a PNG file; the parameters are those of ``to_image``."""
+    import io
+
+    img = to_image(drawing, dpi, theme, background, supersample, font, width_px)
+    buffer = io.BytesIO()
+    img.save(buffer, "PNG", dpi=(dpi, dpi), optimize=True)
+    return buffer.getvalue()
+
+
+def _system_font(image_font) -> str | None:
+    for name in FONTS:
+        try:
+            image_font.truetype(name, 10)
+        except OSError:
+            continue
+        return name
+    return None
+
+
+def _rgba(color: str, opacity: float | None = None) -> tuple[int, int, int, int]:
+    c = hex6(color)[1:]
+    alpha = 255 if opacity is None else round(255 * max(0.0, min(1.0, opacity)))
+    return int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16), alpha
+
+
+def _circle(cx: float, cy: float, r: float, steps: int = 72) -> list[tuple[float, float]]:
+    return [(cx + r * math.cos(2 * math.pi * i / steps), cy + r * math.sin(2 * math.pi * i / steps))
+            for i in range(steps)]  # fmt: skip
+
+
+def _dashes(pts, on: float, off: float) -> list[list[tuple[float, float]]]:
+    """A polyline cut into dashes ``on`` long with gaps ``off`` long, in pixels."""
+    runs: list[list[tuple[float, float]]] = []
+    drawing, left = True, on
+    current = [pts[0]]
+    for (x0, y0), (x1, y1) in itertools.pairwise(pts):
+        seg = math.hypot(x1 - x0, y1 - y0)
+        pos = 0.0
+        while seg - pos > left:
+            pos += left
+            p = (x0 + (x1 - x0) * pos / seg, y0 + (y1 - y0) * pos / seg)
+            if drawing:
+                current.append(p)
+                runs.append(current)
+            else:
+                current = [p]
+            drawing = not drawing
+            left = on if drawing else off
+        left -= seg - pos
+        if drawing:
+            current.append((x1, y1))
+    if drawing and len(current) > 1:
+        runs.append(current)
+    return runs
