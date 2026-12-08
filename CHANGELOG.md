@@ -7,6 +7,18 @@ between, including new data and functions that keep the API compatible.
 
 ## Unreleased
 
+### Added
+- `optical.otdr`: a reader for OTDR trace files, built as a library for scripts and pipelines
+  (#153). `read()` takes a path, bytes or a binary file and gives a frozen `Trace` with its
+  events, instrument and samples (an `array('H')`, in dB and meters on demand);
+  `read_many()` reads a batch in one process or several and can return failures as values;
+  `to_dict()` and `to_json()` give versioned, deterministic JSON. Damaged input only ever
+  raises `OtdrError`, naming the block and byte. The reader knows no byte layout itself: it
+  walks a field table, and decodes `.sor` files once the clean-room table `data/sor.toml` is
+  merged; until then `Layout.from_toml()` runs it on a table of your own.
+  `scripts/bench_otdr.py` measures it against the issue's performance targets.
+- A clean-room section in the contributing guide.
+
 ### Changed
 - American spelling throughout, so key terms stay consistent (*fiber*, *meter*, *color*,
   *center*, *catalog*). This renames public API; the next release is a minor version:

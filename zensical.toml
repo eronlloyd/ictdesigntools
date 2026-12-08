@@ -72,6 +72,7 @@ nav = [
       { "optical.interfaces" = "reference/optical/interfaces.md" },
       { "optical.media" = "reference/optical/media.md" },
       { "optical.osnr" = "reference/optical/osnr.md" },
+      { "optical.otdr" = "reference/optical/otdr.md" },
       { "optical.testing" = "reference/optical/testing.md" },
     ] },
     { "Copper links" = [

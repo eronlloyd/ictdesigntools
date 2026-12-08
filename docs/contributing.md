@@ -96,6 +96,28 @@ These are how the library is already written. Reviewers check them.
 
 Cite every row, as described in [reference data and citations](topics/data.md).
 
+## Clean room
+
+The OTDR trace reader, [`optical.otdr`](reference/optical/otdr.md), is written clean-room, so
+that no one else's copyright or license terms reach the library. Three roles stay apart: a
+researcher writes the field table, `data/sor.toml`, from allowed inputs only; an implementer
+codes against the merged table, the fixtures and their sidecars, and nothing else; Eron reviews
+both.
+
+- **Allowed, with credit:** OpenSOD and its OTDRFile (Apache-2.0), sor-format (CC BY 4.0),
+  Wikipedia, and vendor manuals and knowledge-base pages.
+- **Allowed as evidence:** the bytes of sample files, what Fiberizer or another vendor program
+  shows for a file, and the output of other parsers run as black boxes outside the repository.
+- **Forbidden:** Telcordia SR-4731 itself and any summary or excerpt of it; the source, tests
+  and issue threads of pyOTDR, cljotdr, pubOTDR, otdrs and otdrparser; and code from any project
+  whose license is not compatible with Apache-2.0.
+
+Every row of the table cites its source and has a status (`unconfirmed`, `provisional` or
+`confirmed`); a field is confirmed only when two independent sources agree. The reader refuses
+a row that cites a forbidden input. When a file disagrees with the table, open an issue with the
+file rather than guessing a fix. Every commit that touches `optical/otdr/` or `data/sor.toml`
+ends with a `Clean-room-inputs:` trailer listing what was read.
+
 ## Documentation
 
 The documentation is built with [Zensical](https://zensical.org/) from `docs/` and the
