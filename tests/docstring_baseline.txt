@@ -19,7 +19,6 @@ ictdesigntools.cabling.splices.schedule_csv
 ictdesigntools.draw.drawing.arc_points
 ictdesigntools.draw.drawing.shape_bounds
 ictdesigntools.draw.drawing.text_box
-ictdesigntools.draw.drawing.walk
 ictdesigntools.draw.dxf.block_name
 ictdesigntools.draw.graph.Edge
 ictdesigntools.draw.shapes.Circle

@@ -326,3 +326,15 @@ def test_a_busway_is_not_a_cable_pathway():
                                            service="power")])  # fmt: skip
     lay.place(cab(), 1200, 1330)
     assert [p.kind for p in lay.check()] == ["pathway"]
+
+
+def test_plan_is_on_standard_layers():
+    fl = Floor("Hall", rect(0, 0, 12000, 9600), grids=(Grid(),))
+    lay = Layout(fl, [Space("eda", "EDA", rect(0, 0, 12000, 9600))], name="Plan")
+    lay.row([cab() for _ in range(4)], (1200, 1330), "south", RackGroup("a", "Row A"),
+            clearance=COLD)  # fmt: skip
+    lay.pathways.append(Pathway("Ladder", ((600, 800), (4000, 800)), 450, 2700))
+    names = [n.name for n in floor_plan(lay, dimensions=True).layer_tree()]
+    assert "0" not in names  # everything is on a named layer
+    order = ["spaces", "grid", "equipment", "pathways", "labels", "dimensions", "notes"]
+    assert [n for n in names if n in order] == order

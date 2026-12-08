@@ -264,3 +264,8 @@ def test_jacks_are_copper_joins():
         assert (j.kind, j.a, j.b, j.connections) == ("jack", "8p8c", "wire", 1)
         assert j.category == slug.removesuffix("-jack")
         assert join_side(slug, (0.0,), (0.0,)).items
+
+
+def test_drawing_puts_cables_under_equipment_on_layers():
+    tree = channel_drawing(structured(), wavelength_nm=850).layer_tree()
+    assert [n.name for n in tree] == ["cabling", "equipment", "labels", "dimensions", "notes"]

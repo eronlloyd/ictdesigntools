@@ -36,6 +36,7 @@ from ..draw import (
     Style,
     Text,
     Transform,
+    standard_layers,
     truncate,
 )
 
@@ -369,24 +370,26 @@ def splice_diagram(plan: SplicePlan, all_fibers: bool = False, id_prefix: str = 
     height = max(a_end, b_end)
     trays = sorted({s.tray for s in plan.splices})
     styles = {
-        "title": Style(color=FACE_INK),
-        "face": Style(fill="#ffffff", stroke=FACE_INK, width=0.3),
-        "header": Style(fill=FACE_FILL, stroke=FACE_INK, width=0.3),
-        "label": Style(color=FACE_INK),
-        "spare": Style(color=FACE_GRAY),
-        "tube": Style(fill="#ffffff", stroke=FACE_INK, width=0.3),
+        "title": Style(layer="frame", color=FACE_INK),
+        "face": Style(layer="cabling", fill="#ffffff", stroke=FACE_INK, width=0.3),
+        "header": Style(layer="cabling", fill=FACE_FILL, stroke=FACE_INK, width=0.3),
+        "label": Style(layer="labels", color=FACE_INK),
+        "spare": Style(layer="labels", color=FACE_GRAY),
+        "tube": Style(layer="cabling", fill="#ffffff", stroke=FACE_INK, width=0.3),
     }
     # Color by where a splice goes: one color for each pair of cables or equipment joined.
     targets = list(dict.fromkeys((s.a_cable, s.b_cable) for s in sorted(plan.splices, key=_order)))
     for i in range(len(targets)):
-        styles[f"splice-{i}"] = Style(stroke=SPLICE_COLORS[i % len(SPLICE_COLORS)], width=0.45)
+        styles[f"splice-{i}"] = Style(stroke=SPLICE_COLORS[i % len(SPLICE_COLORS)], width=0.45,
+                                      layer="cabling/splices")  # fmt: skip
     title = plan.name or "Splice diagram"
     count = f"{len(plan.splices)} splices in {len(trays)} tray{'' if len(trays) == 1 else 's'}"
     d = Drawing(view=(-4, -4, width + 8, height + 8), units="mm", stroke=0.3, font=2.4,
-                title=title, desc=f"{count}.", styles=styles)  # fmt: skip
+                title=title, desc=f"{count}.", styles=styles,
+                layers=standard_layers())  # fmt: skip
 
     # 4.1: the title block, centered on top, one pitch high.
-    d.add(Rect(0, 0, width, PITCH, style="header"))
+    d.add(Rect(0, 0, width, PITCH, style="header", layer="frame"))
     d.add(Text(width / 2, PITCH / 2, truncate(f"{title} · {count}", 2.6, width - 4), 2.6,
                style="title"))  # fmt: skip
 
@@ -473,15 +476,16 @@ def bedsheet(sheets: list[SplicePlan | Drawing], columns: int | None = None, pag
     top = PITCH * 3 if title else 0.0
     width, height = cols * cw + (cols - 1) * gap, top + rows_ * ch + (rows_ - 1) * gap
     styles: dict[str, Style] = {
-        "page": Style(fill="#ffffff", stroke=FACE_GRAY, width=0.35),
-        "header": Style(fill=FACE_FILL, stroke=FACE_INK, width=0.3),
-        "title": Style(color=FACE_INK),
+        "page": Style(layer="frame", fill="#ffffff", stroke=FACE_GRAY, width=0.35),
+        "header": Style(layer="frame", fill=FACE_FILL, stroke=FACE_INK, width=0.3),
+        "title": Style(layer="frame", color=FACE_INK),
     }
     for d in drawings:
         styles.update(d.styles)
     out = Drawing(view=(-margin, -margin, width + 2 * margin, height + 2 * margin), units="mm",
                   stroke=0.3, font=2.4, title=title or "Bedsheet",
-                  desc=f"{len(drawings)} sheets.", styles=styles)  # fmt: skip
+                  desc=f"{len(drawings)} sheets.", styles=styles,
+                  layers=standard_layers())  # fmt: skip
     if title:
         out.add(Rect(0, 0, width, PITCH * 2, style="header"))
         out.add(Text(width / 2, PITCH, truncate(title, 4.0, width - 4), 4.0, style="title"))

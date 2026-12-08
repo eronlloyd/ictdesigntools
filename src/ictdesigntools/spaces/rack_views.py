@@ -37,6 +37,7 @@ from ..draw import (
     Rect,
     Style,
     Text,
+    standard_layers,
     translate,
 )
 from .clearances import Clearance, zones
@@ -48,20 +49,34 @@ LABEL = 40.0  # view titles and labels, at full size
 GAP = 500.0  # between views on a sheet
 
 STYLES = {
-    "outline": Style(fill="#ffffff", stroke=INK, width=2.0),
-    "shell": Style(fill="#d6d5cf", stroke=INK, width=1.2),
-    "post": Style(fill="#898781", stroke=INK, width=1.0),
-    "rail": Style(fill="#c3c2b7", stroke=INK, width=0.8),
-    "hidden": Style(stroke="#52514e", width=1.0, dash=True),
-    "device-side": Style(fill="#e9e8e3", stroke="#52514e", width=0.8),
-    "door": Style(stroke=MUTED, width=1.0, dash=True),
-    "clearance": Style(fill="#e34948", opacity=0.15, stroke="#b42318", width=1.2, dash=True),
-    "clearance-label": Style(color="#b42318"),
-    "working-space": Style(fill="#f08c00", opacity=0.18, stroke="#d9480f", width=1.2, dash=True),
-    "working-space-label": Style(color="#a63a0c"),
-    "view-title": Style(color=INK),
-    "front-marker": Style(fill=INK),
-    "note": Style(color=MUTED),
+    "outline": Style(layer="equipment", fill="#ffffff", stroke=INK, width=2.0),
+    "shell": Style(layer="equipment", fill="#d6d5cf", stroke=INK, width=1.2),
+    "post": Style(layer="equipment", fill="#898781", stroke=INK, width=1.0),
+    "rail": Style(layer="equipment", fill="#c3c2b7", stroke=INK, width=0.8),
+    "hidden": Style(layer="equipment", stroke="#52514e", width=1.0, dash=True),
+    "device-side": Style(layer="equipment", fill="#e9e8e3", stroke="#52514e", width=0.8),
+    "door": Style(layer="equipment", stroke=MUTED, width=1.0, dash=True),
+    "clearance": Style(
+        layer="spaces/clearances",
+        fill="#e34948",
+        opacity=0.15,
+        stroke="#b42318",
+        width=1.2,
+        dash=True,
+    ),
+    "clearance-label": Style(layer="labels", color="#b42318"),
+    "working-space": Style(
+        layer="spaces/clearances",
+        fill="#f08c00",
+        opacity=0.18,
+        stroke="#d9480f",
+        width=1.2,
+        dash=True,
+    ),
+    "working-space-label": Style(layer="labels", color="#a63a0c"),
+    "view-title": Style(layer="labels", color=INK),
+    "front-marker": Style(layer="notes", fill=INK),
+    "note": Style(layer="notes", color=MUTED),
 }
 
 
@@ -124,7 +139,8 @@ def _extent(dev: Device, f: Frame) -> tuple[float, float]:
 
 
 def _drawing(title: str, desc: str, items: list, font: float = 30.0) -> Drawing:
-    d = Drawing(units="mm", title=title, desc=desc, font=font, stroke=1.0, styles=dict(STYLES))
+    d = Drawing(units="mm", title=title, desc=desc, font=font, stroke=1.0, styles=dict(STYLES),
+                layers=standard_layers())  # fmt: skip
     d.add(*items)
     return d.fit(40)
 
@@ -145,11 +161,13 @@ def _clearance_items(f: Frame, c: Clearance) -> list:
             near = f.depth if z.side == "front" else 0.0
             far = y + z.h if z.side == "front" else y
             out.append(Dim(z.x + z.w + 60, near, z.x + z.w + 60, far, f"{z.h:g}", 0,
-                           vertical=True))  # fmt: skip
+                           vertical=True, layer="dimensions"))  # fmt: skip
             out.append(Text(z.x + z.w / 2, y + z.h / 2, f"{z.side.upper()} CLEARANCE", LABEL * 0.6,
                             style=f"{style}-label"))  # fmt: skip
         else:
-            out.append(Dim(z.x, f.depth + 60, z.x + z.w, f.depth + 60, f"{z.w:g}", 0))
+            out.append(
+                Dim(z.x, f.depth + 60, z.x + z.w, f.depth + 60, f"{z.w:g}", 0, layer="dimensions")
+            )
     return out
 
 
@@ -206,8 +224,19 @@ def _plan_items(rack: Rack, c: Clearance | None) -> list:
     out.append(Polygon(((f.width / 2 - 40, f.depth + 30), (f.width / 2 + 40, f.depth + 30),
                         (f.width / 2, f.depth + 80)), style="front-marker"))  # fmt: skip
     out.append(Text(f.width / 2, f.depth + 120, "FRONT", LABEL * 0.7, style="view-title"))
-    out.append(Dim(0, 0, f.width, 0, f"{f.width:g}", 90))
-    out.append(Dim(0, 0, 0, f.depth, f"{f.depth:g}", -90 - (c.left_mm if c else 0), vertical=True))
+    out.append(Dim(0, 0, f.width, 0, f"{f.width:g}", 90, layer="dimensions"))
+    out.append(
+        Dim(
+            0,
+            0,
+            0,
+            f.depth,
+            f"{f.depth:g}",
+            -90 - (c.left_mm if c else 0),
+            vertical=True,
+            layer="dimensions",
+        )
+    )
     return out
 
 
@@ -239,7 +268,7 @@ def _side_items(rack: Rack, side: str, c: Clearance | None) -> list:
             outward = -size if name == "front" else size
             x0, x1 = sorted((x(at), x(at + outward)))
             out.append(Rect(x0, f.height - h, x1 - x0, h, style=style, title=f"{name} clearance"))
-            out.append(Dim(x0, f.height, x1, f.height, f"{size:g}", -60))
+            out.append(Dim(x0, f.height, x1, f.height, f"{size:g}", -60, layer="dimensions"))
     out.append(Rect(0, 0, f.depth, f.height, style="outline"))
     if f.doors:
         out += [Rect(min(x(0), x(SHELL_MM)), 0, SHELL_MM, f.height, style="shell"),
@@ -266,7 +295,9 @@ def _side_items(rack: Rack, side: str, c: Clearance | None) -> list:
     out.append(Text(front_x, -60, "FRONT", LABEL * 0.6, style="view-title"))
     out.append(Text(x(f.depth), -60, "REAR", LABEL * 0.6, style="view-title"))
     out.append(Line(-200, f.height, f.depth + 200, f.height, style="hidden"))  # floor
-    out.append(Dim(f.depth, 0, f.depth, f.height, f"{f.height:g}", 90, vertical=True))
+    out.append(
+        Dim(f.depth, 0, f.depth, f.height, f"{f.height:g}", 90, vertical=True, layer="dimensions")
+    )
     return out
 
 
@@ -295,7 +326,7 @@ def _face_items(rack: Rack, face: str, ports: bool = False) -> tuple[list, dict]
     kept = tuple(it for it in el.items if getattr(it, "style", "") != "face-title")
     out.append(Group(kept, translate((f.width - RACK_WIDTH_MM) / 2, top_of_units)))
     out.append(Line(-200, f.height, f.width + 200, f.height, style="hidden"))  # floor
-    out.append(Dim(0, 0, f.width, 0, f"{f.width:g}", 90))
+    out.append(Dim(0, 0, f.width, 0, f"{f.width:g}", 90, layer="dimensions"))
     return out, el.styles
 
 

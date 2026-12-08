@@ -212,10 +212,10 @@ def adapters(places: list[PortPlace], slug: str, dx: float = 0.0, dy: float = 0.
 
 
 PORT_STYLES = {
-    "panel": Style(fill="#3d3c39", stroke=INK, width=0.35),
-    "port": Style(fill="#1d1c1a", stroke="#8f8e84", width=0.3),
-    "port-core": Style(fill="#5f5e58"),
-    "port-label": Style(color="#e3e3df"),
+    "panel": Style(layer="equipment", fill="#3d3c39", stroke=INK, width=0.35),
+    "port": Style(layer="equipment/ports", fill="#1d1c1a", stroke="#8f8e84", width=0.3),
+    "port-core": Style(layer="equipment/ports", fill="#5f5e58"),
+    "port-label": Style(layer="labels", color="#e3e3df"),
 }
 
 

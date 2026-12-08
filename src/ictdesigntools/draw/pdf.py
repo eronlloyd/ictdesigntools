@@ -4,9 +4,28 @@
 flowable); ``pdf_file`` gives a one-page PDF of the drawing on its own; ``pdf_pages`` a PDF of
 drawings that are whole pages already (a sheet with its frame and title block), one a page, at
 their own size.
+
+A drawing with layers (see ``Drawing.layer_tree``) is written with PDF optional content: an
+optional content group for each layer, named by its label, nested under its parent in the
+viewer's layer panel, on or off as the layer is visible, printed or not as it is printable, and
+locked as it is locked. A layer of the same name on several pages is one group, so one switch
+shows or hides it on every page. The groups are made by whichever reportlab canvas draws the
+drawing, so a ``to_reportlab`` drawing placed in a document of your own keeps its layers too.
 """
 
-from .drawing import MUTED, SOIL, Drawing, arc_points, arrowheads, dim_geometry, earth_strokes, hex6
+from .drawing import (
+    MUTED,
+    SEP,
+    SOIL,
+    Drawing,
+    Layer,
+    LayerNode,
+    arc_points,
+    arrowheads,
+    dim_geometry,
+    earth_strokes,
+    hex6,
+)
 from .shapes import (
     Arc,
     Circle,
@@ -37,9 +56,10 @@ def _t(t: Transform) -> tuple[float, ...]:
 
 
 def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
-                 theme: dict[str, Style] | None = None):  # fmt: skip
+                 theme: dict[str, Style] | None = None, layers: bool = True):  # fmt: skip
     """A reportlab ``Drawing`` of ``drawing``, scaled to fit ``max_width`` × ``max_height``
-    points."""
+    points. ``layers`` writes the drawing's layers as optional content when it is drawn on a
+    PDF canvas; ``False`` draws everything, in drawing order, without them."""
     _reportlab()
     from reportlab.graphics.shapes import Circle as RCircle
     from reportlab.graphics.shapes import Drawing as RDrawing
@@ -153,14 +173,151 @@ def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
             else:
                 raise TypeError(f"Cannot draw {type(it).__name__}.")
 
-    build(drawing.items, root)
+    def layer(node: LayerNode, group):
+        child = RGroup()
+        build(node.items, child)
+        for sub in node.sublayers:
+            layer(sub, child)
+        group.add(_marked(node.name, node.label, node.layer, child))
+
+    tree = drawing.layer_tree() if layers else ()
+    if tree:
+        for node in tree:
+            layer(node, root)
+    else:
+        build(drawing.items, root)
     return out
 
 
+def _marked(name: str, label: str, settings: Layer, group):
+    """``group`` as one layer's marked content: ``/OC /name BDC … EMC`` around it on a PDF
+    canvas, the group alone on any other."""
+    from reportlab.graphics.shapes import DirectDraw
+    from reportlab.pdfgen.canvas import Canvas
+
+    class Marked(DirectDraw):
+        def drawDirectly(self, renderer):  # noqa: N802 (reportlab's name)
+            canvas = getattr(renderer, "_canvas", None)
+            if not isinstance(canvas, Canvas):
+                renderer.drawNode(group)
+                return
+            key = _OptionalContent.of(canvas).use(name, label, settings)
+            canvas._code.append(f"/OC /{key} BDC")
+            renderer.drawNode(group)
+            canvas._code.append("EMC")
+
+    return Marked()
+
+
+class _OptionalContent:
+    """The optional content groups of one canvas's document: the groups, which page uses
+    which, and the catalog's ``/OCProperties``. reportlab has no optional content of its own,
+    so this adds each page's ``/Properties`` resource and the catalog entry as they are
+    written."""
+
+    def __init__(self, canvas):
+        from reportlab.pdfbase.pdfdoc import PDFCatalog, PDFPage
+
+        self.canvas, self.doc = canvas, canvas._doc
+        self.groups: dict[str, tuple[str, object, Layer]] = {}  # name: key, group, settings
+        self.page: dict[str, object] = {}  # key: reference, for the page being drawn
+        oc = self
+
+        class Page(PDFPage):
+            def check_format(self, document):
+                super().check_format(document)
+                if self.Resources is not None and getattr(self, "_oc", None):
+                    self.Resources.Properties.update(self._oc)
+
+        class Catalog(PDFCatalog):
+            __NoDefault__ = (*PDFCatalog.__NoDefault__, "OCProperties")
+
+            def format(self, document):
+                self.OCProperties = oc.properties()
+                return super().format(document)
+
+        self.page_class = Page
+        self.doc.Catalog.__class__ = Catalog
+        show = canvas.showPage
+
+        def show_page():
+            pages = self.doc.Pages.pages
+            before = len(pages)
+            show()
+            if self.page and len(pages) > before:
+                pages[-1].__class__ = Page
+                pages[-1]._oc = dict(self.page)
+            self.page = {}
+
+        canvas.showPage = show_page
+
+    @classmethod
+    def of(cls, canvas) -> _OptionalContent:
+        oc = getattr(canvas, "_ict_optional_content", None)
+        if oc is None:
+            oc = canvas._ict_optional_content = cls(canvas)
+        return oc
+
+    def use(self, name: str, label: str, settings: Layer) -> str:
+        """The resource name of layer ``name``'s group on this page, made on first use."""
+        from reportlab.pdfbase.pdfdoc import PDFDictionary, PDFName, PDFString
+
+        if name not in self.groups:
+            key = f"OC{len(self.groups) + 1}"
+            state = {True: PDFName("ON"), False: PDFName("OFF")}
+            group = PDFDictionary({
+                "Type": PDFName("OCG"),
+                "Name": PDFString(label),
+                "Usage": PDFDictionary({
+                    "View": PDFDictionary({"ViewState": state[settings.visible]}),
+                    "Print": PDFDictionary({"PrintState": state[settings.printable]}),
+                }),
+            })  # fmt: skip
+            self.doc.Reference(group, f"ictOCG.{key}")
+            self.groups[name] = (key, group, settings)
+        key, group, _ = self.groups[name]
+        self.page[key] = self.doc.Reference(group)
+        return key
+
+    def properties(self):
+        """The catalog's ``/OCProperties``: every group, the default configuration with the
+        panel's nesting, which groups start off and are locked, and print by ``PrintState``."""
+        from reportlab.pdfbase.pdfdoc import PDFArray, PDFDictionary, PDFName, PDFString
+
+        ref = {name: self.doc.Reference(g) for name, (_, g, _) in self.groups.items()}
+
+        def order(names: list[str]) -> list:
+            out: list = []
+            for name in names:
+                out.append(ref[name])
+                subs = [n for n in ref if SEP in n and n.rsplit(SEP, 1)[0] == name]
+                if subs:
+                    out.append(PDFArray(order(subs)))
+            return out
+
+        settings = {name: s for name, (_, _, s) in self.groups.items()}
+        everything = PDFArray(list(ref.values()))
+        config = {
+            "Name": PDFString("Layers"),
+            "Order": PDFArray(order([n for n in ref if n.rsplit(SEP, 1)[0] not in ref
+                                     or SEP not in n])),
+            "ON": PDFArray([ref[n] for n, s in settings.items() if s.visible]),
+            "OFF": PDFArray([ref[n] for n, s in settings.items() if not s.visible]),
+            "AS": PDFArray([PDFDictionary({
+                "Event": PDFName("Print"), "OCGs": everything,
+                "Category": PDFArray([PDFName("Print")]),
+            })]),
+        }  # fmt: skip
+        locked = [ref[n] for n, s in settings.items() if s.locked]
+        if locked:
+            config["Locked"] = PDFArray(locked)
+        return PDFDictionary({"OCGs": everything, "D": PDFDictionary(config)})
+
+
 def pdf_file(drawing: Drawing, page: tuple[float, float] = (612.0, 792.0), margin: float = 36.0,
-             theme: dict[str, Style] | None = None) -> bytes:  # fmt: skip
+             theme: dict[str, Style] | None = None, layers: bool = True) -> bytes:  # fmt: skip
     """A one-page PDF (US letter unless ``page`` says otherwise, in points) with the drawing
-    fitted inside the margins."""
+    fitted inside the margins, its layers as optional content unless ``layers`` is False."""
     _reportlab()
     import io
 
@@ -170,7 +327,7 @@ def pdf_file(drawing: Drawing, page: tuple[float, float] = (612.0, 792.0), margi
     buffer = io.BytesIO()
     canvas = Canvas(buffer, pagesize=page)
     canvas.setTitle(drawing.title or "Drawing")
-    rd = to_reportlab(drawing, page[0] - 2 * margin, page[1] - 2 * margin, theme)
+    rd = to_reportlab(drawing, page[0] - 2 * margin, page[1] - 2 * margin, theme, layers)
     renderPDF.draw(rd, canvas, (page[0] - rd.width) / 2, page[1] - margin - rd.height)
     canvas.showPage()
     canvas.save()
@@ -181,9 +338,10 @@ MM_TO_PT = 72 / 25.4
 
 
 def pdf_pages(drawings: list[Drawing], title: str = "",
-              theme: dict[str, Style] | None = None) -> bytes:  # fmt: skip
+              theme: dict[str, Style] | None = None, layers: bool = True) -> bytes:  # fmt: skip
     """A PDF with each drawing on a page of its own size: a drawing in millimeters (or inches)
-    whose ``view`` is the page prints at 1:1, as vector graphics."""
+    whose ``view`` is the page prints at 1:1, as vector graphics. Layers of the same name on
+    several pages share one switch in the viewer."""
     _reportlab()
     import io
 
@@ -200,7 +358,7 @@ def pdf_pages(drawings: list[Drawing], title: str = "",
         k = MM_TO_PT if d.units == "mm" else 72.0
         w, h = d.view[2] * k, d.view[3] * k
         canvas.setPageSize((w, h))
-        renderPDF.draw(to_reportlab(d, w, h, theme), canvas, 0, 0)
+        renderPDF.draw(to_reportlab(d, w, h, theme, layers), canvas, 0, 0)
         canvas.showPage()
     canvas.save()
     return buffer.getvalue()

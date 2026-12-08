@@ -14,6 +14,7 @@ from ictdesigntools.draw import (
     Group,
     Hatch,
     Layer,
+    LayerError,
     Line,
     Meta,
     Polygon,
@@ -31,6 +32,7 @@ from ictdesigntools.draw import (
     rotate,
     scale,
     stack,
+    standard_layers,
     svg_file,
     text_width,
     to_svg,
@@ -332,3 +334,134 @@ def test_fill_opacity_in_svg_and_pdf():
     rd = to_reportlab(d, 100, 100)
     fills = [s.fillColor for s in rd.contents[0].contents]
     assert all(abs(f.alpha - 0.15) < 1e-9 for f in fills)
+
+
+def layered() -> Drawing:
+    """Content on standard layers, a sublayer, a hidden and locked layer, and layer "0"."""
+    d = Drawing(view=(0, 0, 100, 60),
+                layers=standard_layers("equipment", "cabling", "labels")
+                | {"cabling/fiber": Layer(4, label="Fiber"),
+                   "notes": Layer(label="Notes", visible=False, printable=False, locked=True)},
+                styles={"tag": Style(color="#333", layer="labels")})  # fmt: skip
+    d.add(
+        Rect(0, 0, 100, 60, stroke="#999"),
+        Group((Line(5, 30, 90, 30, layer="cabling/fiber"), Text(50, 35, "F1", 3, style="tag"),
+               Rect(5, 5, 40, 20, stroke="#000")),
+              translate(0, 2), layer="equipment", meta=Meta.of(id="row-a", kind="row")),
+        Text(50, 50, "Hidden note", 3, layer="notes"),
+    )  # fmt: skip
+    return d
+
+
+def _pdf_streams(raw: bytes) -> list[bytes]:
+    """The content of every stream in a reportlab PDF (ASCII85, then Flate)."""
+    import base64
+    import re
+    import zlib
+
+    found = re.findall(rb"/ASCII85Decode /FlateDecode \][^>]*>>\s*stream\r?\n(.*?)endstream", raw,
+                       re.S)  # fmt: skip
+    return [zlib.decompress(base64.a85decode(m.strip().removesuffix(b"~>"))) for m in found]
+
+
+class TestLayers:
+    def test_a_shape_takes_its_own_then_its_styles_then_its_groups_layer(self):
+        d = layered()
+        placed = {getattr(it, "text", type(it).__name__): layer for it, _, layer in d.walk()}
+        assert placed == {"Rect": "equipment", "Line": "cabling/fiber", "F1": "labels",
+                          "Hidden note": "notes"}  # fmt: skip
+        assert d.layer_of(Rect(0, 0, 1, 1)) == "0"
+
+    def test_the_tree_stacks_layers_and_cuts_groups_by_layer(self):
+        tree = layered().layer_tree()
+        assert [n.name for n in tree] == ["0", "equipment", "cabling", "labels", "notes"]
+        cabling = tree[2]
+        assert cabling.items == () and [s.name for s in cabling.sublayers] == ["cabling/fiber"]
+        assert cabling.sublayers[0].label == "Fiber" and cabling.label == "Cabling"
+        row = tree[1].items[0]  # the group, cut down to its part on this layer
+        assert isinstance(row, Group) and [type(it) for it in row.items] == [Rect]
+        assert row.meta.id == "row-a" and row.transform == translate(0, 2)
+        assert (
+            Drawing(items=[Rect(0, 0, 1, 1), Dim(0, 0, 1, 0, "1", 1)]).layer_tree()[1].name == "DIM"
+        )
+        assert Drawing(items=[Rect(0, 0, 1, 1)]).layer_tree() == ()
+
+    def test_undeclared_layers_follow_the_standard_order_then_first_use(self):
+        d = Drawing(items=[Text(0, 0, "a", 1, layer="mine"), Text(0, 0, "b", 1, layer="labels"),
+                           Line(0, 0, 1, 1, layer="cabling")])  # fmt: skip
+        assert [n.name for n in d.layer_tree()] == ["cabling", "labels", "mine"]
+
+    def test_sublayers_inherit_settings_but_not_labels(self):
+        d = Drawing(layers={"power": Layer(1, label="Power", visible=False)})
+        assert d.layer("power/feed-a") == Layer(1, visible=False)
+        assert d.layer("other") == Layer()
+
+    def test_standard_layers_and_names_are_checked(self):
+        assert list(standard_layers("notes", "spaces")) == ["spaces", "notes"]
+        assert list(standard_layers())[:3] == ["frame", "spaces", "grid"]
+        with pytest.raises(LayerError, match="No standard layer"):
+            standard_layers("wiring")
+        for bad in ("a//b", "a:b", "/a"):
+            with pytest.raises(LayerError):
+                Drawing(items=[Line(0, 0, 1, 1, layer=bad)]).layer_tree()
+
+    def test_svg_writes_inkscape_layers(self):
+        from xml.etree import ElementTree
+
+        svg = svg_file(layered()).decode()
+        assert 'xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"' in svg
+        root = ElementTree.fromstring(svg)
+        ink = "{http://www.inkscape.org/namespaces/inkscape}"
+        layers = [g for g in root.iter("{http://www.w3.org/2000/svg}g")
+                  if g.get(ink + "groupmode") == "layer"]  # fmt: skip
+        assert [g.get(ink + "label") for g in layers] == ["0", "Equipment", "Cabling", "Fiber",
+                                                          "Labels", "Notes"]  # fmt: skip
+        assert layers[3] in list(layers[2])  # the sublayer is nested in its parent
+        notes = layers[-1]
+        assert notes.get("display") == "none"
+        assert notes.get("{http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd}insensitive")
+        assert notes.get("id") == "layer-notes" and layers[3].get("id") == "layer-cabling--fiber"
+        assert layers[3].get("data-layer") == "cabling/fiber"
+        assert svg.count('data-id="row-a"') == 3  # the group, once in each of its layers
+
+    def test_svg_without_layers_keeps_drawing_order(self):
+        assert "inkscape" not in to_svg(layered(), layers=False)
+        assert "inkscape" not in to_svg(Drawing(items=[Rect(0, 0, 1, 1)]))
+
+    def test_pdf_writes_optional_content(self):
+        pytest.importorskip("reportlab")
+        import re
+
+        from ictdesigntools.draw.pdf import pdf_pages
+
+        raw = pdf_pages([layered(), layered()])
+        names = re.findall(rb"/Name \(([^)]*)\) /Type /OCG", raw)
+        assert names == [b"0", b"Equipment", b"Cabling", b"Fiber", b"Labels", b"Notes"]
+        assert b"/OCProperties" in raw  # one group a layer, shared by both pages
+        assert b"/Order [" in raw and b"/Locked [" in raw and b"/OFF [" in raw
+        assert b"/PrintState /OFF" in raw and b"/Event /Print" in raw
+        pages = [s for s in _pdf_streams(raw) if b" BDC" in s]
+        assert len(pages) == 2
+        for s in pages:
+            assert s.count(b" BDC") == s.count(b"EMC") == 6
+            cabling, fiber = s.index(b"/OC3 BDC"), s.index(b"/OC4 BDC")
+            assert cabling < fiber and b"EMC" not in s[cabling:fiber]  # fiber inside cabling
+        assert raw.count(b"/Properties <<") == 2
+
+    def test_pdf_without_layers_has_no_optional_content(self):
+        pytest.importorskip("reportlab")
+        from ictdesigntools.draw.pdf import pdf_file
+
+        assert b"/OCProperties" not in pdf_file(layered(), layers=False)
+        assert b"/OCProperties" not in pdf_file(Drawing(items=[Rect(0, 0, 1, 1)]))
+
+    def test_dxf_maps_layers_and_their_settings(self):
+        ezdxf = pytest.importorskip("ezdxf")
+        from ictdesigntools.draw.dxf import to_dxf
+
+        doc = ezdxf.read(io.StringIO(to_dxf(layered()).decode()))
+        fiber, notes = doc.layers.get("cabling-fiber"), doc.layers.get("notes")
+        assert fiber.color == 4 and fiber.description == "Fiber"
+        assert not notes.is_on() and notes.is_locked() and notes.dxf.plot == 0
+        on = {e.dxf.text: e.dxf.layer for e in doc.modelspace().query("TEXT")}
+        assert on == {"F1": "labels", "Hidden note": "notes"}

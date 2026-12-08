@@ -21,6 +21,12 @@ page makes parts with a ``Meta`` id hoverable, focusable and selectable.
 ``draw.graph`` draws network topologies (a networkx graph, node-link JSON or its own
 ``Graph``) in layered or tree layouts with attribute styles and highlighted routes.
 
+Shapes go on layers, by their own ``layer``, their style's or their group's, and one ``Layer``
+model serves every output: optional content groups a PDF viewer can switch, Inkscape layers in
+SVG and layers in DXF. ``standard_layers()`` gives the names and order, bottom to top, that the
+generated drawings share: frame, spaces, grid, underfloor, equipment, pathways, power, cabling,
+labels, dimensions, checks and notes.
+
 ``draw.text`` estimates text widths to fit labels, and ``draw.layout`` places things in
 grids, stacks and rack units and wraps outlines around circles.
 
@@ -32,7 +38,18 @@ True
 """
 
 from .assets import interactive_css, interactive_script
-from .drawing import INK, MUTED, PAPER, SOIL, Drawing, Layer
+from .drawing import (
+    INK,
+    MUTED,
+    PAPER,
+    SOIL,
+    STANDARD_LAYERS,
+    Drawing,
+    Layer,
+    LayerError,
+    LayerNode,
+    standard_layers,
+)
 from .layout import RACK_UNIT_MM, RACK_WIDTH_MM, circle_hull, convex_hull, grid, rack_y, stack
 from .shapes import (
     Arc,
@@ -57,7 +74,8 @@ from .text import fit_size, text_width, truncate, wrap
 from .transform import IDENTITY, Transform, rotate, scale, translate
 
 __all__ = [
-    "INK", "MUTED", "PAPER", "SOIL", "Drawing", "Layer",
+    "INK", "MUTED", "PAPER", "SOIL", "Drawing",
+    "STANDARD_LAYERS", "Layer", "LayerError", "LayerNode", "standard_layers",
     "RACK_UNIT_MM", "RACK_WIDTH_MM", "circle_hull", "convex_hull", "grid", "rack_y", "stack",
     "Arc", "Circle", "Component", "Dim", "Earth", "Group", "Hatch", "Line", "Meta", "Polygon",
     "Polyline", "Rect", "Ring", "Style", "Text", "Use",

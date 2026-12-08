@@ -39,7 +39,20 @@ from dataclasses import dataclass, field
 from functools import cache
 
 from ..data import LENGTH_MM, rows, value
-from ..draw import INK, MUTED, Dim, Drawing, Group, Line, Polyline, Rect, Style, Text, translate
+from ..draw import (
+    INK,
+    MUTED,
+    Dim,
+    Drawing,
+    Group,
+    Line,
+    Polyline,
+    Rect,
+    Style,
+    Text,
+    standard_layers,
+    translate,
+)
 from .floor import Box, Keepout, Layout, Pathway, PlacedRack, Point, Space, _bbox, _overlap
 from .rack_views import STYLES as VIEW_STYLES
 from .rack_views import _face_items, _side_items, frame
@@ -387,32 +400,32 @@ def _check_zones(layout: Layout) -> list:
 
 STYLES = {
     **VIEW_STYLES,
-    "slab": Style(fill="#d6d5cf", stroke="#52514e", width=4.0),
-    "plenum": Style(fill="#f4f3ef", stroke="#9b9a93", width=3.0),
-    "tile-line": Style(stroke="#52514e", width=6.0),
-    "pedestal": Style(stroke="#9b9a93", width=4.0),
-    "perforated-tile": Style(fill="#d4e8fb", stroke="#2a78d6", width=6.0),
-    "ceiling": Style(stroke=INK, width=10.0, dash=True),
-    "tray": Style(fill="#fff3d6", stroke="#c27c00", width=6.0),
-    "tray-power": Style(fill="#fbe3ea", stroke="#a61e4d", width=6.0),
-    "tray-under": Style(fill="#f1ecfb", stroke="#6250d6", width=6.0),
-    "tray-label": Style(color="#7a4e00"),
-    "keepout-high": Style(fill="#dee2e6", stroke="#495057", width=4.0),
-    "keepout-label": Style(color="#495057"),
-    "containment": Style(stroke="#1c5aa3", width=14.0),
-    "containment-hot": Style(stroke="#b42318", width=14.0),
-    "containment-label": Style(color="#1c5aa3"),
-    "level": Style(fill=INK),
-    "level-label": Style(color=INK),
-    "rack-label": Style(color=INK),
-    "aisle-label": Style(color="#1c5aa3"),
-    "hot-label": Style(color="#b42318"),
-    "zone-label": Style(color="#3d3c39"),
-    "title": Style(color=INK),
-    "note": Style(color=MUTED),
-    "problem": Style(stroke="#b42318", width=24.0),
-    "drop-line": Style(stroke="#c27c00", width=14.0),
-    "door-leaf": Style(fill="#ffffff", stroke="#1c5aa3", width=8.0),
+    "slab": Style(layer="spaces", fill="#d6d5cf", stroke="#52514e", width=4.0),
+    "plenum": Style(layer="spaces", fill="#f4f3ef", stroke="#9b9a93", width=3.0),
+    "tile-line": Style(layer="grid", stroke="#52514e", width=6.0),
+    "pedestal": Style(layer="grid", stroke="#9b9a93", width=4.0),
+    "perforated-tile": Style(layer="grid/perforated", fill="#d4e8fb", stroke="#2a78d6", width=6.0),
+    "ceiling": Style(layer="spaces", stroke=INK, width=10.0, dash=True),
+    "tray": Style(layer="pathways", fill="#fff3d6", stroke="#c27c00", width=6.0),
+    "tray-power": Style(layer="power", fill="#fbe3ea", stroke="#a61e4d", width=6.0),
+    "tray-under": Style(layer="underfloor", fill="#f1ecfb", stroke="#6250d6", width=6.0),
+    "tray-label": Style(layer="labels", color="#7a4e00"),
+    "keepout-high": Style(layer="spaces/keepouts", fill="#dee2e6", stroke="#495057", width=4.0),
+    "keepout-label": Style(layer="labels", color="#495057"),
+    "containment": Style(layer="equipment/containment", stroke="#1c5aa3", width=14.0),
+    "containment-hot": Style(layer="equipment/containment", stroke="#b42318", width=14.0),
+    "containment-label": Style(layer="labels", color="#1c5aa3"),
+    "level": Style(layer="dimensions", fill=INK),
+    "level-label": Style(layer="dimensions", color=INK),
+    "rack-label": Style(layer="labels", color=INK),
+    "aisle-label": Style(layer="labels", color="#1c5aa3"),
+    "hot-label": Style(layer="labels", color="#b42318"),
+    "zone-label": Style(layer="labels", color="#3d3c39"),
+    "title": Style(layer="notes", color=INK),
+    "note": Style(layer="notes", color=MUTED),
+    "problem": Style(layer="checks", stroke="#b42318", width=24.0),
+    "drop-line": Style(layer="pathways", stroke="#c27c00", width=14.0),
+    "door-leaf": Style(layer="equipment/containment", fill="#ffffff", stroke="#1c5aa3", width=8.0),
 }
 
 _FRONT = {"north": (0.0, -1.0), "south": (0.0, 1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
@@ -517,7 +530,7 @@ def _context(d: Drawing, layout: Layout, v: _View, lo: float, hi: float, cut: Bo
         if _overlap(z.box, cut):
             color = ZONE_KINDS[z.kind].color
             d.styles[f"zone-{z.kind}"] = Style(fill=color, opacity=0.14, stroke=color, width=8.0,
-                                               dash=True)  # fmt: skip
+                                               dash=True, layer="spaces/zones")  # fmt: skip
             r = _band(v, z.box, z.z_min_mm, z.z_max_mm, f"zone-{z.kind}", z.name)
             d.add(r)
             text = f"{z.name} · {z.z_min_mm:g}–{z.z_max_mm:g}"
@@ -570,7 +583,7 @@ def _levels(d: Drawing, at: float, levels: list[tuple[float, str]]) -> None:
     for z, label in sorted(seen.items()):
         y = -z
         ty = y if last is None or last - y >= 170 else last - 170
-        d.add(Line(at - 150, y, at + 250, y, style="pedestal"))
+        d.add(Line(at - 150, y, at + 250, y, style="pedestal", layer="dimensions"))
         d.add(Rect(at - 60, y - 120, 120, 120, style="level"))
         d.add(Text(at + 300, ty, label, 110, anchor="start", style="level-label"))
         last = ty
@@ -584,7 +597,7 @@ def _sheet(d: Drawing, lo: float, hi: float, layout: Layout, title: str) -> Draw
     sx, sy = lo, raised + 700
     for k in range(5):
         d.add(Rect(sx + k * 1000, sy, 1000, 100,
-                   style="shell" if k % 2 == 0 else "outline"))  # fmt: skip
+                   style="shell" if k % 2 == 0 else "outline", layer="notes"))  # fmt: skip
         d.add(Text(sx + k * 1000, sy + 250, f"{k}", 110, style="note"))
     d.add(Text(sx + 5000, sy + 250, "5 m", 110, style="note"))
     return d.fit(400)
@@ -655,7 +668,7 @@ def row_elevation(layout: Layout, group: str, face: str = "front", problems: boo
     lo, hi = v.span(box)
     lo, hi = lo - 1200, hi + 1200
     name = racks[0].group.name
-    d = Drawing(units="mm", font=110.0, stroke=4.0, styles=dict(STYLES),
+    d = Drawing(units="mm", font=110.0, stroke=4.0, styles=dict(STYLES), layers=standard_layers(),
                 title=title or f"{name} · {face} elevation",
                 desc=f"{face.capitalize()} elevation of {name}: {len(racks)} racks.")  # fmt: skip
     flagged, bad_ways = _flagged(layout) if problems else (set(), set())
@@ -689,7 +702,18 @@ def row_elevation(layout: Layout, group: str, face: str = "front", problems: boo
         _drops(d, layout, v, racks)
     u_first = v.span(box)[0]
     tallest = max(top(p) for p in racks)
-    d.add(Dim(u_first - 400, 0, u_first - 400, -tallest, f"{tallest:g}", -150, vertical=True))
+    d.add(
+        Dim(
+            u_first - 400,
+            0,
+            u_first - 400,
+            -tallest,
+            f"{tallest:g}",
+            -150,
+            vertical=True,
+            layer="dimensions",
+        )
+    )
     _levels(d, hi + 200, levels)
     return _sheet(d, lo, hi, layout, d.title)
 
@@ -704,7 +728,7 @@ def section(layout: Layout, line: SectionLine, problems: bool = True,
     (ax, ay), (bx, by) = line.start, line.end
     cut = (min(ax, bx) - 1, min(ay, by) - 1, max(ax, bx) + 1, max(ay, by) + 1)
     lo, hi = sorted((v.u(line.start), v.u(line.end)))
-    d = Drawing(units="mm", font=110.0, stroke=4.0, styles=dict(STYLES),
+    d = Drawing(units="mm", font=110.0, stroke=4.0, styles=dict(STYLES), layers=standard_layers(),
                 title=title or f"Section {line.name}–{line.name}"
                 + (f" · sheet {line.sheet}" if line.sheet else ""),
                 desc=f"Section {line.name}–{line.name} through {layout.floor.name}.")  # fmt: skip
@@ -735,7 +759,7 @@ def section(layout: Layout, line: SectionLine, problems: bool = True,
             continue
         u0, u1 = v.span(box)
         y = -150
-        d.add(Dim(u0, y, u1, y, f"{width:g}", 0))
+        d.add(Dim(u0, y, u1, y, f"{width:g}", 0, layer="dimensions"))
         d.add(Text((u0 + u1) / 2, -450, f"{kind.upper()} AISLE", 110,
                    style="aisle-label" if kind == "cold" else "hot-label"))  # fmt: skip
         for c in layout.containment:

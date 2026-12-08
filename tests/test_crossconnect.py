@@ -76,3 +76,13 @@ def test_the_rear_face_draws_the_trunk():
     p, racks = plant()
     d = cross_connect(p, racks, face="rear")
     assert len(cables(d)) == 1
+
+
+def test_cables_are_on_the_cabling_layer_over_the_racks():
+    p, racks = plant()
+    tree = cross_connect(p, racks).layer_tree()
+    names = [n.name for n in tree]
+    assert names.index("equipment") < names.index("cabling") < names.index("labels")
+    cabling = tree[names.index("cabling")]
+    assert len(cabling.items) == 14 and all(isinstance(it, Polyline) for it in cabling.items)
+    assert [s.name for s in tree[names.index("equipment")].sublayers] == ["equipment/ports"]

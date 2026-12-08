@@ -55,13 +55,14 @@ Connections, 2 × 0.32 dB: 0.63 dB
 (True, 2)
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from ..copper import media as copper_media
 from ..copper import transmission as tx
 from ..draw import (
     INK,
     MUTED,
+    STANDARD_LAYERS,
     Dim,
     Drawing,
     Line,
@@ -164,6 +165,12 @@ class _Side:
     connector: str
     count: int
     polish: str = ""
+
+
+# A channel drawing's layers, bottom to top. Cables and plugs run under the parts they enter, so
+# here cabling sits below equipment, unlike the standard order.
+CHANNEL_LAYERS = {n: STANDARD_LAYERS[n] for n in ("cabling", "equipment", "labels", "dimensions",
+                                                  "notes")}  # fmt: skip
 
 
 def _twisted_pair(cable_type: str) -> copper_media.TwistedPair | None:
@@ -720,43 +727,56 @@ def channel_drawing(ch: Channel, scale: float = 20.0, coil_over_m: float = 5.0,
         else {i for i, it in enumerate(items) if isinstance(it, (Assembly, Bulk))}
         if dims == "cables" else set(dims)
     )  # fmt: skip
-    d = Drawing(units="mm", stroke=0.3, font=2.6, styles=styles,
+    d = Drawing(units="mm", stroke=0.3, font=2.6, styles=styles, layers=CHANNEL_LAYERS,
                 title=title or ch.name or "Cable channel",
                 desc=f"Parts and plugs 1:1; cable lengths 1:{1000 / scale:g}"
                 f"{f', runs over {coil_over_m:g} m coiled and not to scale' if coiled else ''}."
                 )  # fmt: skip
-    for it in back + front + notes:
-        d.add(it)
+    for layer, part in (("cabling", back), ("equipment", front), ("labels", notes)):
+        d.add(*(replace(it, layer=layer) for it in part))
     y = bottom
     row = 0
     for i, x1, x2, text in spans:
         if i in want and x2 > x1:
-            d.add(Dim(x1, y + 6 + 9 * (row % 2), x2, y + 6 + 9 * (row % 2), text, -3))
+            d.add(
+                Dim(
+                    x1,
+                    y + 6 + 9 * (row % 2),
+                    x2,
+                    y + 6 + 9 * (row % 2),
+                    text,
+                    -3,
+                    layer="dimensions",
+                )
+            )
             row += 1
     y += 6 + (18 if row > 1 else 9 if row else 0)
     # The channel runs from the first plug to the last (equipment ports are its ends).
     inner = [sp for sp in spans if not isinstance(items[sp[0]], Equipment)] or spans
     x_first, x_last = inner[0][1], inner[-1][2]
-    d.add(Dim(x_first, y + 6, x_last, y + 6, f"Channel {_fmt_m(ch.length_m)}", -3))
-    d.add(Text(x_last, y + 13, "Not to scale", 2.4, anchor="end", style="quiet"))
+    d.add(
+        Dim(x_first, y + 6, x_last, y + 6, f"Channel {_fmt_m(ch.length_m)}", -3, layer="dimensions")
+    )
+    d.add(Text(x_last, y + 13, "Not to scale", 2.4, anchor="end", style="quiet", layer="notes"))
     y += 16
     if wavelength_nm or mhz:
         head = (f"Insertion loss at {mhz:g} MHz (TIA-568.2-D limits)" if mhz
                 else f"Loss at {wavelength_nm} nm (TIA-568.3 maxima)")  # fmt: skip
         budget = ch.loss(wavelength_nm or 1310, mhz=mhz)
-        d.add(Text(x_first, y, head, 3.0, anchor="start", style="label"))
+        d.add(Text(x_first, y, head, 3.0, anchor="start", style="label", layer="notes"))
         for r in budget:
             y += 5
-            d.add(Text(x_first, y, r.what, 2.6, anchor="start", style="quiet"))
-            d.add(Text(x_first + 90, y, f"{r.db:.2f} dB", 2.6, anchor="end", style="quiet"))
+            d.add(Text(x_first, y, r.what, 2.6, anchor="start", style="quiet", layer="notes"))
+            d.add(Text(x_first + 90, y, f"{r.db:.2f} dB", 2.6, anchor="end", style="quiet",
+                       layer="notes"))  # fmt: skip
         y += 5
-        d.add(Text(x_first, y, "Total", 2.6, anchor="start", style="label"))
+        d.add(Text(x_first, y, "Total", 2.6, anchor="start", style="label", layer="notes"))
         d.add(Text(x_first + 90, y, f"{sum(r.db for r in budget):.2f} dB", 2.6,
-                   anchor="end", style="label"))  # fmt: skip
+                   anchor="end", style="label", layer="notes"))  # fmt: skip
         y += 6
     if title or ch.name:
         d.add(Text(min(0.0, x_first), top, title or ch.name, 4.0, anchor="start",
-                   style="label"))  # fmt: skip
+                   style="label", layer="notes"))  # fmt: skip
     return d.fit(8)
 
 

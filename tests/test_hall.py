@@ -264,3 +264,14 @@ def test_markers_doors_and_drops():
         ElevationMark("3", "a", "top")
     with pytest.raises(ValueError):
         floor_plan(lay, elevations=[ElevationMark("4", "zz")])
+
+
+def test_views_are_on_standard_layers():
+    lay = hall()
+    lay.perforate()
+    lay.containment = [Containment("a", "b", "cold")]
+    cut = SectionLine("A", (1500, 0), (1500, 9600))
+    for d in (row_elevation(lay, "a", "front"), section(lay, cut)):
+        names = [n.name for n in d.layer_tree()]
+        assert names[0] == "spaces" and "equipment" in names and names[-1] == "notes", names
+        assert "0" not in names  # everything is on a named layer
