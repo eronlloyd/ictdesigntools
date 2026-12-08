@@ -20,7 +20,9 @@ redraw: power from the utility and the generator through the UPS to each cabinet
 backbone from the carriers to every telecom room, one circuit's path from the demarc to a
 switch port. It changes whenever the design does, and in CAD each change is redrawn by hand.
 [`ictdesigntools.schematic`](../../reference/schematic/index.md) draws them in code instead,
-so the diagram lives next to the design and is redrawn when the design changes.
+so the diagram lives next to the design and is redrawn when the design changes. It is
+complete now: generic elements, telecom and power symbols, diagrams drawn straight from the
+models, and a guide for each.
 
 <!-- more -->
 
@@ -161,6 +163,30 @@ horizontal cross-connects to a switch port, with each cable's type and length:
 
 ![One circuit's path from the carrier through the demarc in the entrance room, the main and horizontal cross-connects and a patch panel to a switch port](../images/entrance-to-rack.svg)
 
+## A data hall to BICSI Class 3
+
+Put together, the symbols draw a whole data hall. BICSI 002 rates a data center's
+availability in classes; Class 3 is concurrently maintainable: N+1 components and two
+distribution paths, so any one component or path can be taken out for maintenance without
+dropping the load. On the power side, three generators of which any two carry the load sit on
+a paralleling bus beside the utility service. Two transfer switches each feed a path of their
+own: an N+1 UPS, a PDU transformer and a remote power panel. Every cabinet is dual-corded,
+with a rack PDU on each path:
+
+![A Class F3 power single line: a utility service and three generators on a paralleling bus feed transfer switches A and B, each through its own N+1 UPS, PDU transformer and remote power panel, to a rack PDU on each path in four cabinets](../images/class3-power.svg)
+
+On the telecom side, two access providers come in on outside plant pathways at least 20 m
+apart, each to a demarc of its own in the entrance room and on by its own trunk to a core
+switch in the main distribution area. Each horizontal distribution area has a leaf switch on
+each core, the A and B backbones run on separate pathways, and every equipment cabinet is
+dual-homed to both leaves:
+
+![A Class C3 telecom single line: two access providers on diverse pathways through the entrance room to two core switches in the MDA, backbones A and B on separate pathways to a pair of leaf switches in each HDA, and four dual-homed equipment cabinets](../images/class3-telecom.svg)
+
+Both are drawn by
+[`examples/schematic/class3.py`](https://github.com/eronlloyd/ictdesigntools/blob/main/examples/schematic/class3.py),
+in under 200 lines.
+
 ## Drawn from the models
 
 A single line drawn by hand goes out of date the day the design changes. NFPA 70E expects
@@ -207,21 +233,33 @@ joins two anchors with runs across and up or down that keep clear of the blocks 
 placed: the backbone above routes its trunks from the splice closures to the MDA's panel that
 way.
 
+## The guides
+
+Three pages document the package. [Draw a single line diagram](../../howto/schematics.md)
+works through a feeder from the utility to rack PDUs: chaining, branching from a
+panelboard's taps, a symbol of your own and a routed link.
+[Schematics](../../topics/schematics.md) explains the ideas (the pen, the two kinds of
+element, anchors, labels, routes and layers) and ends with a gallery of every element with its
+anchors marked. [Coming from schemdraw](../../topics/schemdraw.md) maps one API onto the
+other.
+
 ## What's next
 
-All five milestones of [#161](https://github.com/eronlloyd/ictdesigntools/issues/161) are
-in: the `Schematic` and its generic elements, telecom symbols, power symbols, diagrams drawn
-from the models, and the documentation. [Draw a single line
-diagram](../../howto/schematics.md) works through an example,
-[Schematics](../../topics/schematics.md) explains the ideas with a gallery of every element
-and its anchors, and [Coming from schemdraw](../../topics/schemdraw.md) maps one API onto the
-other. After that come the standards: symbols checked against IEC 60617, an automatic legend,
-title blocks, and the identifiers of TIA-606.
+The five milestones of [#161](https://github.com/eronlloyd/ictdesigntools/issues/161) are
+in. A sixth brings the diagrams up to the drawing standards:
+
+- symbols checked against IEC 60617, with an IEC look beside the IEEE one;
+- line weights after ISO 128;
+- an automatic legend, general notes, and title and revision blocks;
+- device ratings and IEEE C37.2 device numbers on power single lines;
+- TIA-606 identifiers and TIA-607 bonding on telecom single lines.
 
 ## Learn more
 
 - [Draw a single line diagram](../../howto/schematics.md), [Schematics](../../topics/schematics.md)
   and [Coming from schemdraw](../../topics/schemdraw.md): the guides.
+- [`examples/schematic/class3.py`](https://github.com/eronlloyd/ictdesigntools/blob/main/examples/schematic/class3.py):
+  the Class 3 data hall.
 - [`schematic` reference](../../reference/schematic/index.md), with
   [`schematic.elements`](../../reference/schematic/elements.md),
   [`schematic.telecom`](../../reference/schematic/telecom.md),

@@ -72,7 +72,7 @@ def images() -> dict[Path, Drawing]:
     ]
     for name, d in example("schematic/gallery.py").drawings().items():
         out[ROOT / "docs/topics/images" / name] = d
-    for script in ("single_line", "from_models"):
+    for script in ("single_line", "from_models", "class3"):
         for name, d in example(f"schematic/{script}.py").drawings().items():
             out[ROOT / "docs/blog/images" / name] = d
     for script in ("milestones", "assemblies", "splice_diagrams", "drawing_engine", "layers"):
