@@ -246,17 +246,19 @@ other.
 ## What's next
 
 The five milestones of [#161](https://github.com/eronlloyd/ictdesigntools/issues/161) are
-in. A sixth brings the diagrams up to the drawing standards. Two parts are in. `legend()`
-lists every symbol a schematic uses, drawn small beside what it means, and `notes()` adds
-numbered general notes. Power symbols take their ratings as keywords and draw them in the
-usual form (`Breaker(trip_a=600, frame_a=800, poles=3, aic_ka=65)` reads *600AT/800AF 3P,
-65 kAIC*), with their IEEE C37.2 device numbers opposite, listed in the legend. The Class 3
-power single line above shows both. Still to come:
+in. A sixth brings the diagrams up to the drawing standards, and three parts of it are in:
 
-- symbols checked against IEC 60617, with an IEC look beside the IEEE one;
-- line weights after ISO 128;
-- title and revision blocks, with the sheets of #55;
-- TIA-606 identifiers and TIA-607 bonding on telecom single lines.
+- `legend()` lists every symbol a schematic uses, drawn small beside what it means, and
+  `notes()` adds numbered general notes.
+- Power symbols take their ratings as keywords and draw them in the usual form
+  (`Breaker(trip_a=600, frame_a=800, poles=3, aic_ka=65)` reads *600AT/800AF 3P, 65 kAIC*),
+  with their IEEE C37.2 device numbers opposite, listed in the legend.
+- Telecom elements take their TIA-606 identifiers, checked by `check_identifiers()`, and
+  `Demarc`, `Busbar` and `Bond` draw the demarcation point and TIA-607 bonding.
+
+The Class 3 diagrams above show all three. Still to come: symbols checked against IEC
+60617, with an IEC look beside the IEEE one; line weights after ISO 128; and title and
+revision blocks, with the sheets of #55.
 
 ## Learn more
 

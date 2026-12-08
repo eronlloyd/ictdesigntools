@@ -43,6 +43,8 @@ STYLES: dict[str, Style] = {
     "winding": Style(stroke=INK),
     "outlet": Style(fill=PAPER, stroke=INK, width=0.18),
     "check": Style(color="#c92a2a"),
+    "busbar": Style(fill="#d9d4c7", stroke=INK),
+    "bond": Style(stroke="#2b8a3e", dash=True),
 }
 
 
@@ -181,6 +183,59 @@ class Schematic:
 
         return notes(self, texts, at, title=title, width_mm=width_mm)
 
+    def check_identifiers(self, admin_class: int | None = None, *,
+                          flag: bool = False) -> list[str]:  # fmt: skip
+        """What the schematic's ANSI/TIA-606 identifiers lack: every room of a TIA kind,
+        cabinet, patch panel and link should have one (``ident``), no two should share one,
+        and with an ``admin_class`` every space named must carry the building (class 3) and
+        campus (class 4) the class asks for. An empty list when nothing is missing.
+
+        ``flag=True`` also draws each problem in red beside its element, on the *checks*
+        layer, as the models do.
+        """
+        from ..identifiers import Cable, Panel, Rack, Space, check_class
+        from .elements import Label
+        from .telecom import Cabinet, Link, PatchPanel, Room, Route
+
+        out: list[tuple[str, Element]] = []
+        seen: dict[str, Element] = {}
+        spaces: dict[str, Space] = {}
+        for e in self.elements:
+            if e.layer_name.split(SEP)[0] in ("notes", "checks"):
+                continue
+            needs = (isinstance(e, Cabinet | PatchPanel) or (isinstance(e, Room) and e.space_kind)
+                     or (isinstance(e, Link | Route) and e.media))  # fmt: skip
+            if e.ident is None:
+                if needs:
+                    name = getattr(e, "text", "") or getattr(e, "media", "")
+                    what = type(e).__name__.lower() if not isinstance(e, PatchPanel) else "panel"
+                    out.append((f"The {what} {name!r} has no TIA-606 identifier.", e))
+                continue
+            key = str(e.ident)
+            if key in seen and not isinstance(e, Route | Link):
+                out.append((f"Two elements are identified {key}.", e))
+            seen.setdefault(key, e)
+            ident = e.ident
+            found = {
+                Space: lambda i: [i],
+                Rack: lambda i: [i.space],
+                Panel: lambda i: [i.rack.space],
+                Cable: lambda i: [i.near.panel.rack.space, i.far.panel.rack.space],
+            }
+            for space in found[type(ident)](ident):
+                if space is not None:
+                    spaces.setdefault(str(space), space)
+        if admin_class is not None:
+            for space in spaces.values():
+                out += [(m, None) for m in check_class(admin_class, space)]
+        if flag:
+            for text, e in out:
+                if e is not None:
+                    x0, _, _, y1 = _extent(e, self.ctx.font_mm)
+                    self.add(Label(text, align="start", layer="checks", style="check")
+                             .at((x0, y1 + self.ctx.font_mm)))  # fmt: skip
+        return [text for text, _ in out]
+
     def bounds(self) -> tuple[float, float, float, float] | None:
         """The extent of everything placed, labels included, as ``(x0, y0, x1, y1)``, or
         ``None`` while the schematic is empty."""
@@ -263,6 +318,16 @@ class Schematic:
                                  " use .svg, .pdf or .dxf.")  # fmt: skip
         path.write_bytes(writers[path.suffix.lower()]())
         return path
+
+
+def _extent(e: Element, font_mm: float) -> tuple[float, float, float, float]:
+    """The extent of a placed element's shapes."""
+    from ..draw.drawing import shape_bounds, walk
+
+    g = e.placed.group
+    bs = [b for it, tr, _ in walk(g.items, g.transform) if (b := shape_bounds(it, tr, font_mm))]
+    return (min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs),
+            max(b[3] for b in bs))  # fmt: skip
 
 
 def _off(p: Point, boxes, margin_mm: float) -> Point:

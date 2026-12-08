@@ -39,6 +39,9 @@ TELECOM = [
     ("Link('smf-os2')", lambda: sch.Link("smf-os2").right().length(24)),
     ("Link('mmf-om4', count=4)", lambda: sch.Link("mmf-om4", count=4).right().length(24)),
     ("Link('cat6a')  Link('rg-6')", lambda: sch.Link("rg-6").right().length(24)),
+    ("Demarc", lambda: sch.Demarc().right()),
+    ("Busbar(role='PBB')", lambda: sch.Busbar(role="PBB", taps=2).right()),
+    ("Bond('TBB')", lambda: sch.Bond("TBB").right().length(24)),
 ]
 POWER = [
     ("Breaker", lambda: sch.Breaker().right().length(20)),

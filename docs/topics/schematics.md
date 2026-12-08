@@ -150,6 +150,31 @@ The names come from
 [`device_numbers.toml`](https://github.com/eronlloyd/ictdesigntools/blob/main/src/ictdesigntools/data/device_numbers.toml),
 which holds the numbers a data center's single line commonly shows.
 
+## Identifiers and bonding
+
+Every room of a TIA kind, cabinet, patch panel and link takes its ANSI/TIA-606 identifier as
+`ident`: a `Space`, `Rack`, `Panel` or `Cable` from
+[`identifiers`](../reference/identifiers.md), or its text, which is parsed and so checked. It
+goes into the element's `Meta`, and a block with no text of its own shows it.
+`check_identifiers()` reports what is missing or repeated, and with an administration class,
+the building or campus a space's identifier lacks; `flag=True` draws each problem in red
+beside its element:
+
+```pycon
+>>> from ictdesigntools.schematic import Cabinet, Link
+>>> d = Schematic()
+>>> d += Cabinet("A01", ident="1DC.AD01").right()
+>>> d += Link("cat6a").length(20)
+>>> d += Cabinet(ident="1DC.AD02")
+>>> d.check_identifiers(admin_class=3)
+["The link 'cat6a' has no TIA-606 identifier.", 'Class 3 names the building: 1DC has none.']
+```
+
+`Demarc` marks the demarcation point. ANSI/TIA-607 bonding is drawn with `Busbar`, the
+primary (`PBB`), secondary (`SBB`) and rack (`RBB`) bonding busbars, and `Bond`, the
+conductors between them, dashed in green: the backbone (`TBB`), the conductor from the PBB
+to the service ground (`TBC`) and the backbone bonding conductor (`BBC`).
+
 ## The gallery
 
 Every element, drawn on its own. Red dots are its anchors; each is named unless it is a
