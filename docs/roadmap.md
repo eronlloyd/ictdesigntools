@@ -70,8 +70,8 @@ reports (#70).
 
 **Drawings and construction documents.** REIR detail sheets and row bedsheets (#53, #54), and
 sheets with scales, title blocks and numbering (#55). Single line diagrams and schematics in
-code (#161): the `schematic` package and its generic elements first, then power and telecom
-symbols and diagrams drawn from the models.
+code (#161): the `schematic` package, its generic elements and telecom symbols are in; power
+symbols and diagrams drawn from the models come next.
 
 **Outside plant data.** More MicroDuct and bundle makers (#24).
 

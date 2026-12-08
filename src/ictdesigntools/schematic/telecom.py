@@ -1,0 +1,322 @@
+"""Telecom symbols for single line diagrams: rooms, cabinets, panels, switches, carriers,
+splice closures, outlets, and links styled by their media.
+
+There is no common standard for telecom single line symbols, so these are the library's own,
+kept plain so they read at 2.5 mm text and print in black and white:
+
+* ``Room``: a space drawn as a dashed frame around what it holds, named in its top left
+  corner and tinted by its TIA-942 or TIA-569 kind (the kinds and tints of
+  ``spaces.floor.SPACE_KINDS``). It goes on the *spaces* layer, under everything else.
+* ``Cabinet``: a tall box with its rails drawn inside.
+* ``PatchPanel``: a wide box with its name over a row of ports: circles for fiber, squares
+  for copper, a long slot for MPO.
+* ``Switch``: a box with two opposed arrows, the usual sign of a switch.
+* ``Carrier``: a cloud, for a service provider's network.
+* ``SpliceClosure``: a capsule, as closures are drawn on outside plant prints.
+* ``Outlet``: a triangle, the telecommunications outlet of TIA-606 and BICSI drawings.
+* ``Link``: a cable from ``start`` to ``end``, drawn by its NetBox cable type: fiber in its
+  TIA-598 jacket color (yellow singlemode, aqua OM3 and OM4 …) with a dark core so it still
+  prints, copper as a plain line, coax dashed. ``count`` draws the slash and number for
+  several cables in one run.
+
+>>> from ictdesigntools.schematic import Schematic
+>>> from ictdesigntools.schematic.telecom import Link, PatchPanel, Switch
+>>> d = Schematic()
+>>> d += (pp := PatchPanel("FP-01", ports=12, media="fiber")).right()
+>>> d += Link("smf-os2", count=2).length(20).label("OS2 12f")
+>>> d += (sw := Switch("SW-1"))
+>>> sw.west == (pp.east[0] + 20, pp.east[1])
+True
+"""
+
+import math
+
+from ..cabling.splices import jacket
+from ..draw.drawing import annotation
+from ..draw.shapes import Circle, Polygon, Polyline, Rect, Text
+from ..draw.shapes import Line as LineShape
+from ..spaces.floor import SPACE_KINDS
+from .elements import Box, Context, Element2Term, Point, SchematicError, _half_up, _r
+
+__all__ = [
+    "Room", "Cabinet", "PatchPanel", "Switch", "Carrier", "SpliceClosure", "Outlet", "Link",
+    "MEDIA",
+]  # fmt: skip
+
+# How a link is drawn, by the NetBox cable types it covers: fiber takes its jacket color.
+MEDIA = {
+    "fiber": ("smf", "smf-os1", "smf-os2", "mmf", "mmf-om1", "mmf-om2", "mmf-om3", "mmf-om4",
+              "mmf-om5"),
+    "copper": ("cat3", "cat5", "cat5e", "cat6", "cat6a", "cat7", "cat7a", "cat8"),
+    "coax": ("coaxial", "rg-6", "rg-8", "rg-11", "rg-59", "rg-62", "rg-213", "lmr-100",
+             "lmr-200", "lmr-400"),
+}  # fmt: skip
+
+
+def _box_anchors(w: float, h: float) -> dict[str, Point]:
+    return {
+        "center": (w / 2, h / 2), "north": (w / 2, 0.0), "south": (w / 2, h),
+        "east": (w, h / 2), "west": (0.0, h / 2), "nw": (0.0, 0.0), "ne": (w, 0.0),
+        "sw": (0.0, h), "se": (w, h),
+    }  # fmt: skip
+
+
+class Room(Box):
+    """A room or space: a dashed frame, named in its top left corner, to draw around the
+    elements in it. Place it first, at its ``nw`` corner, so it sits under them.
+
+    Parameters
+    ----------
+    text : str
+        Its name ("ER-1", "TR-2").
+    w_mm, h_mm : float
+        Its size; a room does not fit itself to what it holds.
+    kind : str, optional
+        A kind from ``spaces.floor.SPACE_KINDS`` ("entrance-room", "mda",
+        "telecommunications-room" …): adds the kind's name under the room's and tints the
+        room with the kind's color.
+    """
+
+    kind = "room"
+    default_layer = "spaces"
+    moves = False
+
+    def __init__(self, text: str, w_mm: float, h_mm: float, *, kind: str = "", **kw):
+        if kind and kind not in SPACE_KINDS:
+            raise SchematicError(f"No space kind {kind!r}; use one of {', '.join(SPACE_KINDS)}.")
+        super().__init__(text, w_mm, h_mm, **kw)
+        self.space_kind = kind
+
+    def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
+        w, h = self.size(ctx)
+        fill = SPACE_KINDS[self.space_kind][2] if self.space_kind else None
+        shape = Rect(0, 0, w, h, fill=fill, rx=self.rx_mm, style="room")
+        return [shape], _box_anchors(w, h)
+
+    def text_items(self, ctx: Context, anchors: dict[str, Point]) -> list[Text]:
+        x, y = anchors["nw"]
+        layer = annotation(self.layer_name)
+        size = ctx.font_mm
+        out = [Text(_r(x + 1.5), _r(y + 1.5 + size / 2), self.text, size, anchor="start",
+                    layer=layer, style="text")]  # fmt: skip
+        if self.space_kind:
+            name = SPACE_KINDS[self.space_kind][1]
+            out.append(Text(_r(x + 1.5), _r(y + 1.5 + size * 1.6), name, size * 0.8,
+                            anchor="start", layer=layer, style="caption"))  # fmt: skip
+        return out
+
+
+class Cabinet(Box):
+    """A cabinet or rack: a tall box with its rails drawn inside and its name in the middle."""
+
+    kind = "cabinet"
+    default_layer = "equipment"
+
+    def size(self, ctx: Context) -> tuple[float, float]:
+        w, h = super().size(ctx)
+        if self.w_mm is None:
+            w = max(w + 2.0, 1.6 * ctx.unit_mm)
+        if self.h_mm is None:
+            h = max(h, 2.0 * ctx.unit_mm)
+        return _r(w), _r(h)
+
+    def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
+        shapes, anchors = super().local(ctx, length_mm)
+        w, h = self.size(ctx)
+        shapes += [LineShape(1.5, 1.0, 1.5, h - 1.0, style="rail"),
+                   LineShape(w - 1.5, 1.0, w - 1.5, h - 1.0, style="rail")]  # fmt: skip
+        return shapes, anchors
+
+
+PANEL_MEDIA = ("fiber", "copper", "mpo")
+
+
+class PatchPanel(Box):
+    """A patch panel: its name over a row of ports, up to 24 drawn (a 48-port panel draws 24
+    and says 48). ``media`` is ``"fiber"`` (circles), ``"copper"`` (squares) or ``"mpo"``
+    (long slots)."""
+
+    kind = "patch-panel"
+    default_layer = "equipment"
+
+    def __init__(self, text: str = "", *, ports: int = 24, media: str = "copper", **kw):
+        if media not in PANEL_MEDIA:
+            raise SchematicError(f"media is one of {', '.join(PANEL_MEDIA)}, not {media!r}.")
+        if ports < 1:
+            raise SchematicError("A patch panel needs at least one port.")
+        super().__init__(text, **kw)
+        self.ports, self.media = ports, media
+        self.data.setdefault("ports", ports)
+        self.data.setdefault("media", media)
+
+    def _drawn(self) -> int:
+        return min(self.ports, 24)
+
+    def _pitch(self) -> float:
+        return 3.0 if self.media == "mpo" else 1.6
+
+    def size(self, ctx: Context) -> tuple[float, float]:
+        w, h = super().size(ctx)
+        if self.w_mm is None:
+            w = max(w, _half_up(self._drawn() * self._pitch() + 4.0))
+        if self.h_mm is None:
+            h = _half_up(h + 2.2)
+        return _r(w), _r(h)
+
+    def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
+        shapes, anchors = super().local(ctx, length_mm)
+        w, h = self.size(ctx)
+        n, p = self._drawn(), self._pitch()
+        x0, y = w / 2 - (n - 1) * p / 2, h - 2.0
+        for i in range(n):
+            x = _r(x0 + i * p)
+            if self.media == "fiber":
+                shapes.append(Circle(x, y, 0.5, style="port"))
+            elif self.media == "copper":
+                shapes.append(Rect(_r(x - 0.5), y - 0.5, 1.0, 1.0, style="port"))
+            else:
+                shapes.append(Rect(_r(x - 1.1), y - 0.4, 2.2, 0.8, style="port"))
+        return shapes, anchors
+
+    def text_items(self, ctx: Context, anchors: dict[str, Point]) -> list[Text]:
+        texts = super().text_items(ctx, anchors)
+        if self.ports > 24 and texts:
+            last = texts[-1]
+            texts[-1] = Text(last.x, last.y, f"{last.text} ({self.ports})", last.size,
+                             layer=last.layer, style=last.style)  # fmt: skip
+        return [Text(t.x, _r(t.y - 1.1), t.text, t.size, layer=t.layer, style=t.style)
+                for t in texts]  # fmt: skip
+
+
+class Switch(Box):
+    """A network switch: a box with two opposed arrows at its left and its name beside them.
+    ``ports`` and ``uplinks``, when given, are carried as data."""
+
+    kind = "switch"
+    default_layer = "equipment"
+
+    def __init__(self, text: str = "", *, ports: int | None = None,
+                 uplinks: int | None = None, **kw):  # fmt: skip
+        super().__init__(text, **kw)
+        for key, value in (("ports", ports), ("uplinks", uplinks)):
+            if value is not None:
+                self.data.setdefault(key, value)
+
+    def size(self, ctx: Context) -> tuple[float, float]:
+        w, h = super().size(ctx)
+        return (_r(w + 8.0) if self.w_mm is None else w), h
+
+    def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
+        shapes, anchors = super().local(ctx, length_mm)
+        cy = self.size(ctx)[1] / 2
+        shapes += [
+            LineShape(2.0, cy - 0.9, 7.0, cy - 0.9, arrow="end", style="wire", width=0.25),
+            LineShape(7.0, cy + 0.9, 2.0, cy + 0.9, arrow="end", style="wire", width=0.25),
+        ]
+        return shapes, anchors
+
+    def text_items(self, ctx: Context, anchors: dict[str, Point]) -> list[Text]:
+        return [Text(_r(t.x + 4.0), t.y, t.text, t.size, layer=t.layer, style=t.style)
+                for t in super().text_items(ctx, anchors)]  # fmt: skip
+
+
+class Carrier(Box):
+    """A carrier or service provider's network: a cloud with the provider's name in it."""
+
+    kind = "carrier"
+    default_layer = "equipment"
+
+    def size(self, ctx: Context) -> tuple[float, float]:
+        w, h = super().size(ctx)
+        return (_r(w * 1.25) if self.w_mm is None else w), (_r(h * 1.5) if self.h_mm is None
+                                                             else h)  # fmt: skip
+
+    def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
+        w, h = self.size(ctx)
+        a, b = w / 2, h / 2
+        pts = []
+        steps = 96
+        for i in range(steps):
+            t = 2 * math.pi * i / steps
+            bump = 1 - 0.1 * (1 - abs(math.sin(4 * t)))  # eight scallops
+            pts.append((_r(a + a * bump * math.cos(t)), _r(b + b * bump * math.sin(t))))
+        return [Polygon(tuple(pts), style="box")], _box_anchors(w, h)
+
+
+class SpliceClosure(Box):
+    """A splice closure: a capsule with its name in it."""
+
+    kind = "splice-closure"
+    default_layer = "equipment"
+
+    def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
+        w, h = self.size(ctx)
+        w = max(w, h * 2)
+        return [Rect(0, 0, w, h, rx=h / 2, style="box")], _box_anchors(w, h)
+
+    def size(self, ctx: Context) -> tuple[float, float]:
+        w, h = super().size(ctx)
+        return (max(w + h / 2, h * 2) if self.w_mm is None else w), h
+
+
+class Outlet(Box):
+    """A telecommunications outlet: a triangle, point down, with its identifier beside it as
+    a label. Its anchors are its sides' and corners'; ``north`` is the middle of its top."""
+
+    kind = "outlet"
+    default_layer = "equipment"
+
+    def __init__(self, label: str = "", *, size_mm: float = 4.0, **kw):
+        super().__init__("", w_mm=size_mm, h_mm=size_mm * 0.866, label=label, **kw)
+
+    def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
+        w, h = self.size(ctx)
+        tri = Polygon(((0.0, 0.0), (w, 0.0), (_r(w / 2), h)), style="box")
+        anchors = _box_anchors(w, h)
+        anchors["east"], anchors["west"] = (_r(w * 0.75), h / 2), (_r(w * 0.25), h / 2)
+        return [tri], anchors
+
+
+class Link(Element2Term):
+    """A cable or cord, drawn by its media: ``media`` is a NetBox cable type (``smf-os2``,
+    ``mmf-om4``, ``cat6a``, ``rg-6`` …). Fiber is drawn in its TIA-598 jacket color around a
+    dark core; copper is a plain line; coax is dashed; an unknown type is a plain line.
+    ``count`` greater than one adds the slash and number used for several cables in one run.
+    The media and count go into the link's ``Meta``."""
+
+    kind = "link"
+    default_layer = "cabling"
+
+    def __init__(self, media: str = "", *, count: int = 1, label: str = "", **kw):
+        if count < 1:
+            raise SchematicError("count is the number of cables, at least 1.")
+        super().__init__(label, **kw)
+        self.media, self.count = media, count
+        if media:
+            self.data.setdefault("media", media)
+        if count > 1:
+            self.data.setdefault("count", count)
+
+    def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
+        L = length_mm
+        color = jacket(self.media)
+        shapes: list = []
+        if color:
+            shapes += [LineShape(0, 0, L, 0, color=color[1], width=1.0, style="jacket"),
+                       LineShape(0, 0, L, 0, width=0.18, style="wire")]  # fmt: skip
+        elif self.media in MEDIA["coax"]:
+            shapes.append(LineShape(0, 0, L, 0, dash=True, style="coax"))
+        else:
+            shapes.append(LineShape(0, 0, L, 0, style="wire"))
+        if self.count > 1:
+            m = L / 2
+            shapes.append(Polyline(((m - 0.9, 1.4), (m + 0.9, -1.4)), style="wire"))
+        anchors = {"start": (0.0, 0.0), "end": (L, 0.0), "center": (L / 2, 0.0)}
+        return shapes, anchors
+
+    def text_items(self, ctx: Context, anchors: dict[str, Point]) -> list[Text]:
+        if self.count <= 1:
+            return []
+        x, y = anchors["center"]
+        return [Text(_r(x + 1.4), _r(y + 2.2), str(self.count), ctx.font_mm * 0.8,
+                     anchor="start", layer=self._label_layer(), style="label")]  # fmt: skip

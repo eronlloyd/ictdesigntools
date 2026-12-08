@@ -117,29 +117,49 @@ Elements carry data but check nothing. A breaker against its load, or a PoE budg
 checked by the models the library already has; a schematic drawn from them shows their
 results, so there's one source of truth.
 
-## The backbone, and one circuit's path
+## Telecom symbols: the backbone, and one circuit's path
 
-A telecom single line uses the same elements. In the backbone below, the carriers come into
-the entrance room, a trunk runs on to the main distribution area, and a `Dot` marks the
-junction the backbones fan out from to each telecom room. Each branch goes `tox()` across,
-then up:
+[`schematic.telecom`](../../reference/schematic/telecom.md) adds the symbols a telecom
+single line needs. There's no common standard for these, so they are the library's own,
+kept plain enough to print in black and white: a `Room` drawn as a dashed frame and tinted by
+its TIA-942 or TIA-569 kind, a `Cabinet`, a `PatchPanel` with its ports, a `Switch`, a
+`Carrier` cloud, a `SpliceClosure` and an `Outlet`. A `Link` is a cable drawn by its NetBox
+cable type: fiber in its TIA-598 jacket color around a dark core, copper as a plain line, and
+coax dashed. `count` adds the slash and number for several cables in one run:
 
-![A backbone single line: two carriers into the entrance room, a trunk to the main distribution area, and a backbone up to each of three telecom rooms](../images/backbone-single-line.svg)
+```pycon
+>>> from ictdesigntools.schematic import Link, PatchPanel, Room, Switch
+>>> d = Schematic("MDA")
+>>> d += (pp := PatchPanel("FP-MDA-01", ports=48, media="fiber")).right()
+>>> d += Link("smf-os2", count=2).length(20).label("OS2 24f")
+>>> d += Switch("Core-1", ports=48, uplinks=8)
+>>> d += Room("MDA", 90, 30, kind="mda").anchor("nw").at((pp.west[0] - 6, pp.north[1] - 12))
+>>> pp.placed.labels[0].text
+'FP-MDA-01 (48)'
+>>> [n.name for n in d.drawing().layer_tree()]
+['spaces', 'equipment', 'cabling']
+```
 
-And one circuit traced end to end, from the carrier's demarc through the main and horizontal
-cross-connects to the switch port, with each cable's type and length:
+A room goes on the *spaces* layer, under everything else, so it can be placed after what it
+holds, once their size is known. In the backbone below, two carriers are spliced in the
+entrance room, a trunk runs on to the main distribution area, and a backbone fans out from a
+junction up to a panel and a switch in each telecom room, with a copper link to a work area
+outlet:
 
-![One circuit's path from the demarc in the entrance room through the main and horizontal cross-connects and a patch panel to a switch port](../images/entrance-to-rack.svg)
+![A backbone single line: two carriers spliced in the entrance room, a trunk to the main distribution area, and a backbone up to a panel and switch in each of three telecom rooms](../images/backbone-single-line.svg)
+
+And one circuit traced end to end, from the carrier through its demarc and the main and
+horizontal cross-connects to a switch port, with each cable's type and length:
+
+![One circuit's path from the carrier through the demarc in the entrance room, the main and horizontal cross-connects and a patch panel to a switch port](../images/entrance-to-rack.svg)
 
 ## What's next
 
-This is the first milestone of
-[#161](https://github.com/eronlloyd/ictdesigntools/issues/161): the `Schematic`, chaining and
-the generic elements (`Box`, `Line`, `Arrow`, `Gap`, `Dot` and `Label`). Next come proper
-symbols. First the power ones, after IEEE 315: utility, transformer, generator, transfer
-switch, UPS, panelboard, breaker, rack PDU and ground. Then telecom symbols of our own:
-rooms, racks, patch panels, switches, carriers and splice closures, with line styles by
-media. After that, builders that draw a schematic straight from the models
+The first two milestones of [#161](https://github.com/eronlloyd/ictdesigntools/issues/161)
+are in: the `Schematic`, chaining and the generic elements (`Box`, `Line`, `Arrow`, `Gap`,
+`Dot` and `Label`), and the telecom symbols. Power symbols come next, after IEEE 315:
+utility, transformer, generator, transfer switch, UPS, panelboard, breaker, rack PDU and
+ground. After that come builders that draw a schematic straight from the models
 (`from_rack_power`, `from_poe`, `from_channel`), with routed connections and automatic
 layout. `Element2Term` and `Element` are there now for symbols of your own: draw the symbol,
 name its anchors, and the schematic does the rest.
@@ -147,8 +167,12 @@ name its anchors, and the schematic does the rest.
 ## Learn more
 
 - [`schematic` reference](../../reference/schematic/index.md), with
-  [`schematic.elements`](../../reference/schematic/elements.md) and
+  [`schematic.elements`](../../reference/schematic/elements.md),
+  [`schematic.telecom`](../../reference/schematic/telecom.md) and
   [`schematic.schematic`](../../reference/schematic/schematic.md).
+- [`cabling.splices`](../../reference/cabling/splices.md): the TIA-598 jacket colors links
+  are drawn in, and [`spaces.floor`](../../reference/spaces/floor.md): the space kinds rooms
+  are tinted by.
 - [`draw.drawing`](../../reference/draw/drawing.md): the drawing a schematic becomes, and its
   layers.
 - [The drawing engine](2026-12-07-drawing-engine.md) and

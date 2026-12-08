@@ -8,6 +8,14 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `schematic.telecom`: telecom symbols for single line diagrams (#161, second milestone).
+  `Room` (a dashed frame on the spaces layer, tinted and captioned by its kind from
+  `spaces.floor.SPACE_KINDS`), `Cabinet`, `PatchPanel` (fiber, copper or MPO ports),
+  `Switch`, `Carrier` (a cloud), `SpliceClosure`, `Outlet`, and `Link`, a cable drawn by its
+  NetBox cable type: fiber in its TIA-598 jacket color around a dark core, copper plain, coax
+  dashed, with a slash and count for several cables. A placed label now defaults to the right
+  of any element placed going up or down, blocks included, so it keeps clear of the chain.
+  The backbone and entrance-to-rack examples and the schematics post use the new symbols.
 - `schematic`, a new package for single line diagrams and schematics drawn in code, with an
   API that follows schemdraw (#161, first milestone). A `Schematic` places each element where
   the last one ended, in the direction it is given; elements chain `right()`, `left()`,

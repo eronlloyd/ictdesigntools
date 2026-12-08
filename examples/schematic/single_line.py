@@ -6,16 +6,30 @@ entrance room to a switch port.
 
 Writes ``power-single-line.svg``, ``backbone-single-line.svg`` and ``entrance-to-rack.svg``,
 and a PDF and DXF of each
-when ``ictdesigntools[pdf]`` and ``ictdesigntools[dxf]`` are installed. The elements here are
-the generic ones (boxes, lines, dots and labels); symbols for breakers, transfer switches and
-UPS come later (#161).
+when ``ictdesigntools[pdf]`` and ``ictdesigntools[dxf]`` are installed. The telecom diagrams
+use the symbols of ``schematic.telecom``; the power single line uses the generic elements
+(boxes, lines and labels) until power symbols come (#161).
 """
 
 import sys
 from pathlib import Path
 
 from ictdesigntools.draw import Drawing
-from ictdesigntools.schematic import Arrow, Box, Dot, Label, Line, Schematic
+from ictdesigntools.schematic import (
+    Arrow,
+    Box,
+    Carrier,
+    Dot,
+    Label,
+    Line,
+    Link,
+    Outlet,
+    PatchPanel,
+    Room,
+    Schematic,
+    SpliceClosure,
+    Switch,
+)
 
 CABINETS = ("A01", "A02", "A03", "A04")
 
@@ -46,50 +60,102 @@ def power() -> Schematic:
     return d
 
 
+def elbow(d: Schematic, start, end, media: str = "", label: str = "") -> None:
+    """A link from ``start`` to ``end`` that runs across, then up or down, then across, as a
+    single line diagram draws it (routed connections come with #161's M4)."""
+    mid = (start[0] + end[0]) / 2
+    d += Link(media).right().at(start).tox(mid)
+    if abs(end[1] - start[1]) > 1e-6:
+        d += Link(media).down().toy(end[1])
+    d += Link(media, label=label).right().tox(end[0])
+
+
 def backbone() -> Schematic:
-    """Two carriers into the entrance room, on to the main distribution area, and a backbone
-    up to each telecom room, fanned out from one junction."""
+    """Two carriers spliced in the entrance room, a trunk on to the main distribution area,
+    and a backbone up to a panel and switch in each telecom room, in the telecom symbols of
+    ``schematic.telecom``."""
     d = Schematic("Backbone single line")
-    d += (a := Box("Carrier A\n10G DIA", id="carrier-a")).right()
-    d += (b := Box("Carrier B\n10G DIA", id="carrier-b").at(a.sw, 0, 4).anchor("nw"))
-    mid_y = (a.center[1] + b.center[1]) / 2
+    d += (ca := Carrier("Carrier A", id="carrier-a")).right()
+    d += (cb := Carrier("Carrier B", id="carrier-b").at(ca.sw, 0, 8).anchor("nw"))
+    x = ca.east[0] + 30
+    d += Link("smf-os2").at(ca.east).tox(x).label("OSP 24f")
+    d += (sa := SpliceClosure("SC-01"))
+    d += Link("smf-os2").at(cb.east).tox(x).label("OSP 24f")
+    d += (sb := SpliceClosure("SC-02"))
+    mid_y = (sa.center[1] + sb.center[1]) / 2
     d += (
-        er := Box("ER-1\nentrance room", w_mm=34, h_mm=b.south[1] - a.north[1], id="er-1").at(
-            (a.east[0] + 22, mid_y)
-        )
+        mc := PatchPanel("FP-MDA-01", ports=48, media="fiber").right().at((sa.east[0] + 52, mid_y))
     )
-    d += Arrow().at(a.east).tox(er.west)
-    d += Arrow().at(b.east).tox(er.west)
-    d += Line().right().at(er.east).length(24).label("OS2 24f")
-    d += (mda := Box("MDA\nmain distribution", w_mm=34))
-    d += Line().up().at(mda.north).length(10)
+    elbow(d, sa.east, mc.west, "smf-os2", "OS2 24f")
+    elbow(d, sb.east, mc.west, "smf-os2")
+    d += Link("smf-os2").right().at(mc.east).length(14).label("LC cord")
+    d += (core := Switch("Core-1", ports=48, uplinks=8, id="core-1"))
+    d += (
+        Room(
+            "ER-1",
+            sa.east[0] - sa.west[0] + 24,
+            sb.south[1] - sa.north[1] + 18,
+            kind="entrance-room",
+        )
+        .anchor("nw")
+        .at((sa.west[0] - 8, sa.north[1] - 12))
+    )
+    d += (
+        Room("MDA", core.east[0] - mc.west[0] + 12, 30, kind="mda")
+        .anchor("nw")
+        .at((mc.west[0] - 6, mc.north[1] - 12))
+    )
+    d += Link("smf-os2").up().at(mc.north).length(26)
     d += (hub := Dot())
     for i, room in enumerate(("TR-1", "TR-2", "TR-3")):
         d.move_to(hub.center)
-        x = mda.center[0] + (i - 1) * 40
+        x = mc.center[0] + (i - 1) * 52
         if i != 1:
-            d += Line().right().tox(x)
-        d += Line().up().length(14).label("OS2 12f\nCat 6A × 4", "right")
-        d += Box(f"{room}\nfloor {i + 1}", w_mm=26, id=room.lower())
+            d += Link("smf-os2").right().tox(x)
+        d += Link("smf-os2", count=2).up().length(22).label("OS2 12f")
+        d += (pp := PatchPanel(f"FP-{room}", ports=24, media="fiber"))
+        d += Link("smf-os2").length(6)
+        d += (sw := Switch(f"SW-{room}", ports=48, uplinks=4))
+        d += (
+            Room(room, 46, pp.south[1] - sw.north[1] + 16, kind="telecommunications-room")
+            .anchor("nw")
+            .at((pp.center[0] - 23, sw.north[1] - 11))
+        )
+        d += Link("cat6a").up().at(sw.north).length(16)
+        d += Outlet(f"{room}-WA-001")
     return d
 
 
 def entrance_to_rack() -> Schematic:
-    """One circuit's path, left to right: the carrier's demarc in the entrance room, the main
-    cross-connect, the horizontal cross-connect and the patch panel in the cabinet that holds
-    the switch. Each link is labeled with its cable."""
+    """One circuit's path, left to right: the carrier, its demarc in the entrance room, the
+    main cross-connect, the horizontal cross-connect and the patch panel in the cabinet that
+    holds the switch. Each link is drawn by its media and labeled with its cable."""
     d = Schematic("Entrance to rack: circuit 10G-DIA-001")
+    d += Carrier("Carrier A").right()
     hops = [
-        ("Demarc\nER-1 / CA-01", "OS2 2f\n18 m"),
-        ("MC\nMDA / FP-01", "OS2 24f trunk\n62 m"),
-        ("HC\nHDA-2 / FP-04", "OS2 LC duplex\n9 m"),
-        ("Patch panel\nA03 / U42", "LC duplex cord\n2 m"),
+        ("smf-os2", "OSP 2f", "Demarc", "ER-1", "entrance-room"),
+        ("smf-os2", "OS2 2f, 18 m", "MC FP-01", "MDA", "mda"),
+        ("smf-os2", "OS2 24f trunk, 62 m", "HC FP-04", "HDA-2", "hda"),
+        ("smf-os2", "OS2 12f, 9 m", "FP-A03", "", ""),
     ]
-    for i, (name, cable) in enumerate(hops):
-        d += Box(name, id=f"hop-{i}")
-        d += Line().right().length(28).label(cable)
-    d += (sw := Box("SW-A03-01\nport 49", id="switch"))
-    d += Label("10G LR, 1310 nm", align="middle").at(sw.south, 0, 4)
+    for media, cable, panel, room, kind in hops:
+        d += Link(media).length(36).label(cable)
+        d += (pp := PatchPanel(panel, ports=12, media="fiber"))
+        if kind:
+            d += (
+                Room(room, pp.east[0] - pp.west[0] + 8, 26, kind=kind)
+                .anchor("nw")
+                .at((pp.west[0] - 4, pp.north[1] - 12))
+            )
+    cab = d.elements[-1]
+    d += Link("smf-os2").length(22).label("LC cord, 2 m")
+    d += (sw := Switch("SW-A03-01  port 49"))
+    d += (
+        Room("Cabinet A03", sw.east[0] - cab.west[0] + 8, 26)
+        .anchor("nw")
+        .at((cab.west[0] - 4, cab.north[1] - 12))
+    )
+    d += Label("10G LR, 1310 nm").at(sw.south, 0, 4)
     return d
 
 
