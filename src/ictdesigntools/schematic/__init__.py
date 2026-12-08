@@ -1,0 +1,60 @@
+"""Single line diagrams and schematics, drawn in code by adding elements one after another.
+
+The API follows `schemdraw <https://schemdraw.readthedocs.io/>`_, which draws electronic
+circuits this way: open a ``Schematic``, add elements, and each is placed where the last one
+ended, in the direction it is given. Chaining methods say where an element goes
+(``right``, ``left``, ``up``, ``down``, ``theta``, ``at``, ``to``, ``tox``, ``toy``,
+``length``, ``anchor``, ``drop``, ``hold``) and ``label`` names it; ``push`` and ``pop``
+branch from a point and come back. Once placed, an element's anchors (``box.south``,
+``line.end``) are points for the next element's ``at``.
+
+Schematics are built on the drawing engine, ``draw``: the result is a ``Drawing`` with its
+elements on the standard layers (boxes on *equipment*, lines and junctions on *cabling*, each
+element's labels on its layer's *labels* sublayer), written as SVG, PDF or DXF with no
+dependency beyond the engine's own extras.
+
+Elements:
+
+* ``Line``, ``Arrow`` and ``Gap``: two-terminal elements that run from ``start`` to ``end``.
+* ``Box``: a block with text, sized to fit it, with anchors on its sides and corners.
+* ``Dot``: a junction, or an open terminal.
+* ``Label``: text on its own.
+* ``Element`` and ``Element2Term``: the bases for elements of your own.
+
+>>> from ictdesigntools.schematic import Arrow, Box, Schematic
+>>> with Schematic(title="Uplink") as d:
+...     d += (sw := Box("SW-2-01"))
+...     d += Arrow().right().length(30).label("2 × 100G")
+...     d += Box("Core-1")
+>>> sw.east, d.here
+((14.0, 0.0), (56.0, 0.0))
+>>> d.to_svg().count('inkscape:groupmode="layer"')
+4
+"""
+
+from .elements import (
+    DIRECTIONS,
+    LOCS,
+    Arrow,
+    Box,
+    Context,
+    Dot,
+    Element,
+    Element2Term,
+    Gap,
+    Label,
+    Line,
+    Placed,
+    Point,
+    SchematicError,
+)
+from .schematic import STYLES, Schematic
+
+__all__ = [
+    # the schematic
+    "Schematic", "STYLES", "SchematicError",
+    # elements
+    "Line", "Arrow", "Gap", "Box", "Dot", "Label",
+    # for elements of your own
+    "Element", "Element2Term", "Context", "Placed", "Point", "DIRECTIONS", "LOCS",
+]  # fmt: skip

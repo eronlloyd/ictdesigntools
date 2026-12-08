@@ -65,6 +65,7 @@ def test_docs_images_are_up_to_date():
         "blog/assemblies.py",
         "blog/drawing_engine.py",
         "blog/layers.py",
+        "schematic/single_line.py",
     ],
 )
 def test_examples_run(script, tmp_path, monkeypatch):

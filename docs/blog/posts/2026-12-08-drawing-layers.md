@@ -161,5 +161,6 @@ below *Equipment* there.
 - [`draw.pdf`](../../reference/draw/pdf.md), [`draw.svg`](../../reference/draw/svg.md) and
   [`draw.dxf`](../../reference/draw/dxf.md): what each output makes of layers.
 - [The drawing engine](2026-12-07-drawing-engine.md): what the engine is for and what it draws.
+- [Single line diagrams in code](2026-12-08-schematics.md): schematics, on the same layers.
 - [Lay out a data hall](../../howto/floor-plan.md) and
   [coordinate a data hall in height](../../howto/hall-views.md): the drawings shown here.

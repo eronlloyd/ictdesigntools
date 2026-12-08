@@ -1,0 +1,195 @@
+"""The ``Schematic``: elements added one after another, each placed where the last one ended.
+
+A schematic keeps a current point and direction. Each element added starts at the point and
+goes in the direction unless told otherwise (``at``, ``right``, ``down`` …), and moves the
+point on to where it ends; ``push`` and ``pop`` branch from a point and come back. The result
+is a ``draw.Drawing``, written as SVG, PDF or DXF by the drawing engine, with its shapes on the
+engine's standard layers.
+
+>>> from ictdesigntools.schematic import Box, Line, Schematic
+>>> with Schematic(title="Feed") as d:
+...     d += Box("UPS-A").down()
+...     d += Line().down()
+...     d += (pdu := Box("PDU-A01"))
+>>> pdu.north
+(0.0, 16.5)
+>>> d.drawing().title
+'Feed'
+"""
+
+from pathlib import Path
+from typing import TypeVar
+
+from ..draw.drawing import INK, PAPER, SEP, STANDARD_LAYERS, Drawing, Layer, standard_layers
+from ..draw.shapes import Style
+from ..draw.svg import svg_file, to_svg
+from .elements import Context, Element, Point, SchematicError
+
+E = TypeVar("E", bound=Element)
+
+STYLES: dict[str, Style] = {
+    "wire": Style(stroke=INK),
+    "box": Style(fill=PAPER, stroke=INK),
+    "dot": Style(fill=INK, stroke=INK),
+    "terminal": Style(fill=PAPER, stroke=INK),
+    "text": Style(color=INK),
+    "label": Style(color=INK),
+}
+
+
+class Schematic:
+    """A single line diagram or schematic, built by adding elements in order.
+
+    Parameters
+    ----------
+    title : str, optional
+        The drawing's title.
+    unit_mm : float, optional
+        The length of a two-terminal element that is not given one, and the smallest size of
+        a box. 10 mm by default.
+    font_mm : float, optional
+        Text height, 2.5 mm by default (a common minimum on construction documents).
+    margin_mm : float, optional
+        Space around the content when the drawing is framed.
+    stroke_mm : float, optional
+        Line width.
+    styles : dict of str to Style, optional
+        Looks for the named styles (``wire``, ``box``, ``dot``, ``terminal``, ``text``,
+        ``label``), over the defaults.
+    layers : dict of str to Layer, optional
+        Layer settings over the standard ones (see ``draw.standard_layers``).
+
+    Examples
+    --------
+    >>> from ictdesigntools.schematic import Dot, Line, Schematic
+    >>> d = Schematic()
+    >>> d += Line().right()
+    >>> d.push()
+    >>> d += Line().up()
+    >>> d.pop()
+    >>> d += Dot()
+    >>> d.here
+    (10.0, 0.0)
+    """
+
+    def __init__(self, title: str = "", *, unit_mm: float = 10.0, font_mm: float = 2.5,
+                 margin_mm: float = 5.0, stroke_mm: float = 0.35,
+                 styles: dict[str, Style] | None = None,
+                 layers: dict[str, Layer] | None = None):  # fmt: skip
+        if unit_mm <= 0 or font_mm <= 0:
+            raise SchematicError("unit_mm and font_mm must be positive.")
+        self.title = title
+        self.ctx = Context(unit_mm, font_mm, gap_mm=font_mm * 0.6)
+        self.margin_mm = margin_mm
+        self.stroke_mm = stroke_mm
+        self.styles = {
+            name: s.over(STYLES.get(name, Style())) for name, s in (styles or {}).items()
+        }
+        self.styles = STYLES | self.styles
+        self.layers = dict(layers or {})
+        self.elements: list[Element] = []
+        self.here: Point = (0.0, 0.0)
+        self.theta = 0.0
+        self._stack: list[tuple[Point, float]] = []
+
+    def __enter__(self) -> Schematic:
+        return self
+
+    def __exit__(self, *exc) -> None:
+        return None
+
+    def __iadd__(self, element: Element) -> Schematic:
+        self.add(element)
+        return self
+
+    def add(self, element: E) -> E:
+        """Place ``element`` and return it, so its anchors can be read.
+
+        Raises
+        ------
+        SchematicError
+            When the element is already placed, names an anchor it does not have, or cannot
+            reach the point it is sent to.
+        """
+        if element.id and any(e.id == element.id for e in self.elements):
+            raise SchematicError(f"Two elements have the id {element.id!r}; ids are unique.")
+        placed = element.place(self.ctx, self.here, self.theta)
+        self.elements.append(element)
+        if element.moves:
+            self.here = placed.exit
+            self.theta = placed.theta % 360.0
+        return element
+
+    def push(self) -> None:
+        """Remember the current point and direction, to come back to with ``pop``."""
+        self._stack.append((self.here, self.theta))
+
+    def pop(self) -> None:
+        """Go back to the point and direction last remembered with ``push``."""
+        if not self._stack:
+            raise SchematicError("pop() without a push().")
+        self.here, self.theta = self._stack.pop()
+
+    def move(self, dx_mm: float = 0.0, dy_mm: float = 0.0) -> None:
+        """Move the current point without drawing (y is down, as on the page)."""
+        self.here = (self.here[0] + dx_mm, self.here[1] + dy_mm)
+
+    def move_to(self, point: Point) -> None:
+        """Move the current point to ``point`` (an anchor) without drawing."""
+        self.here = (float(point[0]), float(point[1]))
+
+    # --- output -----------------------------------------------------------------------------
+
+    def drawing(self) -> Drawing:
+        """The schematic as a ``draw.Drawing``, framed with the margin around its content.
+
+        Each element is a group on its layer (equipment for boxes, cabling for lines and dots
+        unless it says otherwise), with its ``Meta``; its labels are on that layer's
+        ``labels`` sublayer, so they show and hide with it.
+        """
+        items: list = []
+        for e in self.elements:
+            items.append(e.placed.group)
+            items.extend(e.placed.labels)
+        used = {e.layer_name.split(SEP)[0] for e in self.elements}
+        layers = standard_layers(*sorted(used & set(STANDARD_LAYERS))) | self.layers
+        d = Drawing(items=items, title=self.title, layers=layers, styles=dict(self.styles),
+                    stroke=self.stroke_mm, font=self.ctx.font_mm)  # fmt: skip
+        return d.fit(self.margin_mm)
+
+    def to_svg(self, **kw) -> str:
+        """The schematic as an ``<svg>`` element; takes ``draw.to_svg``'s options."""
+        return to_svg(self.drawing(), **kw)
+
+    def svg_file(self, theme: dict[str, Style] | None = None) -> bytes:
+        """A standalone SVG file, at full size in millimeters."""
+        return svg_file(self.drawing(), theme)
+
+    def pdf_file(self, **kw) -> bytes:
+        """A PDF, its layers switchable in the viewer; takes ``draw.pdf.pdf_file``'s options
+        and needs ``ictdesigntools[pdf]``."""
+        from ..draw.pdf import pdf_file
+
+        return pdf_file(self.drawing(), **kw)
+
+    def pdf_page(self, theme: dict[str, Style] | None = None) -> bytes:
+        """A PDF of one page the size of the drawing, at 1:1; needs ``ictdesigntools[pdf]``."""
+        from ..draw.pdf import pdf_pages
+
+        return pdf_pages([self.drawing()], theme=theme)
+
+    def to_dxf(self, theme: dict[str, Style] | None = None) -> bytes:
+        """A DXF file with the schematic's layers; needs ``ictdesigntools[dxf]``."""
+        from ..draw.dxf import to_dxf
+
+        return to_dxf(self.drawing(), theme)
+
+    def save(self, path: str | Path) -> Path:
+        """Write the schematic to ``path`` as SVG, PDF (at 1:1) or DXF, by its extension."""
+        path = Path(path)
+        writers = {".svg": self.svg_file, ".pdf": self.pdf_page, ".dxf": self.to_dxf}
+        if path.suffix.lower() not in writers:
+            raise SchematicError(f"Cannot write {path.suffix or 'a file without an extension'};"
+                                 " use .svg, .pdf or .dxf.")  # fmt: skip
+        path.write_bytes(writers[path.suffix.lower()]())
+        return path
