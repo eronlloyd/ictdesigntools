@@ -8,6 +8,11 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Documentation for `schematic` (#161, fifth milestone): a how-to guide, [Draw a single line
+  diagram](docs/howto/schematics.md); a topic guide, [Schematics](docs/topics/schematics.md),
+  with a gallery of every element and its anchors; and [Coming from
+  schemdraw](docs/topics/schemdraw.md). `examples/schematic/feeder.py` and
+  `examples/schematic/gallery.py` draw their images.
 - `schematic.models`: single line diagrams drawn straight from the models (#161, fourth
   milestone). `from_rack_power` (a rack's feeds, PDUs, buses and loads, and its draw against
   its budget, from `spaces.racks`), `from_poe` (a switch's budget and supply and each powered

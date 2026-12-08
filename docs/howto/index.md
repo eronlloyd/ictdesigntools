@@ -14,6 +14,8 @@ the [tutorial](../intro/tutorial01.md).
   elevations and sections.
 - [Check a wavelength across a ROADM network](roadm-path.md): DWDM slots, filter narrowing,
   OSNR and latency (advanced).
+- [Draw a single line diagram](schematics.md): a feeder from the utility to rack PDUs,
+  with branches, a symbol of your own and a routed link.
 
 More recipes are on the way:
 

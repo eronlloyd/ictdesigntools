@@ -28,6 +28,8 @@ nav = [
     "topics/index.md",
     { "Units and naming" = "topics/units.md" },
     { "Reference data and citations" = "topics/data.md" },
+    { "Schematics" = "topics/schematics.md" },
+    { "Coming from schemdraw" = "topics/schemdraw.md" },
   ] },
   { "How-to guides" = [
     "howto/index.md",
@@ -36,6 +38,7 @@ nav = [
     { "Lay out a data hall" = "howto/floor-plan.md" },
     { "Coordinate a data hall in height" = "howto/hall-views.md" },
     { "Check a wavelength across a ROADM network" = "howto/roadm-path.md" },
+    { "Draw a single line diagram" = "howto/schematics.md" },
   ] },
   # reference: start
   { "Reference" = [
