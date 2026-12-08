@@ -17,6 +17,13 @@ between, including new data and functions that keep the API compatible.
   walks a field table, and decodes `.sor` files once the clean-room table `data/sor.toml` is
   merged; until then `Layout.from_toml()` runs it on a table of your own.
   `scripts/bench_otdr.py` measures it against the issue's performance targets.
+- `optical.otdr.draw`: OTDR traces as drawings (#158). `trace_drawing()` draws the curve
+  (thinned to keep reflections), event markers, the event table, a second trace over it (the
+  other direction, mirrored to the A end, or before and after), the designed events from
+  `testing.otdr_events()`, a distance window to zoom to, and pass or fail against `Limits`,
+  as one `Drawing` for SVG, PDF and DXF. `check()` gives the same pass or fail as values.
+  `plot()` draws on a matplotlib `Axes` for notebooks and PNG, with the new `plot` extra
+  (`pip install ictdesigntools[plot]`).
 
 ### Changed
 - American spelling throughout, so key terms stay consistent (*fiber*, *meter*, *color*,

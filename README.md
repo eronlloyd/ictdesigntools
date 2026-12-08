@@ -12,7 +12,8 @@ Now published on PyPI. Documentation, with a tutorial and the full API reference
 `pip install ictdesigntools`
 
 Python 3.14 or later. No runtime dependencies. Drawings can also be written as PDF or DXF with
-the optional extras: `pip install ictdesigntools[pdf,dxf]` (reportlab and ezdxf).
+the optional extras: `pip install ictdesigntools[pdf,dxf]` (reportlab and ezdxf). The `plot`
+extra (matplotlib) plots OTDR traces in a notebook or as PNG.
 
 ## Use
 
