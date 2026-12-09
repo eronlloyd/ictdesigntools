@@ -451,8 +451,8 @@ def rect_points(it: Rect, steps: int = 8) -> list[tuple[float, float]]:
     if r <= 0:
         return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     pts = []
-    for cx, cy, a0 in ((x1 - r, y0 + r, 90), (x0 + r, y0 + r, 180), (x0 + r, y1 - r, 270),
-                       (x1 - r, y1 - r, 0)):  # fmt: skip
+    for cx, cy, a0 in ((x1 - r, y0 + r, 0), (x0 + r, y0 + r, 90), (x0 + r, y1 - r, 180),
+                       (x1 - r, y1 - r, 270)):  # fmt: skip
         for i in range(steps + 1):
             t = math.radians(a0 + 90 * i / steps)
             pts.append((cx + r * math.cos(t), cy - r * math.sin(t)))
