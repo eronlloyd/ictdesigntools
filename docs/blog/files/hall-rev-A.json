@@ -1,0 +1,11852 @@
+{
+ "drawing": {
+  "desc": "Floor plan of Data hall 1: 87 racks.",
+  "font": 180,
+  "items": [
+   {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      19200,
+      0
+     ],
+     [
+      19200,
+      13200
+     ],
+     [
+      0,
+      13200
+     ]
+    ],
+    "style": "floor",
+    "type": "Polygon"
+   },
+   {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      4800,
+      0
+     ],
+     [
+      4800,
+      3000
+     ],
+     [
+      0,
+      3000
+     ]
+    ],
+    "style": "space-entrance-room",
+    "title": "ER Entrance room",
+    "type": "Polygon"
+   },
+   {
+    "points": [
+     [
+      0,
+      3000
+     ],
+     [
+      4800,
+      3000
+     ],
+     [
+      4800,
+      10200
+     ],
+     [
+      0,
+      10200
+     ]
+    ],
+    "style": "space-mda",
+    "title": "MDA Main distribution area",
+    "type": "Polygon"
+   },
+   {
+    "points": [
+     [
+      4800,
+      0
+     ],
+     [
+      18300,
+      0
+     ],
+     [
+      18300,
+      13200
+     ],
+     [
+      4800,
+      13200
+     ]
+    ],
+    "style": "space-eda",
+    "title": "EDA Equipment distribution area",
+    "type": "Polygon"
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 0,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 600,
+    "x2": 600,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 1200,
+    "x2": 1200,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 1800,
+    "x2": 1800,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 2400,
+    "x2": 2400,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 3000,
+    "x2": 3000,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 3600,
+    "x2": 3600,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 4200,
+    "x2": 4200,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 4800,
+    "x2": 4800,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 5400,
+    "x2": 5400,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 6000,
+    "x2": 6000,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 6600,
+    "x2": 6600,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 7200,
+    "x2": 7200,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 7800,
+    "x2": 7800,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 8400,
+    "x2": 8400,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 9000,
+    "x2": 9000,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 9600,
+    "x2": 9600,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 10200,
+    "x2": 10200,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 10800,
+    "x2": 10800,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 11400,
+    "x2": 11400,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 12000,
+    "x2": 12000,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 12600,
+    "x2": 12600,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 13200,
+    "x2": 13200,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 13800,
+    "x2": 13800,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 14400,
+    "x2": 14400,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 15000,
+    "x2": 15000,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 15600,
+    "x2": 15600,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 16200,
+    "x2": 16200,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 16800,
+    "x2": 16800,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 17400,
+    "x2": 17400,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 18000,
+    "x2": 18000,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 18600,
+    "x2": 18600,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 0,
+    "y2": 0
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 600,
+    "y2": 600
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 1200,
+    "y2": 1200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 1800,
+    "y2": 1800
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 2400,
+    "y2": 2400
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 3000,
+    "y2": 3000
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 4200,
+    "y2": 4200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 5400,
+    "y2": 5400
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 6000,
+    "y2": 6000
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 6600,
+    "y2": 6600
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 7200,
+    "y2": 7200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 7800,
+    "y2": 7800
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 9000,
+    "y2": 9000
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 10200,
+    "y2": 10200
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 10800,
+    "y2": 10800
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 11400,
+    "y2": 11400
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 12000,
+    "y2": 12000
+   },
+   {
+    "style": "tile",
+    "type": "Line",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 12600,
+    "y2": 12600
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AA",
+    "type": "Text",
+    "x": 300,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AB",
+    "type": "Text",
+    "x": 900,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AC",
+    "type": "Text",
+    "x": 1500,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AD",
+    "type": "Text",
+    "x": 2100,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AE",
+    "type": "Text",
+    "x": 2700,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AF",
+    "type": "Text",
+    "x": 3300,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AG",
+    "type": "Text",
+    "x": 3900,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AH",
+    "type": "Text",
+    "x": 4500,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AI",
+    "type": "Text",
+    "x": 5100,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AJ",
+    "type": "Text",
+    "x": 5700,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AK",
+    "type": "Text",
+    "x": 6300,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AL",
+    "type": "Text",
+    "x": 6900,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AM",
+    "type": "Text",
+    "x": 7500,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AN",
+    "type": "Text",
+    "x": 8100,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AO",
+    "type": "Text",
+    "x": 8700,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AP",
+    "type": "Text",
+    "x": 9300,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AQ",
+    "type": "Text",
+    "x": 9900,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AR",
+    "type": "Text",
+    "x": 10500,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AS",
+    "type": "Text",
+    "x": 11100,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AT",
+    "type": "Text",
+    "x": 11700,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AU",
+    "type": "Text",
+    "x": 12300,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AV",
+    "type": "Text",
+    "x": 12900,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AW",
+    "type": "Text",
+    "x": 13500,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AX",
+    "type": "Text",
+    "x": 14100,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AY",
+    "type": "Text",
+    "x": 14700,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "AZ",
+    "type": "Text",
+    "x": 15300,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "BA",
+    "type": "Text",
+    "x": 15900,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "BB",
+    "type": "Text",
+    "x": 16500,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "BC",
+    "type": "Text",
+    "x": 17100,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "BD",
+    "type": "Text",
+    "x": 17700,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "BE",
+    "type": "Text",
+    "x": 18300,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "BF",
+    "type": "Text",
+    "x": 18900,
+    "y": -250
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "01",
+    "type": "Text",
+    "x": -250,
+    "y": 300
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "02",
+    "type": "Text",
+    "x": -250,
+    "y": 900
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "03",
+    "type": "Text",
+    "x": -250,
+    "y": 1500
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "04",
+    "type": "Text",
+    "x": -250,
+    "y": 2100
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "05",
+    "type": "Text",
+    "x": -250,
+    "y": 2700
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "06",
+    "type": "Text",
+    "x": -250,
+    "y": 3300
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "07",
+    "type": "Text",
+    "x": -250,
+    "y": 3900
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "08",
+    "type": "Text",
+    "x": -250,
+    "y": 4500
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "09",
+    "type": "Text",
+    "x": -250,
+    "y": 5100
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "10",
+    "type": "Text",
+    "x": -250,
+    "y": 5700
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "11",
+    "type": "Text",
+    "x": -250,
+    "y": 6300
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "12",
+    "type": "Text",
+    "x": -250,
+    "y": 6900
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "13",
+    "type": "Text",
+    "x": -250,
+    "y": 7500
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "14",
+    "type": "Text",
+    "x": -250,
+    "y": 8100
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "15",
+    "type": "Text",
+    "x": -250,
+    "y": 8700
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "16",
+    "type": "Text",
+    "x": -250,
+    "y": 9300
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "17",
+    "type": "Text",
+    "x": -250,
+    "y": 9900
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "18",
+    "type": "Text",
+    "x": -250,
+    "y": 10500
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "19",
+    "type": "Text",
+    "x": -250,
+    "y": 11100
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "20",
+    "type": "Text",
+    "x": -250,
+    "y": 11700
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "21",
+    "type": "Text",
+    "x": -250,
+    "y": 12300
+   },
+   {
+    "size": 140,
+    "style": "tile-label",
+    "text": "22",
+    "type": "Text",
+    "x": -250,
+    "y": 12900
+   },
+   {
+    "anchor": "start",
+    "size": 200,
+    "style": "space-label",
+    "text": "ER · Entrance room",
+    "type": "Text",
+    "x": 150,
+    "y": 220
+   },
+   {
+    "anchor": "start",
+    "size": 160,
+    "style": "note",
+    "text": "14.4 m²",
+    "type": "Text",
+    "x": 150,
+    "y": 470
+   },
+   {
+    "anchor": "start",
+    "size": 200,
+    "style": "space-label",
+    "text": "MDA · Main distribution area",
+    "type": "Text",
+    "x": 150,
+    "y": 3220
+   },
+   {
+    "anchor": "start",
+    "size": 160,
+    "style": "note",
+    "text": "34.56 m²",
+    "type": "Text",
+    "x": 150,
+    "y": 3470
+   },
+   {
+    "anchor": "start",
+    "size": 200,
+    "style": "space-label",
+    "text": "EDA · Equipment distribution area",
+    "type": "Text",
+    "x": 4950,
+    "y": 220
+   },
+   {
+    "anchor": "start",
+    "size": 160,
+    "style": "note",
+    "text": "178.2 m²",
+    "type": "Text",
+    "x": 4950,
+    "y": 470
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 520,
+    "x": 1200,
+    "y": 1800
+   },
+   {
+    "h": 600,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 520,
+    "x": 1200,
+    "y": 820
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 520,
+    "x": 1720,
+    "y": 1800
+   },
+   {
+    "h": 600,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 520,
+    "x": 1720,
+    "y": 820
+   },
+   {
+    "h": 800,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 1200,
+    "x": 2400,
+    "y": 4200
+   },
+   {
+    "h": 800,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 900,
+    "x": 300,
+    "y": 4200
+   },
+   {
+    "h": 800,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 1200,
+    "x": 2400,
+    "y": 5000
+   },
+   {
+    "h": 800,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 900,
+    "x": 300,
+    "y": 5000
+   },
+   {
+    "h": 800,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 1200,
+    "x": 2400,
+    "y": 5800
+   },
+   {
+    "h": 800,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 900,
+    "x": 300,
+    "y": 5800
+   },
+   {
+    "h": 800,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 1200,
+    "x": 2400,
+    "y": 6600
+   },
+   {
+    "h": 800,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 900,
+    "x": 300,
+    "y": 6600
+   },
+   {
+    "h": 800,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 1200,
+    "x": 2400,
+    "y": 7400
+   },
+   {
+    "h": 800,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 900,
+    "x": 300,
+    "y": 7400
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 5400,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 5400,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 6000,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 6000,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 6600,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 6600,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 7200,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 7200,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 7800,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 7800,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 8400,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 8400,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 9000,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 9000,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 9600,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 9600,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 10200,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 10200,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 10800,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 10800,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 11400,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 11400,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 12000,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 12000,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 12600,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 12600,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 13200,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 13200,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 13800,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 13800,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 14400,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 14400,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 15000,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 15000,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 15600,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 15600,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 16200,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 16200,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 16800,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 16800,
+    "y": 1630
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 5400,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 5400,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 6000,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 6000,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 6600,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 6600,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 7200,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 7200,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 7800,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 7800,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 8400,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 8400,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 9000,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 9000,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 9600,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 9600,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 10200,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 10200,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 10800,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 10800,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 11400,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 11400,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 12000,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 12000,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 12600,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 12600,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 13200,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 13200,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 13800,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 13800,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 14400,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 14400,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 15000,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 15000,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 15600,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 15600,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 16200,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 16200,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 16800,
+    "y": 3600
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 16800,
+    "y": 5870
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 5400,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 5400,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 6000,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 6000,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 6600,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 6600,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 7200,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 7200,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 7800,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 7800,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 8400,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 8400,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 9000,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 9000,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 9600,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 9600,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 10200,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 10200,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 10800,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 10800,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 11400,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 11400,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 12000,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 12000,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 12600,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 12600,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 13200,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 13200,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 13800,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 13800,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 14400,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 14400,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 15000,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 15000,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 15600,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 15600,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 16200,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 16200,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 16800,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 16800,
+    "y": 6430
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 5400,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 5400,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 6000,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 6000,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 6600,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 6600,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 7200,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 7200,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 7800,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 7800,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 8400,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 8400,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 9000,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 9000,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 9600,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 9600,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 10200,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 10200,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 10800,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 10800,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 11400,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 11400,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 12000,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 12000,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 12600,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 12600,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 13200,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 13200,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 13800,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 13800,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 14400,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 14400,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 15000,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 15000,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 15600,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 15600,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 16200,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 16200,
+    "y": 10670
+   },
+   {
+    "h": 1200,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 16800,
+    "y": 8400
+   },
+   {
+    "h": 900,
+    "style": "clearance",
+    "type": "Rect",
+    "w": 600,
+    "x": 16800,
+    "y": 10670
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AJ07",
+    "type": "Rect",
+    "w": 570,
+    "x": 5415,
+    "y": 3615
+   },
+   {
+    "cx": 5550,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5550,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5550,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5700,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5700,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5700,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5850,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5850,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5850,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AK07",
+    "type": "Rect",
+    "w": 570,
+    "x": 6015,
+    "y": 3615
+   },
+   {
+    "cx": 6150,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6150,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6150,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6300,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6300,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6300,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6450,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6450,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6450,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AL07",
+    "type": "Rect",
+    "w": 570,
+    "x": 6615,
+    "y": 3615
+   },
+   {
+    "cx": 6750,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6750,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6750,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6900,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6900,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6900,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7050,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7050,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7050,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AM07",
+    "type": "Rect",
+    "w": 570,
+    "x": 7215,
+    "y": 3615
+   },
+   {
+    "cx": 7350,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7350,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7350,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7500,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7500,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7500,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7650,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7650,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7650,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AN07",
+    "type": "Rect",
+    "w": 570,
+    "x": 7815,
+    "y": 3615
+   },
+   {
+    "cx": 7950,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7950,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7950,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8100,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8100,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8100,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8250,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8250,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8250,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AO07",
+    "type": "Rect",
+    "w": 570,
+    "x": 8415,
+    "y": 3615
+   },
+   {
+    "cx": 8550,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8550,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8550,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8700,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8700,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8700,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8850,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8850,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8850,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AP07",
+    "type": "Rect",
+    "w": 570,
+    "x": 9015,
+    "y": 3615
+   },
+   {
+    "cx": 9150,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9150,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9150,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9300,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9300,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9300,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9450,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9450,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9450,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AQ07",
+    "type": "Rect",
+    "w": 570,
+    "x": 9615,
+    "y": 3615
+   },
+   {
+    "cx": 9750,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9750,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9750,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9900,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9900,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9900,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10050,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10050,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10050,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AR07",
+    "type": "Rect",
+    "w": 570,
+    "x": 10215,
+    "y": 3615
+   },
+   {
+    "cx": 10350,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10350,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10350,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10500,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10500,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10500,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10650,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10650,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10650,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AS07",
+    "type": "Rect",
+    "w": 570,
+    "x": 10815,
+    "y": 3615
+   },
+   {
+    "cx": 10950,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10950,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10950,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11100,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11100,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11100,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11250,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11250,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11250,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AT07",
+    "type": "Rect",
+    "w": 570,
+    "x": 11415,
+    "y": 3615
+   },
+   {
+    "cx": 11550,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11550,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11550,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11700,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11700,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11700,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11850,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11850,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11850,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AU07",
+    "type": "Rect",
+    "w": 570,
+    "x": 12015,
+    "y": 3615
+   },
+   {
+    "cx": 12150,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12150,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12150,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12300,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12300,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12300,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12450,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12450,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12450,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AV07",
+    "type": "Rect",
+    "w": 570,
+    "x": 12615,
+    "y": 3615
+   },
+   {
+    "cx": 12750,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12750,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12750,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12900,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12900,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12900,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13050,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13050,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13050,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AW07",
+    "type": "Rect",
+    "w": 570,
+    "x": 13215,
+    "y": 3615
+   },
+   {
+    "cx": 13350,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13350,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13350,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13500,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13500,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13500,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13650,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13650,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13650,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AX07",
+    "type": "Rect",
+    "w": 570,
+    "x": 13815,
+    "y": 3615
+   },
+   {
+    "cx": 13950,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13950,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13950,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14100,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14100,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14100,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14250,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14250,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14250,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AY07",
+    "type": "Rect",
+    "w": 570,
+    "x": 14415,
+    "y": 3615
+   },
+   {
+    "cx": 14550,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14550,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14550,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14700,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14700,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14700,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14850,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14850,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14850,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AZ07",
+    "type": "Rect",
+    "w": 570,
+    "x": 15015,
+    "y": 3615
+   },
+   {
+    "cx": 15150,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15150,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15150,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15300,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15300,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15300,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15450,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15450,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15450,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile BA07",
+    "type": "Rect",
+    "w": 570,
+    "x": 15615,
+    "y": 3615
+   },
+   {
+    "cx": 15750,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15750,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15750,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15900,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15900,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15900,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16050,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16050,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16050,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile BB07",
+    "type": "Rect",
+    "w": 570,
+    "x": 16215,
+    "y": 3615
+   },
+   {
+    "cx": 16350,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16350,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16350,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16500,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16500,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16500,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16650,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16650,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16650,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile BC07",
+    "type": "Rect",
+    "w": 570,
+    "x": 16815,
+    "y": 3615
+   },
+   {
+    "cx": 16950,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16950,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16950,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17100,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17100,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17100,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17250,
+    "cy": 3750,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17250,
+    "cy": 3900,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17250,
+    "cy": 4050,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AJ08",
+    "type": "Rect",
+    "w": 570,
+    "x": 5415,
+    "y": 4215
+   },
+   {
+    "cx": 5550,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5550,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5550,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5700,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5700,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5700,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5850,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5850,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5850,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AK08",
+    "type": "Rect",
+    "w": 570,
+    "x": 6015,
+    "y": 4215
+   },
+   {
+    "cx": 6150,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6150,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6150,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6300,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6300,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6300,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6450,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6450,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6450,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AL08",
+    "type": "Rect",
+    "w": 570,
+    "x": 6615,
+    "y": 4215
+   },
+   {
+    "cx": 6750,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6750,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6750,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6900,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6900,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6900,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7050,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7050,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7050,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AM08",
+    "type": "Rect",
+    "w": 570,
+    "x": 7215,
+    "y": 4215
+   },
+   {
+    "cx": 7350,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7350,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7350,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7500,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7500,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7500,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7650,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7650,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7650,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AN08",
+    "type": "Rect",
+    "w": 570,
+    "x": 7815,
+    "y": 4215
+   },
+   {
+    "cx": 7950,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7950,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7950,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8100,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8100,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8100,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8250,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8250,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8250,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AO08",
+    "type": "Rect",
+    "w": 570,
+    "x": 8415,
+    "y": 4215
+   },
+   {
+    "cx": 8550,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8550,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8550,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8700,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8700,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8700,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8850,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8850,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8850,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AP08",
+    "type": "Rect",
+    "w": 570,
+    "x": 9015,
+    "y": 4215
+   },
+   {
+    "cx": 9150,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9150,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9150,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9300,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9300,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9300,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9450,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9450,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9450,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AQ08",
+    "type": "Rect",
+    "w": 570,
+    "x": 9615,
+    "y": 4215
+   },
+   {
+    "cx": 9750,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9750,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9750,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9900,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9900,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9900,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10050,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10050,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10050,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AR08",
+    "type": "Rect",
+    "w": 570,
+    "x": 10215,
+    "y": 4215
+   },
+   {
+    "cx": 10350,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10350,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10350,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10500,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10500,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10500,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10650,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10650,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10650,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AS08",
+    "type": "Rect",
+    "w": 570,
+    "x": 10815,
+    "y": 4215
+   },
+   {
+    "cx": 10950,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10950,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10950,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11100,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11100,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11100,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11250,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11250,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11250,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AT08",
+    "type": "Rect",
+    "w": 570,
+    "x": 11415,
+    "y": 4215
+   },
+   {
+    "cx": 11550,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11550,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11550,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11700,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11700,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11700,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11850,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11850,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11850,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AU08",
+    "type": "Rect",
+    "w": 570,
+    "x": 12015,
+    "y": 4215
+   },
+   {
+    "cx": 12150,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12150,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12150,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12300,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12300,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12300,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12450,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12450,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12450,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AV08",
+    "type": "Rect",
+    "w": 570,
+    "x": 12615,
+    "y": 4215
+   },
+   {
+    "cx": 12750,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12750,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12750,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12900,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12900,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12900,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13050,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13050,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13050,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AW08",
+    "type": "Rect",
+    "w": 570,
+    "x": 13215,
+    "y": 4215
+   },
+   {
+    "cx": 13350,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13350,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13350,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13500,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13500,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13500,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13650,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13650,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13650,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AX08",
+    "type": "Rect",
+    "w": 570,
+    "x": 13815,
+    "y": 4215
+   },
+   {
+    "cx": 13950,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13950,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13950,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14100,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14100,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14100,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14250,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14250,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14250,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AY08",
+    "type": "Rect",
+    "w": 570,
+    "x": 14415,
+    "y": 4215
+   },
+   {
+    "cx": 14550,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14550,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14550,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14700,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14700,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14700,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14850,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14850,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14850,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AZ08",
+    "type": "Rect",
+    "w": 570,
+    "x": 15015,
+    "y": 4215
+   },
+   {
+    "cx": 15150,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15150,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15150,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15300,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15300,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15300,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15450,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15450,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15450,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile BA08",
+    "type": "Rect",
+    "w": 570,
+    "x": 15615,
+    "y": 4215
+   },
+   {
+    "cx": 15750,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15750,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15750,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15900,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15900,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15900,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16050,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16050,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16050,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile BB08",
+    "type": "Rect",
+    "w": 570,
+    "x": 16215,
+    "y": 4215
+   },
+   {
+    "cx": 16350,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16350,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16350,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16500,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16500,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16500,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16650,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16650,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16650,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile BC08",
+    "type": "Rect",
+    "w": 570,
+    "x": 16815,
+    "y": 4215
+   },
+   {
+    "cx": 16950,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16950,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16950,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17100,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17100,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17100,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17250,
+    "cy": 4350,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17250,
+    "cy": 4500,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17250,
+    "cy": 4650,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AJ15",
+    "type": "Rect",
+    "w": 570,
+    "x": 5415,
+    "y": 8415
+   },
+   {
+    "cx": 5550,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5550,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5550,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5700,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5700,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5700,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5850,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5850,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5850,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AK15",
+    "type": "Rect",
+    "w": 570,
+    "x": 6015,
+    "y": 8415
+   },
+   {
+    "cx": 6150,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6150,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6150,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6300,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6300,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6300,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6450,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6450,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6450,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AL15",
+    "type": "Rect",
+    "w": 570,
+    "x": 6615,
+    "y": 8415
+   },
+   {
+    "cx": 6750,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6750,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6750,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6900,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6900,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6900,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7050,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7050,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7050,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AM15",
+    "type": "Rect",
+    "w": 570,
+    "x": 7215,
+    "y": 8415
+   },
+   {
+    "cx": 7350,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7350,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7350,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7500,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7500,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7500,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7650,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7650,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7650,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AN15",
+    "type": "Rect",
+    "w": 570,
+    "x": 7815,
+    "y": 8415
+   },
+   {
+    "cx": 7950,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7950,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7950,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8100,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8100,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8100,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8250,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8250,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8250,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AO15",
+    "type": "Rect",
+    "w": 570,
+    "x": 8415,
+    "y": 8415
+   },
+   {
+    "cx": 8550,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8550,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8550,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8700,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8700,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8700,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8850,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8850,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8850,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AP15",
+    "type": "Rect",
+    "w": 570,
+    "x": 9015,
+    "y": 8415
+   },
+   {
+    "cx": 9150,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9150,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9150,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9300,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9300,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9300,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9450,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9450,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9450,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AQ15",
+    "type": "Rect",
+    "w": 570,
+    "x": 9615,
+    "y": 8415
+   },
+   {
+    "cx": 9750,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9750,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9750,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9900,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9900,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9900,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10050,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10050,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10050,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AR15",
+    "type": "Rect",
+    "w": 570,
+    "x": 10215,
+    "y": 8415
+   },
+   {
+    "cx": 10350,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10350,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10350,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10500,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10500,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10500,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10650,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10650,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10650,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AS15",
+    "type": "Rect",
+    "w": 570,
+    "x": 10815,
+    "y": 8415
+   },
+   {
+    "cx": 10950,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10950,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10950,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11100,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11100,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11100,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11250,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11250,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11250,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AT15",
+    "type": "Rect",
+    "w": 570,
+    "x": 11415,
+    "y": 8415
+   },
+   {
+    "cx": 11550,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11550,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11550,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11700,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11700,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11700,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11850,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11850,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11850,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AU15",
+    "type": "Rect",
+    "w": 570,
+    "x": 12015,
+    "y": 8415
+   },
+   {
+    "cx": 12150,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12150,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12150,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12300,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12300,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12300,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12450,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12450,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12450,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AV15",
+    "type": "Rect",
+    "w": 570,
+    "x": 12615,
+    "y": 8415
+   },
+   {
+    "cx": 12750,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12750,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12750,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12900,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12900,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12900,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13050,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13050,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13050,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AW15",
+    "type": "Rect",
+    "w": 570,
+    "x": 13215,
+    "y": 8415
+   },
+   {
+    "cx": 13350,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13350,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13350,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13500,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13500,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13500,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13650,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13650,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13650,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AX15",
+    "type": "Rect",
+    "w": 570,
+    "x": 13815,
+    "y": 8415
+   },
+   {
+    "cx": 13950,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13950,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13950,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14100,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14100,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14100,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14250,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14250,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14250,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AY15",
+    "type": "Rect",
+    "w": 570,
+    "x": 14415,
+    "y": 8415
+   },
+   {
+    "cx": 14550,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14550,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14550,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14700,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14700,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14700,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14850,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14850,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14850,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AZ15",
+    "type": "Rect",
+    "w": 570,
+    "x": 15015,
+    "y": 8415
+   },
+   {
+    "cx": 15150,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15150,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15150,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15300,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15300,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15300,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15450,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15450,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15450,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile BA15",
+    "type": "Rect",
+    "w": 570,
+    "x": 15615,
+    "y": 8415
+   },
+   {
+    "cx": 15750,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15750,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15750,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15900,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15900,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15900,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16050,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16050,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16050,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile BB15",
+    "type": "Rect",
+    "w": 570,
+    "x": 16215,
+    "y": 8415
+   },
+   {
+    "cx": 16350,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16350,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16350,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16500,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16500,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16500,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16650,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16650,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16650,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile BC15",
+    "type": "Rect",
+    "w": 570,
+    "x": 16815,
+    "y": 8415
+   },
+   {
+    "cx": 16950,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16950,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16950,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17100,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17100,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17100,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17250,
+    "cy": 8550,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17250,
+    "cy": 8700,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17250,
+    "cy": 8850,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AJ16",
+    "type": "Rect",
+    "w": 570,
+    "x": 5415,
+    "y": 9015
+   },
+   {
+    "cx": 5550,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5550,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5550,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5700,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5700,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5700,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5850,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5850,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 5850,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AK16",
+    "type": "Rect",
+    "w": 570,
+    "x": 6015,
+    "y": 9015
+   },
+   {
+    "cx": 6150,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6150,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6150,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6300,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6300,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6300,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6450,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6450,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6450,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AL16",
+    "type": "Rect",
+    "w": 570,
+    "x": 6615,
+    "y": 9015
+   },
+   {
+    "cx": 6750,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6750,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6750,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6900,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6900,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 6900,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7050,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7050,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7050,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AM16",
+    "type": "Rect",
+    "w": 570,
+    "x": 7215,
+    "y": 9015
+   },
+   {
+    "cx": 7350,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7350,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7350,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7500,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7500,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7500,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7650,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7650,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7650,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AN16",
+    "type": "Rect",
+    "w": 570,
+    "x": 7815,
+    "y": 9015
+   },
+   {
+    "cx": 7950,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7950,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 7950,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8100,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8100,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8100,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8250,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8250,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8250,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AO16",
+    "type": "Rect",
+    "w": 570,
+    "x": 8415,
+    "y": 9015
+   },
+   {
+    "cx": 8550,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8550,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8550,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8700,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8700,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8700,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8850,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8850,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 8850,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AP16",
+    "type": "Rect",
+    "w": 570,
+    "x": 9015,
+    "y": 9015
+   },
+   {
+    "cx": 9150,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9150,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9150,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9300,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9300,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9300,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9450,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9450,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9450,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AQ16",
+    "type": "Rect",
+    "w": 570,
+    "x": 9615,
+    "y": 9015
+   },
+   {
+    "cx": 9750,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9750,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9750,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9900,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9900,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 9900,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10050,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10050,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10050,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AR16",
+    "type": "Rect",
+    "w": 570,
+    "x": 10215,
+    "y": 9015
+   },
+   {
+    "cx": 10350,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10350,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10350,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10500,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10500,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10500,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10650,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10650,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10650,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AS16",
+    "type": "Rect",
+    "w": 570,
+    "x": 10815,
+    "y": 9015
+   },
+   {
+    "cx": 10950,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10950,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 10950,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11100,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11100,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11100,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11250,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11250,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11250,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AT16",
+    "type": "Rect",
+    "w": 570,
+    "x": 11415,
+    "y": 9015
+   },
+   {
+    "cx": 11550,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11550,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11550,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11700,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11700,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11700,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11850,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11850,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 11850,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AU16",
+    "type": "Rect",
+    "w": 570,
+    "x": 12015,
+    "y": 9015
+   },
+   {
+    "cx": 12150,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12150,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12150,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12300,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12300,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12300,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12450,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12450,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12450,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AV16",
+    "type": "Rect",
+    "w": 570,
+    "x": 12615,
+    "y": 9015
+   },
+   {
+    "cx": 12750,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12750,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12750,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12900,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12900,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 12900,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13050,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13050,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13050,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AW16",
+    "type": "Rect",
+    "w": 570,
+    "x": 13215,
+    "y": 9015
+   },
+   {
+    "cx": 13350,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13350,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13350,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13500,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13500,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13500,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13650,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13650,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13650,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AX16",
+    "type": "Rect",
+    "w": 570,
+    "x": 13815,
+    "y": 9015
+   },
+   {
+    "cx": 13950,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13950,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 13950,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14100,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14100,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14100,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14250,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14250,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14250,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AY16",
+    "type": "Rect",
+    "w": 570,
+    "x": 14415,
+    "y": 9015
+   },
+   {
+    "cx": 14550,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14550,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14550,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14700,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14700,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14700,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14850,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14850,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 14850,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile AZ16",
+    "type": "Rect",
+    "w": 570,
+    "x": 15015,
+    "y": 9015
+   },
+   {
+    "cx": 15150,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15150,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15150,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15300,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15300,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15300,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15450,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15450,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15450,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile BA16",
+    "type": "Rect",
+    "w": 570,
+    "x": 15615,
+    "y": 9015
+   },
+   {
+    "cx": 15750,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15750,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15750,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15900,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15900,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 15900,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16050,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16050,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16050,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile BB16",
+    "type": "Rect",
+    "w": 570,
+    "x": 16215,
+    "y": 9015
+   },
+   {
+    "cx": 16350,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16350,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16350,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16500,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16500,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16500,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16650,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16650,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16650,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 570,
+    "style": "perforated",
+    "title": "Perforated tile BC16",
+    "type": "Rect",
+    "w": 570,
+    "x": 16815,
+    "y": 9015
+   },
+   {
+    "cx": 16950,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16950,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 16950,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17100,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17100,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17100,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17250,
+    "cy": 9150,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17250,
+    "cy": 9300,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "cx": 17250,
+    "cy": 9450,
+    "r": 28,
+    "style": "perforation",
+    "type": "Circle"
+   },
+   {
+    "h": 300,
+    "style": "power",
+    "title": "Power, under the hot aisle",
+    "type": "Rect",
+    "w": 10500,
+    "x": 5250,
+    "y": 6450
+   },
+   {
+    "points": [
+     [
+      6900,
+      6300
+     ],
+     [
+      7500,
+      6300
+     ],
+     [
+      7500,
+      6900
+     ],
+     [
+      6900,
+      6900
+     ]
+    ],
+    "style": "keepout",
+    "title": "Column B-2",
+    "type": "Polygon"
+   },
+   {
+    "size": 102.292101,
+    "style": "keepout-label",
+    "text": "Column B-2",
+    "type": "Text",
+    "x": 7200,
+    "y": 6600
+   },
+   {
+    "points": [
+     [
+      14100,
+      6300
+     ],
+     [
+      14700,
+      6300
+     ],
+     [
+      14700,
+      6900
+     ],
+     [
+      14100,
+      6900
+     ]
+    ],
+    "style": "keepout",
+    "title": "Column B-3",
+    "type": "Polygon"
+   },
+   {
+    "size": 102.292101,
+    "style": "keepout-label",
+    "text": "Column B-3",
+    "type": "Text",
+    "x": 14400,
+    "y": 6600
+   },
+   {
+    "points": [
+     [
+      18300,
+      1200
+     ],
+     [
+      19200,
+      1200
+     ],
+     [
+      19200,
+      3600
+     ],
+     [
+      18300,
+      3600
+     ]
+    ],
+    "style": "keepout-equipment",
+    "title": "CRAH-1",
+    "type": "Polygon"
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "keepout-label",
+    "text": "CRAH-1",
+    "type": "Text",
+    "x": 18750,
+    "y": 2400
+   },
+   {
+    "points": [
+     [
+      18300,
+      5400
+     ],
+     [
+      19200,
+      5400
+     ],
+     [
+      19200,
+      7800
+     ],
+     [
+      18300,
+      7800
+     ]
+    ],
+    "style": "keepout-equipment",
+    "title": "CRAH-2",
+    "type": "Polygon"
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "keepout-label",
+    "text": "CRAH-2",
+    "type": "Text",
+    "x": 18750,
+    "y": 6600
+   },
+   {
+    "points": [
+     [
+      15600,
+      12300
+     ],
+     [
+      17400,
+      12300
+     ],
+     [
+      17400,
+      13200
+     ],
+     [
+      15600,
+      13200
+     ]
+    ],
+    "style": "keepout",
+    "title": "PDU-1",
+    "type": "Polygon"
+   },
+   {
+    "size": 150,
+    "style": "keepout-label",
+    "text": "PDU-1",
+    "type": "Text",
+    "x": 16500,
+    "y": 12750
+   },
+   {
+    "points": [
+     [
+      15600,
+      11300
+     ],
+     [
+      17400,
+      11300
+     ],
+     [
+      17400,
+      12300
+     ],
+     [
+      15600,
+      12300
+     ]
+    ],
+    "style": "keepout-working-space",
+    "title": "PDU-1 working space (NEC 110.26)",
+    "type": "Polygon"
+   },
+   {
+    "size": 100.871731,
+    "style": "keepout-label",
+    "text": "PDU-1 working space (NEC 110.26)",
+    "type": "Text",
+    "x": 16500,
+    "y": 11800
+   },
+   {
+    "style": "column-grid",
+    "type": "Line",
+    "x1": 0,
+    "x2": 0,
+    "y1": -900,
+    "y2": 13200
+   },
+   {
+    "cx": 0,
+    "cy": -1150,
+    "r": 250,
+    "style": "column-bubble",
+    "type": "Circle"
+   },
+   {
+    "layer": "grid/labels",
+    "size": 220,
+    "style": "title",
+    "text": "1",
+    "type": "Text",
+    "x": 0,
+    "y": -1150
+   },
+   {
+    "style": "column-grid",
+    "type": "Line",
+    "x1": 7200,
+    "x2": 7200,
+    "y1": -900,
+    "y2": 13200
+   },
+   {
+    "cx": 7200,
+    "cy": -1150,
+    "r": 250,
+    "style": "column-bubble",
+    "type": "Circle"
+   },
+   {
+    "layer": "grid/labels",
+    "size": 220,
+    "style": "title",
+    "text": "2",
+    "type": "Text",
+    "x": 7200,
+    "y": -1150
+   },
+   {
+    "style": "column-grid",
+    "type": "Line",
+    "x1": 14400,
+    "x2": 14400,
+    "y1": -900,
+    "y2": 13200
+   },
+   {
+    "cx": 14400,
+    "cy": -1150,
+    "r": 250,
+    "style": "column-bubble",
+    "type": "Circle"
+   },
+   {
+    "layer": "grid/labels",
+    "size": 220,
+    "style": "title",
+    "text": "3",
+    "type": "Text",
+    "x": 14400,
+    "y": -1150
+   },
+   {
+    "style": "column-grid",
+    "type": "Line",
+    "x1": -900,
+    "x2": 19200,
+    "y1": 0,
+    "y2": 0
+   },
+   {
+    "cx": -1150,
+    "cy": 0,
+    "r": 250,
+    "style": "column-bubble",
+    "type": "Circle"
+   },
+   {
+    "layer": "grid/labels",
+    "size": 220,
+    "style": "title",
+    "text": "A",
+    "type": "Text",
+    "x": -1150,
+    "y": 0
+   },
+   {
+    "style": "column-grid",
+    "type": "Line",
+    "x1": -900,
+    "x2": 19200,
+    "y1": 6600,
+    "y2": 6600
+   },
+   {
+    "cx": -1150,
+    "cy": 6600,
+    "r": 250,
+    "style": "column-bubble",
+    "type": "Circle"
+   },
+   {
+    "layer": "grid/labels",
+    "size": 220,
+    "style": "title",
+    "text": "B",
+    "type": "Text",
+    "x": -1150,
+    "y": 6600
+   },
+   {
+    "style": "column-grid",
+    "type": "Line",
+    "x1": -900,
+    "x2": 19200,
+    "y1": 13200,
+    "y2": 13200
+   },
+   {
+    "cx": -1150,
+    "cy": 13200,
+    "r": 250,
+    "style": "column-bubble",
+    "type": "Circle"
+   },
+   {
+    "layer": "grid/labels",
+    "size": 220,
+    "style": "title",
+    "text": "C",
+    "type": "Text",
+    "x": -1150,
+    "y": 13200
+   },
+   {
+    "h": 380,
+    "style": "rack-eda100",
+    "title": "AC03 · 2-post rack, 45U · planned",
+    "type": "Rect",
+    "w": 520,
+    "x": 1200,
+    "y": 1420
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 1200,
+    "x2": 1720,
+    "y1": 1800,
+    "y2": 1800
+   },
+   {
+    "size": 150,
+    "style": "rack-label",
+    "text": "AC03",
+    "type": "Text",
+    "x": 1460,
+    "y": 1610
+   },
+   {
+    "h": 380,
+    "style": "rack-eda100",
+    "title": "AD03 · 2-post rack, 45U · planned",
+    "type": "Rect",
+    "w": 520,
+    "x": 1720,
+    "y": 1420
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 1720,
+    "x2": 2240,
+    "y1": 1800,
+    "y2": 1800
+   },
+   {
+    "size": 150,
+    "style": "rack-label",
+    "text": "AD03",
+    "type": "Text",
+    "x": 1980,
+    "y": 1610
+   },
+   {
+    "h": 800,
+    "style": "rack-1baf7a",
+    "title": "MDA-01 · Cabinet, 45U, 800 × 1200 mm · active",
+    "type": "Rect",
+    "w": 1200,
+    "x": 1200,
+    "y": 4200
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 2400,
+    "x2": 2400,
+    "y1": 5000,
+    "y2": 4200
+   },
+   {
+    "size": 150,
+    "style": "rack-label",
+    "text": "MDA-01",
+    "type": "Text",
+    "x": 1800,
+    "y": 4600
+   },
+   {
+    "h": 800,
+    "style": "rack-1baf7a",
+    "title": "AD09 · Cabinet, 45U, 800 × 1200 mm · active",
+    "type": "Rect",
+    "w": 1200,
+    "x": 1200,
+    "y": 5000
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 2400,
+    "x2": 2400,
+    "y1": 5800,
+    "y2": 5000
+   },
+   {
+    "size": 150,
+    "style": "rack-label",
+    "text": "AD09",
+    "type": "Text",
+    "x": 1800,
+    "y": 5400
+   },
+   {
+    "h": 800,
+    "style": "rack-1baf7a",
+    "title": "AD10 · Cabinet, 45U, 800 × 1200 mm · active",
+    "type": "Rect",
+    "w": 1200,
+    "x": 1200,
+    "y": 5800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 2400,
+    "x2": 2400,
+    "y1": 6600,
+    "y2": 5800
+   },
+   {
+    "size": 150,
+    "style": "rack-label",
+    "text": "AD10",
+    "type": "Text",
+    "x": 1800,
+    "y": 6200
+   },
+   {
+    "h": 800,
+    "style": "rack-1baf7a",
+    "title": "AD12 · Cabinet, 45U, 800 × 1200 mm · active",
+    "type": "Rect",
+    "w": 1200,
+    "x": 1200,
+    "y": 6600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 2400,
+    "x2": 2400,
+    "y1": 7400,
+    "y2": 6600
+   },
+   {
+    "size": 150,
+    "style": "rack-label",
+    "text": "AD12",
+    "type": "Text",
+    "x": 1800,
+    "y": 7000
+   },
+   {
+    "h": 800,
+    "style": "rack-1baf7a",
+    "title": "AD13 · Cabinet, 45U, 800 × 1200 mm · active",
+    "type": "Rect",
+    "w": 1200,
+    "x": 1200,
+    "y": 7400
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 2400,
+    "x2": 2400,
+    "y1": 8200,
+    "y2": 7400
+   },
+   {
+    "size": 150,
+    "style": "rack-label",
+    "text": "AD13",
+    "type": "Text",
+    "x": 1800,
+    "y": 7800
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AJ06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 5400,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 5400,
+    "x2": 6000,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AJ06",
+    "type": "Text",
+    "x": 5700,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AK06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 6000,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 6000,
+    "x2": 6600,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AK06",
+    "type": "Text",
+    "x": 6300,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AL06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 6600,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 6600,
+    "x2": 7200,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AL06",
+    "type": "Text",
+    "x": 6900,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AM06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 7200,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 7200,
+    "x2": 7800,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AM06",
+    "type": "Text",
+    "x": 7500,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AN06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 7800,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 7800,
+    "x2": 8400,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AN06",
+    "type": "Text",
+    "x": 8100,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AO06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 8400,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 8400,
+    "x2": 9000,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AO06",
+    "type": "Text",
+    "x": 8700,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AP06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 9000,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 9000,
+    "x2": 9600,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AP06",
+    "type": "Text",
+    "x": 9300,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AQ06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 9600,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 9600,
+    "x2": 10200,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AQ06",
+    "type": "Text",
+    "x": 9900,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AR06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 10200,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 10200,
+    "x2": 10800,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AR06",
+    "type": "Text",
+    "x": 10500,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AS06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 10800,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 10800,
+    "x2": 11400,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AS06",
+    "type": "Text",
+    "x": 11100,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AT06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 11400,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 11400,
+    "x2": 12000,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AT06",
+    "type": "Text",
+    "x": 11700,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AU06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 12000,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 12000,
+    "x2": 12600,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AU06",
+    "type": "Text",
+    "x": 12300,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AV06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 12600,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 12600,
+    "x2": 13200,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AV06",
+    "type": "Text",
+    "x": 12900,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AW06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 13200,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 13200,
+    "x2": 13800,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AW06",
+    "type": "Text",
+    "x": 13500,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AX06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 13800,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 13800,
+    "x2": 14400,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AX06",
+    "type": "Text",
+    "x": 14100,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AY06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 14400,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 14400,
+    "x2": 15000,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AY06",
+    "type": "Text",
+    "x": 14700,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AZ06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 15000,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 15000,
+    "x2": 15600,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AZ06",
+    "type": "Text",
+    "x": 15300,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "BA06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 15600,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 15600,
+    "x2": 16200,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "BA06",
+    "type": "Text",
+    "x": 15900,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "BB06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 16200,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 16200,
+    "x2": 16800,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "BB06",
+    "type": "Text",
+    "x": 16500,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "BC06 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 16800,
+    "y": 2530
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 16800,
+    "x2": 17400,
+    "y1": 3600,
+    "y2": 3600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "BC06",
+    "type": "Text",
+    "x": 17100,
+    "y": 3065
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AJ09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 5400,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 6000,
+    "x2": 5400,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AJ09",
+    "type": "Text",
+    "x": 5700,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AK09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 6000,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 6600,
+    "x2": 6000,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AK09",
+    "type": "Text",
+    "x": 6300,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AL09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 6600,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 7200,
+    "x2": 6600,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AL09",
+    "type": "Text",
+    "x": 6900,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AM09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 7200,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 7800,
+    "x2": 7200,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AM09",
+    "type": "Text",
+    "x": 7500,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AN09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 7800,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 8400,
+    "x2": 7800,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AN09",
+    "type": "Text",
+    "x": 8100,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AO09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 8400,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 9000,
+    "x2": 8400,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AO09",
+    "type": "Text",
+    "x": 8700,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AP09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 9000,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 9600,
+    "x2": 9000,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AP09",
+    "type": "Text",
+    "x": 9300,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AQ09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 9600,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 10200,
+    "x2": 9600,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AQ09",
+    "type": "Text",
+    "x": 9900,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AR09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 10200,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 10800,
+    "x2": 10200,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AR09",
+    "type": "Text",
+    "x": 10500,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AS09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 10800,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 11400,
+    "x2": 10800,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AS09",
+    "type": "Text",
+    "x": 11100,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AT09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 11400,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 12000,
+    "x2": 11400,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AT09",
+    "type": "Text",
+    "x": 11700,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AU09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 12000,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 12600,
+    "x2": 12000,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AU09",
+    "type": "Text",
+    "x": 12300,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AV09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 12600,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 13200,
+    "x2": 12600,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AV09",
+    "type": "Text",
+    "x": 12900,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AW09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 13200,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 13800,
+    "x2": 13200,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AW09",
+    "type": "Text",
+    "x": 13500,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AX09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 13800,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 14400,
+    "x2": 13800,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AX09",
+    "type": "Text",
+    "x": 14100,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AY09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 14400,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 15000,
+    "x2": 14400,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AY09",
+    "type": "Text",
+    "x": 14700,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AZ09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 15000,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 15600,
+    "x2": 15000,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AZ09",
+    "type": "Text",
+    "x": 15300,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "BA09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 15600,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 16200,
+    "x2": 15600,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "BA09",
+    "type": "Text",
+    "x": 15900,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "BB09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 16200,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 16800,
+    "x2": 16200,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "BB09",
+    "type": "Text",
+    "x": 16500,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "BC09 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 16800,
+    "y": 4800
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 17400,
+    "x2": 16800,
+    "y1": 4800,
+    "y2": 4800
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "BC09",
+    "type": "Text",
+    "x": 17100,
+    "y": 5335
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AJ14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 5400,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 5400,
+    "x2": 6000,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AJ14",
+    "type": "Text",
+    "x": 5700,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AK14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 6000,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 6000,
+    "x2": 6600,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AK14",
+    "type": "Text",
+    "x": 6300,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AL14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 6600,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 6600,
+    "x2": 7200,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AL14",
+    "type": "Text",
+    "x": 6900,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AM14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 7200,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 7200,
+    "x2": 7800,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AM14",
+    "type": "Text",
+    "x": 7500,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AN14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 7800,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 7800,
+    "x2": 8400,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AN14",
+    "type": "Text",
+    "x": 8100,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AO14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 8400,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 8400,
+    "x2": 9000,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AO14",
+    "type": "Text",
+    "x": 8700,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AP14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 9000,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 9000,
+    "x2": 9600,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AP14",
+    "type": "Text",
+    "x": 9300,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AQ14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 9600,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 9600,
+    "x2": 10200,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AQ14",
+    "type": "Text",
+    "x": 9900,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AR14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 10200,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 10200,
+    "x2": 10800,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AR14",
+    "type": "Text",
+    "x": 10500,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AS14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 10800,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 10800,
+    "x2": 11400,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AS14",
+    "type": "Text",
+    "x": 11100,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AT14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 11400,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 11400,
+    "x2": 12000,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AT14",
+    "type": "Text",
+    "x": 11700,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AU14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 12000,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 12000,
+    "x2": 12600,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AU14",
+    "type": "Text",
+    "x": 12300,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AV14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 12600,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 12600,
+    "x2": 13200,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AV14",
+    "type": "Text",
+    "x": 12900,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AW14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 13200,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 13200,
+    "x2": 13800,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AW14",
+    "type": "Text",
+    "x": 13500,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AX14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 13800,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 13800,
+    "x2": 14400,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AX14",
+    "type": "Text",
+    "x": 14100,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AY14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 14400,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 14400,
+    "x2": 15000,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AY14",
+    "type": "Text",
+    "x": 14700,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AZ14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 15000,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 15000,
+    "x2": 15600,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AZ14",
+    "type": "Text",
+    "x": 15300,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "BA14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 15600,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 15600,
+    "x2": 16200,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "BA14",
+    "type": "Text",
+    "x": 15900,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "BB14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 16200,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 16200,
+    "x2": 16800,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "BB14",
+    "type": "Text",
+    "x": 16500,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "BC14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 16800,
+    "y": 7330
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 16800,
+    "x2": 17400,
+    "y1": 8400,
+    "y2": 8400
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "BC14",
+    "type": "Text",
+    "x": 17100,
+    "y": 7865
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AJ17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 5400,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 6000,
+    "x2": 5400,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AJ17",
+    "type": "Text",
+    "x": 5700,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AK17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 6000,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 6600,
+    "x2": 6000,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AK17",
+    "type": "Text",
+    "x": 6300,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AL17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 6600,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 7200,
+    "x2": 6600,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AL17",
+    "type": "Text",
+    "x": 6900,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AM17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 7200,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 7800,
+    "x2": 7200,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AM17",
+    "type": "Text",
+    "x": 7500,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AN17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 7800,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 8400,
+    "x2": 7800,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AN17",
+    "type": "Text",
+    "x": 8100,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AO17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 8400,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 9000,
+    "x2": 8400,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AO17",
+    "type": "Text",
+    "x": 8700,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AP17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 9000,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 9600,
+    "x2": 9000,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AP17",
+    "type": "Text",
+    "x": 9300,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AQ17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 9600,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 10200,
+    "x2": 9600,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AQ17",
+    "type": "Text",
+    "x": 9900,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AR17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 10200,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 10800,
+    "x2": 10200,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AR17",
+    "type": "Text",
+    "x": 10500,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AS17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 10800,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 11400,
+    "x2": 10800,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AS17",
+    "type": "Text",
+    "x": 11100,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AT17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 11400,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 12000,
+    "x2": 11400,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AT17",
+    "type": "Text",
+    "x": 11700,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AU17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 12000,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 12600,
+    "x2": 12000,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AU17",
+    "type": "Text",
+    "x": 12300,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AV17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 12600,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 13200,
+    "x2": 12600,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AV17",
+    "type": "Text",
+    "x": 12900,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AW17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 13200,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 13800,
+    "x2": 13200,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AW17",
+    "type": "Text",
+    "x": 13500,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AX17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 13800,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 14400,
+    "x2": 13800,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AX17",
+    "type": "Text",
+    "x": 14100,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AY17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 14400,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 15000,
+    "x2": 14400,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AY17",
+    "type": "Text",
+    "x": 14700,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "AZ17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 15000,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 15600,
+    "x2": 15000,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "AZ17",
+    "type": "Text",
+    "x": 15300,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "BA17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 15600,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 16200,
+    "x2": 15600,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "BA17",
+    "type": "Text",
+    "x": 15900,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "BB17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 16200,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 16800,
+    "x2": 16200,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "BB17",
+    "type": "Text",
+    "x": 16500,
+    "y": 10135
+   },
+   {
+    "h": 1070,
+    "style": "rack-6250d6",
+    "title": "BC17 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "type": "Rect",
+    "w": 600,
+    "x": 16800,
+    "y": 9600
+   },
+   {
+    "style": "rack-front",
+    "type": "Line",
+    "x1": 17400,
+    "x2": 16800,
+    "y1": 9600,
+    "y2": 9600
+   },
+   {
+    "rotate": 90,
+    "size": 150,
+    "style": "rack-label",
+    "text": "BC17",
+    "type": "Text",
+    "x": 17100,
+    "y": 10135
+   },
+   {
+    "h": 9200,
+    "style": "overhead",
+    "title": "Spine tray",
+    "type": "Rect",
+    "w": 600,
+    "x": 4200,
+    "y": 1300
+   },
+   {
+    "h": 1867.56,
+    "rx": 40,
+    "style": "pathway-tag",
+    "type": "Rect",
+    "w": 220,
+    "x": 4390,
+    "y": 8332.44
+   },
+   {
+    "anchor": "start",
+    "rotate": 90,
+    "size": 120,
+    "style": "pathway-label",
+    "text": "Spine tray · 600 wide · 2900 AFF",
+    "type": "Text",
+    "x": 4500,
+    "y": 10140
+   },
+   {
+    "h": 450,
+    "style": "overhead",
+    "title": "Entrance tray",
+    "type": "Rect",
+    "w": 3950,
+    "x": 775,
+    "y": 1375
+   },
+   {
+    "h": 220,
+    "rx": 40,
+    "style": "pathway-tag",
+    "type": "Rect",
+    "w": 2040.96,
+    "x": 2459.04,
+    "y": 1490
+   },
+   {
+    "anchor": "start",
+    "size": 120,
+    "style": "pathway-label",
+    "text": "Entrance tray · 450 wide · 2900 AFF",
+    "type": "Text",
+    "x": 2519.04,
+    "y": 1600
+   },
+   {
+    "h": 450,
+    "style": "overhead",
+    "title": "MDA tray",
+    "type": "Rect",
+    "w": 3150,
+    "x": 1575,
+    "y": 3375
+   },
+   {
+    "h": 5450,
+    "style": "overhead",
+    "title": "MDA tray",
+    "type": "Rect",
+    "w": 450,
+    "x": 1575,
+    "y": 3375
+   },
+   {
+    "h": 1827.36,
+    "rx": 40,
+    "style": "pathway-tag",
+    "type": "Rect",
+    "w": 220,
+    "x": 1690,
+    "y": 6772.64
+   },
+   {
+    "anchor": "start",
+    "rotate": 90,
+    "size": 120,
+    "style": "pathway-label",
+    "text": "MDA tray · 450 wide · 2700 AFF",
+    "type": "Text",
+    "x": 1800,
+    "y": 8540
+   },
+   {
+    "h": 450,
+    "style": "overhead",
+    "title": "Row A ladder",
+    "type": "Rect",
+    "w": 13350,
+    "x": 4275,
+    "y": 2840
+   },
+   {
+    "h": 220,
+    "rx": 40,
+    "style": "pathway-tag",
+    "type": "Rect",
+    "w": 2047.56,
+    "x": 15352.44,
+    "y": 2955
+   },
+   {
+    "anchor": "start",
+    "size": 120,
+    "style": "pathway-label",
+    "text": "Row A ladder · 450 wide · 2700 AFF",
+    "type": "Text",
+    "x": 15412.44,
+    "y": 3065
+   },
+   {
+    "h": 450,
+    "style": "overhead",
+    "title": "Row B ladder",
+    "type": "Rect",
+    "w": 13350,
+    "x": 4275,
+    "y": 5110
+   },
+   {
+    "h": 220,
+    "rx": 40,
+    "style": "pathway-tag",
+    "type": "Rect",
+    "w": 2047.56,
+    "x": 15352.44,
+    "y": 5225
+   },
+   {
+    "anchor": "start",
+    "size": 120,
+    "style": "pathway-label",
+    "text": "Row B ladder · 450 wide · 2700 AFF",
+    "type": "Text",
+    "x": 15412.44,
+    "y": 5335
+   },
+   {
+    "h": 450,
+    "style": "overhead",
+    "title": "Row C ladder",
+    "type": "Rect",
+    "w": 13350,
+    "x": 4275,
+    "y": 7640
+   },
+   {
+    "h": 220,
+    "rx": 40,
+    "style": "pathway-tag",
+    "type": "Rect",
+    "w": 2054.16,
+    "x": 15345.84,
+    "y": 7755
+   },
+   {
+    "anchor": "start",
+    "size": 120,
+    "style": "pathway-label",
+    "text": "Row C ladder · 450 wide · 2700 AFF",
+    "type": "Text",
+    "x": 15405.84,
+    "y": 7865
+   },
+   {
+    "h": 450,
+    "style": "overhead",
+    "title": "Row D ladder",
+    "type": "Rect",
+    "w": 13350,
+    "x": 4275,
+    "y": 9910
+   },
+   {
+    "h": 220,
+    "rx": 40,
+    "style": "pathway-tag",
+    "type": "Rect",
+    "w": 2054.16,
+    "x": 15345.84,
+    "y": 10025
+   },
+   {
+    "anchor": "start",
+    "size": 120,
+    "style": "pathway-label",
+    "text": "Row D ladder · 450 wide · 2700 AFF",
+    "type": "Text",
+    "x": 15405.84,
+    "y": 10135
+   },
+   {
+    "h": 220,
+    "rx": 40,
+    "style": "pathway-tag",
+    "type": "Rect",
+    "w": 2694.6,
+    "x": 12905.4,
+    "y": 6490
+   },
+   {
+    "anchor": "start",
+    "size": 120,
+    "style": "pathway-label",
+    "text": "Power, under the hot aisle · 300 wide · -300 AFF",
+    "type": "Text",
+    "x": 12965.4,
+    "y": 6600
+   },
+   {
+    "layer": "spaces/dimensions",
+    "offset": 0,
+    "text": "1200",
+    "type": "Dim",
+    "vertical": true,
+    "x1": 17800,
+    "x2": 17800,
+    "y1": 3600,
+    "y2": 4800
+   },
+   {
+    "size": 170,
+    "style": "cold-aisle-label",
+    "text": "COLD AISLE · 1.2 m",
+    "type": "Text",
+    "x": 11400,
+    "y": 4200
+   },
+   {
+    "layer": "spaces/dimensions",
+    "offset": 0,
+    "text": "1460",
+    "type": "Dim",
+    "vertical": true,
+    "x1": 17800,
+    "x2": 17800,
+    "y1": 5870,
+    "y2": 7330
+   },
+   {
+    "size": 170,
+    "style": "hot-aisle-label",
+    "text": "HOT AISLE · 1.46 m",
+    "type": "Text",
+    "x": 11400,
+    "y": 6600
+   },
+   {
+    "layer": "spaces/dimensions",
+    "offset": 0,
+    "text": "1200",
+    "type": "Dim",
+    "vertical": true,
+    "x1": 17800,
+    "x2": 17800,
+    "y1": 8400,
+    "y2": 9600
+   },
+   {
+    "size": 170,
+    "style": "cold-aisle-label",
+    "text": "COLD AISLE · 1.2 m",
+    "type": "Text",
+    "x": 11400,
+    "y": 9000
+   },
+   {
+    "anchor": "end",
+    "size": 170,
+    "style": "row-label",
+    "text": "Entrance racks",
+    "type": "Text",
+    "x": 1080,
+    "y": 1610
+   },
+   {
+    "size": 170,
+    "style": "row-label",
+    "text": "MDA row",
+    "type": "Text",
+    "x": 1800,
+    "y": 4040
+   },
+   {
+    "anchor": "end",
+    "size": 170,
+    "style": "row-label",
+    "text": "Row A",
+    "type": "Text",
+    "x": 5280,
+    "y": 3065
+   },
+   {
+    "anchor": "end",
+    "size": 170,
+    "style": "row-label",
+    "text": "Row B",
+    "type": "Text",
+    "x": 5280,
+    "y": 5335
+   },
+   {
+    "anchor": "end",
+    "size": 170,
+    "style": "row-label",
+    "text": "Row C",
+    "type": "Text",
+    "x": 5280,
+    "y": 7865
+   },
+   {
+    "anchor": "end",
+    "size": 170,
+    "style": "row-label",
+    "text": "Row D",
+    "type": "Text",
+    "x": 5280,
+    "y": 10135
+   },
+   {
+    "layer": "spaces/dimensions",
+    "offset": -900,
+    "text": "19200",
+    "type": "Dim",
+    "x1": 0,
+    "x2": 19200,
+    "y1": 13200,
+    "y2": 13200
+   },
+   {
+    "layer": "spaces/dimensions",
+    "offset": 900,
+    "text": "13200",
+    "type": "Dim",
+    "vertical": true,
+    "x1": 19200,
+    "x2": 19200,
+    "y1": 0,
+    "y2": 13200
+   },
+   {
+    "points": [
+     [
+      20800,
+      -150
+     ],
+     [
+      21020,
+      550
+     ],
+     [
+      20800,
+      420
+     ],
+     [
+      20580,
+      550
+     ]
+    ],
+    "style": "north",
+    "type": "Polygon"
+   },
+   {
+    "size": 260,
+    "style": "title",
+    "text": "N",
+    "type": "Text",
+    "x": 20800,
+    "y": 800
+   },
+   {
+    "h": 260,
+    "layer": "notes",
+    "style": "rack-eda100",
+    "type": "Rect",
+    "w": 440,
+    "x": 20580,
+    "y": 1400
+   },
+   {
+    "anchor": "start",
+    "size": 150,
+    "style": "note",
+    "text": "Entrance",
+    "type": "Text",
+    "x": 21180,
+    "y": 1530
+   },
+   {
+    "h": 260,
+    "layer": "notes",
+    "style": "rack-1baf7a",
+    "type": "Rect",
+    "w": 440,
+    "x": 20580,
+    "y": 1820
+   },
+   {
+    "anchor": "start",
+    "size": 150,
+    "style": "note",
+    "text": "Network",
+    "type": "Text",
+    "x": 21180,
+    "y": 1950
+   },
+   {
+    "h": 260,
+    "layer": "notes",
+    "style": "rack-6250d6",
+    "type": "Rect",
+    "w": 440,
+    "x": 20580,
+    "y": 2240
+   },
+   {
+    "anchor": "start",
+    "size": 150,
+    "style": "note",
+    "text": "Server",
+    "type": "Text",
+    "x": 21180,
+    "y": 2370
+   },
+   {
+    "h": 260,
+    "layer": "notes",
+    "style": "clearance",
+    "type": "Rect",
+    "w": 440,
+    "x": 20580,
+    "y": 2660
+   },
+   {
+    "anchor": "start",
+    "size": 150,
+    "style": "note",
+    "text": "Clearance",
+    "type": "Text",
+    "x": 21180,
+    "y": 2790
+   },
+   {
+    "h": 260,
+    "layer": "notes",
+    "style": "overhead",
+    "type": "Rect",
+    "w": 440,
+    "x": 20580,
+    "y": 3080
+   },
+   {
+    "anchor": "start",
+    "size": 150,
+    "style": "note",
+    "text": "Overhead pathway",
+    "type": "Text",
+    "x": 21180,
+    "y": 3210
+   },
+   {
+    "h": 260,
+    "layer": "notes",
+    "style": "underfloor",
+    "type": "Rect",
+    "w": 440,
+    "x": 20580,
+    "y": 3500
+   },
+   {
+    "anchor": "start",
+    "size": 150,
+    "style": "note",
+    "text": "Underfloor pathway",
+    "type": "Text",
+    "x": 21180,
+    "y": 3630
+   },
+   {
+    "h": 260,
+    "layer": "notes",
+    "style": "keepout-working-space",
+    "type": "Rect",
+    "w": 440,
+    "x": 20580,
+    "y": 3920
+   },
+   {
+    "anchor": "start",
+    "size": 150,
+    "style": "note",
+    "text": "Electrical working space",
+    "type": "Text",
+    "x": 21180,
+    "y": 4050
+   },
+   {
+    "h": 260,
+    "layer": "notes",
+    "style": "keepout",
+    "type": "Rect",
+    "w": 440,
+    "x": 20580,
+    "y": 4340
+   },
+   {
+    "anchor": "start",
+    "size": 150,
+    "style": "note",
+    "text": "Keepout",
+    "type": "Text",
+    "x": 21180,
+    "y": 4470
+   },
+   {
+    "h": 260,
+    "layer": "notes",
+    "style": "perforated",
+    "type": "Rect",
+    "w": 440,
+    "x": 20580,
+    "y": 4760
+   },
+   {
+    "anchor": "start",
+    "size": 150,
+    "style": "note",
+    "text": "Perforated tile",
+    "type": "Text",
+    "x": 21180,
+    "y": 4890
+   },
+   {
+    "h": 260,
+    "layer": "notes",
+    "style": "power",
+    "type": "Rect",
+    "w": 440,
+    "x": 20580,
+    "y": 5180
+   },
+   {
+    "anchor": "start",
+    "size": 150,
+    "style": "note",
+    "text": "Power pathway",
+    "type": "Text",
+    "x": 21180,
+    "y": 5310
+   },
+   {
+    "h": 120,
+    "style": "scale-dark",
+    "type": "Rect",
+    "w": 1000,
+    "x": 0,
+    "y": 14900
+   },
+   {
+    "size": 140,
+    "style": "note",
+    "text": "0",
+    "type": "Text",
+    "x": 0,
+    "y": 15200
+   },
+   {
+    "h": 120,
+    "style": "scale-light",
+    "type": "Rect",
+    "w": 1000,
+    "x": 1000,
+    "y": 14900
+   },
+   {
+    "size": 140,
+    "style": "note",
+    "text": "1",
+    "type": "Text",
+    "x": 1000,
+    "y": 15200
+   },
+   {
+    "h": 120,
+    "style": "scale-dark",
+    "type": "Rect",
+    "w": 1000,
+    "x": 2000,
+    "y": 14900
+   },
+   {
+    "size": 140,
+    "style": "note",
+    "text": "2",
+    "type": "Text",
+    "x": 2000,
+    "y": 15200
+   },
+   {
+    "h": 120,
+    "style": "scale-light",
+    "type": "Rect",
+    "w": 1000,
+    "x": 3000,
+    "y": 14900
+   },
+   {
+    "size": 140,
+    "style": "note",
+    "text": "3",
+    "type": "Text",
+    "x": 3000,
+    "y": 15200
+   },
+   {
+    "h": 120,
+    "style": "scale-dark",
+    "type": "Rect",
+    "w": 1000,
+    "x": 4000,
+    "y": 14900
+   },
+   {
+    "size": 140,
+    "style": "note",
+    "text": "4",
+    "type": "Text",
+    "x": 4000,
+    "y": 15200
+   },
+   {
+    "size": 140,
+    "style": "note",
+    "text": "5 m",
+    "type": "Text",
+    "x": 5000,
+    "y": 15200
+   },
+   {
+    "anchor": "start",
+    "size": 320,
+    "style": "title",
+    "text": "Data hall 1 · layout",
+    "type": "Text",
+    "x": 0,
+    "y": -1900
+   },
+   {
+    "anchor": "start",
+    "size": 150,
+    "style": "note",
+    "text": "Floor 253.44 m² gross, 244.98 m² net · rated 12 kN/m² · raised floor 600 mm · ceiling 3600 mm",
+    "type": "Text",
+    "x": 6000,
+    "y": 14960
+   }
+  ],
+  "layers": [
+   {
+    "label": "Frame and title block",
+    "name": "frame",
+    "type": "Layer"
+   },
+   {
+    "color": 8,
+    "label": "Spaces",
+    "name": "spaces",
+    "type": "Layer"
+   },
+   {
+    "color": 8,
+    "label": "Grid",
+    "name": "grid",
+    "type": "Layer"
+   },
+   {
+    "color": 6,
+    "label": "Underfloor pathways",
+    "name": "underfloor",
+    "type": "Layer"
+   },
+   {
+    "color": 5,
+    "label": "Equipment",
+    "name": "equipment",
+    "type": "Layer"
+   },
+   {
+    "color": 6,
+    "label": "Pathways",
+    "name": "pathways",
+    "type": "Layer"
+   },
+   {
+    "color": 1,
+    "label": "Power",
+    "name": "power",
+    "type": "Layer"
+   },
+   {
+    "color": 3,
+    "label": "Cabling",
+    "name": "cabling",
+    "type": "Layer"
+   },
+   {
+    "label": "Labels",
+    "name": "labels",
+    "type": "Layer"
+   },
+   {
+    "color": 2,
+    "label": "Dimensions",
+    "name": "dimensions",
+    "type": "Layer"
+   },
+   {
+    "color": 1,
+    "label": "Checks",
+    "name": "checks",
+    "type": "Layer"
+   },
+   {
+    "label": "Notes",
+    "name": "notes",
+    "type": "Layer"
+   }
+  ],
+  "stroke": 6,
+  "styles": {
+   "candidate": {
+    "dash": true,
+    "fill": "#eef7ee",
+    "layer": "spaces/candidates",
+    "stroke": "#1baf7a",
+    "type": "Style",
+    "width": 8
+   },
+   "candidate-front": {
+    "layer": "spaces/candidates",
+    "stroke": "#127a55",
+    "type": "Style",
+    "width": 30
+   },
+   "candidate-label": {
+    "color": "#127a55",
+    "layer": "spaces/candidates/labels",
+    "type": "Style"
+   },
+   "clearance": {
+    "dash": true,
+    "fill": "#e34948",
+    "layer": "spaces/clearances",
+    "opacity": 0.12,
+    "stroke": "#b42318",
+    "type": "Style",
+    "width": 6
+   },
+   "cold-aisle-label": {
+    "color": "#1c5aa3",
+    "layer": "spaces/labels",
+    "type": "Style"
+   },
+   "column-bubble": {
+    "fill": "#ffffff",
+    "layer": "grid",
+    "stroke": "#52514e",
+    "type": "Style",
+    "width": 6
+   },
+   "column-grid": {
+    "dash": true,
+    "layer": "grid",
+    "stroke": "#9b9a93",
+    "type": "Style",
+    "width": 6
+   },
+   "containment": {
+    "fill": "#2a78d6",
+    "layer": "equipment/containment",
+    "opacity": 0.06,
+    "stroke": "#1c5aa3",
+    "type": "Style",
+    "width": 24
+   },
+   "containment-door": {
+    "fill": "#ffffff",
+    "layer": "equipment/containment",
+    "stroke": "#1c5aa3",
+    "type": "Style",
+    "width": 12
+   },
+   "containment-hot": {
+    "fill": "#e34948",
+    "layer": "equipment/containment",
+    "opacity": 0.06,
+    "stroke": "#b42318",
+    "type": "Style",
+    "width": 24
+   },
+   "drop": {
+    "fill": "#ffffff",
+    "layer": "pathways",
+    "stroke": "#c27c00",
+    "type": "Style",
+    "width": 12
+   },
+   "floor": {
+    "fill": "#ffffff",
+    "layer": "spaces",
+    "stroke": "#0b0b0b",
+    "type": "Style",
+    "width": 60
+   },
+   "hierarchy": {
+    "layer": "cabling/hierarchy",
+    "stroke": "#3d3c39",
+    "type": "Style",
+    "width": 30
+   },
+   "hierarchy-label": {
+    "color": "#3d3c39",
+    "layer": "cabling/hierarchy/labels",
+    "type": "Style"
+   },
+   "hot-aisle-label": {
+    "color": "#b42318",
+    "layer": "spaces/labels",
+    "type": "Style"
+   },
+   "keepout": {
+    "fill": "#c3c2b7",
+    "layer": "spaces/keepouts",
+    "stroke": "#52514e",
+    "type": "Style",
+    "width": 8
+   },
+   "keepout-equipment": {
+    "fill": "#d6e4ea",
+    "layer": "spaces/keepouts",
+    "stroke": "#52514e",
+    "type": "Style",
+    "width": 8
+   },
+   "keepout-label": {
+    "color": "#52514e",
+    "layer": "spaces/keepouts/labels",
+    "type": "Style"
+   },
+   "keepout-overhead": {
+    "dash": true,
+    "fill": "#868e96",
+    "layer": "spaces/keepouts",
+    "opacity": 0.12,
+    "stroke": "#495057",
+    "type": "Style",
+    "width": 8
+   },
+   "keepout-working-space": {
+    "dash": true,
+    "fill": "#f08c00",
+    "layer": "spaces/keepouts",
+    "opacity": 0.18,
+    "stroke": "#d9480f",
+    "type": "Style",
+    "width": 10
+   },
+   "north": {
+    "fill": "#0b0b0b",
+    "layer": "notes",
+    "type": "Style"
+   },
+   "note": {
+    "color": "#52514e",
+    "layer": "notes",
+    "type": "Style"
+   },
+   "overhead": {
+    "dash": true,
+    "layer": "pathways",
+    "stroke": "#c27c00",
+    "type": "Style",
+    "width": 14
+   },
+   "pathway-label": {
+    "color": "#7a4e00",
+    "layer": "pathways/labels",
+    "type": "Style"
+   },
+   "pathway-tag": {
+    "fill": "#fffaf0",
+    "layer": "pathways/labels",
+    "stroke": "#c27c00",
+    "type": "Style",
+    "width": 6
+   },
+   "perforated": {
+    "fill": "#d4e8fb",
+    "layer": "grid/perforated",
+    "stroke": "#2a78d6",
+    "type": "Style",
+    "width": 6
+   },
+   "perforation": {
+    "fill": "#2a78d6",
+    "layer": "grid/perforated",
+    "type": "Style"
+   },
+   "power": {
+    "dash": true,
+    "fill": "#e34948",
+    "layer": "power",
+    "opacity": 0.1,
+    "stroke": "#a61e4d",
+    "type": "Style",
+    "width": 14
+   },
+   "problem": {
+    "layer": "checks",
+    "stroke": "#b42318",
+    "type": "Style",
+    "width": 40
+   },
+   "rack": {
+    "fill": "#898781",
+    "layer": "equipment",
+    "stroke": "#0b0b0b",
+    "type": "Style",
+    "width": 10
+   },
+   "rack-1baf7a": {
+    "fill": "#1baf7a",
+    "layer": "equipment",
+    "stroke": "#0b0b0b",
+    "type": "Style",
+    "width": 10
+   },
+   "rack-6250d6": {
+    "fill": "#6250d6",
+    "layer": "equipment",
+    "stroke": "#0b0b0b",
+    "type": "Style",
+    "width": 10
+   },
+   "rack-eda100": {
+    "fill": "#eda100",
+    "layer": "equipment",
+    "stroke": "#0b0b0b",
+    "type": "Style",
+    "width": 10
+   },
+   "rack-front": {
+    "layer": "equipment",
+    "stroke": "#0b0b0b",
+    "type": "Style",
+    "width": 30
+   },
+   "rack-label": {
+    "color": "#ffffff",
+    "layer": "equipment/labels",
+    "type": "Style"
+   },
+   "route-label": {
+    "color": "#0b0b0b",
+    "layer": "cabling/labels",
+    "type": "Style"
+   },
+   "row-label": {
+    "color": "#0b0b0b",
+    "layer": "equipment/labels",
+    "type": "Style"
+   },
+   "scale-dark": {
+    "fill": "#0b0b0b",
+    "layer": "notes",
+    "type": "Style"
+   },
+   "scale-light": {
+    "fill": "#ffffff",
+    "layer": "notes",
+    "stroke": "#0b0b0b",
+    "type": "Style",
+    "width": 6
+   },
+   "section-arrow": {
+    "fill": "#0b0b0b",
+    "layer": "notes",
+    "type": "Style"
+   },
+   "section-bubble": {
+    "fill": "#ffffff",
+    "layer": "notes",
+    "stroke": "#0b0b0b",
+    "type": "Style",
+    "width": 14
+   },
+   "section-line": {
+    "dash": true,
+    "layer": "notes",
+    "stroke": "#0b0b0b",
+    "type": "Style",
+    "width": 24
+   },
+   "space-eda": {
+    "dash": true,
+    "fill": "#edf3dc",
+    "layer": "spaces",
+    "stroke": "#9b9a93",
+    "type": "Style",
+    "width": 10
+   },
+   "space-entrance-room": {
+    "dash": true,
+    "fill": "#f6e7c8",
+    "layer": "spaces",
+    "stroke": "#9b9a93",
+    "type": "Style",
+    "width": 10
+   },
+   "space-label": {
+    "color": "#3d3c39",
+    "layer": "spaces/labels",
+    "type": "Style"
+   },
+   "space-mda": {
+    "dash": true,
+    "fill": "#dbe9f8",
+    "layer": "spaces",
+    "stroke": "#9b9a93",
+    "type": "Style",
+    "width": 10
+   },
+   "tile": {
+    "layer": "grid",
+    "stroke": "#e3e3df",
+    "type": "Style",
+    "width": 4
+   },
+   "tile-label": {
+    "color": "#52514e",
+    "layer": "grid/labels",
+    "type": "Style"
+   },
+   "title": {
+    "color": "#0b0b0b",
+    "layer": "notes",
+    "type": "Style"
+   },
+   "underfloor": {
+    "dash": true,
+    "fill": "#f1ecfb",
+    "layer": "underfloor",
+    "stroke": "#6250d6",
+    "type": "Style",
+    "width": 10
+   },
+   "zone-label": {
+    "color": "#3d3c39",
+    "layer": "spaces/zones/labels",
+    "type": "Style"
+   }
+  },
+  "title": "Data hall 1 · layout",
+  "view": [
+   -1700,
+   -2360,
+   24788.75,
+   17930
+  ]
+ },
+ "format": "ictdesigntools.drawing",
+ "hash": "sha256:6efa4b1c6e5f1daf763433a3e3397567cc5f11c619e971e55081e500ab6ecc6e",
+ "library": "0.3.2",
+ "revision": {
+  "by": "EL",
+  "issued": "2026-12-01",
+  "name": "A",
+  "note": "Issued for construction"
+ },
+ "schema": 1
+}

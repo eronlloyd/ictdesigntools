@@ -144,6 +144,7 @@ nav = [
       { "draw.png" = "reference/draw/png.md" },
       { "draw.route" = "reference/draw/route.md" },
       { "draw.shapes" = "reference/draw/shapes.md" },
+      { "draw.store" = "reference/draw/store.md" },
       { "draw.svg" = "reference/draw/svg.md" },
       { "draw.text" = "reference/draw/text.md" },
       { "draw.transform" = "reference/draw/transform.md" },

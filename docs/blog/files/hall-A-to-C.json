@@ -1,0 +1,46 @@
+{
+ "old": "sha256:6efa4b1c6e5f1daf763433a3e3397567cc5f11c619e971e55081e500ab6ecc6e",
+ "new": "sha256:9799acc959dd068791d46c19fe441c7686ee5685e60b1fdf28a225277f4a59fa",
+ "units": "mm",
+ "unchanged": 1452,
+ "totals": {
+  "added": 0,
+  "removed": 0,
+  "changed": 0,
+  "moved": 1
+ },
+ "changes": [
+  {
+   "number": 1,
+   "status": "moved",
+   "title": "Moved and rotated",
+   "label": "AO14 to BD17",
+   "layer": "equipment",
+   "areas": [
+    [
+     17400.0,
+     8400.0,
+     18000.0,
+     11570.0
+    ],
+    [
+     8400.0,
+     6430.0,
+     9000.0,
+     9600.0
+    ]
+   ],
+   "parts": [
+    "title:AO14 · Cabinet, 42U, 600 × 1070 mm · planned",
+    "title:BD17 · Cabinet, 42U, 600 × 1070 mm · planned"
+   ],
+   "motion": {
+    "dx": 9000.0,
+    "dy": 2270.0,
+    "rotate_deg": 180.0,
+    "scale": 1.0,
+    "description": "9 m right, 2.27 m down; rotated 180°"
+   }
+  }
+ ]
+}
