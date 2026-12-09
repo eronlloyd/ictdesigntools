@@ -71,6 +71,7 @@ def test_docs_images_are_up_to_date():
         "schematic/gallery.py",
         "schematic/class3.py",
         "schematic/bonding.py",
+        "schematic/backbone.py",
     ],
 )
 def test_examples_run(script, tmp_path, monkeypatch):

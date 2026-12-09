@@ -177,7 +177,9 @@ to the service ground (`TBC`), the backbone bonding conductor (`BBC`) and a rack
 (`RBC`). `BuildingSteel` and `BondingGrid` (a mesh bonding network or supplementary bonding
 grid) are what a busbar bonds besides. To lay a whole building's bonding out, sized and
 checked, model it with [`spaces.bonding`](../reference/spaces/bonding.md) and draw it with
-`models.from_bonding`, as [design a building's telecom bonding](../howto/bonding.md) shows.
+`models.from_bonding`, as [design a building's telecom bonding](../howto/bonding.md) shows. Its
+backbone cabling is drawn the same way, from [`spaces.backbone`](../reference/spaces/backbone.md)
+with `models.from_backbone`: see [plan a building's backbone riser](../howto/backbone.md).
 
 ## Line weights and CAD layers
 

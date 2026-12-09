@@ -17,6 +17,9 @@ model found are written on the *checks* layer, in red, beside what they concern.
 * ``from_bonding``: a building's TIA-607 bonding riser, from ``spaces.bonding``: each room
   on its floor with its busbar and what it bonds, the TBBs rising from the PBB, the BBCs
   between them and the TBC to the electrical service, sized by ``bonding.check``.
+* ``from_backbone``: a building's backbone riser, from ``spaces.backbone``: each space with
+  its cross-connect, the backbone cables between them by media, count, length and pathway,
+  and each pathway's fill, checked by ``backbone.check``.
 """
 
 import itertools
@@ -24,15 +27,17 @@ import itertools
 from ..cabling.channels import Bulk, Channel, Equipment, Part
 from ..copper.poe import BudgetResult
 from ..draw.text import wrap
+from ..spaces.backbone import BackboneReport, BuildingBackbone
+from ..spaces.backbone import check as check_backbone
 from ..spaces.bonding import BondingReport, Building
 from ..spaces.bonding import check as check_bonding
 from ..spaces.racks import Rack, RackReport, check
 from .elements import Box, Dot, Label, Line, SchematicError
 from .power import Breaker, RackPDU
 from .schematic import Schematic
-from .telecom import Link, PatchPanel, Route, SpliceClosure, Switch
+from .telecom import Link, PatchPanel, Room, Route, SpliceClosure, Switch
 
-__all__ = ["from_rack_power", "from_poe", "from_channel", "from_bonding"]
+__all__ = ["from_rack_power", "from_poe", "from_channel", "from_bonding", "from_backbone"]
 
 CHECKS = "checks"
 
@@ -40,6 +45,29 @@ CHECKS = "checks"
 def _flag(d: Schematic, text: str, at, align: str = "start", size_mm: float | None = None) -> None:
     """A problem the model found, in red on the checks layer."""
     d += Label(text, align=align, layer=CHECKS, style="check", size_mm=size_mm).at(at)
+
+
+class _Marks:
+    """Problems numbered in red where they are, and listed in full below the drawing."""
+
+    def __init__(self, d: Schematic):
+        self.d, self.numbered = d, []
+
+    def add(self, at, problems, align: str = "end") -> None:
+        if not problems:
+            return
+        marks = []
+        for p in problems:
+            self.numbered.append(p.message)
+            marks.append(str(len(self.numbered)))
+        _flag(self.d, f"({', '.join(marks)})", at, align)
+
+    def list(self, at) -> None:
+        x, y = at
+        for n, message in enumerate(self.numbered, 1):
+            for line in wrap(f"{n}. {message}", self.d.ctx.font_mm, 160.0):
+                _flag(self.d, line, (x, y))
+                y += 4
 
 
 def _is_pdu(device) -> bool:
@@ -335,15 +363,8 @@ def from_bonding(building: Building, report: BondingReport | None = None) -> Sch
     ncols = max(extra, 1)
 
     d = Schematic(f"{building.name} telecommunications bonding riser")
-    numbered: list[tuple[str, str]] = []  # (mark, message)
-
-    def mark(at, problems, align="end") -> None:
-        if problems:
-            marks = []
-            for p in problems:
-                numbered.append((str(len(numbered) + 1), p.message))
-                marks.append(numbered[-1][0])
-            _flag(d, f"({', '.join(marks)})", at, align)
+    marks = _Marks(d)
+    mark = marks.add
 
     bars: dict[str, Busbar] = {}
     for r in building.rooms:
@@ -407,13 +428,8 @@ def from_bonding(building: Building, report: BondingReport | None = None) -> Sch
     for f in floors:
         d += Label(f"Floor {f}", align="end").at((-6, top_y[f] + ROOM_H / 2))
     y = (top_y[low] if floors else 0.0) + ROOM_H + 40
-    mark_building = report.about(building.name)
-    if mark_building:
-        mark((0.0, y - 6), mark_building, "start")
-    for n, message in numbered:
-        for line in wrap(f"{n}. {message}", d.ctx.font_mm, 160.0):
-            _flag(d, line, (0.0, y))
-            y += 4
+    mark((0.0, y - 6), report.about(building.name), "start")
+    marks.list((0.0, y))
     return d
 
 
@@ -421,3 +437,160 @@ def _space_kinds() -> dict:
     from ..spaces.floor import SPACE_KINDS
 
     return SPACE_KINDS
+
+
+# --- backbone -------------------------------------------------------------------------------------
+
+BB_ROOM_W, BB_COL_MM, BB_LANE_MM, BB_TIE_MM = 70.0, 90.0, 3.0, 3.0
+
+
+def _short_media(media: str) -> str:
+    """A cable's media as a label writes it: OS2, OM4, Cat 6A."""
+    kind, _, grade = media.partition("-")
+    if kind in ("smf", "mmf"):
+        return grade.upper() or kind.upper()
+    if media.startswith("cat"):
+        return f"Cat {media[3:].upper()}"
+    return media
+
+
+def from_backbone(building: BuildingBackbone, report: BackboneReport | None = None) -> Schematic:
+    """A building's backbone riser, from ``spaces.backbone``: each space on its floor with its
+    cross-connect, each riser pathway as a shaft beside them, and each backbone cable drawn
+    by its media in its pathway, from the main cross-connect to the room it serves; below, a
+    schedule of the cables (count, media, length, pathway, path) and each pathway's fill.
+
+    What the check found is numbered in red at the cable, pathway or space it concerns and
+    listed below, on the *checks* layer.
+
+    Examples
+    --------
+    >>> from ictdesigntools.spaces.backbone import (BackboneCable, BackboneSpace,
+    ...                                             BuildingBackbone)
+    >>> b = BuildingBackbone("HQ", spaces=[BackboneSpace("ER-1", 1, kind="entrance-room"),
+    ...                                    BackboneSpace("TR-2", 2)],
+    ...                      cables=[BackboneCable("BB-2", "ER-1", "TR-2", "smf-os2", 24, 40)])
+    >>> d = from_backbone(b)
+    >>> sorted(e.id for e in d.elements if e.id)
+    ['BB-2', 'xc-ER-1', 'xc-TR-2']
+    """
+    report = report or check_backbone(building)
+    main = building.main_space
+    floors = sorted({s.floor for s in building.spaces})
+    low = floors[0] if floors else 1
+    d = Schematic(f"{building.name} backbone riser")
+    marks = _Marks(d)
+
+    # Where each cable meets each of its spaces: a tie, one under another down the room.
+    ties: dict[str, list[str]] = {s.name: [] for s in building.spaces}
+    for c in building.cables:
+        for end in (c.a, c.b):
+            if end not in ties:
+                raise KeyError(f"{c.name} ends at {end}, which is not in the building.")
+            ties[end].append(c.name)
+    height = {s.name: max(26.0, 12.0 + BB_TIE_MM * len(ties[s.name])) for s in building.spaces}
+    pitch = max(height.values(), default=26.0) + 24.0
+    top_y = {f: -(f - low) * pitch for f in floors}
+
+    # Columns: spaces on a floor side by side; then, right of them, a shaft for each pathway
+    # with a lane in it for each of its cables.
+    room_at: dict[str, tuple[float, float]] = {}
+    col: dict[int, int] = {}
+    for s in building.spaces:
+        k = col.get(s.floor, 0)
+        col[s.floor] = k + 1
+        room_at[s.name] = (k * BB_COL_MM, top_y[s.floor])
+    known = {p.name for p in building.pathways}
+    groups = [(p.name, [c for c in building.cables if c.pathways and c.pathways[0] == p.name])
+              for p in building.pathways]  # fmt: skip
+    groups.append(
+        ("", [c for c in building.cables if not c.pathways or c.pathways[0] not in known])
+    )
+    x = max(col.values(), default=1) * BB_COL_MM - (BB_COL_MM - BB_ROOM_W) + 22
+    lane: dict[str, float] = {}
+    shafts = []
+    for name, cables in groups:
+        if not cables:
+            continue
+        w = BB_LANE_MM * len(cables) + 3
+        shafts.append((name, cables, x, w))
+        for k, c in enumerate(cables):
+            lane[c.name] = x + 3 + BB_LANE_MM * k
+        x += w + 10
+
+    # Order each room's ties so that no cable crosses another's lane on its way in: at a
+    # cable's lower end the farther lanes tie in lower, at its upper end higher.
+    def lower(c, room: str) -> bool:
+        other = c.b if room == c.a else c.a
+        return room_at[room][1] >= room_at[other][1]
+
+    by_name = {c.name: c for c in building.cables}
+    for room, names in ties.items():
+        names.sort(key=lambda n: lane[n] if lower(by_name[n], room) else -lane[n])
+
+    for s in building.spaces:
+        x, y = room_at[s.name]
+        kind = s.kind if s.kind in _space_kinds() else ""
+        d += Room(s.name, BB_ROOM_W, height[s.name], kind=kind).anchor("nw").at((x, y))
+        fibers = any(c.family in ("smf", "mmf") for c in building.cables if s.name in (c.a, c.b))
+        panel = PatchPanel("MC" if s is main else "HC", ports=12,
+                           media="fiber" if fibers else "copper", id=f"xc-{s.name}")  # fmt: skip
+        d += panel.right().anchor("center").at((x + 24, y + height[s.name] / 2 + 3))
+        marks.add((x + BB_ROOM_W - 2, y + 4), report.about(s.name))
+        if ties[s.name]:  # a bus at the room's edge gathers the cables into the panel
+            bus_x = x + BB_ROOM_W - 6
+            y0 = min(y + 9, panel.east[1])
+            y1 = max(y + 9 + BB_TIE_MM * (len(ties[s.name]) - 1), panel.east[1])
+            d += Line().down().at((bus_x, y0)).toy(y1)
+            d += Line().right().at(panel.east).tox(bus_x)
+
+    for name, cables, x, w in shafts:
+        ys = [room_at[e][1] + 9 + BB_TIE_MM * ties[e].index(c.name)
+              for c in cables for e in (c.a, c.b)]  # fmt: skip
+        top, bottom = min(ys) - 6, max(ys) + 4
+        if name:
+            d += Room("", w, bottom - top).anchor("nw").at((x, top))
+            fill = report.fills.get(name)
+            d += Label(name, size_mm=2.2).at((x + w / 2, top - 5.5))
+            if fill:
+                d += Label(f"{fill.fill_pct:.0f}%", size_mm=2.0).at((x + w / 2, top - 2.5))
+            marks.add((x + w / 2, top - 9), report.about(name), "middle")
+
+    for c in building.cables:
+        lx = lane[c.name]
+        ends = []
+        for e in (c.a, c.b):
+            rx, ry = room_at[e]
+            ends.append((rx + BB_ROOM_W - 6, ry + 9 + BB_TIE_MM * ties[e].index(c.name)))
+        (xa, ya), (xb, yb) = sorted(ends, key=lambda p: -p[1])  # lower end first
+        d += Link(c.media, id=c.name, conductors=c.count, length_m=c.length_m).right().at(
+            (xa, ya)).tox(lx)  # fmt: skip
+        d += Link(c.media).up().toy(yb)
+        d += Link(c.media).left().tox(xb)
+        d += Label(c.name, align="end", size_mm=1.8).at((lx - 1.5, yb - 1.2))
+        marks.add((lx - 12, yb - 1.2), report.about(c.name))
+
+    for f in floors:
+        d += Label(f"Floor {f}", align="end").at((-6, top_y[f] + pitch / 2 - 12))
+
+    # The schedule: each cable, then each pathway's fill.
+    y = (top_y[low] if floors else 0.0) + height.get(main.name if main else "", 26.0) + 14
+    for c in building.cables:
+        unit = "f" if c.family in ("smf", "mmf") else " pr"
+        cols = [c.name, f"{c.count}{unit} {_short_media(c.media)}", f"{c.length_m:g} m",
+                ", ".join(c.pathways) or "–", f"path {c.path}" if c.path else ""]  # fmt: skip
+        for cx, text in zip((0, 22, 50, 70, 92), cols, strict=True):
+            if text:
+                d += Label(text, align="start", size_mm=2.2).at((cx, y))
+        y += 3.8
+    y += 2
+    for p in building.pathways:
+        fill = report.fills.get(p.name)
+        text = f"{p.name}: {p.conduit.upper()} {p.size}"
+        if fill:
+            text += f", {fill.fill_pct:.0f}% full of {fill.limit_pct:.0f}% allowed"
+        d += Label(text, align="start", size_mm=2.2).at((0.0, y))
+        y += 3.8
+    marks.add((0.0, y), report.about(building.name), "start")
+    marks.list((0.0, y + 6))
+    return d

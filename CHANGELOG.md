@@ -8,6 +8,13 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Backbone risers, modeled and drawn (#179). `spaces.backbone` holds a building's spaces,
+  riser pathways and backbone cables. `check` reports a cable longer than TIA-568 lets its
+  media run (`data/backbone.toml`), a riser filled past NEC Chapter 9 (by
+  `pathways.conduit`), a space with no backbone, and, with `diverse=True`, a room reached on
+  one path or on paths that share a riser. `schematic.models.from_backbone` draws it as a
+  riser: rooms by floor, a shaft for each pathway with a lane per cable, a cable schedule and
+  each riser's fill. A how-to guide and `examples/schematic/backbone.py` show it.
 - TIA-607 bonding, modeled and drawn (#178). `spaces.bonding` holds a building's rooms, their
   busbars (PBB, SBB) and what each bonds (panelboard ACEG, building steel, racks by RBC,
   pathways, a mesh bonding network or SBG), and its TBBs, TBC and BBCs. `check` sizes each

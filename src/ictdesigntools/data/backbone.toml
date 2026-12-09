@@ -1,0 +1,33 @@
+# Backbone cabling distance limits by media, for a building's backbone between its main
+# cross-connect and its horizontal cross-connects. Read by ictdesigntools.spaces.backbone.
+#
+# [[limit]]: the longest backbone of a media family, in meters. ``family`` is "smf", "mmf",
+# "copper" (data) or "copper-voice" (voice, to 5 MHz). An application may need less, notably
+# multimode at 10G and above: check the link with the optical or copper models too.
+#
+# ANSI/TIA-568 is a paid standard; these are its backbone distances as the Fiber Optic
+# Association tabulates them, to be checked against TIA-568.0 (needs validation, #179).
+
+[[limit]]
+slug = "smf"
+family = "smf"
+max_length_m = 3000
+source = "ANSI/TIA-568 backbone distance, as in FOA, Premises Cabling Network Design (Cable Distances); needs validation (#179)"
+
+[[limit]]
+slug = "mmf"
+family = "mmf"
+max_length_m = 2000
+source = "ANSI/TIA-568 backbone distance, as in FOA, Premises Cabling Network Design (Cable Distances); needs validation (#179)"
+
+[[limit]]
+slug = "copper-voice"
+family = "copper-voice"
+max_length_m = 800
+source = "ANSI/TIA-568 backbone distance, as in FOA, Premises Cabling Network Design (Cable Distances); needs validation (#179)"
+
+[[limit]]
+slug = "copper"
+family = "copper"
+max_length_m = 90
+source = "ANSI/TIA-568 permanent link, as in FOA, Premises Cabling Network Design (Cable Distances); needs validation (#179)"
