@@ -184,6 +184,7 @@ nav = [
       { "poe.toml" = "reference/data/poe.md" },
       { "racks.toml" = "reference/data/racks.md" },
       { "sor.toml" = "reference/data/sor.md" },
+      { "superpods.toml" = "reference/data/superpods.md" },
     ] },
   ] },
   # reference: end

@@ -6,29 +6,32 @@
 Network tiers, top to bottom, and how far each may oversubscribe its uplinks. Read by
 ictdesigntools.network.topology.
 
-[[tier]]: a tier's name, its level (1 at the top: the core or the spines), and, for a tier
+[[tier]]: a tier's name, its level (1 at the top: the super-spines, or core switches, of a
+three-tier fabric; 2 for a campus core or a two-tier fabric's spines), and, for a tier
 with uplinks, max_ratio: the most its downstream capacity may exceed its uplinks' (20 means
 20:1). A topology can set its own ratios; these are design guidance, not a standard.
 ```
 
 ## `[[tier]]`
 
-6 rows.
+7 rows.
 
 | `slug` | `level` | `max_ratio` | Source |
 |---|---|---|---|
-| core | 1 |  | [1] |
-| spine | 1 |  | [2] |
-| distribution | 2 | 4 | [3] |
-| leaf | 2 | 3 | [4] |
-| access | 3 | 20 | [5] |
-| server | 3 |  | [6] |
+| super-spine | 1 |  | [1] |
+| core | 2 |  | [2] |
+| spine | 2 |  | [3] |
+| distribution | 3 | 4 | [4] |
+| leaf | 3 | 3 | [5] |
+| access | 4 | 20 | [6] |
+| server | 4 |  | [7] |
 
 **Sources**
 
-1. Cisco, Campus Network for High Availability Design Guide (three-tier hierarchy)
-2. Cisco, Massively Scalable Data Center Network Fabric Design and Operation (white paper)
-3. Cisco, Campus Network for High Availability Design Guide: 4:1 for the distribution-to-core links
-4. A common leaf design target; Cisco's fabric examples run 1.5:1 and 1:1 (Massively Scalable Data Center Network Fabric Design and Operation)
-5. Cisco, Campus Network for High Availability Design Guide: 20:1 for access ports on the access-to-distribution uplink
-6. Compute nodes under the leaves of a rail-optimized fabric, as in NVIDIA DGX SuperPOD reference architectures
+1. NVIDIA DGX SuperPOD GB200 reference architecture: core groups above each SU's spine-leaf groups
+2. Cisco, Campus Network for High Availability Design Guide (three-tier hierarchy)
+3. Cisco, Massively Scalable Data Center Network Fabric Design and Operation (white paper)
+4. Cisco, Campus Network for High Availability Design Guide: 4:1 for the distribution-to-core links
+5. A common leaf design target; Cisco's fabric examples run 1.5:1 and 1:1 (Massively Scalable Data Center Network Fabric Design and Operation)
+6. Cisco, Campus Network for High Availability Design Guide: 20:1 for access ports on the access-to-distribution uplink
+7. Compute nodes under the leaves of a rail-optimized fabric, as in NVIDIA DGX SuperPOD reference architectures

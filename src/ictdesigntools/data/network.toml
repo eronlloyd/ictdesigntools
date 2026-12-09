@@ -1,39 +1,45 @@
 # Network tiers, top to bottom, and how far each may oversubscribe its uplinks. Read by
 # ictdesigntools.network.topology.
 #
-# [[tier]]: a tier's name, its level (1 at the top: the core or the spines), and, for a tier
+# [[tier]]: a tier's name, its level (1 at the top: the super-spines, or core switches, of a
+# three-tier fabric; 2 for a campus core or a two-tier fabric's spines), and, for a tier
 # with uplinks, max_ratio: the most its downstream capacity may exceed its uplinks' (20 means
 # 20:1). A topology can set its own ratios; these are design guidance, not a standard.
 
 [[tier]]
-slug = "core"
+slug = "super-spine"
 level = 1
+source = "NVIDIA DGX SuperPOD GB200 reference architecture: core groups above each SU's spine-leaf groups"
+
+[[tier]]
+slug = "core"
+level = 2
 source = "Cisco, Campus Network for High Availability Design Guide (three-tier hierarchy)"
 
 [[tier]]
 slug = "spine"
-level = 1
+level = 2
 source = "Cisco, Massively Scalable Data Center Network Fabric Design and Operation (white paper)"
 
 [[tier]]
 slug = "distribution"
-level = 2
+level = 3
 max_ratio = 4
 source = "Cisco, Campus Network for High Availability Design Guide: 4:1 for the distribution-to-core links"
 
 [[tier]]
 slug = "leaf"
-level = 2
+level = 3
 max_ratio = 3
 source = "A common leaf design target; Cisco's fabric examples run 1.5:1 and 1:1 (Massively Scalable Data Center Network Fabric Design and Operation)"
 
 [[tier]]
 slug = "access"
-level = 3
+level = 4
 max_ratio = 20
 source = "Cisco, Campus Network for High Availability Design Guide: 20:1 for access ports on the access-to-distribution uplink"
 
 [[tier]]
 slug = "server"
-level = 3
+level = 4
 source = "Compute nodes under the leaves of a rail-optimized fabric, as in NVIDIA DGX SuperPOD reference architectures"

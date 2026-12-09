@@ -27,7 +27,8 @@ and splitter limits), ``interfaces.toml`` (optical transceiver interfaces) and
 (IEEE C37.2 device function numbers for power single lines) and ``bonding.toml``
 (TIA-607 bonding conductor sizes and minimums) and ``backbone.toml`` (TIA-568 backbone
 distances by media) and ``network.toml`` (network tiers and their oversubscription
-limits) and ``optics.toml`` (fabric optics and the fibers each port lights).
+limits) and ``optics.toml`` (fabric optics and the fibers each port lights) and
+``superpods.toml`` (the compute fabrics of NVIDIA DGX SuperPOD generations).
 """
 
 import tomllib

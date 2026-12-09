@@ -77,8 +77,9 @@ too: a legend and notes, ratings and IEEE C37.2 device numbers, TIA-606 identifi
 TIA-607 bonding, ISO 128 line weights, NCS layer names and an IEC 60617 look (from public
 sources, to be validated); title and revision blocks come with #55. A TIA-607 bonding riser drawn from a model that sizes and
 checks it (#178), a backbone riser (#179), a logical network diagram (#185), a cross-connect map (#186) and
-the fiber of GPU cluster fabrics (#189) are in too; every NVIDIA DGX SuperPOD generation is
-to be modeled as a stress test (#190).
+the fiber of GPU cluster fabrics (#189) are in too; every NVIDIA DGX SuperPOD compute fabric
+from DGX H100 to Vera Rubin NVL72 is modeled and checked against its published counts, with
+storage, management and a NetBox build to come (#190, #194).
 
 **Outside plant data.** More MicroDuct and bundle makers (#24).
 

@@ -85,3 +85,42 @@ schedule rack to rack:
 ![The DGX B200 fabric's fiber rack to rack: 256 links and 22 trunks from the spines to each SU's network rack, 32 links from each node rack to its leaves, and the totals](images/b200-fiber-runs.svg)
 
 ![The compute fabric of 576 DGX B300 in eight scalable units at 800G: thirty-six spines, eight leaves per unit and 72 nodes under each](images/b300-fabric.svg)
+
+## Every generation
+
+`superpod` builds a generation from
+[`data/superpods.toml`](https://github.com/eronlloyd/ictdesigntools/blob/main/src/ictdesigntools/data/superpods.toml),
+DGX H100 to Vera Rubin NVL72, at a number of SUs. For a rack-scale system the nodes are its
+compute trays, 18 to a rack. The builder takes the shapes the reference architectures use:
+
+- **Leaves per rail:** where an SU's nodes outgrow one switch, each rail has two or more
+  leaves (GB300 and Vera Rubin NVL72 have two; GB200 has one per rack).
+- **Planes:** `planes=2` repeats the fabric, each GPU with a port in each (Vera Rubin NVL72).
+- **Three tiers:** `tiers=3` gives each rail of each SU its own spines, joined by core groups,
+  as the GB200 SuperPOD does.
+
+```pycon
+>>> from ictdesigntools.network.rail import superpod
+>>> c = fabric_counts(superpod("dgx-gb200", 4))
+>>> c.leaves, c.spines, c.cores
+(128, 96, 36)
+>>> c = fabric_counts(superpod("dgx-vera-rubin-nvl72", 8))
+>>> c.leaves, c.spines
+(128, 72)
+```
+
+The tests build each generation at every size its reference architecture tabulates and
+compare the counts. One size does not come out by the rule: at two SUs NVIDIA gives Vera
+Rubin NVL72 nine spines a plane where eight hold every uplink evenly, so that size is built
+with `spines=9`. DGX B300 on NDR and DGX Rubin NVL8 have no published table yet and are marked
+provisional
+([#190](https://github.com/eronlloyd/ictdesigntools/issues/190)).
+
+![The GB200 NVL72 fabric at two SUs in three tiers: eighteen core switches over each SU's twenty-four spines and thirty-two leaves, and 144 compute trays under each](images/gb200-fabric.svg)
+
+![The Vera Rubin NVL72 fabric at four SUs on two planes: each plane's spines, each SU's leaves in each plane, and the compute trays with a port in both](images/vera-rubin-fabric.svg)
+
+Side by side at four SUs, the generations show how the fiber has grown: 16 fibers lit per GPU
+on a single 400G or 800G plane, 24 with GB200's third tier, and 32 with two planes:
+
+![Every DGX SuperPOD generation at four SUs: GPUs, leaves, spines, cores, cables, transceivers, fibers lit, strands and fibers per GPU](images/superpod-generations.svg)
