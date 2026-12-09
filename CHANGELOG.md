@@ -58,6 +58,17 @@ between, including new data and functions that keep the API compatible.
   room's area and the floor's. Sweeps and searches take `fit=True` and score the fitted floor
   (`fit_floor_m2`). `spaces.floor.SPACE_KINDS` gains computer, electrical, mechanical and
   support rooms.
+- Planning review sets (#202). `planning.review` draws a plan and its test fit for review:
+  the floor plan with section and elevation marks, a section through the hall, a row
+  elevation, the power single line (utility, switchgear, each path's transfer switch,
+  generator, UPS modules and distribution), the cooling and network schematics, the capacity
+  stack and an option comparison. `review_set` gives them by file name and `review_pdf` as one
+  PDF.
+- Planning graphs (#203). `planning.graphs` turns a plan into space, power, cooling and
+  network graphs of plain data, with `single_points_of_failure`, `disjoint_paths` and
+  `failure` and `n_minus_1` (the UPS capacity left against the IT load when power nodes
+  fail). Graphs export as JSON, to NetworkX, and as cells for Topologic (`topologic_cells`,
+  `to_topologic`).
 - Planning sweeps (#200). `planning.sweep` composes a requirement over every combination of
   requirement fields and module settings (`Hall.racks_per_row`), checks and scores each
   option (floor area, area per MW, facility load, UPS modules and CDUs, stranded power and
