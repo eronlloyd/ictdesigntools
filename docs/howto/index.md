@@ -23,6 +23,8 @@ the [tutorial](../intro/tutorial01.md).
   checked, and drawn as a riser.
 - [Draw a logical network diagram](network.md): core, distribution and access switches or a
   leaf-spine fabric, with oversubscription, redundancy and VLANs checked.
+- [Map a building's cross-connects](cross-connect-map.md): which port goes to which, room to
+  room, with a cable schedule and duplex circuits traced for polarity.
 
 More recipes are on the way:
 

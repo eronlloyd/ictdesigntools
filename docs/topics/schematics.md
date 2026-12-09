@@ -183,7 +183,9 @@ with `models.from_backbone`: see [plan a building's backbone riser](../howto/bac
 The network that runs over the cabling is drawn from
 [`network.topology`](../reference/network/topology.md) with `models.from_topology`, its
 switches tier by tier with their oversubscription and VLANs: see
-[draw a logical network diagram](../howto/network.md).
+[draw a logical network diagram](../howto/network.md). The cables under it are mapped room to
+room from [`cabling.connections`](../reference/cabling/connections.md) with
+`models.from_plant`: see [map a building's cross-connects](../howto/cross-connect-map.md).
 
 ## Line weights and CAD layers
 

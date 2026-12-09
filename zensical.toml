@@ -42,6 +42,7 @@ nav = [
     { "Design a building's telecom bonding" = "howto/bonding.md" },
     { "Plan a building's backbone riser" = "howto/backbone.md" },
     { "Draw a logical network diagram" = "howto/network.md" },
+    { "Map a building's cross-connects" = "howto/cross-connect-map.md" },
   ] },
   # reference: start
   { "Reference" = [

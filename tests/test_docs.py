@@ -73,6 +73,7 @@ def test_docs_images_are_up_to_date():
         "schematic/bonding.py",
         "schematic/backbone.py",
         "schematic/network.py",
+        "schematic/crossconnect.py",
     ],
 )
 def test_examples_run(script, tmp_path, monkeypatch):
