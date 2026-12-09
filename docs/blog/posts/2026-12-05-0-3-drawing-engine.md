@@ -114,7 +114,14 @@ the same idea as the six jacks above, with styles, labels and a dimension:
 
 <!-- fmt:off -->
 ```python
+from pathlib import Path
+
+from ictdesigntools.draw import (Component, Dim, Drawing, Rect, Style, Text, Use, svg_file,
+                                translate)
+
 --8<-- "examples/blog/milestones.py:panel"
+
+Path("patch-panel.svg").write_bytes(svg_file(patch_panel()))
 ```
 <!-- fmt:on -->
 

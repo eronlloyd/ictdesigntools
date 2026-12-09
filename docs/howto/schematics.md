@@ -106,10 +106,13 @@ in the viewer, or a DXF for CAD. Every element is on a standard layer (power sym
 ['power', 'cabling']
 ```
 
-```python
-d.save("feeder.svg")
-d.save("feeder.pdf")  # needs ictdesigntools[pdf]
-d.save("feeder.dxf")  # needs ictdesigntools[dxf]
+```pycon
+>>> d.save("feeder.svg").name
+'feeder.svg'
+>>> d.save("feeder.pdf").name  # needs ictdesigntools[pdf]
+'feeder.pdf'
+>>> d.save("feeder.dxf").name  # needs ictdesigntools[dxf]
+'feeder.dxf'
 ```
 
 ## Draw it from a model instead
