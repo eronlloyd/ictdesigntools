@@ -75,7 +75,8 @@ diagrams drawn from the models are in, with a how-to guide, a topic guide with a
 every element, and a page for readers coming from schemdraw. Standards conformance (M6) is in
 too: a legend and notes, ratings and IEEE C37.2 device numbers, TIA-606 identifiers and
 TIA-607 bonding, ISO 128 line weights, NCS layer names and an IEC 60617 look (from public
-sources, to be validated); title and revision blocks come with #55.
+sources, to be validated); title and revision blocks come with #55. Next, a TIA-607 bonding riser drawn from a model that sizes
+and checks it (#178), and a backbone riser (#179).
 
 **Outside plant data.** More MicroDuct and bundle makers (#24).
 

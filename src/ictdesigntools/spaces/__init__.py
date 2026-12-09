@@ -1,4 +1,5 @@
 """Telecommunications spaces: racks and cabinets and what is mounted in them (``racks``), their
 plan, side, front and rear views (``rack_views``), the clear space kept around them
 (``clearances``), and floors laid out with spaces, grids, rows of racks and pathways
-(``floor``)."""
+(``floor``), and a building's TIA-607 telecommunications bonding, checked and sized
+(``bonding``)."""

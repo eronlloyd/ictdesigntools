@@ -1,0 +1,151 @@
+# Telecommunications bonding of ANSI/TIA-607: conductor areas, the bonding backbone's size by
+# its length, the smallest conductor for each bond, and the backbone bonding conductor's
+# spacing. Read by ictdesigntools.spaces.bonding.
+#
+# [[conductor]]: a copper conductor size as drawings write it, with its area in kcmil, to
+# compare sizes.
+# [[tbb_size]]: the size a telecommunications bonding backbone (TBB) takes up to a length
+# (max_length_ft, as published); the last row has no limit.
+# [[minimum]]: the smallest conductor for a bond, by what it bonds.
+# [[rule]]: other numbers: the most floors between backbone bonding conductors (BBCs).
+#
+# ANSI/TIA-607 is a paid standard (607-E, 2024, is current). The TBB table and the minimums
+# below are as specifications reproduce them, from TIA-607-B onward, and are to be checked
+# against the standard (needs validation, #178).
+
+[[conductor]]
+slug = "6-awg"
+size = "6 AWG"
+area_kcmil = 26.24
+source = "NFPA 70 (NEC), Chapter 9, Table 8"
+
+[[conductor]]
+slug = "4-awg"
+size = "4 AWG"
+area_kcmil = 41.74
+source = "NFPA 70 (NEC), Chapter 9, Table 8"
+
+[[conductor]]
+slug = "3-awg"
+size = "3 AWG"
+area_kcmil = 52.62
+source = "NFPA 70 (NEC), Chapter 9, Table 8"
+
+[[conductor]]
+slug = "2-awg"
+size = "2 AWG"
+area_kcmil = 66.36
+source = "NFPA 70 (NEC), Chapter 9, Table 8"
+
+[[conductor]]
+slug = "1-awg"
+size = "1 AWG"
+area_kcmil = 83.69
+source = "NFPA 70 (NEC), Chapter 9, Table 8"
+
+[[conductor]]
+slug = "1-0-awg"
+size = "1/0 AWG"
+area_kcmil = 105.6
+source = "NFPA 70 (NEC), Chapter 9, Table 8"
+
+[[conductor]]
+slug = "2-0-awg"
+size = "2/0 AWG"
+area_kcmil = 133.1
+source = "NFPA 70 (NEC), Chapter 9, Table 8"
+
+[[conductor]]
+slug = "3-0-awg"
+size = "3/0 AWG"
+area_kcmil = 167.8
+source = "NFPA 70 (NEC), Chapter 9, Table 8"
+
+[[conductor]]
+slug = "4-0-awg"
+size = "4/0 AWG"
+area_kcmil = 211.6
+source = "NFPA 70 (NEC), Chapter 9, Table 8"
+
+[[tbb_size]]
+slug = "6-awg"
+size = "6 AWG"
+max_length_ft = 13
+source = "ANSI/TIA-607 TBB sizing table, as in City of Houston HITS 27 05 26; needs validation (#178)"
+
+[[tbb_size]]
+slug = "4-awg"
+size = "4 AWG"
+max_length_ft = 20
+source = "ANSI/TIA-607 TBB sizing table, as in City of Houston HITS 27 05 26; needs validation (#178)"
+
+[[tbb_size]]
+slug = "3-awg"
+size = "3 AWG"
+max_length_ft = 26
+source = "ANSI/TIA-607 TBB sizing table, as in City of Houston HITS 27 05 26; needs validation (#178)"
+
+[[tbb_size]]
+slug = "2-awg"
+size = "2 AWG"
+max_length_ft = 33
+source = "ANSI/TIA-607 TBB sizing table, as in City of Houston HITS 27 05 26; needs validation (#178)"
+
+[[tbb_size]]
+slug = "1-awg"
+size = "1 AWG"
+max_length_ft = 41
+source = "ANSI/TIA-607 TBB sizing table, as in City of Houston HITS 27 05 26; needs validation (#178)"
+
+[[tbb_size]]
+slug = "1-0-awg"
+size = "1/0 AWG"
+max_length_ft = 52
+source = "ANSI/TIA-607 TBB sizing table, as in City of Houston HITS 27 05 26; needs validation (#178)"
+
+[[tbb_size]]
+slug = "2-0-awg"
+size = "2/0 AWG"
+max_length_ft = 66
+source = "ANSI/TIA-607 TBB sizing table, as in City of Houston HITS 27 05 26; needs validation (#178)"
+
+[[tbb_size]]
+slug = "3-0-awg"
+size = "3/0 AWG"
+source = "ANSI/TIA-607 TBB sizing table, as in City of Houston HITS 27 05 26; needs validation (#178)"
+
+[[minimum]]
+slug = "tbb"
+size = "6 AWG"
+bonds = "Telecommunications bonding backbone (TBB), between busbars"
+source = "ANSI/TIA-607, as in City of Houston HITS 27 05 26; needs validation (#178)"
+
+[[minimum]]
+slug = "panel"
+size = "6 AWG"
+bonds = "The ACEG bus of a panelboard in the room to its busbar"
+source = "ANSI/TIA-607-B, as in EC&M, Guidelines for Grounding and Bonding Telecom Systems; needs validation (#178)"
+
+[[minimum]]
+slug = "steel"
+size = "6 AWG"
+bonds = "Accessible building steel in the room to its busbar"
+source = "ANSI/TIA-607-B, as in EC&M, Guidelines for Grounding and Bonding Telecom Systems; needs validation (#178)"
+
+[[minimum]]
+slug = "rbc"
+size = "6 AWG"
+bonds = "A rack or cabinet to its room's busbar (rack bonding conductor, RBC)"
+source = "City of Houston HITS 27 05 26; needs validation (#178)"
+
+[[minimum]]
+slug = "pathway"
+size = "6 AWG"
+bonds = "Cable tray, runway or conduit to its room's busbar"
+source = "City of Houston HITS 27 05 26; needs validation (#178)"
+
+[[rule]]
+slug = "bbc-floors"
+floors = 3
+what = "With two or more TBBs, a BBC joins them on the top floor and at least every third floor"
+source = "ANSI/TIA-607, as in City of Houston HITS 27 05 26; needs validation (#178)"

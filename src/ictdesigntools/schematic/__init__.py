@@ -24,7 +24,7 @@ Elements:
 Telecom symbols, in ``schematic.telecom``: ``Room``, ``Cabinet``, ``PatchPanel``, ``Switch``,
 ``Carrier``, ``SpliceClosure``, ``Outlet``, ``Demarc``, and ``Link``, a cable drawn by its
 media, which take their TIA-606 identifiers as ``ident``; and the TIA-607 bonding busbars and
-conductors, ``Busbar`` and ``Bond``.
+conductors, ``Busbar`` and ``Bond``, with ``BuildingSteel`` and ``BondingGrid``.
 
 A legend and general notes, in ``schematic.legend``: ``Schematic.legend()`` lists every symbol
 used, drawn small beside what it means, and ``Schematic.notes()`` adds numbered notes.
@@ -80,6 +80,8 @@ from .schematic import LINE_WIDTHS_MM, NCS_LAYERS, STYLES, SYMBOL_LOOKS, Schemat
 from .telecom import (
     MEDIA,
     Bond,
+    BondingGrid,
+    BuildingSteel,
     Busbar,
     Cabinet,
     Carrier,
@@ -100,7 +102,7 @@ __all__ = [
     "Line", "Arrow", "Gap", "Box", "Dot", "Label",
     # telecom symbols
     "Room", "Cabinet", "PatchPanel", "Switch", "Carrier", "SpliceClosure", "Outlet", "Link",
-    "Demarc", "Busbar", "Bond", "MEDIA",
+    "Demarc", "Busbar", "Bond", "BuildingSteel", "BondingGrid", "MEDIA",
     # power symbols
     "Breaker", "Fuse", "Disconnect", "Transformer", "Battery", "Feeder", "Utility", "Generator",
     "TransferSwitch", "UPS", "Panelboard", "RackPDU", "Ground",
