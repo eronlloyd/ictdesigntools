@@ -18,6 +18,9 @@ the [tutorial](../intro/tutorial01.md).
   with branches, a symbol of your own and a routed link.
 - [Design a building's telecom bonding](bonding.md): TIA-607 busbars, backbones and bonds
   floor by floor, sized and checked, and drawn as a riser.
+- [Plan a building's backbone riser](backbone.md): backbone cables from the main
+  cross-connect to each telecommunications room, their lengths, riser fill and diverse paths
+  checked, and drawn as a riser.
 
 More recipes are on the way:
 

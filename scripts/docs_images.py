@@ -67,6 +67,9 @@ def images() -> dict[Path, Drawing]:
     for name in ("hall-plan.svg", "row-b-front.svg", "section-a.svg", "section-b.svg",
                  "section-checks.svg"):  # fmt: skip
         out[ROOT / "docs/howto/images" / name] = views[name]
+    out[ROOT / "docs/howto/images/backbone-riser.svg"] = example(
+        "schematic/backbone.py"
+    ).drawings()["backbone-riser.svg"]
     out[ROOT / "docs/howto/images/bonding-riser.svg"] = example("schematic/bonding.py").drawings()[
         "bonding-riser.svg"
     ]
