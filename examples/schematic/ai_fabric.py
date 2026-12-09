@@ -8,8 +8,9 @@ Writes ``b200-fabric.svg`` (127 DGX B200 at 400G NDR in four scalable units),
 ``b200-fiber-runs.svg`` (its fiber, rack by rack), ``b300-fabric.svg`` (576 DGX B300 at 800G
 XDR in eight), ``gb200-fabric.svg`` (two SUs of GB200 NVL72 in three tiers),
 ``vera-rubin-fabric.svg`` (four SUs of Vera Rubin NVL72 on two planes) and
-``superpod-generations.svg`` (every generation at four SUs, side by side), and PDFs of them
-when ``ictdesigntools[pdf]`` is installed.
+``superpod-generations.svg`` (every generation at four SUs, side by side) and
+``fiber-per-gpu.svg`` (the fiber and scale-out bandwidth each GPU takes, by generation, AMD
+Helios included), and PDFs of them when ``ictdesigntools[pdf]`` is installed.
 
 The switch and cable counts match NVIDIA's published tables, which ``tests/test_rail.py``
 checks. The rack placement and the XDR optics' fibers are assumptions (see
@@ -19,7 +20,9 @@ checks. The rack placement and the XDR optics' fibers are assumptions (see
 import sys
 from pathlib import Path
 
-from ictdesigntools.draw import Drawing
+from ictdesigntools.draw import MUTED, Drawing, Text
+from ictdesigntools.draw.chart import Axis, BarChart, Series
+from ictdesigntools.draw.svg import svg_file
 from ictdesigntools.network.rail import by_su, fabric_counts, superpod, superpods
 from ictdesigntools.network.topology import Topology, fiber_runs, group
 from ictdesigntools.schematic import Label, Schematic
@@ -75,6 +78,45 @@ def generations(sus: int = 4):
     return d
 
 
+PALE = "#b9d6f6"  # the first chart hue, paler: provisional generations
+
+
+def per_gpu(sus: int = 4) -> list[tuple[str, float, float, int, bool]]:
+    """Each generation's lit fibers and scale-out Tb/s per GPU at ``sus`` SUs, its tiers and
+    whether it is provisional, in the order of ``data/superpods.toml``."""
+    out = []
+    for slug, row in superpods().items():
+        c = fabric_counts(superpod(slug, sus))
+        gpus = c.nodes * row["gpus_per_node"]
+        tbps = row["rails"] * row["gbps"] * row.get("planes", 1) / row["gpus_per_node"] / 1000
+        name = row["name"].removeprefix("DGX SuperPOD with ").replace(" (provisional)", "*")
+        out.append((name, c.lit_fibers / gpus, tbps, row.get("tiers", 2), "*" in name))
+    return out
+
+
+def density(sus: int = 4) -> Drawing:
+    """Lit fibers and scale-out bandwidth per GPU, by generation: two bar charts side by side
+    (two measures, two scales), provisional rows pale."""
+    rows = per_gpu(sus)
+    names = [r[0] for r in rows]
+    pale = [PALE if r[4] else None for r in rows]
+    note = ("* Provisional: no published table to check against (#190, #191). NDR and XDR SR4 "
+            "light 8 fibers a link, 800GBASE-DR8 16.")  # fmt: skip
+    common = {"across": True, "value_labels": True, "width_mm": 105.0, "height_mm": 90.0}
+    fibers = BarChart(names, [Series("Lit fibers per GPU", [r[1] for r in rows], colors=pale,
+                                     labels=[f"{r[1]:.0f} ({r[3]} tiers)" for r in rows])],
+                      title=f"Lit fibers per GPU at {sus} SUs",
+                      value_axis=Axis("Lit fibers per GPU"), **common)  # fmt: skip
+    tbps = BarChart(names, [Series("Scale-out Tb/s per GPU", [r[2] for r in rows], colors=pale)],
+                    title="Scale-out bandwidth per GPU", value_axis=Axis("Tb/s per GPU"),
+                    **common)  # fmt: skip
+    d = Drawing(title=f"Scale-out fiber per GPU, by generation, at {sus} SUs",
+                layers=fibers.layers())  # fmt: skip
+    d.add(fibers.group(0, 0), tbps.group(115, 0),
+          Text(0, 94, note, 2.25, color=MUTED, anchor="start", layer="notes"))  # fmt: skip
+    return d.fit(4)
+
+
 def schematics() -> dict[str, Schematic]:
     return {
         "b200-fabric": fabric(superpod("dgx-b200", nodes=127)),
@@ -87,7 +129,9 @@ def schematics() -> dict[str, Schematic]:
 
 
 def drawings() -> dict[str, Drawing]:
-    return {f"{stem}.svg": d.drawing() for stem, d in schematics().items()}
+    out = {f"{stem}.svg": d.drawing() for stem, d in schematics().items()}
+    out["fiber-per-gpu.svg"] = density()
+    return out
 
 
 if __name__ == "__main__":
@@ -101,3 +145,12 @@ if __name__ == "__main__":
                 print(f"Wrote {d.save(out / (stem + ext))}")
             except ImportError as e:
                 print(f"{ext[1:].upper()} output needs an extra: {e}")
+    (out / "fiber-per-gpu.svg").write_bytes(svg_file(density()))
+    print(f"Wrote {out / 'fiber-per-gpu.svg'}")
+    try:
+        from ictdesigntools.draw.pdf import pdf_file
+
+        (out / "fiber-per-gpu.pdf").write_bytes(pdf_file(density()))
+        print(f"Wrote {out / 'fiber-per-gpu.pdf'}")
+    except ImportError as e:
+        print(f"PDF output needs an extra: {e}")

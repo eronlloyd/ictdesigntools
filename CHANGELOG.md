@@ -16,6 +16,12 @@ between, including new data and functions that keep the API compatible.
   hover text and a `Meta` for interactive pages, and `group()` places a chart on any sheet.
   No new dependencies. A how-to guide and `examples/charts/charts.py` chart the DGX SuperPOD
   fabrics' fiber per GPU, switches by tier and lit fiber against scalable units.
+  The fabric example's fiber-per-GPU chart is now two `BarChart`s.
+- AMD Helios, provisional (#191). `data/superpods.toml` gains an `amd-helios` row (72 MI455X
+  a rack, three 800G scale-out ports per GPU, an assumed three-tier fabric of 128-port
+  switches), and `data/optics.toml` 800GBASE-DR8 and SR8 on MPO-16. The fabric example adds a
+  chart of lit fibers and scale-out bandwidth per GPU by generation, and the guide a section
+  on Helios and its assumptions.
 - Every NVIDIA DGX SuperPOD compute fabric, DGX H100 to Vera Rubin NVL72 (#190).
   `network.rail.rail_optimized` takes leaves per rail, planes, three tiers (spine-leaf groups
   under core groups, as GB200 has) and a spine count; `superpod` builds a generation from the

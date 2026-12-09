@@ -7,9 +7,9 @@ Pluggable optics for network fabrics, by the fiber each port takes. Read by
 ictdesigntools.network.topology to count the strands a link lights.
 
 [[optic]]: one port's optics: its speed (gbps), the connector its cable plugs into
-(connector, a slug of connectors.toml, with its polish), the connectors per port, the
-fibers each connector carries (fibers_per_connector) and how many of them are lit (lit
-fibers, transmit and receive together), the fiber type (mmf or smf) and reach (reach_m).
+(connector, a slug of connectors.toml, with its polish; an MPO-16 is an "mpo" with 16
+fibers), the connectors per port, the fibers each connector carries (fibers_per_connector)
+and how many of them are lit (lit fibers, transmit and receive together), the fiber type (mmf or smf) and reach (reach_m).
 A twin-port OSFP is two ports: list its port, not the module.
 
 The NDR rows are from NVIDIA's transceiver documents. The XDR rows assume 200G lanes on the
@@ -19,7 +19,7 @@ SuperPOD reference architecture (needs validation, #189).
 
 ## `[[optic]]`
 
-4 rows.
+6 rows.
 
 | `slug` | `name` | `gbps` | `connector` | `polish` | `connectors` | `fibers_per_connector` | `lit_fibers` | `fiber` | `reach_m` | Source |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -27,6 +27,8 @@ SuperPOD reference architecture (needs validation, #189).
 | ndr-400g-dr4 | 400G InfiniBand NDR, DR4 singlemode (one port of a twin-port OSFP 2×DR4) | 400 | mpo | apc | 1 | 12 | 8 | smf | 500 | [2] |
 | xdr-800g-sr4 | 800G InfiniBand XDR, multimode (one port of a twin-port OSFP), 200G lanes | 800 | mpo | apc | 1 | 12 | 8 | mmf | 50 | [3] |
 | xdr-800g-dr4 | 800G InfiniBand XDR, DR4 singlemode (one port of a twin-port OSFP), 200G lanes | 800 | mpo | apc | 1 | 12 | 8 | smf | 500 | [4] |
+| 800gbase-dr8 | 800GBASE-DR8, singlemode, 8 lanes of 100G (MPO-16/APC) | 800 | mpo | apc | 1 | 16 | 16 | smf | 500 | [5] |
+| 800gbase-sr8 | 800GBASE-SR8, multimode, 8 lanes of 100G (MPO-16/APC) | 800 | mpo | apc | 1 | 16 | 16 | mmf | 100 | [6] |
 
 **Sources**
 
@@ -34,3 +36,5 @@ SuperPOD reference architecture (needs validation, #189).
 2. NVIDIA MMS4X00-NM, 800Gb/s twin-port OSFP 2x400Gb/s singlemode 2xDR4, 500 m: two 4-channel MPO-12/APC connectors
 3. Assumed: 4 lanes of 200G on MPO-12/APC; NVIDIA DGX SuperPOD B300 XDR reference architecture names OSFP twin-port multimode transceivers with MMF passive fiber; needs validation (#189)
 4. Assumed: 4 lanes of 200G on MPO-12/APC, as 800G DR4; needs validation (#189)
+5. IEEE Std 802.3df-2024: 800GBASE-DR8, 8 fiber pairs, 500 m; one MPO-16 assumed (some modules take two MPO-12, the same 16 fibers lit)
+6. IEEE Std 802.3df-2024: 800GBASE-SR8, 8 fiber pairs, 100 m on OM4; one MPO-16 assumed (some modules take two MPO-12, the same 16 fibers lit)

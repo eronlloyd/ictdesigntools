@@ -124,3 +124,38 @@ Side by side at four SUs, the generations show how the fiber has grown: 16 fiber
 on a single 400G or 800G plane, 24 with GB200's third tier, and 32 with two planes:
 
 ![Every DGX SuperPOD generation at four SUs: GPUs, leaves, spines, cores, cables, transceivers, fibers lit, strands and fibers per GPU](images/superpod-generations.svg)
+
+## Fiber per GPU, generation to generation
+
+Counted per GPU, the fiber held at 16 lit fibers from DGX H100 to GB300 NVL72: each step in
+speed came from faster lanes, not more of them. GB200's third tier takes it to 24, and Vera
+Rubin NVL72's second plane to 32, with 1.6 Tb/s of scale-out per GPU.
+
+![Lit fibers and scale-out Tb/s per GPU for every generation at four SUs: 16 from H100 to GB300, 24 for GB200, 32 for Vera Rubin NVL72, and 144 for AMD Helios, provisional rows pale](images/fiber-per-gpu.svg)
+
+## AMD Helios
+
+The `amd-helios` row models AMD's Helios rack: 72 MI455X GPUs in 18 compute trays of one EPYC
+and four GPUs, with up to three 800 Gb/s scale-out ports per GPU (43 TB/s a rack). The rack's
+scale-up fabric, six UALink-over-Ethernet switch trays on copper, stays inside the rack and is
+not counted here.
+
+AMD has published no scale-out reference architecture yet, so the row is provisional and its
+network is assumed
+([#191](https://github.com/eronlloyd/ictdesigntools/issues/191)):
+
+- each GPU's three 800G NICs are three rails, twelve to a tray;
+- switches have 128 ports at 800G;
+- a scalable unit is eight racks (576 GPUs), with three leaves per rail, in three tiers;
+- links use 800GBASE-DR8 (`data/optics.toml`), lighting all 16 fibers of an MPO-16.
+
+```pycon
+>>> c = fabric_counts(superpod("amd-helios", 4))
+>>> c.leaves, c.spines, c.cores, c.lit_fibers
+(144, 144, 72, 331776)
+```
+
+On those assumptions Helios lights 144 fibers per GPU, four and a half times Vera Rubin
+NVL72: three times the bandwidth, a third tier, and optics with twice the fibers a link.
+With 200G-lane optics lighting eight fibers a link it would be 72. Sixteen SUs do not build,
+since no spine count spreads 48 uplinks evenly over 128-port switches.

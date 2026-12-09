@@ -2,9 +2,9 @@
 # ictdesigntools.network.topology to count the strands a link lights.
 #
 # [[optic]]: one port's optics: its speed (gbps), the connector its cable plugs into
-# (connector, a slug of connectors.toml, with its polish), the connectors per port, the
-# fibers each connector carries (fibers_per_connector) and how many of them are lit (lit
-# fibers, transmit and receive together), the fiber type (mmf or smf) and reach (reach_m).
+# (connector, a slug of connectors.toml, with its polish; an MPO-16 is an "mpo" with 16
+# fibers), the connectors per port, the fibers each connector carries (fibers_per_connector)
+# and how many of them are lit (lit fibers, transmit and receive together), the fiber type (mmf or smf) and reach (reach_m).
 # A twin-port OSFP is two ports: list its port, not the module.
 #
 # The NDR rows are from NVIDIA's transceiver documents. The XDR rows assume 200G lanes on the
@@ -62,3 +62,29 @@ lit_fibers = 8
 fiber = "smf"
 reach_m = 500
 source = "Assumed: 4 lanes of 200G on MPO-12/APC, as 800G DR4; needs validation (#189)"
+
+[[optic]]
+slug = "800gbase-dr8"
+name = "800GBASE-DR8, singlemode, 8 lanes of 100G (MPO-16/APC)"
+gbps = 800
+connector = "mpo"
+polish = "apc"
+connectors = 1
+fibers_per_connector = 16
+lit_fibers = 16
+fiber = "smf"
+reach_m = 500
+source = "IEEE Std 802.3df-2024: 800GBASE-DR8, 8 fiber pairs, 500 m; one MPO-16 assumed (some modules take two MPO-12, the same 16 fibers lit)"
+
+[[optic]]
+slug = "800gbase-sr8"
+name = "800GBASE-SR8, multimode, 8 lanes of 100G (MPO-16/APC)"
+gbps = 800
+connector = "mpo"
+polish = "apc"
+connectors = 1
+fibers_per_connector = 16
+lit_fibers = 16
+fiber = "mmf"
+reach_m = 100
+source = "IEEE Std 802.3df-2024: 800GBASE-SR8, 8 fiber pairs, 100 m on OM4; one MPO-16 assumed (some modules take two MPO-12, the same 16 fibers lit)"
