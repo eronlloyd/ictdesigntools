@@ -13,7 +13,7 @@ with uplinks, max_ratio: the most its downstream capacity may exceed its uplinks
 
 ## `[[tier]]`
 
-5 rows.
+6 rows.
 
 | `slug` | `level` | `max_ratio` | Source |
 |---|---|---|---|
@@ -22,6 +22,7 @@ with uplinks, max_ratio: the most its downstream capacity may exceed its uplinks
 | distribution | 2 | 4 | [3] |
 | leaf | 2 | 3 | [4] |
 | access | 3 | 20 | [5] |
+| server | 3 |  | [6] |
 
 **Sources**
 
@@ -30,3 +31,4 @@ with uplinks, max_ratio: the most its downstream capacity may exceed its uplinks
 3. Cisco, Campus Network for High Availability Design Guide: 4:1 for the distribution-to-core links
 4. A common leaf design target; Cisco's fabric examples run 1.5:1 and 1:1 (Massively Scalable Data Center Network Fabric Design and Operation)
 5. Cisco, Campus Network for High Availability Design Guide: 20:1 for access ports on the access-to-distribution uplink
+6. Compute nodes under the leaves of a rail-optimized fabric, as in NVIDIA DGX SuperPOD reference architectures

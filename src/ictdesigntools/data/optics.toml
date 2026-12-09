@@ -1,0 +1,64 @@
+# Pluggable optics for network fabrics, by the fiber each port takes. Read by
+# ictdesigntools.network.topology to count the strands a link lights.
+#
+# [[optic]]: one port's optics: its speed (gbps), the connector its cable plugs into
+# (connector, a slug of connectors.toml, with its polish), the connectors per port, the
+# fibers each connector carries (fibers_per_connector) and how many of them are lit (lit
+# fibers, transmit and receive together), the fiber type (mmf or smf) and reach (reach_m).
+# A twin-port OSFP is two ports: list its port, not the module.
+#
+# The NDR rows are from NVIDIA's transceiver documents. The XDR rows assume 200G lanes on the
+# same MPO-12/APC with 8 fibers lit; NVIDIA does not publish their fiber use in the
+# SuperPOD reference architecture (needs validation, #189).
+
+[[optic]]
+slug = "ndr-400g-sr4"
+name = "400G InfiniBand NDR, SR4 multimode (one port of a twin-port OSFP 2×SR4)"
+gbps = 400
+connector = "mpo"
+polish = "apc"
+connectors = 1
+fibers_per_connector = 12
+lit_fibers = 8
+fiber = "mmf"
+reach_m = 50
+source = "NVIDIA MMA4Z00-NS, 800Gb/s twin-port OSFP 2x400Gb/s multimode 2xSR4, 50 m: two 4-channel MPO-12/APC connectors"
+
+[[optic]]
+slug = "ndr-400g-dr4"
+name = "400G InfiniBand NDR, DR4 singlemode (one port of a twin-port OSFP 2×DR4)"
+gbps = 400
+connector = "mpo"
+polish = "apc"
+connectors = 1
+fibers_per_connector = 12
+lit_fibers = 8
+fiber = "smf"
+reach_m = 500
+source = "NVIDIA MMS4X00-NM, 800Gb/s twin-port OSFP 2x400Gb/s singlemode 2xDR4, 500 m: two 4-channel MPO-12/APC connectors"
+
+[[optic]]
+slug = "xdr-800g-sr4"
+name = "800G InfiniBand XDR, multimode (one port of a twin-port OSFP), 200G lanes"
+gbps = 800
+connector = "mpo"
+polish = "apc"
+connectors = 1
+fibers_per_connector = 12
+lit_fibers = 8
+fiber = "mmf"
+reach_m = 50
+source = "Assumed: 4 lanes of 200G on MPO-12/APC; NVIDIA DGX SuperPOD B300 XDR reference architecture names OSFP twin-port multimode transceivers with MMF passive fiber; needs validation (#189)"
+
+[[optic]]
+slug = "xdr-800g-dr4"
+name = "800G InfiniBand XDR, DR4 singlemode (one port of a twin-port OSFP), 200G lanes"
+gbps = 800
+connector = "mpo"
+polish = "apc"
+connectors = 1
+fibers_per_connector = 12
+lit_fibers = 8
+fiber = "smf"
+reach_m = 500
+source = "Assumed: 4 lanes of 200G on MPO-12/APC, as 800G DR4; needs validation (#189)"

@@ -21,8 +21,10 @@ model found are written on the *checks* layer, in red, beside what they concern.
   its cross-connect, the backbone cables between them by media, count, length and pathway,
   and each pathway's fill, checked by ``backbone.check``.
 * ``from_topology``: a logical network, from ``network.topology``: each tier as a row of
-  switches with its oversubscription, the links between them by speed and count, and the
-  VLANs they carry, checked by ``topology.check``.
+  switches with its oversubscription, the links between them by speed and count, the
+  fibers they light and the VLANs they carry, checked by ``topology.check``.
+* ``from_fiber_runs``: a fiber schedule, from ``network.topology.fiber_runs``: the links,
+  connectors, fibers lit, strands and trunks between each pair of racks, rows or rooms.
 * ``from_plant``: a cross-connect map, from ``cabling.connections``: each room's racks and
   devices, every cable between them numbered and labeled with its ports, a cable schedule,
   and duplex circuits traced for polarity, checked by ``Plant.problems``.
@@ -34,7 +36,14 @@ from ..cabling.channels import Bulk, Channel, Equipment, Part
 from ..cabling.connections import Plant
 from ..copper.poe import BudgetResult
 from ..draw.text import text_width, wrap
-from ..network.topology import NetLink, Topology, TopologyReport, tier_rank
+from ..network.topology import (
+    FiberRun,
+    NetLink,
+    Topology,
+    TopologyReport,
+    fiber_runs,
+    tier_rank,
+)
 from ..network.topology import check as check_topology
 from ..spaces.backbone import BackboneReport, BuildingBackbone
 from ..spaces.backbone import check as check_backbone
@@ -47,7 +56,7 @@ from .schematic import Schematic
 from .telecom import Link, PatchPanel, Room, Route, SpliceClosure, Switch, media_name
 
 __all__ = ["from_rack_power", "from_poe", "from_channel", "from_bonding", "from_backbone",
-           "from_topology", "from_plant"]  # fmt: skip
+           "from_topology", "from_fiber_runs", "from_plant"]  # fmt: skip
 
 CHECKS = "checks"
 
@@ -612,6 +621,60 @@ def from_backbone(building: BuildingBackbone, report: BackboneReport | None = No
 NET_COL_MM, NET_ROW_MM, NET_SW_W, NET_SW_H = 48.0, 46.0, 38.0, 12.0
 
 
+def _rate(gbps: float) -> str:
+    """A capacity as a label writes it: ``40G``, ``12.8T``."""
+    return f"{gbps / 1000:.4g}T" if gbps >= 10000 else f"{gbps:g}G"
+
+
+def _fiber(link: NetLink) -> str:
+    """The fibers a link lights, for its label: ``, 2,048 f``; nothing without an optic."""
+    return f", {link.lit_fibers:,} f" if link.optic else ""
+
+
+def _fiber_table(d: Schematic, runs, y: float, head: str, trunk_fibers: int = 144,
+                 capitalize: bool = False) -> float:  # fmt: skip
+    """Fiber runs as a table from ``y`` down: where, links, connectors, fibers lit, strands
+    and trunks; returns the ``y`` under it."""
+    heads = (head, "Links", "Connectors", "Fibers lit", "Strands", f"{trunk_fibers}f trunks")
+    xs = (0, 44, 62, 84, 106, 126)
+    for cx, text in zip(xs, heads, strict=True):
+        d += Label(text, align="start", size_mm=2.2).at((cx, y))
+    y += 4.5
+    for r in runs:
+        a = r.a.capitalize() if capitalize else r.a
+        cols = (f"{a} to {r.b}" if r.a != r.b else f"Within {a}", f"{r.links:,}",
+                f"{r.connectors:,}", f"{r.lit_fibers:,}", f"{r.strands:,}",
+                f"{r.trunks(trunk_fibers):,}")  # fmt: skip
+        for cx, text in zip(xs, cols, strict=True):
+            d += Label(text, align="start", size_mm=2.0).at((cx, y))
+        y += 3.6
+    return y
+
+
+def from_fiber_runs(runs, name: str = "Fiber runs", *, trunk_fibers: int = 144) -> Schematic:
+    """A fiber schedule, from ``network.topology.fiber_runs``: each run between two places
+    (racks, rows or rooms) with its links, the connectors at each end, the fibers lit, the
+    strands they take, and the trunks of ``trunk_fibers`` that carry them; and the totals.
+
+    >>> from ictdesigntools.network.topology import FiberRun
+    >>> d = from_fiber_runs([FiberRun("R01", "NET", 32, 32, 256, 384)])
+    >>> "3" in [getattr(e, "text", "") for e in d.elements]
+    True
+    """
+    d = Schematic(name)
+    y = _fiber_table(d, runs, 0.0, "Run", trunk_fibers)
+    total = FiberRun("All runs", "", *(sum(getattr(r, f) for r in runs)
+                     for f in ("links", "connectors", "lit_fibers", "strands")))  # fmt: skip
+    trunks = sum(r.trunks(trunk_fibers) for r in runs)
+    y += 1.5
+    for cx, text in zip((0, 44, 62, 84, 106, 126),
+                        ("Total", f"{total.links:,}", f"{total.connectors:,}",
+                         f"{total.lit_fibers:,}", f"{total.strands:,}", f"{trunks:,}"),
+                        strict=True):  # fmt: skip
+        d += Label(text, align="start", size_mm=2.2).at((cx, y))
+    return d
+
+
 def _vlan_list(vlans) -> str:
     return "VLAN " + ", ".join(str(v) for v in vlans) if vlans else ""
 
@@ -661,12 +724,15 @@ def from_topology(topology: Topology, report: TopologyReport | None = None) -> S
 
     for dev in t.devices:
         cap = report.capacity[dev.name]
-        lines = [dev.name]
+        lines = [f"{dev.name} ×{dev.quantity}" if dev.quantity > 1 else dev.name]
         if dev.access_ports:
             lines.append(f"{dev.access_ports}×{dev.access_gbps:g}G ports")
-        if cap.up_gbps:
-            lines.append(f"{cap.ratio:g}:1 ({cap.down_gbps:g}G/{cap.up_gbps:g}G)")
-        sw = Switch("\n".join(lines), w_mm=NET_SW_W, h_mm=NET_SW_H, id=dev.name, tier=dev.tier)
+        if cap.up_gbps and cap.down_gbps:
+            lines.append(f"{cap.ratio:g}:1 ({_rate(cap.down_gbps)}/{_rate(cap.up_gbps)})")
+        elif cap.up_gbps:
+            lines.append(f"{_rate(cap.up_gbps)} to the fabric")
+        kind = Box if dev.tier == "server" else Switch
+        sw = kind("\n".join(lines), w_mm=NET_SW_W, h_mm=NET_SW_H, id=dev.name, tier=dev.tier)
         x, y = x_of[dev.name], y_of[dev.name]
         d += sw.anchor("nw").at((x, y))
         marks.add((x + NET_SW_W + 1, y + 2), report.about(dev.name), "start")
@@ -699,7 +765,8 @@ def from_topology(topology: Topology, report: TopologyReport | None = None) -> S
         if is_up:
             speeds.setdefault(row_of[low], set()).add(k.speed)
     for i, found in speeds.items():
-        if len(found) == 1 and i:
+        optics = any(k.optic for k in t.links if t._up(k)[1] and row_of[t._up(k)[0]] == i)
+        if len(found) == 1 and i and not optics:
             y = i * NET_ROW_MM - (NET_ROW_MM - NET_SW_H) / 2
             d += Label(f"{next(iter(found))} links", align="end", size_mm=2.2).at((-6, y))
 
@@ -714,8 +781,8 @@ def from_topology(topology: Topology, report: TopologyReport | None = None) -> S
                 (x1, y1))  # fmt: skip
             f = (0.16, 0.34)[ends[(low, "top")].index(k) % 2]  # neighbors' labels staggered
             at = (x0 + (x1 - x0) * f + 1.0, y0 + (y1 - y0) * f)
-            uniform = len(speeds[row_of[low]]) == 1 and row_of[low]
-            text = vlans[2:] if uniform else f"{k.speed}{vlans}"
+            uniform = len(speeds[row_of[low]]) == 1 and row_of[low] and not k.optic
+            text = vlans[2:] if uniform else f"{k.speed}{_fiber(k)}{vlans}"
             if text:
                 d += Label(text, align="start", size_mm=2.0).at(at)
             marks.add((at[0] - 2, at[1]), report.about(k.name))
@@ -725,15 +792,21 @@ def from_topology(topology: Topology, report: TopologyReport | None = None) -> S
             d += Link(k.media, id=k.name, speed=k.speed).right().at((x_of[a] + NET_SW_W, y)).tox(
                 x_of[b])  # fmt: skip
             mid = (x_of[a] + NET_SW_W + x_of[b]) / 2
-            d += Label(f"{k.speed}{vlans}", size_mm=2.0).at((mid, y - 2))
+            d += Label(f"{k.speed}{_fiber(k)}{vlans}", size_mm=2.0).at((mid, y - 2))
             marks.add((mid, y + 4), report.about(k.name), "middle")
 
     for i in range(len(ranks)):
         names = sorted({dev.tier.capitalize() for dev in rows[i]})
         d += Label(" / ".join(names), align="end").at((-6, i * NET_ROW_MM + NET_SW_H / 2))
 
-    # The VLANs, and the problems listed.
+    # The VLANs, the fiber between tiers, and the problems listed.
     y = (len(rows) - 1) * NET_ROW_MM + NET_SW_H + 16 if rows else 0.0
+    runs = fiber_runs(t, by=lambda dev: dev.tier)
+    if runs:
+        runs = [r if tier_rank(r.a) >= tier_rank(r.b) else
+                FiberRun(r.b, r.a, r.links, r.connectors, r.lit_fibers, r.strands)
+                for r in runs]  # fmt: skip
+        y = _fiber_table(d, runs, y, "Between tiers", capitalize=True) + 4
     for v in sorted(t.vlans, key=lambda v: v.id):
         for cx, text in zip((0, 16, 56), (f"VLAN {v.id}", v.name, v.subnet), strict=True):
             if text:

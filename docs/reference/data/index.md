@@ -30,7 +30,8 @@ Every data file the library reads, generated from the TOML each time the documen
 | [`micro_cables.toml`](micro_cables.md) | micro_cable | 11 |  |
 | [`microtrench_cover.toml`](microtrench_cover.md) | cover | 2 |  |
 | [`nema_ve1.toml`](nema_ve1.md) | spans_ft | 4 | provisional |
-| [`network.toml`](network.md) | tier | 5 |  |
+| [`network.toml`](network.md) | tier | 6 |  |
+| [`optics.toml`](optics.md) | optic | 4 |  |
 | [`plugs.toml`](plugs.md) | plug | 7 | provisional |
 | [`poe.toml`](poe.md) | pse_type, power_class, gauge, nec_ampacity, bundle_capacity, installation | 50 | provisional |
 | [`racks.toml`](racks.md) | role, rack_type, device_type | 27 |  |

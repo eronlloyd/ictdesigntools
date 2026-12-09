@@ -43,6 +43,7 @@ nav = [
     { "Plan a building's backbone riser" = "howto/backbone.md" },
     { "Draw a logical network diagram" = "howto/network.md" },
     { "Map a building's cross-connects" = "howto/cross-connect-map.md" },
+    { "Plan the fiber for a GPU cluster fabric" = "howto/ai-fabric.md" },
   ] },
   # reference: start
   { "Reference" = [
@@ -115,6 +116,7 @@ nav = [
       "reference/network/index.md",
       { "network.clos" = "reference/network/clos.md" },
       { "network.pon" = "reference/network/pon.md" },
+      { "network.rail" = "reference/network/rail.md" },
       { "network.roadm" = "reference/network/roadm.md" },
       { "network.subnet" = "reference/network/subnet.md" },
       { "network.topology" = "reference/network/topology.md" },
@@ -177,6 +179,7 @@ nav = [
       { "microtrench_cover.toml" = "reference/data/microtrench_cover.md" },
       { "nema_ve1.toml" = "reference/data/nema_ve1.md" },
       { "network.toml" = "reference/data/network.md" },
+      { "optics.toml" = "reference/data/optics.md" },
       { "plugs.toml" = "reference/data/plugs.md" },
       { "poe.toml" = "reference/data/poe.md" },
       { "racks.toml" = "reference/data/racks.md" },

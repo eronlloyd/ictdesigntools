@@ -1,0 +1,123 @@
+"""Rail-optimized fabrics against NVIDIA's published DGX SuperPOD tables, and their fiber."""
+
+import pytest
+
+from ictdesigntools.network.rail import by_su, fabric_counts, rail_optimized, spine_count
+from ictdesigntools.network.topology import (
+    Device,
+    FiberRun,
+    NetLink,
+    Topology,
+    check,
+    fiber_runs,
+    group,
+    optic,
+)
+from ictdesigntools.schematic.models import from_fiber_runs, from_topology
+from ictdesigntools.schematic.telecom import Switch
+
+
+def b200(nodes, **kw):
+    return rail_optimized(nodes, nodes_per_su=32, gbps=400, leaf_ports=64, management_links=4,
+                          optic="ndr-400g-sr4", **kw)  # fmt: skip
+
+
+def b300(nodes):
+    return rail_optimized(nodes, nodes_per_su=72, gbps=800, leaf_ports=144, optic="xdr-800g-sr4")
+
+
+# DGX B200 SuperPOD, Table 4: SUs' nodes, leaves, spines, compute + UFM cables, spine cables.
+B200 = [(31, 8, 4, 252, 256), (63, 16, 8, 508, 512), (95, 24, 16, 764, 768),
+        (127, 32, 16, 1020, 1024)]  # fmt: skip
+# DGX B300 XDR SuperPOD, Table 3.1: nodes, leaves, spines, node-leaf cables, leaf-spine cables.
+B300 = [(72, 8, 4, 576, 576), (144, 16, 8, 1152, 1152), (288, 32, 18, 2304, 2304),
+        (576, 64, 36, 4608, 4608), (1296, 144, 72, 10368, 10368)]  # fmt: skip
+
+
+@pytest.mark.parametrize(("nodes", "leaves", "spines", "node_links", "spine_links"), B200)
+def test_b200_superpod_tables(nodes, leaves, spines, node_links, spine_links):
+    c = fabric_counts(b200(nodes))
+    assert (c.leaves, c.spines, c.node_links, c.spine_links) == (
+        leaves, spines, node_links, spine_links)  # fmt: skip
+
+
+@pytest.mark.parametrize(("nodes", "leaves", "spines", "node_links", "spine_links"), B300)
+def test_b300_xdr_superpod_tables(nodes, leaves, spines, node_links, spine_links):
+    c = fabric_counts(b300(nodes))
+    assert (c.leaves, c.spines, c.node_links, c.spine_links) == (
+        leaves, spines, node_links, spine_links)  # fmt: skip
+
+
+def test_b200_transceivers_and_fiber():
+    c = fabric_counts(b200(127))
+    assert (c.node_modules, c.modules - c.node_modules) == (508, 1536)  # NVIDIA's Table 8
+    assert (c.lit_fibers, c.strands) == (2044 * 8, 2044 * 12)
+    assert fabric_counts(b200(127), node_ports_per_module=1).node_modules == 1016
+
+
+def test_spine_count_and_limits():
+    assert [spine_count(n, 32, 64) for n in (8, 16, 24, 32)] == [4, 8, 16, 16]
+    with pytest.raises(ValueError, match="evenly"):
+        spine_count(10, 7, 4)
+    with pytest.raises(ValueError, match="non-blocking"):
+        rail_optimized(40, nodes_per_su=40, leaf_ports=64)
+    with pytest.raises(ValueError):
+        rail_optimized(0, nodes_per_su=32)
+
+
+def test_fabric_is_non_blocking_and_placed():
+    t = b200(63)
+    report = check(t)
+    assert report.problems == ()
+    assert report.capacity["su1-leaf1"].ratio == 1.0
+    assert t.device("node5").location == "SU1-R02"
+    assert t.device("su2-leaf3").location == "SU2-NET"
+    assert "ufm" in {d.name for d in t.devices}
+    with pytest.raises(ValueError, match="no port free"):
+        b200(64)  # 64 nodes fill two SUs' leaves
+
+
+def test_optic_and_link_fibers():
+    assert optic("ndr-400g-dr4")["fiber"] == "smf"
+    with pytest.raises(KeyError, match="No optic"):
+        optic("sr8")
+    k = NetLink("a", "b", 400, count=3, optic="ndr-400g-sr4")
+    assert (k.connectors, k.lit_fibers, k.strands) == (3, 24, 36)
+    assert NetLink("a", "b", 400).lit_fibers == 0
+
+
+def test_fiber_runs_by_rack_and_tier():
+    t = b200(31)
+    runs = fiber_runs(t)
+    assert runs[0] == FiberRun("SPINE", "SU1-NET", 256, 256, 2048, 3072)
+    assert runs[0].trunks(144) == 22
+    node_racks = [r for r in runs if r.b.startswith("SU1-R")]
+    assert [r.links for r in node_racks] == [32] * 7 + [24]
+    by_tier = {(r.a, r.b): r.links for r in fiber_runs(t, by=lambda d: d.tier)}
+    assert by_tier == {("leaf", "spine"): 256, ("leaf", "server"): 252}
+
+
+def test_group_gathers_sus():
+    g = group(b200(127), by_su)
+    sizes = {d.name: d.quantity for d in g.devices}
+    assert sizes == {"Spines": 16, "SU1 leaves": 8, "SU1 nodes": 32, "SU2 leaves": 8,
+                     "SU2 nodes": 32, "SU3 leaves": 8, "SU3 nodes": 32, "SU4 leaves": 8,
+                     "SU4 nodes": 31, "UFM": 1}  # fmt: skip
+    assert sum(k.count for k in g.links) == 2044
+    assert check(g).capacity["SU1 leaves"].ratio == 1.0
+    redundant = Topology("R", devices=[Device("S", "spine", quantity=2), Device("L", "leaf")],
+                         links=[NetLink("L", "S", 100)], redundant=True)  # fmt: skip
+    assert check(redundant).problems == ()  # a group of two is two switches
+
+
+def test_drawings():
+    d = from_topology(group(b200(127), by_su))
+    texts = [getattr(e, "text", "") for e in d.elements]
+    assert "256×400G, 2,048 f" in texts and "4×400G, 32 f" in texts
+    assert {"Server to leaf", "Leaf to spine", "8,160", "8,192"} <= set(texts)
+    switches = {e.id: e.text for e in d.elements if isinstance(e, Switch)}
+    assert switches["Spines"] == "Spines ×16"
+    assert "1:1 (102.4T/102.4T)" in switches["SU1 leaves"]
+    schedule = from_fiber_runs(fiber_runs(b200(127)))
+    texts = [getattr(e, "text", "") for e in schedule.elements]
+    assert {"Total", "2,044", "16,352", "24,528", "184"} <= set(texts)
