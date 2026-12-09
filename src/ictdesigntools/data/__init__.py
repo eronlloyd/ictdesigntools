@@ -28,8 +28,8 @@ and splitter limits), ``interfaces.toml`` (optical transceiver interfaces) and
 (TIA-607 bonding conductor sizes and minimums) and ``backbone.toml`` (TIA-568 backbone
 distances by media), ``network.toml`` (network tiers and their oversubscription limits),
 ``optics.toml`` (fabric optics and the fibers each port lights), ``superpods.toml`` (the
-compute fabrics of NVIDIA DGX SuperPOD generations) and ``capacity.toml`` (cooling fluids
-and planning rules for a building's capacity plan).
+compute fabrics of NVIDIA DGX SuperPOD generations and AMD Helios) and ``capacity.toml``
+(cooling fluids and planning rules for a building's capacity plan).
 """
 
 import tomllib

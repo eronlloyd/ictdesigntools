@@ -1,5 +1,6 @@
-# Compute fabrics of NVIDIA DGX SuperPOD reference architectures, as network.rail builds
-# them. Read by ictdesigntools.network.rail.superpod.
+# Scale-out (compute) fabrics of GPU cluster reference architectures, NVIDIA's DGX SuperPOD
+# generations and AMD's Helios, as network.rail builds them. Read by
+# ictdesigntools.network.rail.superpod.
 #
 # [[superpod]]: one generation's compute fabric: the nodes (systems, or compute trays of a
 # rack-scale system) in a scalable unit (nodes_per_su) and in a rack, the GPUs and fabric
@@ -149,3 +150,18 @@ switch_ports = 144
 tiers = 2
 optic = "xdr-800g-sr4"
 source = "Provisional: NVIDIA DGX SuperPOD reference architecture, DGX Rubin NVL8 gives 72 nodes per SU and a twin-plane Quantum-X800 fabric but no count table; one leaf per rail per plane inferred (needs validation, #190)"
+
+[[superpod]]
+slug = "amd-helios"
+name = "AMD Helios (provisional)"
+nodes_per_su = 144
+nodes_per_rack = 18
+gpus_per_node = 4
+rails = 12
+leaves_per_rail = 3
+planes = 1
+gbps = 800
+switch_ports = 128
+tiers = 3
+optic = "800gbase-dr8"
+source = "Provisional: AMD Helios (72 MI455X per rack in 18 compute trays of one EPYC and four GPUs; Supermicro AMD Helios datasheet: up to 3x800 Gb/s scale-out per GPU, 43 TB/s per rack). Assumed: Pensando Vulcano 800G NICs as rails, 128-port 800G Ethernet switches, SUs of 8 racks with 3 leaves per rail, three tiers (needs validation, #191)"
