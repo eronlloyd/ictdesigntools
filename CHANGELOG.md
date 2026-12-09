@@ -49,6 +49,15 @@ between, including new data and functions that keep the API compatible.
   new `data/planning.toml` holds the availability classes F0 to F4 (unverified, from a
   restatement of the standard), rack data for DGX H100, H200, B200 and GB200 NVL72, and
   planning defaults. A how-to and `examples/planning/size_hall.py` show it.
+- Planning test fits (#201). `planning.fit.fit_layout` lays a capacity plan out on a floor
+  as a `spaces.floor.Layout`. Rooms with rows get hot and cold aisle pairs with fronts on
+  tile edges, the entrance, telecommunications and support rooms a column beside them, and
+  path A's and path B's electrical and mechanical rooms opposite sides. Every rack is placed
+  in a rack group per row, tagged with its phase, under an overhead tray. The layout is
+  checked by `Layout.check`, and `drift` compares it with the plan: racks per row, each
+  room's area and the floor's. Sweeps and searches take `fit=True` and score the fitted floor
+  (`fit_floor_m2`). `spaces.floor.SPACE_KINDS` gains computer, electrical, mechanical and
+  support rooms.
 - Planning sweeps (#200). `planning.sweep` composes a requirement over every combination of
   requirement fields and module settings (`Hall.racks_per_row`), checks and scores each
   option (floor area, area per MW, facility load, UPS modules and CDUs, stranded power and

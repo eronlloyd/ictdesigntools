@@ -113,6 +113,7 @@ nav = [
     ] },
     { "Planning" = [
       "reference/planning/index.md",
+      { "planning.fit" = "reference/planning/fit.md" },
       { "planning.modules" = "reference/planning/modules.md" },
       { "planning.reference" = "reference/planning/reference.md" },
       { "planning.sweep" = "reference/planning/sweep.md" },

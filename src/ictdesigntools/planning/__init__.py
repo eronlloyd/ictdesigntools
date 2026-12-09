@@ -4,12 +4,14 @@
   planning defaults, from ``data/planning.toml``.
 * ``modules``: a ``Requirement`` and the ICT, electrical, mechanical and architectural
   modules that ``compose`` into a ``spaces.capacity.CapacityPlan``.
+* ``fit``: a floor layout generated from a plan, checked, and compared with it (``drift``).
 * ``sweep``: compose a requirement over ranges of settings, score the options, keep the
   Pareto front, rank them and search one setting for the smallest or largest that fits.
 
 The roadmap for the planning tool is #197.
 """
 
+from .fit import Fit, drift, fit_layout
 from .modules import (
     DEFAULT_MODULES,
     Compute,
@@ -38,4 +40,4 @@ __all__ = ["Requirement", "Draft", "Module", "Compute", "Network", "Hall", "Powe
            "Support", "DEFAULT_MODULES", "compose", "CLASSES", "AvailabilityClass",
            "PlanningError", "availability_class", "availability_classes", "system",
            "default", "OBJECTIVES", "Option", "sweep", "evaluate", "pareto", "rank", "table",
-           "search"]  # fmt: skip
+           "search", "Fit", "fit_layout", "drift"]  # fmt: skip

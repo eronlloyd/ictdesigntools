@@ -69,7 +69,7 @@ building blocks in code, and let the library size the hall, test fit it, draw it
 in place of a sizing spreadsheet and a CAD test fit (#197). Started in
 [`planning`](reference/planning/index.md): BICSI 002 availability classes and compute rack data
 (#198), and ICT, electrical, mechanical and architectural modules that compose a capacity plan
-(#199). Next: parameter sweeps (#200), a test fit generated from the plan (#201), review
+(#199), parameter sweeps (#200) and a test fit generated from the plan (#201). Next: review
 drawings (#202), graphs for analysis (#203) and case files with a worked example (#204).
 
 **NetBox and integrations.** NetBox exports that load into NetBox 4.7 as they are (#122, #123,

@@ -8,10 +8,12 @@ option with an error is infeasible: its problems say why.
 
 Every objective is a number to make smaller: the floor's area, the area per MW of IT, the
 facility load, the UPS modules and CDUs, the power and cooling provided but not used at the
-phase (stranded), and the halls. ``pareto`` keeps the feasible options no other option beats
-on every objective, ``rank`` orders them by weighted, normalized scores, and ``table`` and
-``csv`` lay them out to compare. ``search`` finds the smallest (or largest) value of one
-setting that is feasible, by bisection, where feasibility changes once along the values.
+phase (stranded), the halls, and the floor a test fit takes (``fit_floor_m2``, the plan's
+floor where the sweep does not test fit). ``pareto`` keeps the feasible options no other
+option beats on every objective, ``rank`` orders them by weighted, normalized scores, and
+``table`` and ``csv`` lay them out to compare. ``search`` finds the smallest (or largest)
+value of one setting that is feasible, by bisection, where feasibility changes once along
+the values.
 
 >>> from ictdesigntools.planning import Requirement
 >>> need = Requirement("B200", system="dgx-b200", sus=4, utility_kw=3000)
@@ -34,6 +36,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field, fields, replace
 
 from ..spaces.capacity import CapacityPlan, CapacityReport, Problem, report
+from .fit import Fit, fit_layout
 from .modules import DEFAULT_MODULES, Module, Requirement, compose
 from .reference import PlanningError
 
@@ -72,13 +75,15 @@ OBJECTIVES: dict[str, Callable[[Option], float]] = {
     "stranded_cooling_kw": lambda o: _stranded(o, ("air_cooling_kw", "liquid_cooling_kw"),
                                                lambda s: s.air_kw + s.liquid_kw),
     "halls": lambda o: len(_halls(o)),
+    "fit_floor_m2": lambda o: o.fit.floor_m2 if o.fit else _floor_m2(o),
 }  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)
 class Option:
     """One combination of settings: the ``settings`` swept, the plan composed from them and
-    its report, its ``problems`` and ``scores``. ``error`` says why a combination could not
+    its report, its ``problems`` and ``scores``, and its test ``fit`` when the sweep asked
+    for one. ``error`` says why a combination could not
     be composed at all (then ``plan`` and ``report`` are None)."""
 
     settings: dict
@@ -87,6 +92,7 @@ class Option:
     problems: tuple[Problem, ...] = ()
     scores: dict[str, float] = field(default_factory=dict)
     error: str = ""
+    fit: Fit | None = None
 
     @property
     def feasible(self) -> bool:
@@ -126,10 +132,11 @@ def _split(settings: dict, modules: Sequence[Module]) -> tuple[dict, list[Module
 
 def evaluate(requirement: Requirement, settings: dict | None = None,
              modules: Sequence[Module] = (), phase: int | None = None,
-             objectives: Iterable[str] | None = None) -> Option:  # fmt: skip
+             objectives: Iterable[str] | None = None, fit: bool = False) -> Option:  # fmt: skip
     """One option: the requirement and modules with ``settings`` applied, composed,
     reported at ``phase`` and scored on ``objectives`` (every one of ``OBJECTIVES`` by
-    default)."""
+    default). With ``fit``, the plan is laid out by ``planning.fit.fit_layout`` too, and the
+    layout's problems count with the plan's."""
     settings = dict(settings or {})
     try:
         req, mods = _split(settings, modules)
@@ -139,7 +146,8 @@ def evaluate(requirement: Requirement, settings: dict | None = None,
             raise
         return Option(settings, None, None, error=str(exc))
     r = report(plan, phase)
-    o = Option(settings, plan, r, r.problems)
+    f = fit_layout(plan) if fit else None
+    o = Option(settings, plan, r, r.problems + (f.problems if f else ()), fit=f)
     for name in objectives or OBJECTIVES:
         o.scores[name] = float(OBJECTIVES[name](o))
     return o
@@ -147,16 +155,17 @@ def evaluate(requirement: Requirement, settings: dict | None = None,
 
 def sweep(requirement: Requirement, ranges: dict[str, Iterable],
           modules: Sequence[Module] = (), phase: int | None = None,
-          objectives: Iterable[str] | None = None) -> list[Option]:  # fmt: skip
+          objectives: Iterable[str] | None = None, fit: bool = False) -> list[Option]:  # fmt: skip
     """Every combination of the values in ``ranges``, in order, each an ``Option``
-    composed, checked at ``phase`` and scored. ``modules`` are the modules to start from."""
+    composed, checked at ``phase`` and scored. ``modules`` are the modules to start from;
+    with ``fit``, each option is test fit as well (``evaluate``)."""
     keys = list(ranges)
     unknown = set(objectives or ()) - set(OBJECTIVES)
     if unknown:
         raise PlanningError(f"Unknown objective {', '.join(sorted(unknown))}; use "
                             f"{', '.join(OBJECTIVES)}.")  # fmt: skip
     return [evaluate(requirement, dict(zip(keys, values, strict=True)), modules, phase,
-                     objectives)
+                     objectives, fit)
             for values in itertools.product(*(list(ranges[k]) for k in keys))]  # fmt: skip
 
 
@@ -224,17 +233,19 @@ def search(
     modules: Sequence[Module] = (),
     phase: int | None = None,
     largest: bool = False,
+    fit: bool = False,
 ) -> Option | None:
     """The option at the smallest of ``values`` (sorted) that is feasible, or with
     ``largest`` the largest, found by bisection: feasibility must change only once along the
     values, as it does for a utility's capacity (more is never worse) or a GPU count on a
-    fixed site (more is never better). None when no value is feasible."""
+    fixed site (more is never better). None when no value is feasible. With ``fit``, each
+    option tried is test fit as well."""
     values = sorted(values)
     if not values:
         return None
 
     def at(i: int) -> Option:
-        return evaluate(requirement, {key: values[i]}, modules, phase)
+        return evaluate(requirement, {key: values[i]}, modules, phase, fit=fit)
 
     ok = (lambda o: o.feasible) if not largest else (lambda o: not o.feasible)
     lo, hi = 0, len(values)  # the first index where ok() holds is in [lo, hi]

@@ -187,9 +187,60 @@ and 3,000 m² of floor?
 
 ```
 
+## Test fit the plan
+
+Numbers that fit on paper can still fail to fit in the room.
+[`planning.fit`](../reference/planning/fit.md) lays the plan out on a floor, as a
+[`spaces.floor`](../reference/spaces/floor.md) layout, and checks it with the same checks as a
+layout drawn by hand:
+
+- Rooms with rows (the computer rooms and the MDA) get hot and cold aisle pairs, each row's
+  front on a tile edge.
+- The entrance, telecommunications and support rooms sit in a column beside them.
+- Path A's electrical and mechanical rooms go to the north and path B's to the south, so the
+  two paths are kept apart.
+
+```pycon
+>>> from ictdesigntools.planning import fit_layout
+>>> fit = fit_layout(plan)
+>>> len(fit.layout.racks), round(fit.floor_m2), fit.passes
+(129, 2291, True)
+>>> p = fit.layout.racks[0]
+>>> p.facility_id, p.facing, p.group.name, p.tags
+('DH-1.A01', 'south', 'DH-1 row A', ('phase-1',))
+>>> for p in fit.problems[-2:]:
+...     print(p.severity, p.kind, p.message)
+warning drift ER-1 takes 32 m² laid out, more than the 30 m² the plan gives it.
+warning drift TR-1 takes 22 m² laid out, more than the 12 m² the plan gives it.
+
+```
+
+![The GB200 plan's test fit: the computer room and MDA in rows of hot and cold aisles,
+path A's electrical and mechanical rooms to the north, path B's to the south, and the
+entrance, telecommunications and support rooms beside the halls](images/planning-test-fit.svg)
+
+`drift` compares the layout with the plan:
+
+- Racks placed in each row against the racks planned.
+- Each room's laid-out area against the plan's area for it. A larger room is a warning: the
+  plan's assumption needs updating.
+- The fitted floor against the plan's floor. This is an error where the floor's area is the
+  site's limit, and a warning where it is only assumed.
+
+A row shorter than the row across its aisle leaves room for racks to come. That makes it a
+warning here, not an error. Pass `fit=True` to `sweep`, `evaluate` or `search` to test fit
+every option. The layout's problems then count toward each option's feasibility, and
+`fit_floor_m2` scores the floor the option needs:
+
+```pycon
+>>> best = search(site, "sus", range(1, 17), largest=True, fit=True)
+>>> best.settings, round(best.fit.floor_m2)
+({'sus': 7}, 2078)
+
+```
+
 ## What's next
 
-A test fit generated from the plan
-([#201](https://github.com/eronlloyd/ictdesigntools/issues/201)), review drawings
+Review drawings from the chosen option
 ([#202](https://github.com/eronlloyd/ictdesigntools/issues/202)) and graphs for analysis
 ([#203](https://github.com/eronlloyd/ictdesigntools/issues/203)).
