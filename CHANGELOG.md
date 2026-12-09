@@ -8,6 +8,19 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Visual diff of drawings. `draw.diff.compare(old, new)` compares two versions of any
+  drawing (or anything with a `drawing()` method: a schematic, a chart) shape by shape, within
+  a tolerance, and groups the changes by the part they belong to (its `Meta` id or title, with
+  the labels on it): added, removed, changed, or a part replaced by another in its place.
+  `moves=True` tells a part a diagram's layout only moved (same `Meta` data, same look) from
+  one that changed, and draws a moved part's old shapes where it is now so only the
+  difference shows. `DrawingDiff.drawing()` draws the comparison for every output: the
+  unchanged in gray, the old in blue, the new in red, a revision cloud and numbered delta
+  around each change and a key, each change on a layer of its own with its old and new sides
+  as sublayers, so a PDF viewer or Inkscape switches them; moves wait on a hidden layer.
+  `raster_overlay` compares two images pixel by pixel for drawings made elsewhere (needs
+  `ictdesigntools[png]`). A feature post and `examples/blog/visual_diff.py` compare two
+  revisions of the data hall and of the campus network.
 - Charts in the drawing engine (#206). `draw.chart` draws `BarChart`s, grouped, stacked or
   across the page, and `LineChart`s over numbers or labels, with round ticks (`nice_ticks`),
   gridlines, a legend, value labels, a title and notes, in a fixed, color-blind-safe
@@ -210,6 +223,7 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- PNG output leaves out hidden layers (`Layer(visible=False)`), as SVG and PDF show them.
 - American spelling throughout, so key terms stay consistent (*fiber*, *meter*, *color*,
   *center*, *catalog*). This renames public API; the next release is a minor version:
   - `cabling.catalogue` is now `cabling.catalog`, with `Catalog` (was `Catalogue`),

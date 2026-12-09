@@ -32,6 +32,10 @@ labels, dimensions, checks and notes. Annotations go on a sublayer of what they 
 ``draw.chart`` draws bar charts (grouped, stacked or across the page) and line charts, with
 axes, ticks, a legend and notes, each series on its own layer.
 
+``draw.diff`` compares two versions of a drawing shape by shape and draws the comparison: the
+unchanged in gray, the old in blue, the new in red, each change clouded, numbered and on a
+layer of its own to switch on and off.
+
 ``draw.text`` estimates text widths to fit labels, and ``draw.layout`` places things in
 grids, stacks and rack units and wraps outlines around circles.
 
