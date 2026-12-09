@@ -133,13 +133,18 @@ face row D's way and renamed D02:
 >>> from ictdesigntools.draw import Group, Line, rotate, translate
 >>> def cabinet(name, x, y, turn=0):
 ...     """A 600 x 1200 mm cabinet, its front edge heavy, its name on it."""
-...     shapes = (Rect(0, 0, 600, 1200, stroke="#000"), Line(0, 1200, 600, 1200, width=20),
-...               Text(300, 600, name, 150))
+...     shapes = (
+...         Rect(0, 0, 600, 1200, stroke="#000"),
+...         Line(0, 1200, 600, 1200, width=20),
+...         Text(300, 600, name, 150),
+...     )
 ...     return Group(shapes, translate(x, y) @ rotate(turn, 300, 600), title=name)
 >>> rev_a = Drawing(units="mm").add(
-...     cabinet("C01", 0, 0), cabinet("C02", 600, 0), cabinet("D01", 0, 3000, 180))
+...     cabinet("C01", 0, 0), cabinet("C02", 600, 0), cabinet("D01", 0, 3000, 180)
+... )
 >>> rev_b = Drawing(units="mm").add(
-...     cabinet("C01", 0, 0), cabinet("D01", 0, 3000, 180), cabinet("D02", 600, 3000, 180))
+...     cabinet("C01", 0, 0), cabinet("D01", 0, 3000, 180), cabinet("D02", 600, 3000, 180)
+... )
 >>> print(compare(rev_a, rev_b).summary())
 1 change: 0 added, 0 removed, 0 changed, 1 moved; 6 shapes unchanged.
 1. Moved and rotated: C02 to D02 (layer 0), 3 m down; rotated 180°
