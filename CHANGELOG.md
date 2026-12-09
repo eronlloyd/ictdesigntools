@@ -276,6 +276,8 @@ between, including new data and functions that keep the API compatible.
   docs; the coding standard explains the policy.
 
 ### Fixed
+- The visual diff post shows a relocation with a self-contained example, not by importing an
+  example script from `examples/blog`, which only worked from a clone of the repository.
 - PNG output drew rounded rectangles with a spike at each corner: `rect_points` started each
   corner's arc a quarter turn late.
 - `cabling.channels`: `loss()` at a wavelength no longer counts RJ45 couplers and jacks as
