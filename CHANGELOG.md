@@ -8,6 +8,8 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- A blog post on telecommunications bonding (#178, #179), with `building-risers.pdf`: the
+  bonding and backbone risers of one building, with switchable layers.
 - Backbone risers, modeled and drawn (#179). `spaces.backbone` holds a building's spaces,
   riser pathways and backbone cables. `check` reports a cable longer than TIA-568 lets its
   media run (`data/backbone.toml`), a riser filled past NEC Chapter 9 (by

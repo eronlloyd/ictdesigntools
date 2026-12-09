@@ -316,3 +316,5 @@ the sheets of #55.
   [layers in every drawing](2026-12-08-drawing-layers.md): what schematics are built on.
 - [schemdraw's documentation](https://schemdraw.readthedocs.io/en/stable/): the API this one
   follows.
+- [Telecommunications bonding, modeled, sized and checked](2026-12-09-bonding.md): TIA-607
+  bonding and backbone risers drawn from building models with these symbols.

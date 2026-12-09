@@ -4,6 +4,8 @@ riser.
     python examples/schematic/bonding.py [out_dir]
 
 Writes ``bonding-riser.svg``, and a PDF of it when ``ictdesigntools[pdf]`` is installed.
+``pdf()`` puts this riser and the same building's backbone riser
+(``examples/schematic/backbone.py``) on two pages of one PDF, sharing a switch per layer.
 
 The entrance room on the ground floor holds the primary bonding busbar (PBB), bonded to the
 electrical service by the TBC, with the room's panelboard, building steel, racks and the
@@ -57,6 +59,18 @@ def riser():
 
 def drawings() -> dict[str, Drawing]:
     return {"bonding-riser.svg": riser().drawing()}
+
+
+def pdf() -> bytes:
+    """The bonding riser and the backbone riser of the same building, a page each, at full
+    size; needs ``ictdesigntools[pdf]``."""
+    from ictdesigntools.draw.pdf import pdf_pages
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import backbone
+
+    pages = [riser().drawing(), backbone.riser().drawing()]
+    return pdf_pages(pages, title="Building 1 · telecommunications bonding and backbone")
 
 
 if __name__ == "__main__":
