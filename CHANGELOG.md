@@ -8,6 +8,12 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Cross-connect maps (#186). `schematic.models.from_plant` draws a `cabling.connections`
+  plant room by room: each rack's devices, every cable by its media, numbered and labeled at
+  each end with the ports it lands on, a cable schedule (ends, assembly or type, length,
+  status), and duplex circuits traced end to end with `Plant.duplex`. What `Plant.problems`
+  finds and every circuit that does not cross are numbered in red. A how-to guide and
+  `examples/schematic/crossconnect.py` show it.
 - Logical network diagrams (#185). `network.topology` holds a network's switches tier by
   tier (core, distribution and access, or spines and leaves), the links between them and the
   VLANs they carry; `from_graph` turns a `network.clos.leaf_spine` fabric into one. `check`

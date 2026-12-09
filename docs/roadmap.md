@@ -76,7 +76,8 @@ every element, and a page for readers coming from schemdraw. Standards conforman
 too: a legend and notes, ratings and IEEE C37.2 device numbers, TIA-606 identifiers and
 TIA-607 bonding, ISO 128 line weights, NCS layer names and an IEC 60617 look (from public
 sources, to be validated); title and revision blocks come with #55. A TIA-607 bonding riser drawn from a model that sizes and
-checks it (#178), a backbone riser (#179) and a logical network diagram (#185) are in too.
+checks it (#178), a backbone riser (#179), a logical network diagram (#185) and a cross-connect map (#186)
+are in too.
 
 **Outside plant data.** More MicroDuct and bundle makers (#24).
 

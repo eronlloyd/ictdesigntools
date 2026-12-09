@@ -23,13 +23,17 @@ model found are written on the *checks* layer, in red, beside what they concern.
 * ``from_topology``: a logical network, from ``network.topology``: each tier as a row of
   switches with its oversubscription, the links between them by speed and count, and the
   VLANs they carry, checked by ``topology.check``.
+* ``from_plant``: a cross-connect map, from ``cabling.connections``: each room's racks and
+  devices, every cable between them numbered and labeled with its ports, a cable schedule,
+  and duplex circuits traced for polarity, checked by ``Plant.problems``.
 """
 
 import itertools
 
 from ..cabling.channels import Bulk, Channel, Equipment, Part
+from ..cabling.connections import Plant
 from ..copper.poe import BudgetResult
-from ..draw.text import wrap
+from ..draw.text import text_width, wrap
 from ..network.topology import NetLink, Topology, TopologyReport, tier_rank
 from ..network.topology import check as check_topology
 from ..spaces.backbone import BackboneReport, BuildingBackbone
@@ -40,10 +44,10 @@ from ..spaces.racks import Rack, RackReport, check
 from .elements import Box, Dot, Label, Line, SchematicError
 from .power import Breaker, RackPDU
 from .schematic import Schematic
-from .telecom import Link, PatchPanel, Room, Route, SpliceClosure, Switch
+from .telecom import Link, PatchPanel, Room, Route, SpliceClosure, Switch, media_name
 
 __all__ = ["from_rack_power", "from_poe", "from_channel", "from_bonding", "from_backbone",
-           "from_topology"]  # fmt: skip
+           "from_topology", "from_plant"]  # fmt: skip
 
 CHECKS = "checks"
 
@@ -63,9 +67,10 @@ class _Marks:
         if not problems:
             return
         marks = []
-        for p in problems:
-            self.numbered.append(p.message)
-            marks.append(str(len(self.numbered)))
+        for p in problems:  # a problem met again keeps its number
+            if p.message not in self.numbered:
+                self.numbered.append(p.message)
+            marks.append(str(self.numbered.index(p.message) + 1))
         _flag(self.d, f"({', '.join(marks)})", at, align)
 
     def list(self, at) -> None:
@@ -737,3 +742,243 @@ def from_topology(topology: Topology, report: TopologyReport | None = None) -> S
     marks.add((0.0, y), report.about(t.name), "start")
     marks.list((0.0, y + 6))
     return d
+
+
+# --- cross-connect map ----------------------------------------------------------------------------
+
+XC_DEV_W, XC_SIDE_MM, XC_GAP_MM, XC_TIE_MM = 56.0, 24.0, 7.0, 4.0
+XC_LOOP_MM, XC_LANE_MM = 26.0, 3.0  # cables within a column loop out past their labels
+
+
+def _ports(terms) -> str:
+    """Terminations on one device as a label writes them: ``front 1–2``, ``rear MPO 1``."""
+    side = terms[0].side
+    names = [t.port for t in terms]
+    if len(names) > 2 and all(n.isdigit() for n in names):
+        nums = [int(n) for n in names]
+        if nums == list(range(nums[0], nums[0] + len(nums))):
+            return f"{side} {nums[0]}–{nums[-1]}"
+    return f"{side} {', '.join(names)}"
+
+
+def _ends(terms) -> str:
+    by_device: dict[str, list] = {}
+    for t in terms:
+        by_device.setdefault(t.device, []).append(t)
+    return "; ".join(f"{dev} {_ports(ts)}" for dev, ts in by_device.items())
+
+
+def from_plant(plant: Plant, rooms: dict[str, list[Rack]] | None = None, *,
+               circuits=(), name: str = "Cross-connect map") -> Schematic:  # fmt: skip
+    """A cross-connect map, from ``cabling.connections``: each room as a column of its
+    racks' devices, and every cable of the plant between them, drawn by its media, numbered
+    and labeled at each end with the ports it lands on; below, a schedule of the cables
+    (ends, assembly or type, length, status) and of the ``circuits`` asked for.
+
+    ``rooms`` names the room each rack is in; devices in no rack go in a column of their own.
+    ``circuits`` are duplex pairs to trace, each a pair of ``Termination``\\ s (transmit,
+    receive): the schedule gives where each pair ends, and a pair that does not cross, so
+    that transmit meets transmit, is a problem. What ``Plant.problems`` finds is numbered in
+    red at the cables it concerns and listed below, on the *checks* layer.
+
+    Examples
+    --------
+    >>> from ictdesigntools.cabling.assemblies import assembly
+    >>> from ictdesigntools.cabling.connections import Plant
+    >>> from ictdesigntools.spaces.racks import device_type
+    >>> panel = device_type("fiber-enclosure-1u")
+    >>> plant = Plant({"P1": panel, "P2": panel})
+    >>> _ = plant.connect([("P1", "rear", "MPO 1")], [("P2", "rear", "MPO 1")],
+    ...                   assembly("mpo12-trunk-om4-15m"))
+    >>> d = from_plant(plant)
+    >>> sorted(e.id for e in d.elements if e.id)
+    ['C1', 'P1', 'P2']
+    """
+    from ..cabling.connections import Termination
+
+    d = Schematic(name)
+    marks = _Marks(d)
+    rooms = rooms or {}
+    cabled = {t.device for c in plant.cables for t in (*c.a_terminations, *c.b_terminations)}
+
+    # Columns: each room's racks, their cabled devices in order; then what is in no rack.
+    columns: list[tuple[str, list[tuple[str, list[str]]]]] = []
+    placed: set[str] = set()
+    for room, racks in rooms.items():
+        groups = []
+        for rack in racks:
+            names = [dev.label for dev in rack.devices if dev.label in cabled]
+            placed.update(names)
+            if names:
+                groups.append((rack.label, names))
+        columns.append((room, groups))
+    rest = [n for n in plant.devices if n in cabled and n not in placed]
+    rest += sorted(cabled - set(plant.devices) - placed)
+    if rest:
+        columns.append(("" if not rooms else "Not in a room", [("", rest)]))
+    col_of = {n: k for k, (_, groups) in enumerate(columns) for _, names in groups for n in names}
+
+    # Which side of its device each cable end is on, and how many ends each side takes.
+    def side(here: str, there: str) -> str:
+        return "west" if col_of.get(there, 0) < col_of.get(here, 0) else "east"
+
+    ends: dict[tuple[str, str], list[int]] = {}
+    for i, c in enumerate(plant.cables):
+        a, b = c.a_terminations[0].device, c.b_terminations[0].device
+        ends.setdefault((a, side(a, b)), []).append(i)
+        ends.setdefault((b, side(b, a)), []).append(i)
+
+    def height(dev: str) -> float:
+        n = max(len(ends.get((dev, "east"), [])), len(ends.get((dev, "west"), [])))
+        return max(10.0, 4.0 + XC_TIE_MM * n)
+
+    # Each room is wide enough for the labels at its west side, and at its east side for the
+    # lanes of the cables that stay in it.
+    within = [0] * len(columns)
+    for c in plant.cables:
+        a, b = c.a_terminations[0].device, c.b_terminations[0].device
+        if a in col_of and col_of.get(a) == col_of.get(b):
+            within[col_of[a]] += 1
+    edges, x0 = [], 0.0
+    for k in range(len(columns)):
+        w = XC_SIDE_MM + XC_DEV_W + XC_LOOP_MM + XC_LANE_MM * within[k] + 4
+        edges.append((x0, x0 + w))
+        x0 += w + 40
+
+    box: dict[str, tuple[float, float, float]] = {}  # x, y, h
+    bottom = 0.0
+    for k, (room, groups) in enumerate(columns):
+        x0 = edges[k][0]
+        y = 8.0
+        for rack, names in groups:
+            if rack:
+                d += Label(rack, align="start", size_mm=2.2).at((x0 + XC_SIDE_MM, y + 2))
+                y += 5
+            for n in names:
+                h = height(n)
+                box[n] = (x0 + XC_SIDE_MM, y, h)
+                y += h + XC_GAP_MM
+            y += 2
+        if room:
+            d += Room(room, edges[k][1] - x0, y - XC_GAP_MM + 2).anchor("nw").at(
+                (x0, 0.0))  # fmt: skip
+        bottom = max(bottom, y)
+    for n, (x, y, h) in box.items():
+        dt = plant.devices.get(n)
+        role = dt.role.slug if dt and dt.role else ""
+        passive = bool(dt and dt.port_mappings)
+        text = n if dt is None else f"{n}\n{dt.model}"
+        if passive or role == "patching":
+            media = "fiber" if any(p.type in ("lc", "sc", "mpo", "sn") for p in dt.front_ports) \
+                else "copper"  # fmt: skip
+            el = PatchPanel(text, ports=12, media=media, id=n, w_mm=XC_DEV_W, h_mm=h)
+        elif role == "network" or (dt and "switch" in dt.model.lower()):
+            el = Switch(text, w_mm=XC_DEV_W, h_mm=h, id=n)
+        else:
+            el = Box(text, w_mm=XC_DEV_W, h_mm=h, id=n)
+        d += el.anchor("nw").at((x, y))
+
+    # Each cable: from its A end to its B end, ends spread down the side in the order of the
+    # device at the other end, numbered and labeled with its ports.
+    def attach(dev: str, s: str, i: int) -> tuple[float, float]:
+        x, y, h = box[dev]
+        order = ends[(dev, s)]
+        k = order.index(i)
+        return (x + XC_DEV_W if s == "east" else x), y + (h - XC_TIE_MM * (len(order) - 1)) / 2 \
+            + XC_TIE_MM * k  # fmt: skip
+
+    def far(dev: str, i: int) -> float:
+        c = plant.cables[i]
+        other = c.b_terminations[0].device if c.a_terminations[0].device == dev \
+            else c.a_terminations[0].device  # fmt: skip
+        return box[other][1] if other in box else 0.0
+
+    for (dev, _), order in ends.items():
+        order.sort(key=lambda i, dev=dev: (far(dev, i), i))
+    by_cable: dict[int, list] = {}
+    for p in plant.problems():
+        for i in p.cables:
+            by_cable.setdefault(i, []).append(p)
+    lanes: dict[int, int] = {}
+    for i, c in enumerate(plant.cables):
+        a, b = c.a_terminations[0].device, c.b_terminations[0].device
+        if a not in box or b not in box:
+            continue
+        sa, sb = side(a, b), side(b, a)
+        pa, pb = attach(a, sa, i), attach(b, sb, i)
+        media, cid = c.cable_type, f"C{i + 1}"
+        if col_of.get(a) == col_of.get(b):  # out past the labels, along a lane, and back
+            k = lanes[col_of[a]] = lanes.get(col_of[a], -1) + 1
+            lane_x = pa[0] + XC_LOOP_MM + XC_LANE_MM * k
+            d += Link(media, id=cid, cable=i + 1).right().at(pa).tox(lane_x)
+            d += Link(media).down().toy(pb[1]) if pb[1] > pa[1] else Link(media).up().toy(pb[1])
+            d += Link(media).left().tox(pb[0])
+        else:  # straight out of each room, and routed between
+
+            def out(dev, s, p):
+                left, right = edges[col_of[dev]]
+                return (right + 3 if s == "east" else left - 3), p[1]
+
+            ea, eb = out(a, sa, pa), out(b, sb, pb)
+            d += Link(media, id=cid, cable=i + 1).at(pa).to(ea)
+            try:
+                d.route(ea, eb, media)
+            except SchematicError:
+                d += Link(media).at(ea).to(eb)
+            d += Link(media).at(eb).to(pb)
+        for (dev, s, (px, py), terms) in ((a, sa, pa, c.a_terminations),
+                                          (b, sb, pb, c.b_terminations)):  # fmt: skip
+            here = [t for t in terms if t.device == dev]
+            text = f"C{i + 1} {_ports(here)}"
+            east = s == "east"
+            d += Label(text, align="start" if east else "end", size_mm=1.8).at(
+                (px + (1.2 if east else -1.2), py - 0.9))  # fmt: skip
+            if dev == a:  # what is wrong with the cable, beside its A end's label
+                gap = 2.4 + text_width(text, 1.8)
+                marks.add((px + (gap if east else -gap), py - 0.9), by_cable.get(i, []),
+                          "start" if east else "end")  # fmt: skip
+
+    # The schedule: each cable, then each circuit traced end to end.
+    y = bottom + 10
+    heads = ("Cable", "A end", "B end", "Assembly or type", "Length", "Status")
+    xs = (0, 12, 62, 112, 162, 178)
+    for cx, text in zip(xs, heads, strict=True):
+        d += Label(text, align="start", size_mm=2.2).at((cx, y))
+    y += 4.5
+    for i, c in enumerate(plant.cables):
+        length = c.cable_length
+        cols = (f"C{i + 1}", _ends(c.a_terminations), _ends(c.b_terminations),
+                c.assembly.name if c.assembly else media_name(c.cable_type),
+                f"{length[0]:g} {length[1]}" if length else "", c.status)  # fmt: skip
+        for cx, text in zip(xs, cols, strict=True):
+            if text:
+                d += Label(text, align="start", size_mm=2.0).at((cx, y))
+        y += 3.6
+    if circuits:
+        y += 3
+        d += Label("Circuits, traced", align="start", size_mm=2.2).at((0.0, y))
+        y += 4.5
+    for tx, rx in circuits:
+        tx, rx = (t if isinstance(t, Termination) else Termination(*t) for t in (tx, rx))
+        far_tx, far_rx, crossed = plant.duplex(tx, rx)
+        text = (f"{tx.device} {tx.side} {tx.port}/{rx.port} to {far_tx}/{far_rx.port.port}"
+                if far_tx.port.device == far_rx.port.device
+                else f"{tx}/{rx.port} to {far_tx} and {far_rx}")  # fmt: skip
+        text += ", crossed" if crossed else ", not crossed"
+        d += Label(text, align="start", size_mm=2.0).at((0.0, y))
+        if not crossed:
+            message = (f"{tx}/{rx.port} does not cross: transmit meets transmit at "
+                       f"{far_tx.port.device}.")  # fmt: skip
+            marks.add((-2.0, y), [_Note(message)])
+        y += 3.6
+    unflagged = [p for p in plant.problems() if not p.cables]
+    marks.add((0.0, y + 2), unflagged, "start")
+    marks.list((0.0, y + 8))
+    return d
+
+
+class _Note:
+    """A problem a builder finds itself, for ``_Marks``."""
+
+    def __init__(self, message: str):
+        self.message = message
