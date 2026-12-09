@@ -31,6 +31,8 @@ the [tutorial](../intro/tutorial01.md).
 - [Keep a building's capacity plan in one file](capacity-plan.md): IT load, power, cooling,
   floor loading and telecom rooms from one set of parameters, each with its owner and source,
   checked, viewed per discipline and compared between revisions.
+- [Chart a design's numbers](charts.md): bar charts (grouped, stacked or across the page)
+  and line charts, layered like every other drawing and placed on a sheet beside it.
 
 More recipes are on the way:
 

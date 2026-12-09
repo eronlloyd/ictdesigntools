@@ -45,6 +45,7 @@ nav = [
     { "Map a building's cross-connects" = "howto/cross-connect-map.md" },
     { "Plan the fiber for a GPU cluster fabric" = "howto/ai-fabric.md" },
     { "Keep a building's capacity plan in one file" = "howto/capacity-plan.md" },
+    { "Chart a design's numbers" = "howto/charts.md" },
   ] },
   # reference: start
   { "Reference" = [
@@ -126,6 +127,7 @@ nav = [
     { "Drawings" = [
       "reference/draw/index.md",
       { "draw.assets" = "reference/draw/assets.md" },
+      { "draw.chart" = "reference/draw/chart.md" },
       { "draw.drawing" = "reference/draw/drawing.md" },
       { "draw.dxf" = "reference/draw/dxf.md" },
       { "draw.graph" = "reference/draw/graph.md" },
