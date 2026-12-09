@@ -67,9 +67,10 @@ markers, are one change for each kind on each layer, clouded wherever they are.
 
 `diff.drawing()` draws it: what is unchanged in light gray, the old revision's shapes in
 blue, the new one's in red, a revision cloud and a numbered delta around each change, and a
-key listing them. A part that moved gets an arrow from where it was to where it is, with how
-far it went and how it turned. It is an ordinary `Drawing`, so it goes to SVG, PDF, DXF or PNG like any
-other, and each change is a layer, with its old and new sides as sublayers:
+key listing them. A part that moved gets an amber cloud and an arrow from where it was to
+where it is, with how far it went and how it turned. It is an ordinary `Drawing`, so it goes
+to SVG, PDF, DXF or PNG like any other, and each change is a layer, with its old and new
+sides as sublayers:
 
 ```pycon
 >>> d = diff.drawing()

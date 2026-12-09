@@ -77,7 +77,8 @@ from .transform import IDENTITY, Transform
 
 OLD, NEW, SAME = "#1f5fd1", "#d7263d", "#b9b7b0"  # blue, red and a light gray
 CHANGED = "#7d3cb5"  # purple: the cloud around a change with both an old and a new side
-MOVED = "#8a877f"  # dark gray: the cloud around a part that only moved
+MOVED = "#8a877f"  # dark gray: the cloud around a part the layout only moved
+RELOCATED = "#c25e00"  # amber: the cloud and arrow of a part moved in the design
 STATUSES = ("added", "removed", "changed", "moved")
 _COLORS = {"added": NEW, "removed": OLD, "changed": CHANGED, "moved": MOVED}
 
@@ -1220,7 +1221,7 @@ def _render(diff: DrawingDiff, *, clouds: bool, key: bool, unchanged: bool, move
                         meta=Meta.of(f"change-{c.number}-new", "change",
                                      status=c.status)))  # fmt: skip
         if clouds:
-            color = _COLORS[c.status]
+            color = RELOCATED if c.status == "moved" and not c.layout else _COLORS[c.status]
             marks: list = []
             for a in c.areas:
                 box = (a[0] - pad, a[1] - pad, a[2] + pad, a[3] + pad)
@@ -1273,7 +1274,8 @@ def _key(diff: DrawingDiff, x: float, y: float, font: float, moves: bool) -> lis
         y += line
     y += line * 0.5
     totals = ", ".join(f"{diff.count(s)} {s}" for s in STATUSES)
-    items.append(Text(x, y, f"{len(diff.changes)} changes: {totals}", font, color="#52514e",
+    n = len(diff.changes)
+    items.append(Text(x, y, f"{n} change{'' if n == 1 else 's'}: {totals}", font, color="#52514e",
                       anchor="start"))  # fmt: skip
     if any(c.layout for c in diff.changes) and not moves:
         y += line
@@ -1283,7 +1285,7 @@ def _key(diff: DrawingDiff, x: float, y: float, font: float, moves: bool) -> lis
     for c in diff.changes:
         if c.layout and not moves:
             continue
-        color = _COLORS[c.status]
+        color = RELOCATED if c.status == "moved" and not c.layout else _COLORS[c.status]
         items += delta(x + font * 0.9, y + font * 0.55, font * 1.7, c.number, color)
         text = f"{c.title}: {c.label}"
         if c.motion and not c.layout:
