@@ -180,6 +180,10 @@ checked, model it with [`spaces.bonding`](../reference/spaces/bonding.md) and dr
 `models.from_bonding`, as [design a building's telecom bonding](../howto/bonding.md) shows. Its
 backbone cabling is drawn the same way, from [`spaces.backbone`](../reference/spaces/backbone.md)
 with `models.from_backbone`: see [plan a building's backbone riser](../howto/backbone.md).
+The network that runs over the cabling is drawn from
+[`network.topology`](../reference/network/topology.md) with `models.from_topology`, its
+switches tier by tier with their oversubscription and VLANs: see
+[draw a logical network diagram](../howto/network.md).
 
 ## Line weights and CAD layers
 
