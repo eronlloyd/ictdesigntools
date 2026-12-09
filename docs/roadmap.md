@@ -64,6 +64,14 @@ discipline, a register of open assumptions and revision diffs (#193, started in
 layouts, racks and fiber rollup built from it, a capacity stack drawing and a plan-driven
 power single line.
 
+**Data hall planning tool.** State a compute requirement and the design rules once, as
+building blocks in code, and let the library size the hall, test fit it, draw it and check it,
+in place of a sizing spreadsheet and a CAD test fit (#197). Started in
+[`planning`](reference/planning/index.md): BICSI 002 availability classes and compute rack data
+(#198), and ICT, electrical, mechanical and architectural modules that compose a capacity plan
+(#199). Next: parameter sweeps (#200), a test fit generated from the plan (#201), review
+drawings (#202), graphs for analysis (#203) and case files with a worked example (#204).
+
 **NetBox and integrations.** NetBox exports that load into NetBox 4.7 as they are (#122, #123,
 #132), `ictutils` for data pipelines (#105, #125), and an MCP server for agent-driven design
 (#58).
@@ -112,6 +120,7 @@ proposed for each package:
 | `network` | PON split plans, leaf-spine fabrics and a ROADM path |
 | `parts` | Connectors and plugs, drawn in detail |
 | `geometry` | Cable cross-sections with `geometry.packing` |
+| `planning` | Sizing a data hall from a GPU count: requirement modules, classes and the plan they compose (#197) |
 | `copper` | Power over Ethernet over the real cable: bundles, heating and NEC limits |
 | `cabling` | Polarity through a channel of MPO trunks and cassettes |
 | `pathways` | Sizing a duct bank and a microtrench, drawn |

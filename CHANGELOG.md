@@ -8,6 +8,17 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Planning a data hall from a compute requirement (#197, #198, #199). The new `planning`
+  package has a `Requirement` (a system of `data/superpods.toml` and its GPUs, nodes or SUs,
+  a BICSI 002 availability class, phases and site limits) and modules that `compose` it into
+  a `spaces.capacity.CapacityPlan`: `Compute` and `Network` (racks, fabric switches and
+  fibers), `Hall` (computer rooms of rows and their area), `Power` (UPS modules, redundancy
+  and power blocks, electrical rooms per path), `Cooling` (CDUs, air and liquid blocks,
+  mechanical rooms) and `Support` (entrance and telecommunications rooms, staging, the floor).
+  Every number they set is an assumed parameter citing the module and data it came from. The
+  new `data/planning.toml` holds the availability classes F0 to F4 (unverified, from a
+  restatement of the standard), rack data for DGX H100, H200, B200 and GB200 NVL72, and
+  planning defaults. A how-to and `examples/planning/size_hall.py` show it.
 - AMD Helios, provisional (#191). `data/superpods.toml` gains an `amd-helios` row (72 MI455X
   a rack, three 800G scale-out ports per GPU, an assumed three-tier fabric of 128-port
   switches), and `data/optics.toml` 800GBASE-DR8 and SR8 on MPO-16. The fabric example adds a
