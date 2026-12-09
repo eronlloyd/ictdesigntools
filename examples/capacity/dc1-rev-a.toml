@@ -1,0 +1,110 @@
+# A capacity plan for an example AI data center building, revision A: one set of numbers for
+# every discipline. Read with ictdesigntools.spaces.capacity (see plan.py beside it).
+#
+# Each number is a parameter: a bare value is "assumed" and owned by the field's default
+# discipline; a table gives its owner, status (assumed, proposed, confirmed) and source.
+# The building, its documents and their numbers are examples, not a real project.
+
+schema = "ictdesigntools.capacity/1"
+name = "DC-1"
+revision = "A"
+
+[basis]
+utility_kw = { value = 12000, status = "confirmed", source = "Utility will-serve letter (example), 2026-10-02" }
+pue = { value = 1.25, status = "proposed", note = "Design PUE at full load, for sizing" }
+power_redundancy = { value = "2N", status = "confirmed", source = "Basis of design (example), 3.2" }
+ups_module_kw = 1250
+cooling_redundancy = "N+1"
+cdu_module_kw = { value = 1500, note = "Check against the OCP Deschutes CDU specification (#181)" }
+air_delta_t_k = 11
+liquid_delta_t_k = 10
+max_row_kw_per_m = { value = 1148, owner = "owner", status = "proposed", source = "OCP Open Data Center v1.0.0, 5: a 350 kW/ft row peak; needs validation (#181)" }
+
+[[profiles]]
+slug = "gpu-nvl72"
+it_kw = { value = 132, note = "A 72-GPU liquid-cooled rack; confirm with the vendor" }
+liquid_fraction = 0.85
+weight_kg = 1360
+fibers = { value = 144, note = "Replace with the fabric's strand rollup (#189)" }
+feeds = 4
+
+[[profiles]]
+slug = "network"
+it_kw = 15
+weight_kg = 800
+fibers = 1152
+
+[[profiles]]
+slug = "storage"
+it_kw = 20
+weight_kg = 1000
+fibers = 48
+
+[[floors]]
+level = 1
+area_m2 = 2000
+load_kn_m2 = 12
+
+[[floors]]
+level = 2
+area_m2 = 1800
+load_kn_m2 = 4.8
+
+[[spaces]]
+name = "DH-1"
+kind = "computer-room"
+floor = 1
+area_m2 = 1200
+power_kw = { value = 4800, status = "proposed" }
+air_cooling_kw = 900
+liquid_cooling_kw = 4000
+
+[[spaces.rows]]
+name = "A"
+profile = "gpu-nvl72"
+racks = 8
+
+[[spaces.rows]]
+name = "B"
+profile = "gpu-nvl72"
+racks = 8
+
+[[spaces.rows]]
+name = "C"
+profile = "gpu-nvl72"
+racks = 8
+phase = 2
+
+[[spaces.rows]]
+name = "D"
+profile = "gpu-nvl72"
+racks = 8
+phase = 2
+
+[[spaces.rows]]
+name = "N"
+profile = "network"
+racks = 6
+
+[[spaces.rows]]
+name = "S"
+profile = "storage"
+racks = 4
+
+[[spaces]]
+name = "ER-1"
+kind = "entrance-room"
+floor = 1
+area_m2 = 40
+
+[[spaces]]
+name = "TR-1"
+kind = "telecommunications-room"
+floor = 1
+area_m2 = 12
+
+[[spaces]]
+name = "TR-2"
+kind = "telecommunications-room"
+floor = 2
+area_m2 = 12

@@ -44,6 +44,7 @@ nav = [
     { "Draw a logical network diagram" = "howto/network.md" },
     { "Map a building's cross-connects" = "howto/cross-connect-map.md" },
     { "Plan the fiber for a GPU cluster fabric" = "howto/ai-fabric.md" },
+    { "Keep a building's capacity plan in one file" = "howto/capacity-plan.md" },
   ] },
   # reference: start
   { "Reference" = [
@@ -99,6 +100,7 @@ nav = [
       "reference/spaces/index.md",
       { "spaces.backbone" = "reference/spaces/backbone.md" },
       { "spaces.bonding" = "reference/spaces/bonding.md" },
+      { "spaces.capacity" = "reference/spaces/capacity.md" },
       { "spaces.clearances" = "reference/spaces/clearances.md" },
       { "spaces.floor" = "reference/spaces/floor.md" },
       { "spaces.hall" = "reference/spaces/hall.md" },
@@ -158,6 +160,7 @@ nav = [
       { "backbone.toml" = "reference/data/backbone.md" },
       { "bonding.toml" = "reference/data/bonding.md" },
       { "cables.toml" = "reference/data/cables.md" },
+      { "capacity.toml" = "reference/data/capacity.md" },
       { "clearances.toml" = "reference/data/clearances.md" },
       { "components.toml" = "reference/data/components.md" },
       { "connectors.toml" = "reference/data/connectors.md" },
