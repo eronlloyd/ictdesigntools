@@ -7,6 +7,7 @@ Every data file the library reads, generated from the TOML each time the documen
 | File | Tables | Rows | |
 |---|---|---|---|
 | [`assemblies.toml`](assemblies.md) | assembly | 6 | provisional |
+| [`bonding.toml`](bonding.md) | conductor, tbb_size, minimum, rule | 23 |  |
 | [`cables.toml`](cables.md) | cable | 8 |  |
 | [`clearances.toml`](clearances.md) | clearance, working_space, overhead | 9 |  |
 | [`components.toml`](components.md) | attenuation_grade, return_loss_grade, splitter | 28 | provisional |

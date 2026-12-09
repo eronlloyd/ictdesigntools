@@ -16,7 +16,9 @@ kept plain so they read at 2.5 mm text and print in black and white:
 * ``Outlet``: a triangle, the telecommunications outlet of TIA-606 and BICSI drawings.
 * ``Demarc``: the demarcation point, a box with a double outline.
 * ``Busbar`` and ``Bond``: the bonding busbars (PBB, SBB, RBB) and conductors (TBB, TBC,
-  BBC) of ANSI/TIA-607, on the *power/bonding* layer; bonds are dashed in green.
+  BBC, RBC) of ANSI/TIA-607, on the *power/bonding* layer; bonds are dashed in green.
+  ``BuildingSteel`` (a column in section) and ``BondingGrid`` (a mesh bonding network or
+  supplementary bonding grid) are what a room's busbar bonds besides.
 * ``Link``: a cable from ``start`` to ``end``, drawn by its NetBox cable type: fiber in its
   TIA-598 jacket color (yellow singlemode, aqua OM3 and OM4 …) with a dark core so it still
   prints, copper as a plain line, coax dashed. ``count`` draws the slash and number for
@@ -48,7 +50,8 @@ from .elements import Box, Context, Element, Element2Term, Point, SchematicError
 
 __all__ = [
     "Room", "Cabinet", "PatchPanel", "Switch", "Carrier", "SpliceClosure", "Outlet", "Link",
-    "Route", "Demarc", "Busbar", "Bond", "BUSBARS", "BONDS", "MEDIA", "media_name",
+    "Route", "Demarc", "Busbar", "Bond", "BuildingSteel", "BondingGrid", "BUSBARS", "BONDS",
+    "MEDIA", "media_name",
     "media_shapes",
 ]  # fmt: skip
 
@@ -374,6 +377,7 @@ BONDS = {
     "TBB": "Telecommunications bonding backbone (TBB)",
     "TBC": "Telecommunications bonding conductor (TBC)",
     "BBC": "Backbone bonding conductor (BBC)",
+    "RBC": "Rack bonding conductor (RBC)",
     "": "Bonding conductor",
 }
 
@@ -415,18 +419,20 @@ class Busbar(Box):
 class Bond(Element2Term):
     """A bonding conductor of ANSI/TIA-607, dashed in green: ``conductor`` is ``"TBB"`` (the
     backbone between busbars), ``"TBC"`` (from the PBB to the service equipment ground),
-    ``"BBC"`` (between TBBs on one floor) or empty, and ``size`` the conductor as drawings
-    write it (``"#3/0 AWG"``). Both are drawn as its rating."""
+    ``"BBC"`` (between TBBs on one floor), ``"RBC"`` (a rack to its room's busbar) or
+    empty, and ``size`` the conductor as drawings
+    write it (``"#3/0 AWG"``). Both are drawn as its rating unless ``rated=False``, for a
+    run whose rating is written once elsewhere."""
 
     kind = "bond"
     default_layer = "power/bonding"
 
-    def __init__(self, conductor: str = "TBB", *, size: str = "", **kw):
+    def __init__(self, conductor: str = "TBB", *, size: str = "", rated: bool = True, **kw):
         if conductor not in BONDS:
             raise SchematicError(f"conductor is one of {', '.join(c for c in BONDS if c)} or "
                                  f"empty, not {conductor!r}.")  # fmt: skip
         super().__init__(**kw)
-        self.conductor, self.size = conductor, size
+        self.conductor, self.size, self.rated = conductor, size, rated
         if conductor:
             self.data.setdefault("conductor", conductor)
         if size:
@@ -441,7 +447,52 @@ class Bond(Element2Term):
         return [Polyline(((0.0, 0.0), (L, 0.0)), style="bond")], anchors
 
     def rating_text(self) -> str:
-        return " ".join(p for p in (self.conductor, self.size) if p)
+        return " ".join(p for p in (self.conductor, self.size) if p) if self.rated else ""
+
+
+class BuildingSteel(Element):
+    """Building steel to bond to: a column in section, an I. It does not move the chain;
+    its ``north``, ``south``, ``east`` and ``west`` anchors take bonds."""
+
+    kind = "steel"
+    legend_text = "Building steel"
+    default_layer = "power/bonding"
+    rotates = False
+    moves = False
+
+    def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
+        w, h, t = 4.0, 5.0, 0.8
+        shapes = [Rect(-w / 2, -h / 2, w, t, style="steel"),
+                  Rect(-t / 2, -h / 2 + t, t, h - 2 * t, style="steel"),
+                  Rect(-w / 2, h / 2 - t, w, t, style="steel")]  # fmt: skip
+        anchors = {"start": (0.0, 0.0), "center": (0.0, 0.0), "north": (0.0, -h / 2),
+                   "south": (0.0, h / 2), "east": (w / 2, 0.0), "west": (-w / 2, 0.0)}  # fmt: skip
+        return shapes, anchors
+
+
+class BondingGrid(Box):
+    """A mesh bonding network or supplementary bonding grid (SBG) under a room or data hall:
+    a box crossed by a grid of bonding conductors, named in it."""
+
+    kind = "grid"
+    legend_text = "Mesh bonding network or SBG"
+    default_layer = "power/bonding"
+
+    def __init__(self, text: str = "SBG", w_mm: float = 14.0, h_mm: float = 7.0, **kw):
+        super().__init__(text, w_mm, h_mm, **kw)
+
+    def legend(self) -> tuple[str, Element] | None:
+        return self.legend_text, BondingGrid("", 10.0, 5.0)
+
+    def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
+        w, h = self.size(ctx)
+        shapes: list = [Rect(0, 0, w, h, style="box")]
+        cols, rows = max(2, int(w // 3)), max(2, int(h // 3))
+        shapes += [LineShape(_r(w * i / cols), 0, _r(w * i / cols), h, style="grid")
+                   for i in range(1, cols)]  # fmt: skip
+        shapes += [LineShape(0, _r(h * j / rows), w, _r(h * j / rows), style="grid")
+                   for j in range(1, rows)]  # fmt: skip
+        return shapes, _box_anchors(w, h)
 
 
 class Link(Element2Term):

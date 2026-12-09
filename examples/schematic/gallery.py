@@ -42,6 +42,8 @@ TELECOM = [
     ("Demarc", lambda: sch.Demarc().right()),
     ("Busbar(role='PBB')", lambda: sch.Busbar(role="PBB", taps=2).right()),
     ("Bond('TBB')", lambda: sch.Bond("TBB").right().length(24)),
+    ("BuildingSteel", lambda: sch.BuildingSteel()),
+    ("BondingGrid", lambda: sch.BondingGrid().right()),
 ]
 POWER = [
     ("Breaker", lambda: sch.Breaker().right().length(20)),

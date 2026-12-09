@@ -84,6 +84,8 @@ STYLES: dict[str, Style] = {
     "main": Style(stroke=INK, width=0.7),
     "busbar": Style(fill="#d9d4c7", stroke=INK),
     "bond": Style(stroke="#2b8a3e", dash=True),
+    "steel": Style(fill=INK, stroke=INK),
+    "grid": Style(stroke="#2b8a3e", width=0.18),
 }
 
 

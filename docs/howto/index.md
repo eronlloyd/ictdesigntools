@@ -16,6 +16,8 @@ the [tutorial](../intro/tutorial01.md).
   OSNR and latency (advanced).
 - [Draw a single line diagram](schematics.md): a feeder from the utility to rack PDUs,
   with branches, a symbol of your own and a routed link.
+- [Design a building's telecom bonding](bonding.md): TIA-607 busbars, backbones and bonds
+  floor by floor, sized and checked, and drawn as a riser.
 
 More recipes are on the way:
 

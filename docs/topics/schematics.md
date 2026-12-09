@@ -173,7 +173,11 @@ beside its element:
 `Demarc` marks the demarcation point. ANSI/TIA-607 bonding is drawn with `Busbar`, the
 primary (`PBB`), secondary (`SBB`) and rack (`RBB`) bonding busbars, and `Bond`, the
 conductors between them, dashed in green: the backbone (`TBB`), the conductor from the PBB
-to the service ground (`TBC`) and the backbone bonding conductor (`BBC`).
+to the service ground (`TBC`), the backbone bonding conductor (`BBC`) and a rack's
+(`RBC`). `BuildingSteel` and `BondingGrid` (a mesh bonding network or supplementary bonding
+grid) are what a busbar bonds besides. To lay a whole building's bonding out, sized and
+checked, model it with [`spaces.bonding`](../reference/spaces/bonding.md) and draw it with
+`models.from_bonding`, as [design a building's telecom bonding](../howto/bonding.md) shows.
 
 ## Line weights and CAD layers
 
@@ -230,7 +234,7 @@ corner or the center, which every block has.
 From [`schematic.telecom`](../reference/schematic/telecom.md). A `Link` is drawn by its
 NetBox cable type: fiber in its TIA-598 jacket color, copper as a plain line, coax dashed.
 
-![The telecom symbols: Room, Cabinet, fiber, copper and MPO patch panels, Switch, Carrier, SpliceClosure, Outlet and three kinds of Link, with their anchors marked](images/gallery-telecom.svg)
+![The telecom symbols: Room, Cabinet, fiber, copper and MPO patch panels, Switch, Carrier, SpliceClosure, Outlet, three kinds of Link, Demarc, Busbar, Bond, BuildingSteel and BondingGrid, with their anchors marked](images/gallery-telecom.svg)
 
 ### Power symbols
 

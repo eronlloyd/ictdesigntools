@@ -8,6 +8,15 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- TIA-607 bonding, modeled and drawn (#178). `spaces.bonding` holds a building's rooms, their
+  busbars (PBB, SBB) and what each bonds (panelboard ACEG, building steel, racks by RBC,
+  pathways, a mesh bonding network or SBG), and its TBBs, TBC and BBCs. `check` sizes each
+  TBB from its length and the TBC and BBCs from the largest TBB, and reports a missing PBB,
+  a room without a busbar or off the backbone, undersized conductors, missing BBCs and
+  unbonded equipment. `schematic.models.from_bonding` draws it as a riser with the problems
+  numbered in red. New symbols `BuildingSteel` and `BondingGrid`, an `RBC` conductor and
+  `Bond(rated=False)`. Sizes are in `data/bonding.toml`, flagged to be checked against
+  TIA-607. A how-to guide and `examples/schematic/bonding.py` show it.
 - An IEC 60617 look for schematics (#161, M6): `Schematic(symbols="iec")` draws a circuit
   breaker as a switch with a cross and a disconnect as a disconnector, a switch with a bar,
   in the diagram and its legend; `SYMBOL_LOOKS` lists the looks. The forms come from public

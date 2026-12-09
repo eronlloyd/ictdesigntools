@@ -14,18 +14,25 @@ model found are written on the *checks* layer, in red, beside what they concern.
 * ``from_channel``: a cabling channel, from ``cabling.channels``: its equipment, panels,
   splices and cables left to right, each cable drawn by its media and labeled with its
   length, and the channel's loss.
+* ``from_bonding``: a building's TIA-607 bonding riser, from ``spaces.bonding``: each room
+  on its floor with its busbar and what it bonds, the TBBs rising from the PBB, the BBCs
+  between them and the TBC to the electrical service, sized by ``bonding.check``.
 """
+
+import itertools
 
 from ..cabling.channels import Bulk, Channel, Equipment, Part
 from ..copper.poe import BudgetResult
 from ..draw.text import wrap
+from ..spaces.bonding import BondingReport, Building
+from ..spaces.bonding import check as check_bonding
 from ..spaces.racks import Rack, RackReport, check
 from .elements import Box, Dot, Label, Line, SchematicError
 from .power import Breaker, RackPDU
 from .schematic import Schematic
 from .telecom import Link, PatchPanel, Route, SpliceClosure, Switch
 
-__all__ = ["from_rack_power", "from_poe", "from_channel"]
+__all__ = ["from_rack_power", "from_poe", "from_channel", "from_bonding"]
 
 CHECKS = "checks"
 
@@ -250,3 +257,167 @@ def from_channel(ch: Channel, *, wavelength_nm: int = 1310, link_mm: float = 34.
     for k, p in enumerate(ch.problems()):
         _flag(d, p.message, (x, y + 4 * (len(notes) + k)))
     return d
+
+
+# --- bonding --------------------------------------------------------------------------------------
+
+ROOM_W, ROOM_H, FLOOR_MM, COL_MM = 84.0, 34.0, 50.0, 112.0
+RISER_MM = ROOM_W - 6  # each TBB's riser, from its column's left edge
+
+
+def _bonded_items(room) -> list[tuple[str, object, str]]:
+    """What a room's busbar bonds, left to right: (what, element, bond conductor), with
+    ``element`` None for what is there but not bonded."""
+    from .telecom import BondingGrid, BuildingSteel
+
+    items = []
+    if room.panel:
+        items.append(("panel", Box("ACEG", w_mm=11, h_mm=6), ""))
+    if room.steel:
+        items.append(("steel", BuildingSteel(), ""))
+    if room.racks:
+        items.append(("racks", Box(f"{room.racks} racks", w_mm=14, h_mm=6), "RBC"))
+    if room.grid:
+        items.append(("grid", BondingGrid("SBG", 12, 6), ""))
+    return items
+
+
+def from_bonding(building: Building, report: BondingReport | None = None) -> Schematic:
+    """A building's TIA-607 bonding riser, from ``spaces.bonding``: each room on its floor
+    with its busbar along the bottom and, above it, what the busbar bonds (the panelboard's
+    ACEG, building steel, racks by their RBCs, a bonding grid); each TBB rising from the PBB
+    through its rooms, labeled with the size it needs; the BBCs joining the TBBs' busbars;
+    and the TBC from the PBB down to the electrical service's grounding electrode system.
+
+    What the check found is numbered in red at the room or conductor it concerns and listed
+    below the riser, on the *checks* layer. A bond the model says is missing is not drawn.
+
+    Parameters
+    ----------
+    building : spaces.bonding.Building
+        The building.
+    report : spaces.bonding.BondingReport, optional
+        Its check, if already made; else ``bonding.check(building)``.
+
+    Returns
+    -------
+    Schematic
+
+    Examples
+    --------
+    >>> from ictdesigntools.spaces.bonding import Backbone, BondedRoom, Building
+    >>> b = Building("HQ", rooms=[BondedRoom("ER-1", 1, busbar="PBB"), BondedRoom("TR-2", 2)],
+    ...              backbones=[Backbone("TBB-1", ("ER-1", "TR-2"), length_m=5)])
+    >>> d = from_bonding(b)
+    >>> sorted(e.id for e in d.elements if e.id)
+    ['bus-ER-1', 'bus-TR-2', 'tbb-TBB-1']
+    """
+    from .power import Ground
+    from .telecom import Bond, Busbar, Room
+
+    report = report or check_bonding(building)
+    pbb = building.pbb_room
+    floors = sorted({r.floor for r in building.rooms})
+    low = floors[0] if floors else 1
+    top_y = {f: -(f - low) * FLOOR_MM for f in floors}  # each floor's rooms' top edge
+
+    # Columns: one for each TBB, then one for each room on no TBB.
+    column: dict[str, int] = {}
+    for i, tbb in enumerate(building.backbones):
+        for name in tbb.rooms:
+            if pbb is None or name != pbb.name:
+                column.setdefault(name, i)
+    extra = len(building.backbones)
+    for r in building.rooms:
+        if r is not pbb and r.name not in column:
+            column[r.name] = extra
+            extra += 1
+    ncols = max(extra, 1)
+
+    d = Schematic(f"{building.name} telecommunications bonding riser")
+    numbered: list[tuple[str, str]] = []  # (mark, message)
+
+    def mark(at, problems, align="end") -> None:
+        if problems:
+            marks = []
+            for p in problems:
+                numbered.append((str(len(numbered) + 1), p.message))
+                marks.append(numbered[-1][0])
+            _flag(d, f"({', '.join(marks)})", at, align)
+
+    bars: dict[str, Busbar] = {}
+    for r in building.rooms:
+        x = 0.0 if r is pbb else column[r.name] * COL_MM
+        w = (ncols - 1) * COL_MM + ROOM_W if r is pbb else ROOM_W
+        y = top_y[r.floor]
+        d += Room(r.name, w, ROOM_H, kind=r.kind if r.kind in _space_kinds() else "",
+                  id=f"room-{r.name}").anchor("nw").at((x, y))  # fmt: skip
+        items = _bonded_items(r)
+        if r.busbar:
+            bar = Busbar(role=r.busbar, w_mm=w - 8, id=f"bus-{r.name}")
+            bar._labels = [(f"{r.busbar} {r.name}", "bottom", 0.0)]
+            d += bar.right().anchor("nw").at((x + 4, y + ROOM_H - 10))
+            bars[r.name] = bar
+        mark((x + w - 10, y + 4), report.about(r.name))
+        bonded = {"panel": r.panel_bonded, "steel": r.steel_bonded, "grid": True,
+                  "racks": r.racks_bonded is None or r.racks_bonded > 0}  # fmt: skip
+        for k, (what, el, conductor) in enumerate(items):
+            if isinstance(el, Box):
+                el.anchor("center")
+            d += el.at((x + 14 + k * 17, y + 15))
+            if r.busbar and bonded[what]:
+                d += Bond(conductor, size="#6").down().at(el.south).toy(bars[r.name].north)
+
+    # TBBs: a riser at the right of each column, from the PBB up through its rooms, its
+    # name and size written once, between the first two floors.
+    for i, tbb in enumerate(building.backbones):
+        x = i * COL_MM + RISER_MM
+        rooms = [building.room(n) for n in tbb.rooms if n in bars]
+        size = tbb.size or report.tbb_sizes[tbb.name]
+        for k, (a, b) in enumerate(itertools.pairwise(rooms)):
+            d += Bond("TBB", rated=False, id=f"tbb-{tbb.name}" if k == 0 else "").up().at(
+                (x, bars[a.name].north[1])).toy(bars[b.name].south[1])  # fmt: skip
+        if len(rooms) > 1:
+            gap = top_y[rooms[1].floor] + ROOM_H + (FLOOR_MM - ROOM_H) / 2
+            d += Label(f"{tbb.name}, {size}", align="start").at((x + 1.5, gap))
+            mark((x - 1.5, gap), report.about(tbb.name))
+
+    # BBCs: between the busbars of neighboring TBBs' rooms on each floor that has one.
+    for f in building.bbc_floors:
+        on_floor = sorted((r for r in building.rooms if r.floor == f and r.name in bars
+                           and r is not pbb), key=lambda r: column[r.name])  # fmt: skip
+        for a, b in itertools.pairwise(on_floor):
+            d += Bond("BBC", size=building.bbc_size or report.bbc_size).right().at(
+                bars[a.name].east).tox(bars[b.name].west)  # fmt: skip
+    if report.about("BBC") and building.rooms:
+        mark((ncols * COL_MM, top_y[floors[-1]] - 4), report.about("BBC"), "start")
+
+    # TBC: from the PBB down to the service's grounding electrode system.
+    if pbb is not None:
+        bar = bars[pbb.name]
+        service = Box(building.service, id="service")
+        d += Bond("TBC", size=building.tbc_size or report.tbc_size).down().at(
+            (bar.west[0] + 8, bar.south[1])).length(20)  # fmt: skip
+        d += service.down()
+        d += Line().down().at(service.south).length(4)
+        d += Ground()
+        mark((service.east[0] + 2, service.east[1]), report.about("TBC"), "start")
+
+    # Floors, and the problems listed.
+    for f in floors:
+        d += Label(f"Floor {f}", align="end").at((-6, top_y[f] + ROOM_H / 2))
+    y = (top_y[low] if floors else 0.0) + ROOM_H + 40
+    mark_building = report.about(building.name)
+    if mark_building:
+        mark((0.0, y - 6), mark_building, "start")
+    for n, message in numbered:
+        for line in wrap(f"{n}. {message}", d.ctx.font_mm, 160.0):
+            _flag(d, line, (0.0, y))
+            y += 4
+    return d
+
+
+def _space_kinds() -> dict:
+    from ..spaces.floor import SPACE_KINDS
+
+    return SPACE_KINDS

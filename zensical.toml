@@ -39,6 +39,7 @@ nav = [
     { "Coordinate a data hall in height" = "howto/hall-views.md" },
     { "Check a wavelength across a ROADM network" = "howto/roadm-path.md" },
     { "Draw a single line diagram" = "howto/schematics.md" },
+    { "Design a building's telecom bonding" = "howto/bonding.md" },
   ] },
   # reference: start
   { "Reference" = [
@@ -92,6 +93,7 @@ nav = [
     ] },
     { "Spaces" = [
       "reference/spaces/index.md",
+      { "spaces.bonding" = "reference/spaces/bonding.md" },
       { "spaces.clearances" = "reference/spaces/clearances.md" },
       { "spaces.floor" = "reference/spaces/floor.md" },
       { "spaces.hall" = "reference/spaces/hall.md" },
@@ -146,6 +148,7 @@ nav = [
     { "Data files" = [
       "reference/data/index.md",
       { "assemblies.toml" = "reference/data/assemblies.md" },
+      { "bonding.toml" = "reference/data/bonding.md" },
       { "cables.toml" = "reference/data/cables.md" },
       { "clearances.toml" = "reference/data/clearances.md" },
       { "components.toml" = "reference/data/components.md" },
