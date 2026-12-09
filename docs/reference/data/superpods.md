@@ -3,8 +3,9 @@
 # `superpods.toml`
 
 ```text
-Compute fabrics of NVIDIA DGX SuperPOD reference architectures, as network.rail builds
-them. Read by ictdesigntools.network.rail.superpod.
+Scale-out (compute) fabrics of GPU cluster reference architectures, NVIDIA's DGX SuperPOD
+generations and AMD's Helios, as network.rail builds them. Read by
+ictdesigntools.network.rail.superpod.
 
 [[superpod]]: one generation's compute fabric: the nodes (systems, or compute trays of a
 rack-scale system) in a scalable unit (nodes_per_su) and in a rack, the GPUs and fabric
@@ -20,7 +21,7 @@ from the reference architecture's text (needs validation, #190).
 
 ## `[[superpod]]`
 
-9 rows.
+10 rows.
 
 | `slug` | `name` | `nodes_per_su` | `nodes_per_rack` | `gpus_per_node` | `rails` | `leaves_per_rail` | `planes` | `gbps` | `switch_ports` | `tiers` | `management_links` | `optic` | Source |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -33,6 +34,7 @@ from the reference architecture's text (needs validation, #190).
 | dgx-gb300 | DGX SuperPOD with DGX GB300 NVL72 | 144 | 18 | 4 | 4 | 2 | 1 | 800 | 144 | 2 |  | xdr-800g-sr4 | [7] |
 | dgx-vera-rubin-nvl72 | DGX SuperPOD with DGX Vera Rubin NVL72 | 144 | 18 | 4 | 4 | 2 | 2 | 800 | 144 | 2 |  | xdr-800g-sr4 | [8] |
 | dgx-rubin-nvl8 | DGX SuperPOD with DGX Rubin NVL8 (provisional) | 72 | 2 | 8 | 8 | 1 | 2 | 800 | 144 | 2 |  | xdr-800g-sr4 | [9] |
+| amd-helios | AMD Helios (provisional) | 144 | 18 | 4 | 12 | 3 | 1 | 800 | 128 | 3 |  | 800gbase-dr8 | [10] |
 
 **Sources**
 
@@ -45,3 +47,4 @@ from the reference architecture's text (needs validation, #190).
 7. NVIDIA DGX SuperPOD reference architecture, DGX GB300: Table 3 (8 leaves per SU, 2 per rail; 4 ConnectX-8 per compute tray); nodes are compute trays
 8. NVIDIA DGX SuperPOD reference architecture, DGX Vera Rubin NVL72: Table 3 (2 planes; 2 leaves per rail, 4 rails per plane); nodes are compute trays
 9. Provisional: NVIDIA DGX SuperPOD reference architecture, DGX Rubin NVL8 gives 72 nodes per SU and a twin-plane Quantum-X800 fabric but no count table; one leaf per rail per plane inferred (needs validation, #190)
+10. Provisional: AMD Helios (72 MI455X per rack in 18 compute trays of one EPYC and four GPUs; Supermicro AMD Helios datasheet: up to 3x800 Gb/s scale-out per GPU, 43 TB/s per rack). Assumed: Pensando Vulcano 800G NICs as rails, 128-port 800G Ethernet switches, SUs of 8 racks with 3 leaves per rail, three tiers (needs validation, #191)

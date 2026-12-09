@@ -199,3 +199,15 @@ def test_drawings():
     schedule = from_fiber_runs(fiber_runs(b200(127)))
     texts = [getattr(e, "text", "") for e in schedule.elements]
     assert {"Total", "2,044", "16,352", "24,528", "184"} <= set(texts)
+
+
+def test_amd_helios_is_provisional_and_three_tier():
+    t = superpod("amd-helios", 4)
+    c = fabric_counts(t)
+    assert (c.nodes, c.leaves, c.spines, c.cores) == (576, 144, 144, 72)
+    assert c.node_links == c.spine_links == c.core_links == 576 * 12
+    assert c.lit_fibers / (576 * 4) == 144  # 3x800G DR8 per GPU at three tiers
+    assert optic("800gbase-dr8")["lit_fibers"] == 16
+    assert "provisional" in superpods()["amd-helios"]["name"].lower()
+    with pytest.raises(ValueError, match="evenly"):
+        superpod("amd-helios", 16)
