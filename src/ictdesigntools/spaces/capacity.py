@@ -20,14 +20,14 @@ default discipline (``OWNERS``).
   cooling capacity and its ``Row``\\s of racks of a profile, built in phases.
 
 ``report(plan, phase)`` works out the loads by row, space and building up to a phase, and
-checks them: a space's load over its power or cooling, the facility over the utility, a row
-over the density limit, a rack heavier than the floor carries, racks that need more area
-than their space has, a floor short of telecommunications rooms (one per floor, and another
-for each 1,000 m² outside its computer rooms, which their own distributors serve), a
-reference to a profile or floor that does not exist, and a confirmed parameter with no
-source. ``view(report, discipline)`` gives the figures one discipline needs, each with the
-parameters it came from; ``register`` lists the parameters, by owner and status, and
-``diff`` what changed between two revisions.
+checks them: a space's load over its power or cooling, the spaces on a floor over its area,
+the facility over the utility, a row over the density limit, a rack heavier than the floor
+carries, racks that need more area than their space has, a floor short of
+telecommunications rooms (one per floor, and another for each 1,000 m² outside its computer
+rooms, which their own distributors serve), a reference to a profile or floor that does not
+exist, and a confirmed parameter with no source. ``view(report, discipline)`` gives the
+figures one discipline needs, each with the parameters it came from; ``register`` lists the
+parameters, by owner and status, and ``diff`` what changed between two revisions.
 
 Flows come from heat and temperature rise, flow = heat / (density × specific heat × ΔT), with
 the fluids in ``data/capacity.toml``; PUE is total facility power over IT power, as
@@ -579,6 +579,14 @@ def report(plan: CapacityPlan, phase: int | None = None) -> CapacityReport:
             if b.cdu_module_kw else None)  # fmt: skip
     air_flow = _flow_m3_s(air, "air", _v(b.air_delta_t_k))
     liq_flow = _flow_m3_s(liquid, b.liquid_fluid.value, _v(b.liquid_delta_t_k))
+
+    for f in plan.floors:
+        if f.area_m2 is None:
+            continue
+        on = [s for s in plan.spaces if s.floor == f.level and s.area_m2 is not None]
+        problems += _over("area", sum(s.area_m2.value for s in on), f.area_m2.value,
+                          f"Floor {f.level} spaces", (f"floors.{f.level}.area_m2",),
+                          "m²")  # fmt: skip
 
     rooms = {}
     per_room = _rule("tr-area-m2")
