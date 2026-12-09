@@ -72,6 +72,8 @@ def images() -> dict[Path, Drawing]:
     ).drawings()["backbone-riser.svg"]
     for name, d in example("schematic/ai_fabric.py").drawings().items():
         out[ROOT / "docs/howto/images" / name] = d
+    for name, d in example("charts/charts.py").drawings().items():
+        out[ROOT / "docs/howto/images" / name] = d
     for name, d in example("schematic/crossconnect.py").drawings().items():
         out[ROOT / "docs/howto/images" / name] = d
     for name, d in example("schematic/network.py").drawings().items():

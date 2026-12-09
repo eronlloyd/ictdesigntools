@@ -20,7 +20,8 @@ checks. The rack placement and the XDR optics' fibers are assumptions (see
 import sys
 from pathlib import Path
 
-from ictdesigntools.draw import Drawing, Line, Rect, Text
+from ictdesigntools.draw import MUTED, Drawing, Text
+from ictdesigntools.draw.chart import Axis, BarChart, Series
 from ictdesigntools.draw.svg import svg_file
 from ictdesigntools.network.rail import by_su, fabric_counts, superpod, superpods
 from ictdesigntools.network.topology import Topology, fiber_runs, group
@@ -77,7 +78,7 @@ def generations(sus: int = 4):
     return d
 
 
-BLUE, PALE, INK, MUTED, GRID = "#257de0", "#b9d6f6", "#191919", "#666666", "#e7e7e7"
+PALE = "#b9d6f6"  # the first chart hue, paler: provisional generations
 
 
 def per_gpu(sus: int = 4) -> list[tuple[str, float, float, int, bool]]:
@@ -94,34 +95,26 @@ def per_gpu(sus: int = 4) -> list[tuple[str, float, float, int, bool]]:
 
 
 def density(sus: int = 4) -> Drawing:
-    """Lit fibers and scale-out bandwidth per GPU, by generation: two bar charts side by side,
-    provisional rows pale."""
+    """Lit fibers and scale-out bandwidth per GPU, by generation: two bar charts side by side
+    (two measures, two scales), provisional rows pale."""
     rows = per_gpu(sus)
-    d = Drawing(title=f"Scale-out fiber per GPU, by generation, at {sus} SUs")
-    rh, w, x1, x2 = 8.0, 80.0, 0.0, 112.0
-    panels = ((x1, 160.0, (0, 40, 80, 120, 160), "Lit fibers per GPU"),
-              (x2, 2.4, (0, 0.8, 1.6, 2.4), "Scale-out Tb/s per GPU"))  # fmt: skip
-    bottom = rh * len(rows)
-    for x0, top, ticks, title in panels:
-        d.add(Text(x0, -5, title, 3.4, color=INK, anchor="start"))
-        for t in ticks:
-            x = x0 + w * t / top
-            d.add(Line(x, -2, x, bottom, color=GRID, width=0.2))
-            d.add(Text(x, bottom + 4.5, f"{t:g}", 2.8, color=MUTED))
-    for i, (name, fibers, tbps, tiers, provisional) in enumerate(rows):
-        y = i * rh + 1.5
-        d.add(Text(-3, y + 3.4, name, 3.0, color=INK, anchor="end"))
-        fill = PALE if provisional else BLUE
-        for (x0, top, _, _), value, text in zip(
-            panels, (fibers, tbps), (f"{fibers:.0f} ({tiers} tiers)", f"{tbps:g}"), strict=True
-        ):
-            bar = w * value / top
-            d.add(Rect(x0, y, bar, rh - 3, fill=fill, stroke=BLUE, width=0.2, rx=1.0))
-            d.add(Text(x0 + bar + 1.5, y + 3.4, text, 2.8, color=INK, anchor="start"))
-    d.add(Text(-60, bottom + 11, "* Provisional: no published table to check against "
-               "(#190, #191). NDR and XDR SR4 light 8 fibers a link, 800GBASE-DR8 16.",
-               2.8, color=MUTED, anchor="start"))  # fmt: skip
-    return d.fit(6)
+    names = [r[0] for r in rows]
+    pale = [PALE if r[4] else None for r in rows]
+    note = ("* Provisional: no published table to check against (#190, #191). NDR and XDR SR4 "
+            "light 8 fibers a link, 800GBASE-DR8 16.")  # fmt: skip
+    common = {"across": True, "value_labels": True, "width_mm": 105.0, "height_mm": 90.0}
+    fibers = BarChart(names, [Series("Lit fibers per GPU", [r[1] for r in rows], colors=pale,
+                                     labels=[f"{r[1]:.0f} ({r[3]} tiers)" for r in rows])],
+                      title=f"Lit fibers per GPU at {sus} SUs",
+                      value_axis=Axis("Lit fibers per GPU"), **common)  # fmt: skip
+    tbps = BarChart(names, [Series("Scale-out Tb/s per GPU", [r[2] for r in rows], colors=pale)],
+                    title="Scale-out bandwidth per GPU", value_axis=Axis("Tb/s per GPU"),
+                    **common)  # fmt: skip
+    d = Drawing(title=f"Scale-out fiber per GPU, by generation, at {sus} SUs",
+                layers=fibers.layers())  # fmt: skip
+    d.add(fibers.group(0, 0), tbps.group(115, 0),
+          Text(0, 94, note, 2.25, color=MUTED, anchor="start", layer="notes"))  # fmt: skip
+    return d.fit(4)
 
 
 def schematics() -> dict[str, Schematic]:

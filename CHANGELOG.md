@@ -25,6 +25,15 @@ between, including new data and functions that keep the API compatible.
   cooling, halls), and gives the Pareto front, a weighted ranking, a table and CSV, and a
   bisection `search` for the smallest or largest setting that fits. `spaces.capacity.report`
   now checks the spaces on a floor against the floor's area.
+- Charts in the drawing engine (#206). `draw.chart` draws `BarChart`s, grouped, stacked or
+  across the page, and `LineChart`s over numbers or labels, with round ticks (`nice_ticks`),
+  gridlines, a legend, value labels, a title and notes, in a fixed, color-blind-safe
+  palette. Each series goes on its own sublayer of `data`, beside the standard `grid`,
+  `labels` and `notes` layers, so PDF and SVG viewers can toggle it; bars and points carry
+  hover text and a `Meta` for interactive pages, and `group()` places a chart on any sheet.
+  No new dependencies. A how-to guide and `examples/charts/charts.py` chart the DGX SuperPOD
+  fabrics' fiber per GPU, switches by tier and lit fiber against scalable units.
+  The fabric example's fiber-per-GPU chart is now two `BarChart`s.
 - AMD Helios, provisional (#191). `data/superpods.toml` gains an `amd-helios` row (72 MI455X
   a rack, three 800G scale-out ports per GPU, an assumed three-tier fabric of 128-port
   switches), and `data/optics.toml` 800GBASE-DR8 and SR8 on MPO-16. The fabric example adds a
@@ -236,6 +245,8 @@ between, including new data and functions that keep the API compatible.
   docs; the coding standard explains the policy.
 
 ### Fixed
+- PNG output drew rounded rectangles with a spike at each corner: `rect_points` started each
+  corner's arc a quarter turn late.
 - `cabling.channels`: `loss()` at a wavelength no longer counts RJ45 couplers and jacks as
   fiber mated pairs.
 - `spaces.hall.row_elevation` drew rows mirrored: it now reads left to right as seen from the
