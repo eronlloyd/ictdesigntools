@@ -92,8 +92,8 @@ In the [hall comparison PDF](../files/compare-hall.pdf), the layer panel of Acro
 Bluebeam, Foxit or PDF-XChange lists *Changes*, then each change by number, status and name,
 with *Old (blue)*, *New (red)* and *Markup* (its cloud, delta and any arrow) under it. Hide a change to read the
 drawing without it, or hide every *Old* to see revision B marked up. The unchanged content
-keeps its original layers under *Unchanged*, so the grid or the labels can go too. The SVG
-opens in Inkscape with the same layers ([drawing layers](2026-12-08-drawing-layers.md) has
+keeps its original layers under *Unchanged*, so the grid or the labels can go too. The
+[SVG](../images/compare-hall.svg){download} opens in Inkscape with the same layers ([drawing layers](2026-12-08-drawing-layers.md) has
 the details):
 
 ```pycon
@@ -184,7 +184,7 @@ difference shows:
 The campus again, with the moves told apart: the new switch and its links, the uplink ratios
 that changed because ACC-B3 now has two, the fixed VLANs, and the notes that went with the
 problems. The [campus comparison PDF](../files/compare-campus.pdf) has *Moved only* to switch
-on:
+on, and so does its [SVG](../images/compare-campus.svg){download} in Inkscape:
 
 ![The campus network compared with moves told apart: only the new switch, its links, the changed ratios and labels and the removed problem notes are colored](../images/compare-campus.svg)
 
