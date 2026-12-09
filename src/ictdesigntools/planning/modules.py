@@ -245,7 +245,11 @@ class Network(Module):
         nodes = draft.nodes
         if row.get("management_links") and nodes % row["nodes_per_su"] == 0:
             nodes -= 1  # the fabric manager takes a node's place, as NVIDIA's designs do
-        t = superpod(req.system, nodes=nodes)
+        try:
+            t = superpod(req.system, nodes=nodes)
+        except ValueError as exc:
+            raise PlanningError(f"The {req.system} fabric cannot be built for {nodes} nodes: "
+                                f"{exc}") from None  # fmt: skip
         counts = fabric_counts(t)
         switches = counts.leaves + counts.spines + counts.cores
         per_rack, per_src = _pick(self.switches_per_rack, "switches-per-rack")

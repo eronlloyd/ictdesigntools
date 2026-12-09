@@ -127,10 +127,69 @@ of up to 40 racks, with power in blocks of 1,250 kW:
 A system without rack data in `planning.toml`, such as GB300, takes its rack's load from
 `Compute(it_kw=...)`.
 
+## Sweep the settings
+
+[`planning.sweep`](../reference/planning/sweep.md) composes the requirement over every
+combination of a few settings and scores each option. A setting is a field of the
+requirement, or a module's setting written as `Module.setting`. Every score is a number to
+make smaller: the floor's area, UPS modules, power provided but not used (stranded), and
+more in `OBJECTIVES`:
+
+```pycon
+>>> from ictdesigntools.planning import pareto, rank, search, sweep
+>>> options = sweep(need, {"availability": ["F2", "F3", "F4"], "Power.block_kw": [1250, 2500]})
+>>> for o in options:
+...     s = o.scores
+...     print(
+...         f"{o.label():38} {s['floor_m2']:6,.0f} m² {s['ups_modules']:3.0f} UPS "
+...         f"{s['stranded_power_kw']:6,.0f} kW stranded"
+...     )
+availability=F2, Power.block_kw=1250    2,779 m²   8 UPS  1,080 kW stranded
+availability=F2, Power.block_kw=2500    2,779 m²   8 UPS  2,330 kW stranded
+availability=F3, Power.block_kw=1250    2,779 m²   8 UPS  1,080 kW stranded
+availability=F3, Power.block_kw=2500    2,779 m²   8 UPS  2,330 kW stranded
+availability=F4, Power.block_kw=1250    4,441 m²  14 UPS  1,080 kW stranded
+availability=F4, Power.block_kw=2500    4,441 m²  14 UPS  2,330 kW stranded
+
+```
+
+F2 and F3 come out the same size here because both are N+1. The planning modules don't yet
+price the second distribution path that F3 adds, beyond splitting the rooms in two. The
+options that no other option beats on both area and stranded power are the Pareto front.
+`rank` orders the feasible options by weighted scores, each scaled from the best option to
+the worst:
+
+```pycon
+>>> [o.label() for o in pareto(options, ["floor_m2", "stranded_power_kw"])]
+['availability=F3, Power.block_kw=1250']
+>>> [o.label() for o in rank(options, {"floor_m2": 2, "stranded_power_kw": 1})][:2]
+['availability=F3, Power.block_kw=1250', 'availability=F2, Power.block_kw=1250']
+
+```
+
+An option with an error, such as a facility load over the utility or spaces larger than the
+floor, is infeasible, and its problems say why. `table` and `csv` lay the options out to
+compare in a spreadsheet or a pandas DataFrame.
+
+## Find the edge of what fits
+
+`search` finds the smallest value of one setting that is feasible, or with `largest` the
+largest, by bisection. How many GB200 scalable units fit a site with 10 MW from the utility
+and 3,000 m² of floor?
+
+```pycon
+>>> site = Requirement(
+...     "Site A", system="dgx-gb200", sus=1, availability="F3", utility_kw=10000, floor_area_m2=3000
+... )
+>>> best = search(site, "sus", range(1, 17), largest=True)
+>>> best.settings, best.report.racks, round(best.report.it_kw)
+({'sus': 7}, 114, 7648)
+
+```
+
 ## What's next
 
-Sweeping these settings to find the right size
-([#200](https://github.com/eronlloyd/ictdesigntools/issues/200)), a test fit generated from
-the plan ([#201](https://github.com/eronlloyd/ictdesigntools/issues/201)), review drawings
+A test fit generated from the plan
+([#201](https://github.com/eronlloyd/ictdesigntools/issues/201)), review drawings
 ([#202](https://github.com/eronlloyd/ictdesigntools/issues/202)) and graphs for analysis
 ([#203](https://github.com/eronlloyd/ictdesigntools/issues/203)).

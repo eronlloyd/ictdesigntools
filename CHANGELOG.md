@@ -19,6 +19,12 @@ between, including new data and functions that keep the API compatible.
   new `data/planning.toml` holds the availability classes F0 to F4 (unverified, from a
   restatement of the standard), rack data for DGX H100, H200, B200 and GB200 NVL72, and
   planning defaults. A how-to and `examples/planning/size_hall.py` show it.
+- Planning sweeps (#200). `planning.sweep` composes a requirement over every combination of
+  requirement fields and module settings (`Hall.racks_per_row`), checks and scores each
+  option (floor area, area per MW, facility load, UPS modules and CDUs, stranded power and
+  cooling, halls), and gives the Pareto front, a weighted ranking, a table and CSV, and a
+  bisection `search` for the smallest or largest setting that fits. `spaces.capacity.report`
+  now checks the spaces on a floor against the floor's area.
 - Charts in the drawing engine (#206). `draw.chart` draws `BarChart`s, grouped, stacked or
   across the page, and `LineChart`s over numbers or labels, with round ticks (`nice_ticks`),
   gridlines, a legend, value labels, a title and notes, in a fixed, color-blind-safe
