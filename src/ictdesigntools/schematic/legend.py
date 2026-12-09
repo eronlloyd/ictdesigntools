@@ -88,7 +88,7 @@ def _measure(d: Schematic, sample: Element) -> tuple[float, float, float, float]
     """``sample``'s bounds, placed at the origin in a schematic of its own."""
     from .schematic import Schematic
 
-    probe = Schematic(unit_mm=d.ctx.unit_mm, font_mm=d.ctx.font_mm)
+    probe = Schematic(unit_mm=d.ctx.unit_mm, font_mm=d.ctx.font_mm, symbols=d.ctx.symbols)
     probe.add(sample)
     return probe.bounds()
 

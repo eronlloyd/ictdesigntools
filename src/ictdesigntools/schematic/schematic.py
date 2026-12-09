@@ -31,6 +31,10 @@ E = TypeVar("E", bound=Element)
 # enlarged or reduced a paper size keeps its widths in the series.
 LINE_WIDTHS_MM = (0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0)
 
+# The symbol looks a schematic can draw in: IEEE 315 (the default, as US single lines draw
+# them) and IEC 60617. They differ only where the two standards do; see ``Schematic``.
+SYMBOL_LOOKS = ("ieee", "iec")
+
 # The schematic's layers by US National CAD Standard (AIA CAD Layer Guidelines) names:
 # discipline, major group, then minor groups. EQPM, GRND and DIAG are the guidelines' own;
 # AREA, CABL under DIAG and CHCK are minor groups of the library's, as the format allows.
@@ -108,6 +112,13 @@ class Schematic:
         ``winding`` and ``outlet``, and ``check`` for problems the models found.
     layers : dict of str to Layer, optional
         Layer settings over the standard ones (see ``draw.standard_layers``).
+    symbols : {"ieee", "iec"}, optional
+        The symbol look (``SYMBOL_LOOKS``). ``"ieee"``, the default, draws IEEE 315's
+        single line symbols; ``"iec"`` draws IEC 60617's where they differ: a circuit
+        breaker as a switch with a cross on its fixed contact, and a disconnect as a
+        disconnector, a switch with a bar on its fixed contact. The IEC forms are drawn from
+        public descriptions of IEC 60617, not the standard itself, and need validation
+        (#161).
 
     Examples
     --------
@@ -125,16 +136,19 @@ class Schematic:
     def __init__(self, title: str = "", *, unit_mm: float = 10.0, font_mm: float = 2.5,
                  margin_mm: float = 5.0, stroke_mm: float = 0.35, main_mm: float = 0.7,
                  styles: dict[str, Style] | None = None,
-                 layers: dict[str, Layer] | None = None):  # fmt: skip
+                 layers: dict[str, Layer] | None = None, symbols: str = "ieee"):  # fmt: skip
         if unit_mm <= 0 or font_mm <= 0:
             raise SchematicError("unit_mm and font_mm must be positive.")
+        if symbols not in SYMBOL_LOOKS:
+            raise SchematicError(f"No symbol look {symbols!r}; use one of "
+                                 f"{', '.join(SYMBOL_LOOKS)}.")  # fmt: skip
         for name, width in (("stroke_mm", stroke_mm), ("main_mm", main_mm)):
             if not any(abs(width - w) < 1e-9 for w in LINE_WIDTHS_MM):
                 series = ", ".join(f"{w:g}" for w in LINE_WIDTHS_MM)
                 raise SchematicError(f"{name} {width:g} is not an ISO 128 line width; use one "
                                      f"of {series}.")  # fmt: skip
         self.title = title
-        self.ctx = Context(unit_mm, font_mm, gap_mm=font_mm * 0.6)
+        self.ctx = Context(unit_mm, font_mm, gap_mm=font_mm * 0.6, symbols=symbols)
         self.margin_mm = margin_mm
         self.stroke_mm = stroke_mm
         self.styles = {

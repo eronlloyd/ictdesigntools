@@ -287,9 +287,12 @@ in. A sixth brings the diagrams up to the drawing standards, and most of it is i
 - `main()` draws the main path heavy, in ISO 128 widths, and a DXF can name its layers by
   the US National CAD Standard.
 
-The Class 3 diagrams above show all of it. Still to come: symbols checked against IEC
-60617, with an IEC look beside the IEEE one, and title and revision blocks, with the sheets
-of #55.
+- `Schematic(symbols="iec")` draws IEC 60617's breaker and disconnector where IEEE 315's
+  differ. They're drawn from public descriptions of the standard, so they're flagged for
+  checking against it; see [IEEE or IEC symbols](../../topics/schematics.md#ieee-or-iec-symbols).
+
+The Class 3 diagrams above show most of it. Still to come: title and revision blocks, with
+the sheets of #55.
 
 ## Learn more
 
