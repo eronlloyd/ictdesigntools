@@ -1,0 +1,151 @@
+# Compute fabrics of NVIDIA DGX SuperPOD reference architectures, as network.rail builds
+# them. Read by ictdesigntools.network.rail.superpod.
+#
+# [[superpod]]: one generation's compute fabric: the nodes (systems, or compute trays of a
+# rack-scale system) in a scalable unit (nodes_per_su) and in a rack, the GPUs and fabric
+# rails each node has, the leaves per rail in an SU and the planes (each GPU's ports split
+# over independent fabrics), the port speed (gbps) and switch radix (switch_ports), the
+# tiers (2: leaf and spine; 3: spine-leaf groups under core groups), the ports the UFM takes
+# (management_links, when it has one) and each link's optic, a row of optics.toml.
+#
+# The counts each row is tested against are NVIDIA's published tables (tests/test_rail.py).
+# Rows marked provisional have no published table to test against; their layout is inferred
+# from the reference architecture's text (needs validation, #190).
+
+[[superpod]]
+slug = "dgx-h100"
+name = "DGX SuperPOD with DGX H100"
+nodes_per_su = 32
+nodes_per_rack = 4
+gpus_per_node = 8
+rails = 8
+leaves_per_rail = 1
+planes = 1
+gbps = 400
+switch_ports = 64
+tiers = 2
+management_links = 4
+optic = "ndr-400g-sr4"
+source = "NVIDIA DGX SuperPOD reference architecture, DGX H100: Network Fabrics, Table 4; Quantum QM9700 switches"
+
+[[superpod]]
+slug = "dgx-h200"
+name = "DGX SuperPOD with DGX H200"
+nodes_per_su = 32
+nodes_per_rack = 4
+gpus_per_node = 8
+rails = 8
+leaves_per_rail = 1
+planes = 1
+gbps = 400
+switch_ports = 64
+tiers = 2
+management_links = 4
+optic = "ndr-400g-sr4"
+source = "NVIDIA DGX SuperPOD reference architecture, DGX H200: Network Fabrics, compute fabric component count table"
+
+[[superpod]]
+slug = "dgx-b200"
+name = "DGX SuperPOD with DGX B200"
+nodes_per_su = 32
+nodes_per_rack = 4
+gpus_per_node = 8
+rails = 8
+leaves_per_rail = 1
+planes = 1
+gbps = 400
+switch_ports = 64
+tiers = 2
+management_links = 4
+optic = "ndr-400g-sr4"
+source = "NVIDIA DGX SuperPOD reference architecture, DGX B200: Network Fabrics, Table 4; Components, Tables 7 and 8"
+
+[[superpod]]
+slug = "dgx-b300-xdr"
+name = "DGX SuperPOD with DGX B300, XDR"
+nodes_per_su = 72
+nodes_per_rack = 2
+gpus_per_node = 8
+rails = 8
+leaves_per_rail = 1
+planes = 1
+gbps = 800
+switch_ports = 144
+tiers = 2
+optic = "xdr-800g-sr4"
+source = "NVIDIA DGX SuperPOD reference architecture, DGX B300 XDR (RA-11339-001): Table 3.1; Quantum-X800 Q3400-RA; nodes per rack assumed"
+
+[[superpod]]
+slug = "dgx-b300-ndr"
+name = "DGX SuperPOD with DGX B300, NDR (provisional)"
+nodes_per_su = 64
+nodes_per_rack = 2
+gpus_per_node = 8
+rails = 8
+leaves_per_rail = 2
+planes = 2
+gbps = 400
+switch_ports = 64
+tiers = 2
+optic = "ndr-400g-sr4"
+source = "Provisional: NVIDIA DGX SuperPOD reference architecture, DGX B300 (NDR) gives 64 nodes per SU and 2x400G per GPU over two planes but no count table; leaves per rail inferred from 64-port switches (needs validation, #190)"
+
+[[superpod]]
+slug = "dgx-gb200"
+name = "DGX SuperPOD with DGX GB200 NVL72"
+nodes_per_su = 144
+nodes_per_rack = 18
+gpus_per_node = 4
+rails = 4
+leaves_per_rail = 8
+planes = 1
+gbps = 400
+switch_ports = 64
+tiers = 3
+optic = "ndr-400g-sr4"
+source = "NVIDIA DGX SuperPOD reference architecture, DGX GB200: Network Fabrics, Table 3 (4 SLGs of 8 leaves and 6 spines per SU, 6 core groups); nodes are compute trays"
+
+[[superpod]]
+slug = "dgx-gb300"
+name = "DGX SuperPOD with DGX GB300 NVL72"
+nodes_per_su = 144
+nodes_per_rack = 18
+gpus_per_node = 4
+rails = 4
+leaves_per_rail = 2
+planes = 1
+gbps = 800
+switch_ports = 144
+tiers = 2
+optic = "xdr-800g-sr4"
+source = "NVIDIA DGX SuperPOD reference architecture, DGX GB300: Table 3 (8 leaves per SU, 2 per rail; 4 ConnectX-8 per compute tray); nodes are compute trays"
+
+[[superpod]]
+slug = "dgx-vera-rubin-nvl72"
+name = "DGX SuperPOD with DGX Vera Rubin NVL72"
+nodes_per_su = 144
+nodes_per_rack = 18
+gpus_per_node = 4
+rails = 4
+leaves_per_rail = 2
+planes = 2
+gbps = 800
+switch_ports = 144
+tiers = 2
+optic = "xdr-800g-sr4"
+source = "NVIDIA DGX SuperPOD reference architecture, DGX Vera Rubin NVL72: Table 3 (2 planes; 2 leaves per rail, 4 rails per plane); nodes are compute trays"
+
+[[superpod]]
+slug = "dgx-rubin-nvl8"
+name = "DGX SuperPOD with DGX Rubin NVL8 (provisional)"
+nodes_per_su = 72
+nodes_per_rack = 2
+gpus_per_node = 8
+rails = 8
+leaves_per_rail = 1
+planes = 2
+gbps = 800
+switch_ports = 144
+tiers = 2
+optic = "xdr-800g-sr4"
+source = "Provisional: NVIDIA DGX SuperPOD reference architecture, DGX Rubin NVL8 gives 72 nodes per SU and a twin-plane Quantum-X800 fabric but no count table; one leaf per rail per plane inferred (needs validation, #190)"

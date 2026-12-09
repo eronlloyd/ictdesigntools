@@ -177,11 +177,12 @@ def optic(slug: str) -> dict:
 
 
 def tier_rank(tier: str) -> int:
-    """A tier's rank: 0 for the core or spines, 1 for distribution or leaves, 2 for access."""
+    """A tier's rank: 0 for the core or spines, 1 for distribution or leaves, 2 for access
+    and servers, and -1 for the super-spines (core switches) of a three-tier fabric."""
     found = _tiers().get(tier)
     if found is None:
         raise KeyError(f"No tier {tier!r}; use one of {', '.join(sorted(_tiers()))}.")
-    return int(found["level"]) - 1
+    return int(found["level"]) - 2
 
 
 def max_ratio(tier: str) -> float | None:

@@ -8,6 +8,14 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Every NVIDIA DGX SuperPOD compute fabric, DGX H100 to Vera Rubin NVL72 (#190).
+  `network.rail.rail_optimized` takes leaves per rail, planes, three tiers (spine-leaf groups
+  under core groups, as GB200 has) and a spine count; `superpod` builds a generation from the
+  new `data/superpods.toml` at a number of SUs. The tests check each against every size its
+  reference architecture tabulates: H100, H200 and B200 (Table 4), B300 XDR, GB200 (leaves,
+  spines and core switches), GB300 and Vera Rubin NVL72 (two planes). B300 NDR and Rubin NVL8
+  are provisional. A `super-spine` tier is added above the spines. The fabric example draws
+  GB200 and Vera Rubin and compares every generation's switches, cables and fiber.
 - Building capacity plans (#193). `spaces.capacity` reads one TOML file of a building's
   numbers (design basis, rack profiles, floors, and spaces with rows built in phases), each a
   parameter with its owning discipline, status (assumed, proposed, confirmed) and source.

@@ -5,8 +5,9 @@
 * ``topology``: logical networks tier by tier: oversubscription, redundant uplinks and VLANs
   checked, and the fiber their links light between places, for
   ``schematic.models.from_topology`` to draw
-* ``rail``: rail-optimized GPU cluster fabrics after NVIDIA's DGX SuperPOD, sized as its
-  reference architectures size them
+* ``rail``: rail-optimized GPU cluster fabrics after NVIDIA's DGX SuperPOD, two tiers or
+  three, on one plane or two, sized as its reference architectures size them, with every
+  generation from DGX H100 to Vera Rubin NVL72 in ``data/superpods.toml``
 * ``clos``: leaf-spine (two-tier Clos) fabrics: oversubscription and equal-cost paths
 * ``roadm``: ROADM networks: routes, filter chains, OSNR, latency, and span diagrams with
   power-level charts
