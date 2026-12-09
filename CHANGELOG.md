@@ -8,6 +8,17 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Building capacity plans (#193). `spaces.capacity` reads one TOML file of a building's
+  numbers (design basis, rack profiles, floors, and spaces with rows built in phases), each a
+  parameter with its owning discipline, status (assumed, proposed, confirmed) and source.
+  `report` works out IT and facility load, heat to air and liquid, airflow and liquid flow,
+  UPS modules and CDUs for N to 2N+1, row density in kW/m and kW/ft, and each rack's load on
+  its footprint, by row, space and building up to a phase, and checks power, cooling, the
+  utility, density, floor rating, area, telecommunications rooms per floor, references and
+  confirmed values without a source. `view` gives each discipline its figures with the
+  parameters behind them, `register` the open assumptions by owner, and `diff` what changed
+  between revisions. `data/capacity.toml` holds the fluids and the room rule, cited. A how-to
+  guide and `examples/capacity/plan.py`, with two revisions of an example plan, show it.
 - Fiber for GPU cluster fabrics (#189). `network.rail.rail_optimized` builds a
   rail-optimized, non-blocking fabric after NVIDIA's DGX SuperPOD reference architectures,
   each device in a rack; its switch, cable and transceiver counts match NVIDIA's published

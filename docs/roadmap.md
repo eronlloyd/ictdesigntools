@@ -57,6 +57,13 @@ constants (#127), one `Problem` type and `check()` shape (#128), units in every 
 locality of concern in `spaces` (#130), NumPy docstrings throughout (#117), and docs in step
 with the code (#131).
 
+**Building capacity plans.** One file of building numbers that every discipline works from,
+each with its owner, status and source: loads, flows, modules and checks by phase, views per
+discipline, a register of open assumptions and revision diffs (#193, started in
+[`spaces.capacity`](reference/spaces/capacity.md)). Next: drift checks against the floor
+layouts, racks and fiber rollup built from it, a capacity stack drawing and a plan-driven
+power single line.
+
 **NetBox and integrations.** NetBox exports that load into NetBox 4.7 as they are (#122, #123,
 #132), `ictutils` for data pipelines (#105, #125), and an MCP server for agent-driven design
 (#58).

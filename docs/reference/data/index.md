@@ -10,6 +10,7 @@ Every data file the library reads, generated from the TOML each time the documen
 | [`backbone.toml`](backbone.md) | limit | 4 |  |
 | [`bonding.toml`](bonding.md) | conductor, tbb_size, minimum, rule | 23 |  |
 | [`cables.toml`](cables.md) | cable | 8 |  |
+| [`capacity.toml`](capacity.md) | fluid, rule | 3 |  |
 | [`clearances.toml`](clearances.md) | clearance, working_space, overhead | 9 |  |
 | [`components.toml`](components.md) | attenuation_grade, return_loss_grade, splitter | 28 | provisional |
 | [`connectors.toml`](connectors.md) | connector | 7 |  |
