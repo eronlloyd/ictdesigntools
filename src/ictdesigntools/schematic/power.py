@@ -2,7 +2,10 @@
 cabinet's PDUs.
 
 The symbols follow the single line conventions of IEEE 315 (ANSI Y32.2), drawn plainly so
-they read at 2.5 mm text on a sheet:
+they read at 2.5 mm text on a sheet. ``Schematic(symbols="iec")`` draws IEC 60617's forms
+where the two differ: a breaker as a switch with a cross, a disconnect as a disconnector, a
+switch with a bar. The IEC forms come from public descriptions, not the standard, and need
+validation (#161):
 
 * Two-terminal symbols, which turn to face their direction and stretch their leads to the
   element's length: ``Breaker`` (an arc over a gap), ``Fuse``, ``Disconnect`` (an open
@@ -94,6 +97,13 @@ def _w(x1: float, y1: float, x2: float, y2: float, **kw) -> LineShape:
     return LineShape(x1, y1, x2, y2, style="wire", **kw)
 
 
+def _blade(half: float, *, closed: bool = False) -> list:
+    """IEC 60617's make contact in single line form: a blade hinged at ``-half``, open toward
+    the fixed contact at ``+half``, which the caller marks with its function symbol."""
+    tip = (half, 0.0) if closed else (half - 0.5, -0.45 * 2 * half)
+    return [_w(-half, 0, *tip)]
+
+
 # --- two-terminal symbols ---------------------------------------------------------------------
 
 
@@ -116,13 +126,25 @@ class Breaker(Element2Term):
         text = "Circuit breaker, draw-out" if self.drawout else self.legend_text
         return text, Breaker(drawout=self.drawout)
 
+    def symbol_width(self, ctx: Context) -> float:
+        if ctx.symbols == "iec":
+            return 10.0 if self.drawout else 5.0
+        return self.symbol_mm
+
     def symbol(self, ctx: Context) -> list:
-        shapes: list = [Arc(0, 0, 2.0, 0, 180, style="wire")]
+        if ctx.symbols == "iec":  # a switch with a cross on its fixed contact
+            half = 2.5
+            shapes = [*_blade(half), _w(half - 0.6, -0.6, half + 0.6, 0.6),
+                      _w(half - 0.6, 0.6, half + 0.6, -0.6)]  # fmt: skip
+        else:
+            half = 2.0
+            shapes = [Arc(0, 0, half, 0, 180, style="wire")]
         if self.drawout:  # chevrons pointing in, at either side
-            shapes += [_w(-2.0, 0, -4.0, 0)]
-            shapes += [Polyline(((-4.0, -1.0), (-3.0, 0.0), (-4.0, 1.0)), style="wire"),
-                       Polyline(((4.0, -1.0), (3.0, 0.0), (4.0, 1.0)), style="wire"),
-                       _w(2.0, 0, 4.0, 0)]  # fmt: skip
+            out = 5.0 if ctx.symbols == "iec" else half + 2.0
+            for side in (-1, 1):
+                x = side * out
+                chevron = Polyline(((x, -1.0), (x - side, 0.0), (x, 1.0)), style="wire")
+                shapes += [_w(side * half, 0, x, 0), chevron]
         return shapes
 
     def rating_text(self) -> str:
@@ -166,6 +188,8 @@ class Disconnect(Element2Term):
         self.closed = closed
 
     def symbol(self, ctx: Context) -> list:
+        if ctx.symbols == "iec":  # a disconnector: a switch with a bar on its fixed contact
+            return [*_blade(2.5, closed=self.closed), _w(2.5, -0.9, 2.5, 0.9)]
         tip = (2.5, 0.0) if self.closed else (2.0, -2.2)
         return [_w(-2.5, 0, *tip), Circle(-2.5, 0, 0.45, style="terminal"),
                 Circle(2.5, 0, 0.45, style="terminal")]  # fmt: skip

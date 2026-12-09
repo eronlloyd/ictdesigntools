@@ -1054,3 +1054,55 @@ def test_dxf_with_ncs_layers(tmp_path):
             "T-DIAG-GRND-IDEN"} <= names  # fmt: skip
     plain = {layer.dxf.name for layer in ezdxf.readfile(d.save(tmp_path / "p.dxf")).layers}
     assert "power" in plain and "E-DIAG" not in plain
+
+
+def _shapes(el):
+    """Every shape of a placed element, groups flattened, in local coordinates."""
+    out, todo = [], [el.placed.group]
+    while todo:
+        s = todo.pop()
+        out.append(s)
+        todo += getattr(s, "items", ())
+    return out
+
+
+def test_iec_symbols():
+    import ictdesigntools.schematic as sch
+    from ictdesigntools.draw.shapes import Arc, Circle
+    from ictdesigntools.draw.shapes import Line as LineShape
+
+    assert sch.SYMBOL_LOOKS == ("ieee", "iec")
+    with pytest.raises(sch.SchematicError, match="symbol look"):
+        sch.Schematic(symbols="din")
+    drawn = {}
+    for look in sch.SYMBOL_LOOKS:
+        d = sch.Schematic(symbols=look)
+        d += (b := sch.Breaker().right())
+        d += (q := sch.Disconnect().right())
+        d += (f := sch.Fuse().right())
+        d.legend()
+        drawn[look] = d, b, q, f
+
+    def count(el, kind):
+        return sum(isinstance(s, kind) for s in _shapes(el))
+
+    (_, b1, q1, f1), (d2, b2, q2, f2) = drawn["ieee"], drawn["iec"]
+    assert d2.ctx.symbols == "iec"
+    # IEEE's breaker is an arc; IEC's a blade with a cross on its fixed contact.
+    assert count(b1, Arc) == 1 and count(b2, Arc) == 0
+    assert count(b2, LineShape) == count(b1, LineShape) + 3
+    # IEEE's disconnect has terminal circles; IEC's disconnector a bar instead.
+    assert count(q1, Circle) == 2 and count(q2, Circle) == 0
+    assert count(q2, LineShape) == count(q1, LineShape) + 1
+    # What the two standards share is drawn the same.
+    assert [type(s) for s in _shapes(f1)] == [type(s) for s in _shapes(f2)]
+    # The legend's samples are drawn in the schematic's look.
+    samples = [e for e in d2.elements if e.kind == "breaker"]
+    assert len(samples) == 2 and all(count(e, Arc) == 0 for e in samples)
+
+
+def test_iec_drawout_width():
+    from ictdesigntools.schematic import Breaker, Schematic
+
+    for look, width in (("ieee", 8.0), ("iec", 10.0)):
+        assert Breaker(drawout=True).symbol_width(Schematic(symbols=look).ctx) == width

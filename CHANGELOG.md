@@ -8,6 +8,11 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- An IEC 60617 look for schematics (#161, M6): `Schematic(symbols="iec")` draws a circuit
+  breaker as a switch with a cross and a disconnect as a disconnector, a switch with a bar,
+  in the diagram and its legend; `SYMBOL_LOOKS` lists the looks. The forms come from public
+  descriptions of IEC 60617, not the standard, and need validation. The topic guide's
+  gallery shows them.
 - Downloads for the schematics post that show its layers: `class3-single-lines.pdf`, both
   Class 3 diagrams with switchable layers, and a cabling view of the telecom diagram with
   *Bonding* and *Notes* hidden. `examples/schematic/class3.py` gains `pdf()` and `hide()`.

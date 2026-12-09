@@ -59,10 +59,18 @@ POWER = [
     ("Ground", lambda: sch.Ground()),
 ]
 
+# The symbols IEC 60617 draws differently, in Schematic(symbols="iec").
+IEC = [
+    ("Breaker", lambda: sch.Breaker().right()),
+    ("Breaker(drawout=True)", lambda: sch.Breaker(drawout=True).right().length(14)),
+    ("Disconnect", lambda: sch.Disconnect().right()),
+    ("Disconnect(closed=True)", lambda: sch.Disconnect(closed=True).right()),
+]
 
-def _sheet(title: str, entries) -> Drawing:
+
+def _sheet(title: str, entries, symbols: str = "ieee") -> Drawing:
     """Each element in a cell of its own, its anchors marked in red and named."""
-    d = sch.Schematic(title, margin_mm=4)
+    d = sch.Schematic(title, margin_mm=4, symbols=symbols)
     marks = []
     for i, (name, make) in enumerate(entries):
         row, col = divmod(i, COLUMNS)
@@ -106,6 +114,7 @@ def drawings() -> dict[str, Drawing]:
         "gallery-generic.svg": _sheet("Generic elements", GENERIC),
         "gallery-telecom.svg": _sheet("Telecom symbols", TELECOM),
         "gallery-power.svg": _sheet("Power symbols", POWER),
+        "gallery-iec.svg": _sheet("Power symbols, IEC look", IEC, symbols="iec"),
     }
 
 

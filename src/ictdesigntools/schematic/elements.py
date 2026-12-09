@@ -49,11 +49,13 @@ class SchematicError(ValueError):
 @dataclass(frozen=True, slots=True)
 class Context:
     """What an element needs from its schematic to draw itself: the default length of a
-    two-terminal element and the text size, in millimeters."""
+    two-terminal element and the text size, in millimeters, and the symbol look, ``"ieee"``
+    or ``"iec"`` (see ``Schematic``)."""
 
     unit_mm: float = 10.0
     font_mm: float = 2.5
     gap_mm: float = 1.5  # between an element and its labels
+    symbols: str = "ieee"
 
 
 @dataclass(frozen=True, slots=True)
@@ -467,8 +469,12 @@ class Element2Term(Element):
         """Anchors of the symbol, relative to its center."""
         return {}
 
+    def symbol_width(self, ctx: Context) -> float:
+        """The symbol's width along the line: ``symbol_mm`` unless the look changes it."""
+        return self.symbol_mm
+
     def local(self, ctx: Context, length_mm: float) -> tuple[list, dict[str, Point]]:
-        w = min(self.symbol_mm, length_mm)
+        w = min(self.symbol_width(ctx), length_mm)
         a, b = (length_mm - w) / 2, (length_mm + w) / 2
         shapes = []
         if w > 0:

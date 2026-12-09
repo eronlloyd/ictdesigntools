@@ -196,6 +196,26 @@ as the US National CAD Standard does, by `NCS_LAYERS`: equipment on *T-DIAG-EQPM
 *IDEN* minor group (*T-DIAG-EQPM-IDEN*). `draw.dxf.to_dxf` takes any mapping as
 `layer_names`.
 
+## IEEE or IEC symbols
+
+US single lines draw IEEE 315's symbols, and a schematic does by default. A project drawn to
+IEC conventions can ask for IEC 60617's look, which changes the symbols where the two
+standards differ: a circuit breaker becomes a switch with a cross on its fixed contact, and a
+disconnect a disconnector, a switch with a bar there. Everything else (fuse, transformer,
+battery, sources, ground) is drawn alike in both, and the legend draws its samples in the
+schematic's look:
+
+```pycon
+>>> d = Schematic(symbols="iec")
+>>> d.ctx.symbols
+'iec'
+```
+
+The IEC forms are drawn from public descriptions of IEC 60617, whose symbol database is
+sold by subscription, not from the standard itself. They need checking against it before a
+drawing relies on them; see [#161](https://github.com/eronlloyd/ictdesigntools/issues/161).
+The [gallery](#iec-look) shows them.
+
 ## The gallery
 
 Every element, drawn on its own. Red dots are its anchors; each is named unless it is a
@@ -218,6 +238,13 @@ From [`schematic.power`](../reference/schematic/power.md), after the single line
 of IEEE 315.
 
 ![The power symbols: Breaker, drawout Breaker, Fuse, Disconnect, Transformer, Battery, Utility, Generator, TransferSwitch, UPS, Panelboard, RackPDU and Ground, with their anchors marked](images/gallery-power.svg)
+
+### IEC look
+
+The symbols `Schematic(symbols="iec")` draws differently, after IEC 60617 (from public
+sources; needs validation).
+
+![The power symbols IEC 60617 draws differently: a circuit breaker and a draw-out breaker as switches with a cross, and an open and a closed disconnector as switches with a bar, with their anchors marked](images/gallery-iec.svg)
 
 The gallery is drawn by
 [`examples/schematic/gallery.py`](https://github.com/eronlloyd/ictdesigntools/blob/main/examples/schematic/gallery.py).
