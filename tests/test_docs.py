@@ -78,6 +78,7 @@ def test_docs_images_are_up_to_date():
         "capacity/plan.py",
         "charts/charts.py",
         "blog/visual_diff.py",
+        "blog/storing_drawings.py",
     ],
 )
 def test_examples_run(script, tmp_path, monkeypatch):

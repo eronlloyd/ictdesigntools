@@ -18,6 +18,8 @@ between, including new data and functions that keep the API compatible.
   shape later. `draw.diff.compare` reads stored files, and `DrawingDiff.log()` gives the
   change log as plain data for a register or JSON. Label ownership and tolerance rounding in
   `draw.diff` are now deterministic, so a stored and reloaded drawing compares as unchanged.
+  A feature post offers two stored revisions of the data hall and their change log to
+  download, written by `examples/blog/storing_drawings.py`.
 - Visual diff of drawings. `draw.diff.compare(old, new)` compares two versions of any
   drawing (or anything with a `drawing()` method: a schematic, a chart) shape by shape, within
   a tolerance, and groups the changes by the part they belong to (its `Meta` id or title, with

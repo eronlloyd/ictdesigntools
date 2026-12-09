@@ -110,6 +110,8 @@ def files() -> dict[Path, bytes]:
         out[ROOT / "docs/blog/files/class3-single-lines.pdf"] = example("schematic/class3.py").pdf()
         for name, data in example("blog/visual_diff.py").pdfs().items():
             out[ROOT / "docs/blog/files" / name] = data
+        for name, data in example("blog/storing_drawings.py").files().items():
+            out[ROOT / "docs/blog/files" / name] = data
     finally:
         rl_config.invariant = 0
     return out
