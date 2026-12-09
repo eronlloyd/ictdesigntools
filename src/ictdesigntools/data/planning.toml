@@ -1,0 +1,224 @@
+# Reference data and planning defaults for sizing a data hall from a compute requirement.
+# Read by ictdesigntools.planning.
+#
+# [[availability_class]]: the BICSI 002 availability classes, F0 to F4, and what each asks of
+#   the systems that serve the critical load: whether there is a UPS and a standby generator,
+#   the redundancy of the UPS modules, generators and cooling units (N, N+1 or 2N), the
+#   distribution paths (1 or 2), the entrance rooms, and the on-site fuel supply in hours.
+#   These follow a restatement of the standard's class tables, not the standard itself, so
+#   every row is verified = false until checked against ANSI/BICSI 002 (#198, #84).
+# [[system]]: the compute systems of data/superpods.toml with what a rack of them takes: the
+#   power and weight of one node (``node_kw``, ``node_weight_kg``), or the power of a whole
+#   rack-scale system (``rack_kw``), the share of the heat removed by liquid (none for an
+#   air-cooled system, which has no liquid_fraction), and the rack's
+#   footprint. A rack's weight here is its nodes only, without the frame, power shelves or
+#   switches; give the loaded weight from the maker when the floor rating matters.
+# [[default]]: planning defaults, each a ``value`` in the unit its slug names. They are a
+#   starting point for an early study and not values from a standard: a plan built from them
+#   carries them as assumed parameters, so they show in its register until the design basis
+#   replaces them.
+
+[[availability_class]]
+slug = "f0"
+name = "Class F0: single path, no UPS or generator"
+ups = false
+generator = false
+ups_redundancy = "N"
+generator_redundancy = "N"
+cooling_redundancy = "N"
+paths = 1
+entrance_rooms = 1
+verified = false
+source = "ANSI/BICSI 002, availability classes (F0: no redundancy, no standby generator, possibly no UPS; no on-site fuel required), as restated in https://open-exam-prep.com/study-guides/bicsi-dcdc/ch02-models-reliability/sec02-bicsi-availability-classes; cooling and telecom for F0 are not given there and are taken as N and one entrance room; needs validation (#198)"
+
+[[availability_class]]
+slug = "f1"
+name = "Class F1: single path, capacity N"
+ups = true
+generator = true
+ups_redundancy = "N"
+generator_redundancy = "N"
+cooling_redundancy = "N"
+paths = 1
+entrance_rooms = 1
+fuel_hours = 8
+verified = false
+source = "ANSI/BICSI 002, availability classes (F1: single path sized to the critical load, one UPS module and one generator, single cooling plant, one service feed; 8 h on-site supply), as restated in https://open-exam-prep.com/study-guides/bicsi-dcdc/ch02-models-reliability/sec02-bicsi-availability-classes; needs validation (#198)"
+
+[[availability_class]]
+slug = "f2"
+name = "Class F2: single path, redundant components"
+ups = true
+generator = true
+ups_redundancy = "N+1"
+generator_redundancy = "N+1"
+cooling_redundancy = "N+1"
+paths = 1
+entrance_rooms = 1
+fuel_hours = 24
+verified = false
+source = "ANSI/BICSI 002, availability classes (F2: single path with N+1 UPS on one bus, N+1 generators and N+1 cooling units; 24 h on-site supply), as restated in https://open-exam-prep.com/study-guides/bicsi-dcdc/ch02-models-reliability/sec02-bicsi-availability-classes; needs validation (#198)"
+
+[[availability_class]]
+slug = "f3"
+name = "Class F3: concurrently maintainable"
+ups = true
+generator = true
+ups_redundancy = "N+1"
+generator_redundancy = "N+1"
+cooling_redundancy = "N+1"
+paths = 2
+entrance_rooms = 1
+fuel_hours = 72
+verified = false
+source = "ANSI/BICSI 002, availability classes (F3: two distribution paths, each N+1, N+1 generators, N+1 cooling with dual loops, diverse service feeds and outside plant pathways; 72 h on-site supply), as restated in https://open-exam-prep.com/study-guides/bicsi-dcdc/ch02-models-reliability/sec02-bicsi-availability-classes; needs validation (#198)"
+
+[[availability_class]]
+slug = "f4"
+name = "Class F4: fault tolerant"
+ups = true
+generator = true
+ups_redundancy = "2N"
+generator_redundancy = "2N"
+cooling_redundancy = "2N"
+paths = 2
+entrance_rooms = 2
+fuel_hours = 96
+verified = false
+source = "ANSI/BICSI 002, availability classes (F4: independent 2N UPS and generator plants, 2N cooling on separate loops, redundant entrance rooms; 96 h on-site supply), as restated in https://open-exam-prep.com/study-guides/bicsi-dcdc/ch02-models-reliability/sec02-bicsi-availability-classes; needs validation (#198)"
+
+[[system]]
+slug = "dgx-h100"
+name = "DGX H100, four to a rack"
+node_kw = 10.2
+node_weight_kg = 130.45
+width_mm = 600
+depth_mm = 1200
+source = "NVIDIA DGX H100/H200 System User Guide, Introduction: 10.2 kW max, 130.45 kg (287.6 lb) max, 8U, air cooled; https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html; nodes per rack from superpods.toml; 600 × 1200 mm rack assumed"
+
+[[system]]
+slug = "dgx-h200"
+name = "DGX H200, four to a rack"
+node_kw = 10.2
+node_weight_kg = 130.45
+width_mm = 600
+depth_mm = 1200
+source = "NVIDIA DGX H100/H200 System User Guide, Introduction (one table for both): 10.2 kW max, 130.45 kg (287.6 lb) max, 8U, air cooled; https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html; 600 × 1200 mm rack assumed"
+
+[[system]]
+slug = "dgx-b200"
+name = "DGX B200, four to a rack"
+node_kw = 14.3
+node_weight_kg = 142.4
+width_mm = 600
+depth_mm = 1200
+source = "NVIDIA DGX B200 User Guide, Introduction: 14.3 kW max, 142.4 kg (313.9 lb) max, 10U, air cooled; https://docs.nvidia.com/dgx/dgxb200-user-guide/introduction-to-dgxb200.html; 600 × 1200 mm rack assumed"
+
+[[system]]
+slug = "dgx-gb200"
+name = "DGX GB200 NVL72 rack"
+rack_kw = 120
+liquid_fraction = 0.85
+width_mm = 600
+depth_mm = 1068
+source = "NVIDIA DGX GB200 User Guide, Hardware: rack power about 120 kW, 18 compute trays, CPUs and GPUs on cold plates, networking and storage air cooled; https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html; footprint 600 × 1068 mm from the Supermicro SuperCluster GB200 NVL72 datasheet (operating power 125 to 135 kW); the 0.85 liquid share is an assumption, as no maker states it"
+
+[[default]]
+slug = "racks-per-row"
+value = 18
+source = "Planning default: rows of up to 18 racks (10.8 m of 600 mm racks); set from the hall's geometry"
+
+[[default]]
+slug = "racks-per-hall"
+value = 144
+source = "Planning default: a hall of up to 144 racks (eight full rows); set from the building's hall module"
+
+[[default]]
+slug = "switches-per-rack"
+value = 8
+source = "Planning default: fabric switches mounted eight to a network rack; set from the network design"
+
+[[default]]
+slug = "switch-kw"
+value = 2.0
+source = "Planning default: 2 kW per fabric switch, for a first network rack load; take each switch's maximum power from its data sheet"
+
+[[default]]
+slug = "power-block-kw"
+value = 2500
+source = "Planning default: power provided to halls in blocks of 2.5 MW of IT load; set from the electrical design"
+
+[[default]]
+slug = "ups-module-kw"
+value = 1250
+source = "Planning default: 1,250 kW UPS modules, as in the capacity plan example (examples/capacity); take from the UPS maker"
+
+[[default]]
+slug = "cdu-module-kw"
+value = 1000
+source = "Planning default: 1,000 kW coolant distribution units; take the CDU's rating at the design temperatures from its maker"
+
+[[default]]
+slug = "cooling-block-kw"
+value = 500
+source = "Planning default: air and liquid cooling provided in blocks of 500 kW; set from the mechanical design"
+
+[[default]]
+slug = "air-delta-t-k"
+value = 11
+source = "Planning default: 11 K (20 °F) air temperature rise across the IT equipment, as in the capacity plan example; see https://www.upsite.com/blog/equipment-delta-t-flow-rate-impact-data-center/"
+
+[[default]]
+slug = "liquid-delta-t-k"
+value = 10
+source = "Planning default: 10 K liquid temperature rise, as in the capacity plan example; take from the equipment's cooling requirements"
+
+[[default]]
+slug = "pue"
+value = 1.3
+source = "Planning default: a design PUE of 1.3 for sizing the utility; ISO/IEC 30134-2 defines PUE; set from the mechanical design"
+
+[[default]]
+slug = "hall-circulation-fraction"
+value = 0.5
+source = "Planning default: a hall half again as large as its rows and aisles, for end aisles, transit aisles, columns and perimeter; set from a test fit"
+
+[[default]]
+slug = "electrical-room-m2-per-mw"
+value = 120
+source = "Planning default: 120 m² of electrical and UPS room per MW of IT load at N; set from the electrical design"
+
+[[default]]
+slug = "mechanical-room-m2-per-mw"
+value = 60
+source = "Planning default: 60 m² of mechanical and CDU space per MW of heat; set from the mechanical design"
+
+[[default]]
+slug = "entrance-room-m2"
+value = 30
+source = "Planning default: 30 m² for each entrance room; size from TIA-942 and the access providers' needs"
+
+[[default]]
+slug = "mda-circulation-fraction"
+value = 1.5
+source = "Planning default: an MDA one and a half times larger again than its network racks' footprint, for aisles and clearances; set from a test fit"
+
+[[default]]
+slug = "telecom-room-m2"
+value = 12
+source = "Planning default: 12 m² for each telecommunications room serving the floor outside the computer rooms (about 3 × 4 m); size from TIA-569 and the room's equipment"
+
+[[default]]
+slug = "support-m2"
+value = 150
+source = "Planning default: 150 m² for staging, storage and operations; set from the owner's program"
+
+[[default]]
+slug = "gross-fraction"
+value = 0.15
+source = "Planning default: a floor 15 percent larger than its spaces, for corridors, stairs, walls and shafts; set from the architect's program"
+
+[[default]]
+slug = "floor-load-kn-m2"
+value = 12
+source = "Planning default: a 12 kN/m² floor rating, as in the capacity plan example; take from the structural design"

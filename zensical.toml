@@ -45,6 +45,7 @@ nav = [
     { "Map a building's cross-connects" = "howto/cross-connect-map.md" },
     { "Plan the fiber for a GPU cluster fabric" = "howto/ai-fabric.md" },
     { "Keep a building's capacity plan in one file" = "howto/capacity-plan.md" },
+    { "Size a data hall from a compute requirement" = "howto/planning.md" },
     { "Chart a design's numbers" = "howto/charts.md" },
   ] },
   # reference: start
@@ -109,6 +110,12 @@ nav = [
       { "spaces.rack_views" = "reference/spaces/rack_views.md" },
       { "spaces.racks" = "reference/spaces/racks.md" },
       { "spaces.routes" = "reference/spaces/routes.md" },
+    ] },
+    { "Planning" = [
+      "reference/planning/index.md",
+      { "planning.modules" = "reference/planning/modules.md" },
+      { "planning.reference" = "reference/planning/reference.md" },
+      { "planning.sweep" = "reference/planning/sweep.md" },
     ] },
     { "Parts" = [
       "reference/parts/index.md",
@@ -187,6 +194,7 @@ nav = [
       { "nema_ve1.toml" = "reference/data/nema_ve1.md" },
       { "network.toml" = "reference/data/network.md" },
       { "optics.toml" = "reference/data/optics.md" },
+      { "planning.toml" = "reference/data/planning.md" },
       { "plugs.toml" = "reference/data/plugs.md" },
       { "poe.toml" = "reference/data/poe.md" },
       { "racks.toml" = "reference/data/racks.md" },
@@ -290,5 +298,5 @@ categories_allowed = ["Milestones", "Progress", "New features"]
 [project.plugins.tags]
 tags_allowed = [
     "cabling", "cli", "copper", "data", "draw", "geometry", "network", "optical", "parts",
-    "pathways", "schematic", "spaces",
+    "pathways", "planning", "schematic", "spaces",
 ]
