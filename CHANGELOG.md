@@ -276,6 +276,13 @@ between, including new data and functions that keep the API compatible.
   docs; the coding standard explains the policy.
 
 ### Fixed
+- Every code example in the docs runs as a reader would run it. The visual diff post shows a
+  relocation with a self-contained example, not by importing an example script from
+  `examples/blog`; the storing drawings post reads its downloads by their bare names; the
+  python blocks around `--8<--` snippets carry their imports; and the schematics how-to's save
+  calls are a session that runs. The docs tests now run every `pycon` page and `python` block
+  in an empty folder holding the downloadable files, and the contributing guide and
+  `AGENTS.md` make runnable, correct examples a rule.
 - PNG output drew rounded rectangles with a spike at each corner: `rect_points` started each
   corner's arc a quarter turn late.
 - `cabling.channels`: `loss()` at a wavelength no longer counts RJ45 couplers and jacks as

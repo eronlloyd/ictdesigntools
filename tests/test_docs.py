@@ -5,6 +5,7 @@ import importlib.util
 import re
 import subprocess
 import sys
+import textwrap
 from pathlib import Path
 
 import pytest
@@ -14,15 +15,49 @@ PAGES = sorted((ROOT / "docs").rglob("*.md"))
 PYCON = re.compile(r"```pycon\n(.*?)```", re.S)
 
 
+PYTHON = re.compile(r"^( *)```python\n(.*?)^\1```", re.S | re.M)
+SNIPPET = re.compile(r'^--8<-- "([^":]+):(\w+)"$', re.M)
+DOWNLOADS = ROOT / "docs" / "blog" / "files"
+
+
+def reader_folder(tmp_path: Path, monkeypatch) -> None:
+    """Run an example where a reader would: in a folder of their own, holding the files the
+    docs offer to download, not in a clone of the repository."""
+    for f in DOWNLOADS.iterdir():
+        (tmp_path / f.name).symlink_to(f)
+    monkeypatch.chdir(tmp_path)
+
+
+def snippet(match: re.Match) -> str:
+    text = (ROOT / match.group(1)).read_text()
+    name = match.group(2)
+    return text.split(f"# --8<-- [start:{name}]\n")[1].split(f"# --8<-- [end:{name}]")[0]
+
+
 @pytest.mark.parametrize("page", [p for p in PAGES if "```pycon" in p.read_text()],
                          ids=lambda p: str(p.relative_to(ROOT)))  # fmt: skip
-def test_examples_in_the_docs_run(page):
+def test_examples_in_the_docs_run(page, tmp_path, monkeypatch):
+    reader_folder(tmp_path, monkeypatch)
     text = "\n".join(PYCON.findall(page.read_text()))
     parser = doctest.DocTestParser()
     test = parser.get_doctest(text, {}, page.name, str(page), 0)
     runner = doctest.DocTestRunner(optionflags=doctest.ELLIPSIS)
     runner.run(test)
     assert runner.failures == 0, f"{runner.failures} example(s) failed in {page.name}"
+
+
+@pytest.mark.parametrize("page", [p for p in PAGES if "```python" in p.read_text()],
+                         ids=lambda p: str(p.relative_to(ROOT)))  # fmt: skip
+def test_python_blocks_in_the_docs_run(page, tmp_path, monkeypatch):
+    """Every python block, with its snippets filled in, runs on its own as a reader would
+    paste it; blocks of another library (schemdraw, compared on a topic page) are left out."""
+    reader_folder(tmp_path, monkeypatch)
+    blocks = [textwrap.dedent(m.group(2)) for m in PYTHON.finditer(page.read_text())]
+    ours = [b for b in blocks if "ictdesigntools" in b and "schemdraw" not in b]
+    assert ours or blocks, "No python block found"
+    for block in ours:
+        code = SNIPPET.sub(snippet, block)
+        exec(compile(code, f"{page.name} python block", "exec"), {"__name__": "__docs__"})
 
 
 def test_api_reference_is_up_to_date():

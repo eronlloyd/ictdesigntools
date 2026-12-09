@@ -15,6 +15,9 @@ uv run pytest -q
 - Put the unit in every quantity's name (`length_km`, `loss_db`).
 - Put reference data in `src/ictdesigntools/data/*.toml`, with a `source` on every row.
 - Add tests and a changelog line under *Unreleased* with every change.
+- Every code example in the docs must be runnable and correct as a reader would run it: no
+  imports from `examples/` or `sys.path` tricks, imports in every `python` block, exact output
+  ([documentation](docs/contributing.md#documentation)). `tests/test_docs.py` runs them all.
 - End each milestone with a post on the docs blog and an update to the roadmap: see
   [milestone posts](docs/contributing.md#milestone-posts). Every package should have a post
   too ([feature posts](docs/contributing.md#feature-posts)), and every post carries a tag for

@@ -117,13 +117,14 @@ Download two stored issues of the [data hall](../../howto/floor-plan.md):
 Inkscape and carries its model inside. In revision C a cabinet of row C moved to the end of
 row D, the [relocation](2026-12-09-visual-diff.md#moves-turns-and-relocations) of the visual
 diff post. [The change log between them](../files/hall-A-to-C.json){download} is what
-`log()` gives. `compare` reads the two files as they are:
+`log()` gives. Save the two revisions in the folder you run Python from, and `compare` reads
+them as they are:
 
 ```pycon
->>> rev_c = load("docs/blog/files/hall-rev-C.svg")
->>> rev_c.revision.note, rev_c.revision.parent == load("docs/blog/files/hall-rev-A.json").hash
+>>> rev_c = load("hall-rev-C.svg")
+>>> rev_c.revision.note, rev_c.revision.parent == load("hall-rev-A.json").hash
 ('Cabinet moved to the end of row D', True)
->>> print(compare("docs/blog/files/hall-rev-A.json", "docs/blog/files/hall-rev-C.svg").summary())
+>>> print(compare("hall-rev-A.json", "hall-rev-C.svg").summary())
 1 change: 0 added, 0 removed, 0 changed, 1 moved; 1452 shapes unchanged.
 1. Moved and rotated: AO14 to BD17 (equipment), 9 m right, 2.27 m down; rotated 180°
 ```
