@@ -33,6 +33,7 @@ Every data file the library reads, generated from the TOML each time the documen
 | [`nema_ve1.toml`](nema_ve1.md) | spans_ft | 4 | provisional |
 | [`network.toml`](network.md) | tier | 7 |  |
 | [`optics.toml`](optics.md) | optic | 6 |  |
+| [`planning.toml`](planning.md) | availability_class, system, default | 29 |  |
 | [`plugs.toml`](plugs.md) | plug | 7 | provisional |
 | [`poe.toml`](poe.md) | pse_type, power_class, gauge, nec_ampacity, bundle_capacity, installation | 50 | provisional |
 | [`racks.toml`](racks.md) | role, rack_type, device_type | 27 |  |
