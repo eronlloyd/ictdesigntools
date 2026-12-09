@@ -213,6 +213,8 @@ is the design, and a cabinet that moved 300 mm is exactly what a reviewer wants 
 - [`draw.diff` reference](../../reference/draw/diff.md): `compare`, `DrawingDiff`, `Change`,
   `overlay` and `raster_overlay`.
 - [Drawing layers](2026-12-08-drawing-layers.md): the layer model each change is written on.
+- [Store each issue of a drawing](2026-12-09-storing-drawings.md): save revisions with a
+  content hash and compare them from their files.
 - [Lay out a data hall](../../howto/floor-plan.md) and
   [draw a logical network diagram](../../howto/network.md): the drawings compared here.
 - `examples/blog/visual_diff.py` draws every image and PDF in this post.

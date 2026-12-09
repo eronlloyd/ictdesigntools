@@ -32,20 +32,21 @@ It does not see changes outside the model, such as in a PDF made elsewhere: for 
 ``raster_overlay`` compares two images the way an overlay tool does, pixel by pixel.
 
 >>> from ictdesigntools.draw import Drawing, Rect, Text
->>> old = Drawing().add(Rect(0, 0, 10, 10, stroke="#000", title="A"), Text(5, 12, "A", 2))
+>>> old = Drawing().add(Rect(0, 0, 10, 10, stroke="#000", title="A"), Text(5, 30, "Note", 2))
 >>> new = Drawing().add(Rect(0, 0, 10, 10, stroke="#000", title="A"),
 ...                     Rect(20, 0, 10, 10, stroke="#000", title="B"))
 >>> diff = compare(old, new)
 >>> print(diff.summary())
 2 changes: 1 added, 1 removed, 0 changed, 0 moved; 1 shape unchanged.
 1. Added: B (layer 0)
-2. Removed: Text "A" (layer 0)
+2. Removed: Text "Note" (layer 0)
 """
 
 import math
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, fields, replace
+from pathlib import PurePath
 
 from .drawing import (
     SEP,
@@ -158,6 +159,10 @@ class Motion:
         return "; ".join([t for t in (text, ", ".join(turns)) if t])
 
 
+def _tidy(v: float) -> float:
+    return round(v, 6) + 0.0  # no -0.0
+
+
 def _length(v: float, units: str) -> str:
     if units == "mm" and v >= 1000:
         return f"{v / 1000:.2f}".rstrip("0").rstrip(".") + " m"
@@ -239,6 +244,41 @@ class DrawingDiff:
         """How many changes have ``status``."""
         return sum(c.status == status for c in self.changes)
 
+    def log(self) -> dict:
+        """The comparison as plain data, for a transmittal or a document system: each
+        revision's content hash and the changes, each with its number, status, title, label,
+        layer, motion, the ids and titles of the parts it touches, and its areas.
+
+        >>> from ictdesigntools.draw import Drawing, Rect
+        >>> log = compare(Drawing(), Drawing().add(Rect(0, 0, 5, 5, title="R1"))).log()
+        >>> log["changes"][0]["status"], log["changes"][0]["parts"]
+        ('added', ['title:R1'])
+        """
+        from .store import content_hash
+
+        def entry(c: Change) -> dict:
+            out = {"number": c.number, "status": c.status, "title": c.title, "label": c.label,
+                   "layer": c.layer, "areas": [[_tidy(v) for v in a] for a in c.areas],
+                   "parts": sorted({p.owner for p in (*c.old, *c.new, *c.moved_from,
+                                                      *c.moved_to) if p.owner})}  # fmt: skip
+            if c.motion:
+                m = c.motion
+                out["motion"] = {"dx": _tidy(m.dx_mm), "dy": _tidy(m.dy_mm),
+                                 "rotate_deg": m.rotate_deg, "scale": m.scale,
+                                 "description": m.describe(self.new.units)}  # fmt: skip
+            if c.layout:
+                out["layout"] = True
+            return out
+
+        return {
+            "old": content_hash(self.old),
+            "new": content_hash(self.new),
+            "units": self.new.units,
+            "unchanged": len(self.same),
+            "totals": {s: self.count(s) for s in STATUSES},
+            "changes": [entry(c) for c in self.changes],
+        }
+
     def summary(self) -> str:
         """A line of totals, then a line for each change."""
         n, same = len(self.changes), len(self.same)
@@ -286,8 +326,9 @@ def compare(old, new, *, tolerance: float = 0.01, gap: float | None = None,
     Parameters
     ----------
     old, new
-        The versions: ``Drawing``\\s, or anything with a ``drawing()`` method that gives one,
-        such as a ``Schematic`` or a chart.
+        The versions: ``Drawing``\\s; stored drawings (paths to the ``.json`` or ``.svg``
+        files ``draw.store.save`` writes, or what ``draw.store.load`` reads); or anything with a
+        ``drawing()`` method that gives one, such as a ``Schematic`` or a chart.
     tolerance
         How far, in drawing units, a coordinate, size or line width may move and still be the
         same.
@@ -383,13 +424,20 @@ def overlay(old, new, **kw) -> Drawing:
 def _as_drawing(x) -> Drawing:
     if isinstance(x, Drawing):
         return x
+    if isinstance(x, str | PurePath):
+        from .store import load
+
+        return load(x).drawing
+    if isinstance(getattr(x, "drawing", None), Drawing):  # a stored drawing, read back
+        return x.drawing
     make = getattr(x, "drawing", None)
     if callable(make):
         d = make()
         if isinstance(d, Drawing):
             return d
-    raise DiffError(f"Can't compare a {type(x).__name__}: give a Drawing, or something with a "
-                    "drawing() method that returns one.")  # fmt: skip
+    raise DiffError(f"Can't compare a {type(x).__name__}: give a Drawing, a stored drawing "
+                    "(a path, or what draw.store.load reads), or something with a drawing() "
+                    "method that returns one.")  # fmt: skip
 
 
 def _owner(node, inherited: tuple[str, str, tuple]) -> tuple[str, str, tuple]:
@@ -456,8 +504,10 @@ def _placed(shape, t: Transform) -> tuple[object, Transform]:
 
 
 def _round(value, tol: float):
+    """``value`` in steps of ``tol``, a half step rounding up whatever float noise it carries
+    (1896.575 and 1896.5749999999998 are one value)."""
     if isinstance(value, float | int) and not isinstance(value, bool):
-        q = round(value / tol)
+        q = math.floor(value / tol + 0.5 + 1e-7)
         return q if q else 0  # no -0
     if isinstance(value, tuple):
         return tuple(_round(v, tol) for v in value)
@@ -490,13 +540,13 @@ def _labels_owned(ps: list[Part], gap: float) -> list[Part]:
     cabinet's name on it), another shape to an owned part on its layer that holds it
     (a cabinet's front edge). Others, such as a check's problem markers, stay loose."""
     cell = gap or 1.0
-    grid: dict[tuple[int, int], list[Part]] = defaultdict(list)
-    for p in ps:
+    grid: dict[tuple[int, int], list[tuple[int, Part]]] = defaultdict(list)
+    for n, p in enumerate(ps):
         if p.owner and p.bounds:
             x0, y0, x1, y1 = p.bounds
             for i in range(math.floor(x0 / cell), math.floor(x1 / cell) + 1):
                 for j in range(math.floor(y0 / cell), math.floor(y1 / cell) + 1):
-                    grid[(i, j)].append(p)
+                    grid[(i, j)].append((n, p))
     out = []
     for p in ps:
         if p.owner or not p.bounds:
@@ -509,12 +559,14 @@ def _labels_owned(ps: list[Part], gap: float) -> list[Part]:
         near: dict[int, Part] = {}
         for i in range(math.floor(x0 / cell) - r, math.floor(x1 / cell) + r + 1):
             for j in range(math.floor(y0 / cell) - r, math.floor(y1 / cell) + r + 1):
-                near.update((id(q), q) for q in grid.get((i, j), ()))
+                near.update(grid.get((i, j), ()))
         # Nearest first; of those it touches, the one it lies most within, then the smallest
-        # (a cabinet's name lies within the cabinet and the room around it too).
+        # (a cabinet's name lies within the cabinet and the room around it too), then the
+        # closest, then the first drawn. Measures are rounded, so the same drawing stored and
+        # read back (to a millionth) ties the same way.
         b = p.bounds
-        ranked = sorted(((_distance(b, q.bounds), -round(_overlap(b, q.bounds), 2),
-                          _area(q.bounds), _center_gap(b, q.bounds)), k)
+        ranked = sorted(((round(_distance(b, q.bounds), 3), -round(_overlap(b, q.bounds), 2),
+                          round(_area(q.bounds), 1), round(_center_gap(b, q.bounds), 3)), k)
                         for k, q in near.items() if _distance(b, q.bounds) <= reach
                         and (text or (q.layer == p.layer and _inside(b, q.bounds))))  # fmt: skip
         if ranked:
@@ -587,15 +639,21 @@ def _align(old: list[Part], new: list[Part], d_old: Drawing, d_new: Drawing, tol
     for q in new:
         by_look[(_look(q, d_new, tolerance), _size(q, tolerance))].append(q)
     votes: Counter = Counter()
+    first: dict[tuple, tuple[float, float]] = {}
     for p in old:
         for q in by_look.get((_look(p, d_old, tolerance), _size(p, tolerance)), ()):
-            votes[_round(_offset(p, q), tolerance)] += 1
+            offset = _offset(p, q)
+            key = _round(offset, tolerance)
+            votes[key] += 1
+            first.setdefault(key, offset)
     pairs = []
     left_old, left_new = list(old), list(new)
     for move, n in votes.most_common():
         if n < min_votes or not left_old or not left_new:
             break
-        dx, dy = move[0] * tolerance, move[1] * tolerance
+        # The distance as measured, not as rounded: a move of 41.165 rounded to 41.17 would
+        # put every shape half a tolerance from where it landed, and some across a step.
+        dx, dy = first[move]
         there = Transform.translate(dx, dy)
         waiting: dict[tuple, list[Part]] = defaultdict(list)
         for q in left_new:

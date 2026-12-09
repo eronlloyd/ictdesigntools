@@ -34,7 +34,8 @@ axes, ticks, a legend and notes, each series on its own layer.
 
 ``draw.diff`` compares two versions of a drawing shape by shape and draws the comparison: the
 unchanged in gray, the old in blue, the new in red, each change clouded, numbered and on a
-layer of its own to switch on and off.
+layer of its own to switch on and off. ``draw.store`` saves a drawing's model as canonical JSON
+(or inside its SVG) with a revision and a content hash, and loads it back to compare later.
 
 ``draw.text`` estimates text widths to fit labels, and ``draw.layout`` places things in
 grids, stacks and rack units and wraps outlines around circles.

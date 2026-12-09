@@ -8,6 +8,16 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Storing drawings. `draw.store` saves a drawing's model (shapes, groups, components, styles,
+  layers and `Meta`) as canonical JSON (`save`, `dumps`) and loads it back exactly (`load`,
+  `loads`): keys sorted, numbers rounded to a millionth, defaults left out, components written
+  once, so the same drawing always gives the same bytes and SHA-256 (`content_hash`). A file
+  carries a format name, a schema version (older schemas are migrated, newer refused), the
+  library version, the hash and a `Revision` (name, issued, by, note, parent hash). A `.svg`
+  keeps the model inside it (`svg_with_model`), so an issued SVG can be compared shape by
+  shape later. `draw.diff.compare` reads stored files, and `DrawingDiff.log()` gives the
+  change log as plain data for a register or JSON. Label ownership and tolerance rounding in
+  `draw.diff` are now deterministic, so a stored and reloaded drawing compares as unchanged.
 - Visual diff of drawings. `draw.diff.compare(old, new)` compares two versions of any
   drawing (or anything with a `drawing()` method: a schematic, a chart) shape by shape, within
   a tolerance, and groups the changes by the part they belong to (its `Meta` id or title, with
