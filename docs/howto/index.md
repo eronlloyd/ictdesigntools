@@ -21,6 +21,8 @@ the [tutorial](../intro/tutorial01.md).
 - [Plan a building's backbone riser](backbone.md): backbone cables from the main
   cross-connect to each telecommunications room, their lengths, riser fill and diverse paths
   checked, and drawn as a riser.
+- [Draw a logical network diagram](network.md): core, distribution and access switches or a
+  leaf-spine fabric, with oversubscription, redundancy and VLANs checked.
 
 More recipes are on the way:
 

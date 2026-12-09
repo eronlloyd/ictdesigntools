@@ -70,6 +70,8 @@ def images() -> dict[Path, Drawing]:
     out[ROOT / "docs/howto/images/backbone-riser.svg"] = example(
         "schematic/backbone.py"
     ).drawings()["backbone-riser.svg"]
+    for name, d in example("schematic/network.py").drawings().items():
+        out[ROOT / "docs/howto/images" / name] = d
     out[ROOT / "docs/howto/images/bonding-riser.svg"] = example("schematic/bonding.py").drawings()[
         "bonding-riser.svg"
     ]

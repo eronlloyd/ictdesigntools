@@ -8,6 +8,15 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Logical network diagrams (#185). `network.topology` holds a network's switches tier by
+  tier (core, distribution and access, or spines and leaves), the links between them and the
+  VLANs they carry; `from_graph` turns a `network.clos.leaf_spine` fabric into one. `check`
+  works out each switch's oversubscription against its tier's limit in `data/network.toml`
+  (Cisco's 20:1 access and 4:1 distribution guidance; 3:1 for a leaf) or the topology's own,
+  and reports a switch with no uplink or, with `redundant=True`, uplinks to one switch only,
+  a VLAN an uplink drops and a VLAN never named. `schematic.models.from_topology` draws it
+  with the problems numbered in red. A how-to guide and `examples/schematic/network.py` show
+  it.
 - A blog post on telecommunications bonding (#178, #179), with `building-risers.pdf`: the
   bonding and backbone risers of one building, with switchable layers.
 - Backbone risers, modeled and drawn (#179). `spaces.backbone` holds a building's spaces,

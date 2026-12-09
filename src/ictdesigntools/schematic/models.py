@@ -20,6 +20,9 @@ model found are written on the *checks* layer, in red, beside what they concern.
 * ``from_backbone``: a building's backbone riser, from ``spaces.backbone``: each space with
   its cross-connect, the backbone cables between them by media, count, length and pathway,
   and each pathway's fill, checked by ``backbone.check``.
+* ``from_topology``: a logical network, from ``network.topology``: each tier as a row of
+  switches with its oversubscription, the links between them by speed and count, and the
+  VLANs they carry, checked by ``topology.check``.
 """
 
 import itertools
@@ -27,6 +30,8 @@ import itertools
 from ..cabling.channels import Bulk, Channel, Equipment, Part
 from ..copper.poe import BudgetResult
 from ..draw.text import wrap
+from ..network.topology import NetLink, Topology, TopologyReport, tier_rank
+from ..network.topology import check as check_topology
 from ..spaces.backbone import BackboneReport, BuildingBackbone
 from ..spaces.backbone import check as check_backbone
 from ..spaces.bonding import BondingReport, Building
@@ -37,7 +42,8 @@ from .power import Breaker, RackPDU
 from .schematic import Schematic
 from .telecom import Link, PatchPanel, Room, Route, SpliceClosure, Switch
 
-__all__ = ["from_rack_power", "from_poe", "from_channel", "from_bonding", "from_backbone"]
+__all__ = ["from_rack_power", "from_poe", "from_channel", "from_bonding", "from_backbone",
+           "from_topology"]  # fmt: skip
 
 CHECKS = "checks"
 
@@ -338,7 +344,7 @@ def from_bonding(building: Building, report: BondingReport | None = None) -> Sch
     ...              backbones=[Backbone("TBB-1", ("ER-1", "TR-2"), length_m=5)])
     >>> d = from_bonding(b)
     >>> sorted(e.id for e in d.elements if e.id)
-    ['bus-ER-1', 'bus-TR-2', 'tbb-TBB-1']
+    ['bus-ER-1', 'bus-TR-2', 'room-ER-1', 'room-TR-2', 'service', 'tbb-TBB-1']
     """
     from .power import Ground
     from .telecom import Bond, Busbar, Room
@@ -592,5 +598,142 @@ def from_backbone(building: BuildingBackbone, report: BackboneReport | None = No
         d += Label(text, align="start", size_mm=2.2).at((0.0, y))
         y += 3.8
     marks.add((0.0, y), report.about(building.name), "start")
+    marks.list((0.0, y + 6))
+    return d
+
+
+# --- logical network ------------------------------------------------------------------------------
+
+NET_COL_MM, NET_ROW_MM, NET_SW_W, NET_SW_H = 48.0, 46.0, 38.0, 12.0
+
+
+def _vlan_list(vlans) -> str:
+    return "VLAN " + ", ".join(str(v) for v in vlans) if vlans else ""
+
+
+def from_topology(topology: Topology, report: TopologyReport | None = None) -> Schematic:
+    """A logical network diagram, from ``network.topology``: each tier as a row of switches,
+    the core or spines at the top, each switch with its oversubscription, and the links
+    between them labeled with their speed and count, and with the VLANs they allow where
+    those differ from what the switch below carries; the VLANs each access switch carries
+    under it, and below, the VLANs by name and subnet.
+
+    What the check found is numbered in red at the switch or link it concerns and listed
+    below, on the *checks* layer.
+
+    Examples
+    --------
+    >>> from ictdesigntools.network.topology import Device, NetLink, Topology
+    >>> t = Topology("Campus", devices=[Device("CORE-1", "core"),
+    ...                                 Device("ACC-1", "access", access_ports=24)],
+    ...              links=[NetLink("ACC-1", "CORE-1", gbps=10)])
+    >>> d = from_topology(t)
+    >>> sorted(e.id for e in d.elements if e.id)
+    ['ACC-1', 'ACC-1-CORE-1', 'CORE-1']
+    """
+    t = topology
+    report = report or check_topology(t)
+    d = Schematic(f"{t.name} logical network")
+    marks = _Marks(d)
+    ranks = sorted({tier_rank(dev.tier) for dev in t.devices})
+    rows = [[dev for dev in t.devices if tier_rank(dev.tier) == r] for r in ranks]
+
+    # Order each row under the switches it uplinks to, so that few links cross.
+    x_of: dict[str, float] = {}
+    widest = max((len(row) for row in rows), default=0)
+    for i, row in enumerate(rows):
+        if i:
+
+            def under(dev):
+                xs = [x_of[t.upper(k)] for k in t.uplinks(dev.name) if t.upper(k) in x_of]
+                return (sum(xs) / len(xs) if xs else 1e9, t.devices.index(dev))
+
+            row.sort(key=under)
+        left = (widest - len(row)) * NET_COL_MM / 2
+        for k, dev in enumerate(row):
+            x_of[dev.name] = left + k * NET_COL_MM
+    y_of = {dev.name: i * NET_ROW_MM for i, row in enumerate(rows) for dev in row}
+
+    for dev in t.devices:
+        cap = report.capacity[dev.name]
+        lines = [dev.name]
+        if dev.access_ports:
+            lines.append(f"{dev.access_ports}×{dev.access_gbps:g}G ports")
+        if cap.up_gbps:
+            lines.append(f"{cap.ratio:g}:1 ({cap.down_gbps:g}G/{cap.up_gbps:g}G)")
+        sw = Switch("\n".join(lines), w_mm=NET_SW_W, h_mm=NET_SW_H, id=dev.name, tier=dev.tier)
+        x, y = x_of[dev.name], y_of[dev.name]
+        d += sw.anchor("nw").at((x, y))
+        marks.add((x + NET_SW_W + 1, y + 2), report.about(dev.name), "start")
+        if not any(t.upper(k) == dev.name for k in t.links if t._up(k)[1]):
+            vlans = _vlan_list(report.carried.get(dev.name, ()))
+            for j, line in enumerate(wrap(vlans, 2.0, NET_SW_W)):
+                d += Label(line, size_mm=2.0).at((x + NET_SW_W / 2, y + NET_SW_H + 3.5 + 3 * j))
+
+    # Where each link meets a switch: spread along its top (uplinks) or bottom (downlinks),
+    # in the order of the switches at their other ends.
+    ends: dict[tuple[str, str], list[NetLink]] = {}
+    for k in t.links:
+        low, is_up = t._up(k)
+        if is_up:
+            ends.setdefault((low, "top"), []).append(k)
+            ends.setdefault((t.upper(k), "bottom"), []).append(k)
+
+    def attach(dev: str, side: str, link: NetLink) -> tuple[float, float]:
+        links = ends[(dev, side)]
+        links.sort(key=lambda k: x_of[k.a if k.b == dev else k.b])
+        n = links.index(link)
+        x = x_of[dev] + NET_SW_W * (n + 1) / (len(links) + 1)
+        return x, y_of[dev] + (0.0 if side == "top" else NET_SW_H)
+
+    # Where every uplink from a row runs at one speed, the speed is written once, beside it.
+    row_of = {dev.name: i for i, row in enumerate(rows) for dev in row}
+    speeds: dict[int, set[str]] = {}
+    for k in t.links:
+        low, is_up = t._up(k)
+        if is_up:
+            speeds.setdefault(row_of[low], set()).add(k.speed)
+    for i, found in speeds.items():
+        if len(found) == 1 and i:
+            y = i * NET_ROW_MM - (NET_ROW_MM - NET_SW_H) / 2
+            d += Label(f"{next(iter(found))} links", align="end", size_mm=2.2).at((-6, y))
+
+    for k in t.links:
+        low, is_up = t._up(k)
+        # A link's VLANs are written only where they differ from what its lower end carries.
+        differs = k.vlans is not None and set(k.vlans) != set(report.carried.get(low, ()))
+        vlans = f", {_vlan_list(k.vlans)}" if differs else ""
+        if is_up:
+            (x0, y0), (x1, y1) = attach(low, "top", k), attach(t.upper(k), "bottom", k)
+            d += Link(k.media, id=k.name, speed=k.speed, lag=k.lag or None).at((x0, y0)).to(
+                (x1, y1))  # fmt: skip
+            f = (0.16, 0.34)[ends[(low, "top")].index(k) % 2]  # neighbors' labels staggered
+            at = (x0 + (x1 - x0) * f + 1.0, y0 + (y1 - y0) * f)
+            uniform = len(speeds[row_of[low]]) == 1 and row_of[low]
+            text = vlans[2:] if uniform else f"{k.speed}{vlans}"
+            if text:
+                d += Label(text, align="start", size_mm=2.0).at(at)
+            marks.add((at[0] - 2, at[1]), report.about(k.name))
+        else:  # peers in a tier: side by side
+            a, b = sorted((k.a, k.b), key=lambda n: x_of[n])
+            y = y_of[a] + NET_SW_H / 2
+            d += Link(k.media, id=k.name, speed=k.speed).right().at((x_of[a] + NET_SW_W, y)).tox(
+                x_of[b])  # fmt: skip
+            mid = (x_of[a] + NET_SW_W + x_of[b]) / 2
+            d += Label(f"{k.speed}{vlans}", size_mm=2.0).at((mid, y - 2))
+            marks.add((mid, y + 4), report.about(k.name), "middle")
+
+    for i in range(len(ranks)):
+        names = sorted({dev.tier.capitalize() for dev in rows[i]})
+        d += Label(" / ".join(names), align="end").at((-6, i * NET_ROW_MM + NET_SW_H / 2))
+
+    # The VLANs, and the problems listed.
+    y = (len(rows) - 1) * NET_ROW_MM + NET_SW_H + 16 if rows else 0.0
+    for v in sorted(t.vlans, key=lambda v: v.id):
+        for cx, text in zip((0, 16, 56), (f"VLAN {v.id}", v.name, v.subnet), strict=True):
+            if text:
+                d += Label(text, align="start", size_mm=2.2).at((cx, y))
+        y += 3.8
+    marks.add((0.0, y), report.about(t.name), "start")
     marks.list((0.0, y + 6))
     return d

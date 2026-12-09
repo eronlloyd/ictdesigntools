@@ -41,6 +41,7 @@ nav = [
     { "Draw a single line diagram" = "howto/schematics.md" },
     { "Design a building's telecom bonding" = "howto/bonding.md" },
     { "Plan a building's backbone riser" = "howto/backbone.md" },
+    { "Draw a logical network diagram" = "howto/network.md" },
   ] },
   # reference: start
   { "Reference" = [
@@ -115,6 +116,7 @@ nav = [
       { "network.pon" = "reference/network/pon.md" },
       { "network.roadm" = "reference/network/roadm.md" },
       { "network.subnet" = "reference/network/subnet.md" },
+      { "network.topology" = "reference/network/topology.md" },
     ] },
     { "Drawings" = [
       "reference/draw/index.md",
@@ -173,6 +175,7 @@ nav = [
       { "micro_cables.toml" = "reference/data/micro_cables.md" },
       { "microtrench_cover.toml" = "reference/data/microtrench_cover.md" },
       { "nema_ve1.toml" = "reference/data/nema_ve1.md" },
+      { "network.toml" = "reference/data/network.md" },
       { "plugs.toml" = "reference/data/plugs.md" },
       { "poe.toml" = "reference/data/poe.md" },
       { "racks.toml" = "reference/data/racks.md" },
