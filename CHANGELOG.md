@@ -69,6 +69,14 @@ between, including new data and functions that keep the API compatible.
   `failure` and `n_minus_1` (the UPS capacity left against the IT load when power nodes
   fail). Graphs export as JSON, to NetworkX, and as cells for Topologic (`topologic_cells`,
   `to_topologic`).
+- Planning case files (#204). `planning.case` reads a study from one TOML file (the
+  requirement, module settings, sweep ranges, objectives and weights), runs it (`run`: the
+  sweep, the Pareto front, the chosen option and its N−1 failures) and writes the option
+  table, the chosen plan file, a Markdown summary, the review set and the power graph
+  (`write`). `ictutils plan CASE.toml` does it in one step, and exits 1 when nothing is
+  feasible. `examples/planning/dc2.case.toml` is the worked case, `notebooks/planning.ipynb`
+  walks it, and a feature post introduces the planning tool. `CapacityPlan.to_dict` and
+  `dumps` write a plan as TOML that `loads` reads back to an equal plan.
 - Planning sweeps (#200). `planning.sweep` composes a requirement over every combination of
   requirement fields and module settings (`Hall.racks_per_row`), checks and scores each
   option (floor area, area per MW, facility load, UPS modules and CDUs, stranded power and
