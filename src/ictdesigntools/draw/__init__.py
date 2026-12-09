@@ -29,6 +29,9 @@ generated drawings share: frame, spaces, grid, underfloor, equipment, pathways, 
 labels, dimensions, checks and notes. Annotations go on a sublayer of what they annotate
 (``annotation("cabling")`` is ``"cabling/labels"``), so they show and hide with it.
 
+``draw.chart`` draws bar charts (grouped, stacked or across the page) and line charts, with
+axes, ticks, a legend and notes, each series on its own layer.
+
 ``draw.text`` estimates text widths to fit labels, and ``draw.layout`` places things in
 grids, stacks and rack units and wraps outlines around circles.
 
