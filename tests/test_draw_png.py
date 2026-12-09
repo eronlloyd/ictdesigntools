@@ -128,3 +128,14 @@ def test_an_otdr_trace_draws_as_png():
     img = to_image(d, dpi=150)
     assert img.size[0] > 1000
     assert any(c[1][:3] == (0x1F, 0x6F, 0xEB) for c in img.getcolors(maxcolors=1_000_000))
+
+
+def test_hidden_layers_are_left_out():
+    from ictdesigntools.draw import Layer
+
+    d = Drawing(view=(0, 0, 10, 10), layers={"a": Layer(visible=False)})
+    d.add(Rect(0, 0, 10, 10, fill="#ff0000", layer="a/b"),
+          Rect(0, 0, 5, 5, fill="#0000ff", layer="c"))  # fmt: skip
+    img = to_image(d, dpi=25.4)
+    assert img.getpixel((8, 8)) == (255, 255, 255, 255)  # its parent is hidden
+    assert img.getpixel((2, 2)) == (0, 0, 255, 255)

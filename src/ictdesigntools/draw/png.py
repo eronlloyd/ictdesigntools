@@ -18,6 +18,7 @@ import math
 
 from .drawing import (
     MUTED,
+    SEP,
     SOIL,
     Drawing,
     arc_points,
@@ -169,7 +170,19 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
         tile = tile.rotate(angle, resample=Image.Resampling.BICUBIC, center=(c, c))
         img.alpha_composite(tile, (round(ox - c), round(oy - c)))
 
-    for it, t0, _layer in drawing.walk():
+    hidden: dict[str, bool] = {}
+
+    def shown(layer: str) -> bool:
+        """Whether a layer and every layer above it is visible, as SVG and PDF show them."""
+        if layer not in hidden:
+            parts = layer.split(SEP)
+            hidden[layer] = any(not drawing.layer(SEP.join(parts[:i])).visible
+                                for i in range(1, len(parts) + 1))  # fmt: skip
+        return not hidden[layer]
+
+    for it, t0, layer in drawing.walk():
+        if not shown(layer):
+            continue
         t = page @ t0
         if isinstance(it, Earth):
             for a, b, c, e in earth_strokes(it):

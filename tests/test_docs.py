@@ -77,6 +77,7 @@ def test_docs_images_are_up_to_date():
         "schematic/ai_fabric.py",
         "capacity/plan.py",
         "charts/charts.py",
+        "blog/visual_diff.py",
     ],
 )
 def test_examples_run(script, tmp_path, monkeypatch):

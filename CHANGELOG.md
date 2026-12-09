@@ -8,6 +8,24 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Visual diff of drawings. `draw.diff.compare(old, new)` compares two versions of any
+  drawing (or anything with a `drawing()` method: a schematic, a chart) shape by shape, within
+  a tolerance, and groups the changes by the part they belong to (its `Meta` id or title, with
+  the labels on it): added, removed, changed, or a part replaced by another in its place.
+  `moves=True` tells a part a diagram's layout only moved (same `Meta` data, same look) from
+  one that changed, and draws a moved part's old shapes where it is now so only the
+  difference shows. A part that kept its shapes is fitted with one move, turn and scale and
+  marked *moved*, *rotated* or *scaled*, with a `Motion` that says how (`"9 m right, 2.27 m
+  down; rotated 180°"`) and an arrow from where it was to where it is; a part renamed for its
+  new place (a cabinet moved to another row) is one part relocated. `DrawingDiff.drawing()`
+  draws the comparison for every output: the
+  unchanged in gray, the old in blue, the new in red, a revision cloud and numbered delta
+  around each change and a key, each change on a layer of its own with its old and new sides
+  as sublayers, so a PDF viewer or Inkscape switches them; moves wait on a hidden layer.
+  `raster_overlay` compares two images pixel by pixel for drawings made elsewhere (needs
+  `ictdesigntools[png]`). A feature post and `examples/blog/visual_diff.py` compare
+  revisions of the data hall (one with a cabinet moved to another row) and of the campus
+  network.
 - Planning a data hall from a compute requirement (#197, #198, #199). The new `planning`
   package has a `Requirement` (a system of `data/superpods.toml` and its GPUs, nodes or SUs,
   a BICSI 002 availability class, phases and site limits) and modules that `compose` it into
@@ -227,6 +245,7 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- PNG output leaves out hidden layers (`Layer(visible=False)`), as SVG and PDF show them.
 - American spelling throughout, so key terms stay consistent (*fiber*, *meter*, *color*,
   *center*, *catalog*). This renames public API; the next release is a minor version:
   - `cabling.catalogue` is now `cabling.catalog`, with `Catalog` (was `Catalogue`),

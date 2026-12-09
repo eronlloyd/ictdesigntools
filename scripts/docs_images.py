@@ -89,7 +89,8 @@ def images() -> dict[Path, Drawing]:
     for script in ("single_line", "from_models", "class3"):
         for name, d in example(f"schematic/{script}.py").drawings().items():
             out[ROOT / "docs/blog/images" / name] = d
-    for script in ("milestones", "assemblies", "splice_diagrams", "drawing_engine", "layers"):
+    for script in ("milestones", "assemblies", "splice_diagrams", "drawing_engine", "layers",
+                   "visual_diff"):  # fmt: skip
         for name, d in example(f"blog/{script}.py").drawings().items():
             out[ROOT / "docs/blog/images" / name] = d
     return out
@@ -107,6 +108,8 @@ def files() -> dict[Path, bytes]:
         out[ROOT / "docs/blog/files/hall-layers.pdf"] = example("blog/layers.py").pdf()
         out[ROOT / "docs/blog/files/building-risers.pdf"] = example("schematic/bonding.py").pdf()
         out[ROOT / "docs/blog/files/class3-single-lines.pdf"] = example("schematic/class3.py").pdf()
+        for name, data in example("blog/visual_diff.py").pdfs().items():
+            out[ROOT / "docs/blog/files" / name] = data
     finally:
         rl_config.invariant = 0
     return out
