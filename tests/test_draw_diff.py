@@ -11,6 +11,8 @@ from ictdesigntools.draw import (
     Rect,
     Style,
     Text,
+    Transform,
+    scale,
     svg_file,
     to_svg,
     translate,
@@ -19,6 +21,7 @@ from ictdesigntools.draw.diff import (
     NEW,
     OLD,
     DiffError,
+    Motion,
     Part,
     cloud,
     compare,
@@ -48,7 +51,7 @@ class TestCompare:
     def test_added_removed_and_changed(self):
         old = Drawing().add(box(0, title="A"), box(100, title="B"), box(200, title="C"))
         new = Drawing().add(box(0, title="A"), box(100, title="B", fill="#f00"),
-                            box(300, title="D"))  # fmt: skip
+                            Rect(300, 0, 20, 10, stroke="#000", title="D"))  # fmt: skip
         diff = compare(old, new)
         assert {(c.label, c.status) for c in diff.changes} == {
             ("B", "changed"), ("C", "removed"), ("D", "added")}  # fmt: skip
@@ -134,9 +137,15 @@ class TestMoves:
                             *switch("ACC-2", 80, ratio="3:1"))  # fmt: skip
         return old, new
 
-    def test_without_moves_everything_moved_is_a_change(self):
-        statuses = [c.status for c in compare(*self.layouts()).changes]
-        assert "moved" not in statuses and len(statuses) == 3
+    def test_without_moves_a_move_is_a_change_of_the_design(self):
+        diff = compare(*self.layouts())
+        by = {c.label: c for c in diff.changes}
+        assert by["switch ACC-1"].status == "moved"
+        assert by["switch ACC-1"].motion == Motion(40, 0, x_mm=10, y_mm=5.875)
+        assert not by["switch ACC-1"].layout  # drawn in blue and red, with an arrow
+        assert by["switch ACC-2"].status == "changed"  # its ratio too
+        layers = [n.name for top in diff.drawing().layer_tree() for n in top.walk()]
+        assert "moved" not in layers
 
     def test_moves_tells_moved_from_changed(self):
         diff = compare(*self.layouts(), moves=True)
@@ -197,7 +206,7 @@ class TestDrawing:
         d = diff.drawing()
         assert d.layer("moved").visible is False
         assert moved.layer_name.startswith("moved/")
-        assert diff.drawing(moves=True).layer("moved").visible is True
+        assert diff.drawing(show_moves=True).layer("moved").visible is True
         svg = to_svg(d)
         assert 'data-layer="moved" display="none"' in svg
         assert 'data-layer="changes/02/old"' in svg  # ACC-2's old ratio, moved to where it is
@@ -256,3 +265,57 @@ class TestRasterOverlay:
                                                             (185, 183, 176)]  # fmt: skip
         with pytest.raises(DiffError, match="same size"):
             raster_overlay(a, Image.new("L", (2, 2)))
+
+
+class TestMotion:
+    def cabinet(self, x, y, name, turn=0.0):
+        """A cabinet named for its grid position, its front edge marked."""
+        body = (Rect(0, 0, 600, 1000, stroke="#000", title=f"{name} · cabinet"),
+                Line(0, 1000, 600, 1000, width=20),
+                Text(300, 500, name, 100, rotate=90))  # fmt: skip
+        return Group(body, translate(x, y) @ Transform.rotate(turn, 300, 500))
+
+    def test_a_part_moved_to_another_row_and_turned_is_one_change(self):
+        old = Drawing().add(self.cabinet(0, 0, "AJ14"), self.cabinet(600, 0, "AK14"))
+        new = Drawing().add(self.cabinet(0, 0, "AJ14"), self.cabinet(3000, 4000, "AN17", 180))
+        (c,) = compare(old, new).changes
+        assert (c.status, c.label, c.title) == ("moved", "AK14 to AN17", "Moved and rotated")
+        assert c.motion == Motion(2400, 4000, 180.0, x_mm=900, y_mm=500)
+        assert c.describe() == ("1. Moved and rotated: AK14 to AN17 (layer 0), 2.4 m right, "
+                                "4 m down; rotated 180°")  # fmt: skip
+
+    def test_a_part_with_an_id_is_not_relocated_to_another_id(self):
+        a = Group((Rect(0, 0, 5, 5, stroke="#000"),), meta=Meta.of("r1", "rack"))
+        b = Group((Rect(0, 0, 5, 5, stroke="#000"),), translate(50, 0), meta=Meta.of("r2", "rack"))
+        statuses = sorted(c.status for c in compare(Drawing().add(a), Drawing().add(b)).changes)
+        assert statuses == ["added", "removed"]
+
+    def test_scale_and_turn(self):
+        part = (Rect(0, 0, 10, 4, stroke="#000"), Text(5, 2, "x", 1))
+        old = Drawing().add(Group(part, title="P"))
+        new = Drawing().add(Group(part, Transform.rotate(90, 5, 2) @ scale(2), title="P"))
+        (c,) = compare(old, new).changes
+        assert c.title == "Moved, rotated and scaled"
+        assert (c.motion.rotate_deg, c.motion.scale) == (90.0, 2.0)
+
+    def test_lines_that_only_fit_a_turn_were_reshaped(self):
+        meta = Meta.of("link-1", "link", speed="10G")
+        old = Drawing().add(Group((Line(0, 0, 10, 10),), meta=meta))
+        new = Drawing().add(Group((Line(0, 0, 30, 10),), meta=meta))
+        (c,) = compare(old, new, moves=True).changes
+        assert (c.status, c.motion, c.title) == ("moved", None, "Reshaped")
+
+    def test_describe(self):
+        assert Motion(-1500, 0).describe() == "1.5 m left"
+        assert Motion(0, 0, -45).describe() == "rotated 45° clockwise"
+        assert Motion(12.5, 0).describe("in") == "12.5 in right"
+        assert not Motion()
+
+    def test_the_arrow_goes_from_where_it_was_to_where_it_is(self):
+        old = Drawing().add(self.cabinet(0, 0, "AJ14"))
+        new = Drawing().add(self.cabinet(3000, 0, "AN14"))
+        d = compare(old, new).drawing()
+        (line,) = [it for n in d.layer_tree()[0].walk() for g in n.items
+                   for it in getattr(g, "items", ())
+                   if isinstance(it, Line) and it.arrow]  # fmt: skip
+        assert (line.x1, line.y1, line.x2, line.y2) == (300, 500, 3300, 500)

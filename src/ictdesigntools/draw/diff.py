@@ -53,6 +53,7 @@ from .drawing import (
     Layer,
     dim_geometry,
     earth_strokes,
+    outline,
     shape_bounds,
 )
 from .shapes import (
@@ -104,6 +105,65 @@ class Part:
 
 
 @dataclass(frozen=True, slots=True)
+class Motion:
+    """How a part that kept its shapes moved: its center from (``x_mm``, ``y_mm``) by
+    ``dx_mm`` and ``dy_mm`` (drawing units, y down), turned ``rotate_deg`` counter-clockwise on
+    the page and scaled by ``scale``."""
+
+    dx_mm: float = 0.0
+    dy_mm: float = 0.0
+    rotate_deg: float = 0.0
+    scale: float = 1.0
+    x_mm: float = 0.0  # the center it moved from
+    y_mm: float = 0.0
+
+    def __bool__(self) -> bool:
+        return bool(self.dx_mm or self.dy_mm or self.rotate_deg or self.scale != 1.0)
+
+    @property
+    def distance_mm(self) -> float:
+        """How far its center moved."""
+        return math.hypot(self.dx_mm, self.dy_mm)
+
+    @property
+    def verb(self) -> str:
+        """``"Moved"``, ``"Rotated"``, ``"Scaled"`` or a combination: ``"Moved and rotated"``."""
+        words = [w for w, on in (("moved", self.distance_mm > 0), ("rotated", self.rotate_deg),
+                                 ("scaled", self.scale != 1.0)) if on]  # fmt: skip
+        text = ", ".join(words[:-1]) + (" and " if len(words) > 1 else "") + words[-1]
+        return text.capitalize()
+
+    def describe(self, units: str = "mm") -> str:
+        """``"2.4 m right, 300 mm down; rotated 90°"`` (page directions, y down).
+
+        >>> Motion(2400, -300, 90).describe()
+        '2.4 m right, 300 mm up; rotated 90° counter-clockwise'
+        >>> Motion(scale=1.5).describe()
+        'scaled ×1.5'
+        """
+        parts = []
+        for v, pos, neg in ((self.dx_mm, "right", "left"), (self.dy_mm, "down", "up")):
+            if v:
+                parts.append(f"{_length(abs(v), units)} {pos if v > 0 else neg}")
+        text = ", ".join(parts)
+        turns = []
+        if abs(self.rotate_deg) == 180:
+            turns.append("rotated 180°")
+        elif self.rotate_deg:
+            way = "counter-clockwise" if self.rotate_deg > 0 else "clockwise"
+            turns.append(f"rotated {abs(self.rotate_deg):g}° {way}")
+        if self.scale != 1.0:
+            turns.append(f"scaled ×{self.scale:g}")
+        return "; ".join([t for t in (text, ", ".join(turns)) if t])
+
+
+def _length(v: float, units: str) -> str:
+    if units == "mm" and v >= 1000:
+        return f"{v / 1000:.2f}".rstrip("0").rstrip(".") + " m"
+    return f"{v:.1f}".rstrip("0").rstrip(".") + f" {units}"
+
+
+@dataclass(frozen=True, slots=True)
 class Change:
     """A group of related changes: its ``number`` (in reading order, top to bottom and left
     to right), ``status``, a ``label``, the ``layer`` most of it is on, the ``old`` and ``new``
@@ -113,7 +173,9 @@ class Change:
     (both, or some parts moved and others differ) or ``"moved"`` (nothing differs but where it
     is). ``moved_from`` and ``moved_to`` are the parts that only moved, as they were and are;
     ``offset``, when the part moved and changed, is how far it moved, so the old parts can be
-    drawn where the part is now and only what differs shows."""
+    drawn where the part is now and only what differs shows. ``motion`` says how a part that
+    kept its shapes moved, turned or scaled, when one move does it. ``layout`` marks a move
+    the drawing's layout made (``compare(moves=True)``), not the design."""
 
     number: int
     status: str
@@ -125,6 +187,8 @@ class Change:
     moved_from: tuple[Part, ...] = ()
     moved_to: tuple[Part, ...] = ()
     offset: tuple[float, float] | None = None
+    motion: Motion | None = None
+    layout: bool = False
 
     @property
     def bounds(self) -> Box:
@@ -133,16 +197,26 @@ class Change:
 
     @property
     def layer_name(self) -> str:
-        """The change's layer in the drawing of the comparison: ``changes/03``, or for one
-        that only moved, ``moved/12``."""
-        top = "moved" if self.status == "moved" else "changes"
+        """The change's layer in the drawing of the comparison: ``changes/03``, or for a part
+        the layout only moved, ``moved/12``."""
+        top = "moved" if self.status == "moved" and self.layout else "changes"
         return f"{top}{SEP}{self.number:02d}"
 
-    def describe(self) -> str:
-        """``"3. Changed: MDA-05 (equipment)"``."""
-        return (
-            f"{self.number}. {self.status.capitalize()}: {self.label} ({_layer_text(self.layer)})"
-        )
+    @property
+    def title(self) -> str:
+        """The status as a word, or how it moved: ``"Changed"``, ``"Moved and rotated"``,
+        ``"Moved, with changes"``."""
+        if self.status == "moved":
+            return self.motion.verb if self.motion else "Reshaped"
+        if self.status == "changed" and self.motion and not self.layout and not self.offset:
+            return f"{self.motion.verb}, with changes"
+        return self.status.capitalize()
+
+    def describe(self, units: str = "mm") -> str:
+        """``"3. Changed: MDA-05 (equipment)"``, or for a part that moved, how:
+        ``"5. Moved: BC17 (equipment), 300 mm right"``."""
+        text = f"{self.number}. {self.title}: {self.label} ({_layer_text(self.layer)})"
+        return text + (f", {self.motion.describe(units)}" if self.motion else "")
 
 
 @dataclass(frozen=True, slots=True)
@@ -154,6 +228,7 @@ class DrawingDiff:
     new: Drawing
     same: tuple[Part, ...]
     changes: tuple[Change, ...]
+    layout: bool = False  # compared with moves=True: the layout moves parts
 
     def __bool__(self) -> bool:
         """True when the drawings differ."""
@@ -169,10 +244,11 @@ class DrawingDiff:
         totals = ", ".join(f"{self.count(s)} {s}" for s in STATUSES)
         head = (f"{n} change{'' if n == 1 else 's'}: {totals}; "
                 f"{same} shape{'' if same == 1 else 's'} unchanged.")  # fmt: skip
-        return "\n".join([head, *(c.describe() for c in self.changes)])
+        units = self.new.units
+        return "\n".join([head, *(c.describe(units) for c in self.changes)])
 
     def drawing(self, *, clouds: bool = True, key: bool = True, unchanged: bool = True,
-                moves: bool = False, title: str = "") -> Drawing:  # fmt: skip
+                show_moves: bool | None = None, title: str = "") -> Drawing:  # fmt: skip
         """The comparison as a drawing, for any output.
 
         What is unchanged is light gray, on ``unchanged`` and a sublayer for each of its
@@ -189,16 +265,17 @@ class DrawingDiff:
             List the changes, with the colors' meaning, beside the drawing.
         unchanged
             Draw the unchanged shapes (in gray); False shows only the changes.
-        moves
-            Show the parts that only moved (``moved/12``) when the drawing is opened. By
-            default their layers are hidden, ready to switch on, and the parts are drawn in
-            gray where they are now, so a diagram whose layout shifted shows only what
-            changed.
+        show_moves
+            Show the parts the layout only moved (``moved/12``, from ``compare(moves=True)``)
+            when the drawing is opened. By default their layers are hidden, ready to switch
+            on, and the parts are drawn in gray where they are now, so a diagram whose layout
+            shifted shows only what changed. A part moved in the design, as drawn, is a
+            change like any other, with an arrow from where it was to where it is.
         title
             The drawing's title; by default the new drawing's, marked as a comparison.
         """
-        return _render(self, clouds=clouds, key=key, unchanged=unchanged, moves=moves,
-                       title=title)  # fmt: skip
+        return _render(self, clouds=clouds, key=key, unchanged=unchanged,
+                       moves=bool(show_moves), title=title)  # fmt: skip
 
 
 def compare(old, new, *, tolerance: float = 0.01, gap: float | None = None,
@@ -283,8 +360,8 @@ def compare(old, new, *, tolerance: float = 0.01, gap: float | None = None,
     removed = [p for bucket in keyed_old.values() for p in bucket]
     order = {id(p): i for i, p in enumerate(old_parts)}
     removed.sort(key=lambda p: order[id(p)])
-    found = _group(removed, added, gap, (old, new, tolerance) if moves else None)
-    return DrawingDiff(old, new, tuple(same), found)
+    found = _group(removed, added, gap, (old, new, tolerance), moves)
+    return DrawingDiff(old, new, tuple(same), found, layout=moves)
 
 
 def overlay(old, new, **kw) -> Drawing:
@@ -407,9 +484,10 @@ def signature(p: Part, drawing: Drawing, tolerance: float = 0.01) -> tuple:
 
 
 def _labels_owned(ps: list[Part], gap: float) -> list[Part]:
-    """Text that belongs to nothing given to the part it labels: the owned part nearest it,
-    within ``gap`` or two text heights (a switch's ratio under it, a cabinet's name on it).
-    Other loose shapes, such as a check's problem markers, stay loose."""
+    """Shapes that belong to nothing given to the part they label or detail: text to the
+    owned part nearest it, within ``gap`` or two text heights (a switch's ratio under it, a
+    cabinet's name on it), another shape to an owned part on its layer that holds it
+    (a cabinet's front edge). Others, such as a check's problem markers, stay loose."""
     cell = gap or 1.0
     grid: dict[tuple[int, int], list[Part]] = defaultdict(list)
     for p in ps:
@@ -420,11 +498,12 @@ def _labels_owned(ps: list[Part], gap: float) -> list[Part]:
                     grid[(i, j)].append(p)
     out = []
     for p in ps:
-        if p.owner or not p.bounds or not isinstance(p.shape, Text):
+        if p.owner or not p.bounds:
             out.append(p)
             continue
+        text = isinstance(p.shape, Text)
         x0, y0, x1, y1 = p.bounds
-        reach = max(gap, 2 * p.shape.size * p.transform.scale_factor)
+        reach = max(gap, 2 * p.shape.size * p.transform.scale_factor) if text else 0.0
         r = math.ceil(reach / cell)
         near: dict[int, Part] = {}
         for i in range(math.floor(x0 / cell) - r, math.floor(x1 / cell) + r + 1):
@@ -435,7 +514,8 @@ def _labels_owned(ps: list[Part], gap: float) -> list[Part]:
         b = p.bounds
         ranked = sorted(((_distance(b, q.bounds), -round(_overlap(b, q.bounds), 2),
                           _area(q.bounds), _center_gap(b, q.bounds)), k)
-                        for k, q in near.items() if _distance(b, q.bounds) <= reach)  # fmt: skip
+                        for k, q in near.items() if _distance(b, q.bounds) <= reach
+                        and (text or (q.layer == p.layer and _inside(b, q.bounds))))  # fmt: skip
         if ranked:
             q = near[ranked[0][1]]
             p = replace(p, owner=q.owner, owner_label=q.owner_label, owner_data=q.owner_data)
@@ -534,7 +614,7 @@ def _align(old: list[Part], new: list[Part], d_old: Drawing, d_new: Drawing, tol
 
 
 def _group(removed: list[Part], added: list[Part], gap: float,
-           moves: tuple[Drawing, Drawing, float] | None) -> tuple[Change, ...]:  # fmt: skip
+           ctx: tuple[Drawing, Drawing, float], layout: bool) -> tuple[Change, ...]:  # fmt: skip
     removed = [p for p in removed if p.bounds]
     added = [p for p in added if p.bounds]
     # Entries are (side, part): "old" and "new" are changes; "from" and "to" are the two ends of
@@ -543,21 +623,27 @@ def _group(removed: list[Part], added: list[Part], gap: float,
     offsets: dict[object, tuple[float, float]] = {}
     sides = {"old": ("old", "from"), "new": ("new", "to")}
 
-    def nearest(box: Box, side: str):
-        """The group whose shapes on ``side`` come nearest ``box``, within the gap."""
-        best = None
+    frozen: dict[object, dict[str, list[Box]]] = {}
+
+    def freeze() -> None:
+        """Take the groups' shapes as they are, so what joins a group doesn't draw more in."""
+        frozen.clear()
         for key, g in groups.items():
-            bs = [p.bounds for s, p in g if s in sides[side]]
-            if bs:
-                b = _union(bs)
-                d = _distance(box, b)
-                if d <= gap and (best is None or (d, _center_gap(box, b)) < best[0]):
-                    best = ((d, _center_gap(box, b)), key)
+            frozen[key] = {side: [p.bounds for s, p in g if s in sides[side]] for side in sides}
+
+    def nearest(box: Box, side: str):
+        """The group with a shape on ``side`` nearest ``box``, within the gap."""
+        best = None
+        for key, by_side in frozen.items():
+            for b in by_side[side]:
+                rank = (_distance(box, b), _center_gap(box, b))
+                if rank[0] <= gap and (best is None or rank < best[0]):
+                    best = (rank, key)
         return best[1] if best else None
 
     pairs_loose = []
-    if moves:
-        d_old, d_new, tolerance = moves
+    d_old, d_new, tolerance = ctx
+    if layout:
         owners = {p.owner for p in removed if p.owner} & {p.owner for p in added if p.owner}
         for owner in owners:
             pairs = _align([p for p in removed if p.owner == owner],
@@ -588,10 +674,11 @@ def _group(removed: list[Part], added: list[Part], gap: float,
     # Shapes that belong to nothing but moved (a part's label, a legend) join the group they
     # moved beside, or gather with what moved the same distance near them.
     by_move: dict[tuple, list] = defaultdict(list)
+    freeze()
     for p, q, move in pairs_loose:
         key = nearest(q.bounds, "new")
         if key is None:
-            by_move[_round(move, moves[2])].append((p, q, move))
+            by_move[_round(move, tolerance)].append((p, q, move))
         else:
             groups[key] += [("from", p), ("to", q)]
     for i, trio in enumerate(by_move.values()):
@@ -605,6 +692,7 @@ def _group(removed: list[Part], added: list[Part], gap: float,
     # the same layer, wherever they are (every new problem marker of a check is one change,
     # clouded where each one is).
     left: dict[tuple, list] = defaultdict(list)
+    freeze()
     for side, p in loose_parts:
         key = nearest(p.bounds, side)
         if key is not None:
@@ -622,10 +710,18 @@ def _group(removed: list[Part], added: list[Part], gap: float,
         else:
             found.append((kind, tagged))
     found = _replacements(found)
-    changes = [_change(g, offsets.get(key), gap, moves) for key, g in found]
+    if not layout:
+        found = _relocations(found, ctx)
+    changes = [_change(g, offsets.get(key), gap, ctx, layout) for key, g in found]
     tol = gap / 2 or 1.0
-    changes.sort(key=lambda c: (c.status == "moved", round(c.bounds[1] / tol), c.bounds[0]))
+    changes.sort(key=lambda c: (c.layout, round(c.bounds[1] / tol), c.bounds[0]))
     return tuple(replace(c, number=i + 1) for i, c in enumerate(changes))
+
+
+def _inside(a: Box, b: Box) -> bool:
+    """Whether ``a`` lies within ``b`` (edges included)."""
+    eps = 1e-6
+    return a[0] >= b[0] - eps and a[1] >= b[1] - eps and a[2] <= b[2] + eps and a[3] <= b[3] + eps
 
 
 def _area(b: Box) -> float:
@@ -641,11 +737,15 @@ def _overlap(a: Box, b: Box) -> float:
 
 
 def _replacements(found: list) -> list:
-    """A group that only went and one that only came in its place are one change: a part
+    """A part that only went and one that only came in its place are one change: a part
     replaced by another (a cabinet swapped for a battery cabinet)."""
-    gone = [i for i, (_, g) in enumerate(found) if all(s == "old" for s, _ in g)]
-    came = [i for i, (_, g) in enumerate(found) if all(s == "new" for s, _ in g)]
-    owned = lambda g: [p for _, p in g if p.owner] or [p for _, p in g]  # noqa: E731 (shorthand)
+
+    def only(side: str) -> list[int]:
+        return [i for i, (_, g) in enumerate(found)
+                if all(s == side for s, _ in g) and any(p.owner for _, p in g)]  # fmt: skip
+
+    gone, came = only("old"), only("new")
+    owned = lambda g: [p for _, p in g if p.owner]  # noqa: E731 (a local shorthand)
     merged: dict[int, int] = {}
     for i in gone:
         a = _union(p.bounds for p in owned(found[i][1]))
@@ -661,8 +761,49 @@ def _replacements(found: list) -> list:
     return out
 
 
-def _change(g: list, offset, gap: float, moves) -> Change:
-    """A group's entries as a change: its status, label, layer and areas."""
+def _relocations(found: list, ctx: tuple[Drawing, Drawing, float]) -> list:
+    """A part that went and one that came elsewhere, whose shapes one move, turn or scale
+    lands on each other (all but text, which may name its new place), are one part moved:
+    a cabinet moved from one row to another, renamed for its new grid position. Only parts
+    named by their title count (a ``Meta`` id says who a part is, so a new id is a new part),
+    and only their own shapes; what joined them (a check's marker beside them) comes along."""
+
+    def owned(g: list, side: str) -> tuple[Part, ...]:  # by title: an id is who it is
+        return tuple(p for s, p in g if s == side and p.owner.startswith("title:"))
+
+    def solid(ps) -> list[Part]:
+        return [p for p in ps if not isinstance(p.shape, Text)]
+
+    gone = [i for i, (_, g) in enumerate(found) if owned(g, "old") and not owned(g, "new")]
+    came = [i for i, (_, g) in enumerate(found) if owned(g, "new") and not owned(g, "old")]
+    merged: dict[int, int] = {}
+    for i in gone:
+        old = owned(found[i][1], "old")
+        if not solid(old):
+            continue
+        best = None
+        for j in came:
+            new = owned(found[j][1], "new")
+            if j in merged.values() or len(solid(old)) != len(solid(new)):
+                continue
+            motion, hit_old, hit_new = _best_motion(old, new, *ctx)
+            if motion and len(solid(hit_old)) == len(solid(old)) == len(solid(hit_new)):
+                rank = (len(hit_old), -motion.distance_mm)
+                if best is None or rank > best[0]:
+                    best = (rank, j)
+        if best:
+            merged[i] = best[1]
+    out = []
+    for i, (key, g) in enumerate(found):
+        if i in merged.values():
+            continue
+        out.append((key, g + found[merged[i]][1]) if i in merged else (key, g))
+    return out
+
+
+def _change(g: list, offset, gap: float, ctx: tuple[Drawing, Drawing, float],
+            layout: bool) -> Change:  # fmt: skip
+    """A group's entries as a change: its status, label, layer, motion and areas."""
     pick = lambda side: tuple(p for s, p in g if s == side)  # noqa: E731 (a local shorthand)
     old, new, moved_from, moved_to = pick("old"), pick("new"), pick("from"), pick("to")
     if not old and not new:
@@ -671,22 +812,209 @@ def _change(g: list, offset, gap: float, moves) -> Change:
         status = "changed"
     else:
         status = "added" if new else "removed"
-    if status == "changed" and moves and _same_model(old + moved_from, new + moved_to):
+    tolerance = ctx[2]
+    motion = None
+    if status == "changed" and layout and _same_model(old + moved_from, new + moved_to):
         # The same part, by what the model says of it: its shapes that look alike wherever
         # they are only moved or reshaped (a link a layout rerouted); the rest changed.
-        old, new, gone, came = _pair_looks(old, new, *moves)
+        old, new, gone, came = _pair_looks(old, new, *ctx)
         moved_from, moved_to = moved_from + gone, moved_to + came
         if not old and not new:
             status = "moved"
+    elif status == "changed" and not layout and _owned_both(old, new):
+        # As drawn, a part whose shapes all look alike and sit where one move, turn or scale
+        # puts them only moved; one with some of them alike moved and changed.
+        mine = (tuple(p for p in old if p.owner), tuple(p for p in new if p.owner))
+        along = (tuple(p for p in old if not p.owner), tuple(p for p in new if not p.owner))
+        motion, gone, came = _best_motion(*mine, *ctx, along)
+        landed = {id(x) for x in (*gone, *came)}
+        renamed = {p.owner for p in old} != {p.owner for p in new}  # relocated: names follow
+        if motion and all(id(x) in landed or (renamed and isinstance(x.shape, Text))
+                          for x in (*old, *new)):  # fmt: skip
+            status, old, new, moved_from, moved_to = "moved", (), (), old, new
+    if motion is None and moved_to and (status == "moved" or not layout):
+        motion = _fit(moved_from, moved_to, tolerance)
     shift = Transform.translate(*offset) if offset else IDENTITY
     drawn = [p.bounds for p in new] + [_moved_box(p.bounds, shift) for p in old]
     if not drawn:
         drawn = [p.bounds for p in moved_to]
+        if not layout:  # where it was, too: a cloud at each end of the arrow
+            drawn += [p.bounds for p in moved_from]
     areas = tuple(_union(c) for c in _clusters(drawn, lambda b: b, gap))
     main = [p for _, p in g if p.owner] or [p for _, p in g]
     layer = Counter(p.layer for p in main).most_common(1)[0][0]
-    return Change(0, status, _label(g), layer, old, new, areas, moved_from, moved_to,
-                  offset if old and offset else None)  # fmt: skip
+    label = _label(g)
+    if motion:
+        label = label.replace(" replaced by ", " to ")
+    return Change(0, status, label, layer, old, new, areas, moved_from, moved_to,
+                  offset if old and offset else None, motion,
+                  layout and status == "moved")  # fmt: skip
+
+
+def _owned_both(old: tuple[Part, ...], new: tuple[Part, ...]) -> bool:
+    """Whether both sides belong to some part (the same, or one relocated and renamed)."""
+    return any(p.owner for p in old) and any(p.owner for p in new)
+
+
+def _corners(p: Part) -> list[tuple[float, float]]:
+    """Points on a part that follow it through a move, turn or scale, in a fixed order."""
+    it = p.shape
+    if isinstance(it, Rect):
+        pts = [(it.x, it.y), (it.x + it.w, it.y), (it.x + it.w, it.y + it.h), (it.x, it.y + it.h)]
+    elif isinstance(it, (Circle, Ring)):
+        r = it.r if isinstance(it, Circle) else it.r_outer
+        pts = [(it.cx, it.cy), (it.cx + r, it.cy)]
+    elif isinstance(it, Text):
+        pts = [(it.x, it.y), Transform.rotate(it.rotate, it.x, it.y).apply(it.x + it.size, it.y)]
+    else:
+        pts = outline(it, 2.5)
+    return [p.transform.apply(x, y) for x, y in pts]
+
+
+_LINES = (Line, Polyline, Arc)  # reshaped, not turned or scaled, when they don't fit a move
+
+
+def _hypotheses(p: Part, q: Part) -> Iterator[Transform]:
+    """The moves, turns and scales that could take ``p`` onto ``q``: a rectangle from each
+    corner, text by its baseline, a line by its translation only."""
+    a, b = _corners(p), _corners(q)
+    if len(a) != len(b) or not a:
+        return
+    if isinstance(p.shape, _LINES) or len(a) < 2:
+        yield Transform.translate(b[0][0] - a[0][0], b[0][1] - a[0][1])
+        return
+    shifts = range(4) if isinstance(q.shape, Rect) and len(b) == 4 else range(1)
+    for k in shifts:
+        found = _similarity(a, b[k:] + b[:k])
+        if found:
+            yield found[0]
+
+
+def _lands(t: Transform, p: Part, q: Part, tolerance: float) -> bool:
+    """Whether ``t`` puts ``p`` on ``q`` (a rectangle from any corner)."""
+    a, b = [t.apply(x, y) for x, y in _corners(p)], _corners(q)
+    if len(a) != len(b):
+        return False
+    orders = [b]
+    if isinstance(q.shape, Rect) and len(b) == 4:
+        orders = [b[k:] + b[:k] for k in range(4)]
+    elif isinstance(q.shape, Line):
+        orders = [b, b[::-1]]  # a line turned half round runs the other way
+    return any(max(math.dist(u, v) for u, v in zip(a, o, strict=True)) <= 10 * tolerance
+               for o in orders)  # fmt: skip
+
+
+def _best_motion(old: tuple[Part, ...], new: tuple[Part, ...], d_old: Drawing, d_new: Drawing,
+                 tolerance: float, extra: tuple[tuple, tuple] | None = None,
+                 ) -> tuple[Motion | None, tuple, tuple]:  # fmt: skip
+    """The one move, turn and scale that puts the most of ``old`` on look-alike parts of
+    ``new``, and the parts it pairs, in order. Each look-alike pair proposes the motions that
+    would take one onto the other, and the motion that lands most pairs wins, counting shapes
+    before text (which is set upright whichever way its part faces): then the fewest turns
+    and the least scaling, so a cabinet's square outline doesn't read as turned. ``extra``
+    (old, new) are parts that came along with them (a cabinet's clearances): paired too where
+    the same motion lands them, without changing the motion."""
+    by_look: dict[tuple, list[Part]] = defaultdict(list)
+    for q in new:
+        by_look[_look(q, d_new, tolerance)].append(q)
+    candidates = [(p, q) for p in old for q in by_look.get(_look(p, d_old, tolerance), ())]
+    best: tuple | None = None
+    tried: set = set()
+    for p, q in candidates:
+        for t in _hypotheses(p, q):
+            key = _round((t.a, t.b, t.c, t.d, t.e, t.f), tolerance)
+            if key in tried:
+                continue
+            tried.add(key)
+            gone, came, used = [], [], set()
+            for p2, q2 in candidates:
+                if id(p2) in used or id(q2) in used or not _lands(t, p2, q2, tolerance):
+                    continue
+                used |= {id(p2), id(q2)}
+                gone.append(p2)
+                came.append(q2)
+            turn = abs(math.atan2(t.b, t.a))
+            solid = sum(not isinstance(p2.shape, Text) for p2 in gone)  # text reads upright
+            rank = (solid, len(gone), -round(turn, 3), -abs(math.hypot(t.a, t.b) - 1))
+            if best is None or rank > best[0]:
+                best = (rank, gone, came, t)
+    if best is None or not best[1]:
+        return None, (), ()
+    gone, came = tuple(best[1]), tuple(best[2])
+    motion = _fit(gone, came, tolerance)
+    for p2 in extra[0] if extra else ():  # what came along, landed by the same motion
+        for q2 in extra[1]:
+            if (all(q2 is not c for c in came)
+                    and _look(p2, d_old, tolerance) == _look(q2, d_new, tolerance)
+                    and _lands(best[3], p2, q2, tolerance)):  # fmt: skip
+                gone, came = (*gone, p2), (*came, q2)
+                break
+    return motion, gone, came
+
+
+def _fit(old: tuple[Part, ...], new: tuple[Part, ...], tolerance: float) -> Motion | None:
+    """The one move, turn and scale that takes ``old`` onto ``new`` (paired in order), within
+    ``tolerance`` (ten times, for estimated text extents), or None. A rectangle's corners are
+    tried from each corner in turn, so a cabinet turned half round still fits."""
+    if not old or len(old) != len(new):
+        return None
+    best = None
+    for shift in range(4):
+        src, dst = [], []
+        for p, q in zip(old, new, strict=True):
+            a, b = _corners(p), _corners(q)
+            if len(a) != len(b):
+                return None
+            if isinstance(q.shape, Rect) and len(b) == 4:
+                b = b[shift:] + b[:shift]
+            src += a
+            dst += b
+        found = _similarity(src, dst)
+        if found and (best is None or found[1] < best[1]):
+            best = found
+        if not any(isinstance(q.shape, Rect) for q in new):
+            break
+    if best is None or best[1] > 10 * tolerance:
+        return None
+    t = best[0]
+    if all(isinstance(q.shape, _LINES) for q in new) and (abs(t.b) > 1e-6 or abs(t.a - 1) > 1e-6):
+        return None  # lines that only fit a turn or scale were reshaped, not moved
+    a, b = _union(p.bounds for p in old), _union(p.bounds for p in new)
+    dx = (b[0] + b[2] - a[0] - a[2]) / 2
+    dy = (b[1] + b[3] - a[1] - a[3]) / 2
+    turn = -math.degrees(math.atan2(t.b, t.a))  # counter-clockwise on the page, y down
+    turn = -((180 - turn) % 360 - 180)  # in (-180, 180]
+    k = math.hypot(t.a, t.b)
+    m = Motion(round(dx / tolerance) * tolerance, round(dy / tolerance) * tolerance,
+               0.0 if abs(turn) < 0.05 else round(turn, 1),
+               1.0 if abs(k - 1) < 1e-3 else round(k, 3),
+               (a[0] + a[2]) / 2, (a[1] + a[3]) / 2)  # fmt: skip
+    return m if m else None
+
+
+def _similarity(src, dst) -> tuple[Transform, float] | None:
+    """The similarity (turn, uniform scale, move) that best takes ``src`` onto ``dst``, by
+    least squares, and the largest distance left between a point and its pair."""
+    n = len(src)
+    if n == 0:
+        return None
+    sx = sum(x for x, _ in src) / n
+    sy = sum(y for _, y in src) / n
+    tx = sum(x for x, _ in dst) / n
+    ty = sum(y for _, y in dst) / n
+    a = b = norm = 0.0
+    for (x, y), (u, v) in zip(src, dst, strict=True):
+        x, y, u, v = x - sx, y - sy, u - tx, v - ty
+        a += x * u + y * v
+        b += x * v - y * u
+        norm += x * x + y * y
+    if norm == 0:
+        t = Transform.translate(tx - sx, ty - sy)
+    else:
+        ca, cb = a / norm, b / norm
+        t = Transform(ca, cb, -cb, ca, tx - (ca * sx - cb * sy), ty - (cb * sx + ca * sy))
+    err = max(math.dist(t.apply(*p), q) for p, q in zip(src, dst, strict=True))
+    return t, err
 
 
 def _moved_box(b: Box, t: Transform) -> Box:
@@ -853,7 +1181,9 @@ def _render(diff: DrawingDiff, *, clouds: bool, key: bool, unchanged: bool, move
                 styles=dict(_STYLES))  # fmt: skip
     still = [*diff.same]
     for c in diff.changes:
-        if c.status != "moved" or not moves:
+        # In gray where it is now: what only moved inside a change, and the layout's moves
+        # while their layers are hidden. A move in the design is drawn in blue and red.
+        if c.status != "moved" or (c.layout and not moves):
             still += c.moved_to
     if unchanged and still:
         by_layer: dict[str, list[Part]] = {}
@@ -866,14 +1196,14 @@ def _render(diff: DrawingDiff, *, clouds: bool, key: bool, unchanged: bool, move
                 label = new.layer(name).label or name.rsplit(SEP, 1)[-1].capitalize()
                 d.layers[lay] = Layer(8, label=label)
             d.add(Group(tuple(_placed_items(ps, new, "same")), layer=lay))
-    if any(c.status != "moved" for c in diff.changes):
+    if any(not c.layout for c in diff.changes):
         d.layers["changes"] = Layer(1, label="Changes")
-    if diff.count("moved"):
-        d.layers["moved"] = Layer(8, label="Moved only", visible=moves)
+    if any(c.layout for c in diff.changes):
+        d.layers["moved"] = Layer(8, label="Moved by the layout", visible=moves)
     pad = unit * 0.6
     for c in diff.changes:
         name = c.layer_name
-        d.layers[name] = Layer(_ACI[c.status], label=f"{c.number} · {c.status} · {c.label}")
+        d.layers[name] = Layer(_ACI[c.status], label=f"{c.number} · {c.title.lower()} · {c.label}")
         was, now = (c.moved_from, c.moved_to) if c.status == "moved" else (c.old, c.new)
         shift = Transform.translate(*c.offset) if c.offset else IDENTITY
         if was:
@@ -897,14 +1227,34 @@ def _render(diff: DrawingDiff, *, clouds: bool, key: bool, unchanged: bool, move
                 marks.append(replace(cloud(box, unit * 1.2), stroke=color, width=unit * 0.07))
             bx0, by0 = c.areas[0][0] - pad, c.areas[0][1] - pad
             marks += delta(bx0, by0 - unit * 0.15, unit, c.number, color)
-            d.layers[f"{name}{SEP}labels"] = Layer(7, label="Cloud and delta")
-            d.add(Group(tuple(marks), layer=f"{name}{SEP}labels", title=c.describe(),
+            if c.motion and c.motion.distance_mm and not c.offset:
+                marks += _arrow(c, unit, font, color, new.units)
+            d.layers[f"{name}{SEP}labels"] = Layer(7, label="Markup")
+            d.add(Group(tuple(marks), layer=f"{name}{SEP}labels", title=c.describe(new.units),
                         meta=Meta.of(f"change-{c.number}", "change", status=c.status,
                                      label=c.label)))  # fmt: skip
     if key:
         d.layers["notes"] = Layer(7, label="Key")
         d.add(Group(tuple(_key(diff, x1 + unit * 3, y0, font, moves)), layer="notes"))
     return d.fit(unit * 2)
+
+
+def _arrow(c: Change, unit: float, font: float, color: str, units: str) -> list:
+    """An arrow from where a part was to where it is, with how far it went (and turned)."""
+    m = c.motion
+    x1, y1 = m.x_mm, m.y_mm
+    x2, y2 = x1 + m.dx_mm, y1 + m.dy_mm
+    line = Line(x1, y1, x2, y2, color=color, width=unit * 0.08, dash=True, arrow="end")
+    text = m.describe(units).replace("; ", ", ")
+    angle = math.degrees(math.atan2(-(y2 - y1), x2 - x1))
+    if angle > 90 or angle < -90:
+        angle += 180
+    nx, ny = -(y2 - y1) / m.distance_mm, (x2 - x1) / m.distance_mm  # beside the arrow
+    if ny > 0:
+        nx, ny = -nx, -ny
+    mx, my = (x1 + x2) / 2 + nx * font, (y1 + y2) / 2 + ny * font
+    return [line, Circle(x1, y1, unit * 0.12, fill=color),
+            Text(mx, my, text, font, color=color, rotate=angle)]  # fmt: skip
 
 
 _ACI = {"added": 1, "removed": 5, "changed": 6, "moved": 8}  # red, blue, magenta in CAD
@@ -925,17 +1275,19 @@ def _key(diff: DrawingDiff, x: float, y: float, font: float, moves: bool) -> lis
     totals = ", ".join(f"{diff.count(s)} {s}" for s in STATUSES)
     items.append(Text(x, y, f"{len(diff.changes)} changes: {totals}", font, color="#52514e",
                       anchor="start"))  # fmt: skip
-    if diff.count("moved") and not moves:
+    if any(c.layout for c in diff.changes) and not moves:
         y += line
-        items.append(Text(x, y, "Moved only: hidden, on the layer Moved only", font,
+        items.append(Text(x, y, "Moved by the layout: hidden, on their own layer", font,
                           color="#52514e", anchor="start"))  # fmt: skip
     y += line * 1.2
     for c in diff.changes:
-        if c.status == "moved" and not moves:
+        if c.layout and not moves:
             continue
         color = _COLORS[c.status]
         items += delta(x + font * 0.9, y + font * 0.55, font * 1.7, c.number, color)
-        text = f"{c.status.capitalize()}: {c.label}"
+        text = f"{c.title}: {c.label}"
+        if c.motion and not c.layout:
+            text += f", {c.motion.describe(diff.new.units)}"
         items.append(Text(x + font * 2.4, y, text, font, color="#0b0b0b", anchor="start"))
         y += line
     return items

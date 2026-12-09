@@ -51,13 +51,15 @@ change, and the shape's `Meta` id or title, or that of the group around it, says
 ... )
 >>> diff = compare(rev_a, rev_b)
 >>> print(diff.summary())
-2 changes: 1 added, 0 removed, 1 changed, 0 moved; 2 shapes unchanged.
-1. Changed: AK14 (layer 0)
+2 changes: 1 added, 0 removed, 0 changed, 1 moved; 2 shapes unchanged.
+1. Moved: AK14 (layer 0), 300 mm right
 2. Added: AL14 (layer 0)
 ```
 
-A label with no id of its own goes with the part it sits on, so AK14's name moved with AK14
-and AL14's came with AL14. A part that went and another that came in its place are one
+A label with no id of its own goes with the part it sits on, and so does a detail drawn on
+the part's layer inside it (a cabinet's front edge), so AK14's name moved with AK14 and
+AL14's came with AL14. AK14 kept its shapes, so it *moved*: one move takes every shape of it
+onto the new revision's, and the comparison says how far (more on moves below). A part that went and another that came in its place are one
 change, *replaced*. Shapes that belong to nothing and aren't text, such as a check's problem
 markers, are one change for each kind on each layer, clouded wherever they are.
 
@@ -65,13 +67,14 @@ markers, are one change for each kind on each layer, clouded wherever they are.
 
 `diff.drawing()` draws it: what is unchanged in light gray, the old revision's shapes in
 blue, the new one's in red, a revision cloud and a numbered delta around each change, and a
-key listing them. It is an ordinary `Drawing`, so it goes to SVG, PDF, DXF or PNG like any
+key listing them. A part that moved gets an arrow from where it was to where it is, with how
+far it went and how it turned. It is an ordinary `Drawing`, so it goes to SVG, PDF, DXF or PNG like any
 other, and each change is a layer, with its old and new sides as sublayers:
 
 ```pycon
 >>> d = diff.drawing()
 >>> [(n.name, n.label) for top in d.layer_tree() for n in top.walk() if "changes" in n.name]
-[('changes', 'Changes'), ('changes/01', '1 · changed · AK14'), ('changes/01/old', 'Old (blue)'), ('changes/01/new', 'New (red)'), ('changes/01/labels', 'Cloud and delta'), ('changes/02', '2 · added · AL14'), ('changes/02/new', 'New (red)'), ('changes/02/labels', 'Cloud and delta')]
+[('changes', 'Changes'), ('changes/01', '1 · moved · AK14'), ('changes/01/old', 'Old (blue)'), ('changes/01/new', 'New (red)'), ('changes/01/labels', 'Markup'), ('changes/02', '2 · added · AL14'), ('changes/02/new', 'New (red)'), ('changes/02/labels', 'Markup')]
 ```
 
 Here is the data hall from [lay out a data hall](../../howto/floor-plan.md), revision A
@@ -86,7 +89,7 @@ checks add are one change:
 
 In the [hall comparison PDF](../files/compare-hall.pdf), the layer panel of Acrobat,
 Bluebeam, Foxit or PDF-XChange lists *Changes*, then each change by number, status and name,
-with *Old (blue)*, *New (red)* and *Cloud and delta* under it. Hide a change to read the
+with *Old (blue)*, *New (red)* and *Markup* (its cloud, delta and any arrow) under it. Hide a change to read the
 drawing without it, or hide every *Old* to see revision B marked up. The unchanged content
 keeps its original layers under *Unchanged*, so the grid or the labels can go too. The SVG
 opens in Inkscape with the same layers ([drawing layers](2026-12-08-drawing-layers.md) has
@@ -101,6 +104,45 @@ True
 True
 ```
 
+## Moves, turns and relocations
+
+A part that keeps its shapes but sits somewhere else is still the same part, and a reviewer
+wants to know where it went. For each part that changed, every pair of its old and new
+shapes that look alike proposes the moves, turns and scalings that would take one onto the
+other (a rectangle from each of its corners, text along its baseline); the one that lands
+the most shapes wins, with the fewest turns on a tie. If it lands them all, the part
+*moved*, *rotated* or *scaled*, and the change carries a `Motion`:
+
+```pycon
+>>> m = diff.changes[0].motion
+>>> m.dx_mm, m.rotate_deg, m.describe()
+(300.0, 0.0, '300 mm right')
+>>> from ictdesigntools.draw.diff import Motion
+>>> Motion(9000, 2270, 180).describe()
+'9 m right, 2.27 m down; rotated 180°'
+```
+
+Cabinets on a floor plan are named for their grid position, so a cabinet moved to another
+row comes back under a new name. A part that went and one that came, named by their titles,
+whose shapes (all but the text that names them) one motion lands on each other, are one
+part *relocated*. Here a cabinet of row C moved to the end of row D and turned to face row
+D's way; its clearances came along:
+
+```pycon
+>>> import sys
+>>> sys.path.insert(0, "examples/blog")
+>>> import visual_diff
+>>> print(visual_diff.relocation().summary())
+1 change: 0 added, 0 removed, 0 changed, 1 moved; 1452 shapes unchanged.
+1. Moved and rotated: AO14 to BD17 (equipment), 9 m right, 2.27 m down; rotated 180°
+```
+
+![A cabinet moved from row C to the end of row D, its old place in blue, its new place in red, and a dashed arrow between them labeled 9 m right, 2.27 m down, rotated 180°](../images/compare-relocation.svg)
+
+A part that moved *and* changed (a cabinet that moved and gained a problem marker) says so:
+*Moved, with changes*. Parts with a `Meta` id are never relocated to another id: an id says
+who a part is, so a new id is a new part.
+
 ## When the layout moves: diagrams
 
 A schematic or network diagram lays itself out from its content, so one new switch moves
@@ -113,7 +155,7 @@ switch, ACC-A3, added:
 
 With `moves=True`, the comparison uses what the model knows. A part whose `Meta` kind and data
 are the same in both revisions, and whose shapes look the same wherever they are, only
-*moved*: a switch the layout shifted, a link it rerouted. Shapes that belong to nothing and
+*moved*: a switch the layout shifted, a link it rerouted (*reshaped*). Shapes that belong to nothing and
 moved together by one distance, such as the notes, moved too. Moves are numbered last, drawn
 in gray where they are now, and their old and new places wait on a hidden *Moved only* layer.
 A part that moved *and* changed has its old shapes moved to where it is now, so only the
@@ -133,7 +175,7 @@ difference shows:
 3 changes: 1 added, 0 removed, 1 changed, 1 moved; 0 shapes unchanged.
 1. Added: switch ACC-A3 (layer 0)
 2. Changed: switch ACC-A2 (layer 0)
-3. Moved: switch ACC-A1 (layer 0)
+3. Moved: switch ACC-A1 (layer 0), 30 mm right
 >>> [(p.shape.text, c.offset) for c in diff.changes[1:2] for p in c.old]
 [('2.4:1', (30.0, 0.0))]
 ```
@@ -157,6 +199,10 @@ is the design, and a cabinet that moved 300 mm is exactly what a reviewer wants 
 - **SVG tree diffs.** Tools that match SVG elements by id and tag work on markup, and see
   formatting and attribute order as changes unless they normalize first. Comparing the model
   skips that: nothing is written before it's compared.
+- **Shape matching under turns and scales.** CAD compare tools and image methods (moment
+  invariants) can tell a shape from its turned or scaled copy. Here every part that kept its
+  shapes is fitted with one least-squares move, turn and uniform scale, which is exact for
+  drawings the library makes; a mirror isn't fitted yet.
 - **Boolean geometry.** CAD compare tools can also compute the area that changed (the
   symmetric difference of two outlines). It isn't here yet; the clouds and the old and new
   outlines carry most of the meaning, and it would need a geometry library.

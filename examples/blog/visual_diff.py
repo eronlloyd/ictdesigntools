@@ -4,13 +4,15 @@ the old in blue and the new in red.
 
     python examples/blog/visual_diff.py [out_dir]
 
-Writes ``compare-hall.svg``, ``compare-campus-overlay.svg`` (every moved shape a change, as
+Writes ``compare-hall.svg``, ``compare-relocation.svg`` (a cabinet moved to another row and
+turned), ``compare-campus-overlay.svg`` (every moved shape a change, as
 an overlay tool shows it), ``compare-campus.svg`` (with the moves told apart) and, with
 ``ictdesigntools[pdf]``, ``compare-hall.pdf`` and ``compare-campus.pdf``, whose layer panels
 switch each change on and off. Open the SVGs in Inkscape to see the same layers there.
 """
 
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 from ictdesigntools.draw import Drawing, svg_file
@@ -31,6 +33,19 @@ def hall() -> DrawingDiff:
     rev_a, rev_b = data_hall.layout(), data_hall.mistakes()
     rev_b.name = rev_a.name
     return compare(floor_plan(rev_a), floor_plan(rev_b))
+
+
+def relocation() -> DrawingDiff:
+    """Revision A of the hall against revision C, where a cabinet of row C moved to the end of
+    row D, turned to face row D's way. Cabinets are named for their grid position, so it
+    changes name too. Checks are left off, to show the move alone."""
+    rev_a, rev_c = data_hall.layout(), data_hall.layout()
+    row_c = [i for i, p in enumerate(rev_c.racks) if p.group and p.group.slug == "row-c"]
+    cabinet = rev_c.racks.pop(row_c[5])
+    end = [p for p in rev_c.racks if p.group and p.group.slug == "row-d"][-1]
+    rev_c.racks.append(replace(cabinet, x=end.x + 600, y=end.y, facing=end.facing,
+                               group=end.group))  # fmt: skip
+    return compare(floor_plan(rev_a, problems=False), floor_plan(rev_c, problems=False))
 
 
 def campus_rev_b() -> Topology:
@@ -57,6 +72,7 @@ def campus(moves: bool = True) -> DrawingDiff:
 def drawings() -> dict[str, Drawing]:
     return {
         "compare-hall.svg": hall().drawing(),
+        "compare-relocation.svg": relocation().drawing(),
         "compare-campus-overlay.svg": campus(moves=False).drawing(),
         "compare-campus.svg": campus().drawing(),
     }
@@ -74,6 +90,7 @@ def pdfs() -> dict[str, bytes]:
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     out.mkdir(parents=True, exist_ok=True)
+    print(relocation().summary())
     print(campus().summary())
     for name, d in drawings().items():
         (out / name).write_bytes(svg_file(d))
