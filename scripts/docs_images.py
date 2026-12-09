@@ -97,6 +97,7 @@ def files() -> dict[Path, bytes]:
     try:
         out[ROOT / "docs/blog/files/splice-diagrams.pdf"] = example("blog/splice_diagrams.py").pdf()
         out[ROOT / "docs/blog/files/hall-layers.pdf"] = example("blog/layers.py").pdf()
+        out[ROOT / "docs/blog/files/building-risers.pdf"] = example("schematic/bonding.py").pdf()
         out[ROOT / "docs/blog/files/class3-single-lines.pdf"] = example("schematic/class3.py").pdf()
     finally:
         rl_config.invariant = 0
