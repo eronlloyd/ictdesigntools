@@ -19,6 +19,12 @@ between, including new data and functions that keep the API compatible.
   new `data/planning.toml` holds the availability classes F0 to F4 (unverified, from a
   restatement of the standard), rack data for DGX H100, H200, B200 and GB200 NVL72, and
   planning defaults. A how-to and `examples/planning/size_hall.py` show it.
+- Planning sweeps (#200). `planning.sweep` composes a requirement over every combination of
+  requirement fields and module settings (`Hall.racks_per_row`), checks and scores each
+  option (floor area, area per MW, facility load, UPS modules and CDUs, stranded power and
+  cooling, halls), and gives the Pareto front, a weighted ranking, a table and CSV, and a
+  bisection `search` for the smallest or largest setting that fits. `spaces.capacity.report`
+  now checks the spaces on a floor against the floor's area.
 - AMD Helios, provisional (#191). `data/superpods.toml` gains an `amd-helios` row (72 MI455X
   a rack, three 800G scale-out ports per GPU, an assumed three-tier fabric of 128-port
   switches), and `data/optics.toml` 800GBASE-DR8 and SR8 on MPO-16. The fabric example adds a

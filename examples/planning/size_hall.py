@@ -9,7 +9,8 @@ each discipline has to confirm.
 
 from collections import Counter
 
-from ictdesigntools.planning import Hall, Requirement, compose
+from ictdesigntools.planning import Hall, Requirement, compose, pareto, search, sweep
+from ictdesigntools.planning.sweep import csv
 from ictdesigntools.spaces.capacity import register, report, view
 
 for klass in ("F2", "F3", "F4"):
@@ -32,3 +33,13 @@ for line in view(r := report(compose(Requirement("F3", gpus=4608, utility_kw=200
     print(" ", line)
 print()
 print("Open assumptions by owner:", dict(Counter(p.owner for _, p in register(r.plan))))
+
+print()
+print("Sweep: class and power block, Pareto front on floor area and stranded power")
+need = Requirement("DC-2", gpus=4608, utility_kw=20000, phases=2)
+options = sweep(need, {"availability": ["F2", "F3", "F4"], "Power.block_kw": [1250, 2500]})
+print(csv(options, ["floor_m2", "ups_modules", "stranded_power_kw"]))
+print("Front:", [o.label() for o in pareto(options, ["floor_m2", "stranded_power_kw"])])
+site = Requirement("Site A", sus=1, utility_kw=10000, floor_area_m2=3000)
+best = search(site, "sus", range(1, 17), largest=True)
+print(f"Most GB200 SUs on 10 MW and 3,000 m²: {best.settings['sus']} ({best.report.racks} racks)")
