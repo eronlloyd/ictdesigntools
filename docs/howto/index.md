@@ -25,6 +25,9 @@ the [tutorial](../intro/tutorial01.md).
   leaf-spine fabric, with oversubscription, redundancy and VLANs checked.
 - [Map a building's cross-connects](cross-connect-map.md): which port goes to which, room to
   room, with a cable schedule and duplex circuits traced for polarity.
+- [Plan the fiber for a GPU cluster fabric](ai-fabric.md): a rail-optimized fabric after
+  NVIDIA's DGX SuperPOD, checked against its published counts, with the fiber it lights
+  between tiers and racks.
 - [Keep a building's capacity plan in one file](capacity-plan.md): IT load, power, cooling,
   floor loading and telecom rooms from one set of parameters, each with its owner and source,
   checked, viewed per discipline and compared between revisions.

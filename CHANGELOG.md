@@ -19,6 +19,16 @@ between, including new data and functions that keep the API compatible.
   parameters behind them, `register` the open assumptions by owner, and `diff` what changed
   between revisions. `data/capacity.toml` holds the fluids and the room rule, cited. A how-to
   guide and `examples/capacity/plan.py`, with two revisions of an example plan, show it.
+- Fiber for GPU cluster fabrics (#189). `network.rail.rail_optimized` builds a
+  rail-optimized, non-blocking fabric after NVIDIA's DGX SuperPOD reference architectures,
+  each device in a rack; its switch, cable and transceiver counts match NVIDIA's published
+  tables for DGX B200 (NDR) and DGX B300 (XDR), which the tests check. Links take an `optic`
+  from the new `data/optics.toml` (connector, fibers held and lit; the XDR rows are
+  assumptions, flagged), and `topology.fiber_runs` adds up links, connectors, fibers lit,
+  strands and trunks between tiers or racks. `topology.group` gathers like devices for
+  drawing, `from_topology` labels links with the fibers they light and tabulates them by
+  tier, and `schematic.models.from_fiber_runs` draws the schedule rack to rack. A how-to
+  guide and `examples/schematic/ai_fabric.py` show it.
 - Cross-connect maps (#186). `schematic.models.from_plant` draws a `cabling.connections`
   plant room by room: each rack's devices, every cable by its media, numbered and labeled at
   each end with the ports it lands on, a cable schedule (ends, assembly or type, length,

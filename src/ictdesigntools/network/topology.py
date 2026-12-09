@@ -26,11 +26,13 @@ tier under it) and sends it up its uplinks. ``check`` finds:
 """
 
 from dataclasses import dataclass, field
+from functools import cache
 
 from ..draw.graph import Graph
 
 __all__ = ["Vlan", "Device", "NetLink", "Topology", "Capacity", "Problem", "TopologyReport",
-           "tier_rank", "max_ratio", "check", "from_graph"]  # fmt: skip
+           "tier_rank", "max_ratio", "optic", "check", "from_graph", "group",
+           "FiberRun", "fiber_runs"]  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -44,16 +46,20 @@ class Vlan:
 
 @dataclass
 class Device:
-    """A switch: its ``name`` and ``tier`` (a ``tier`` row of ``data/network.toml``:
-    ``"core"``, ``"distribution"``, ``"access"``, ``"spine"``, ``"leaf"``), the ports it
-    serves endpoints on (``access_ports`` of ``access_gbps`` each), and the ``vlans`` it puts
-    them on."""
+    """A switch (or a server): its ``name`` and ``tier`` (a ``tier`` row of
+    ``data/network.toml``: ``"core"``, ``"distribution"``, ``"access"``, ``"spine"``,
+    ``"leaf"``, ``"server"``), the ports it serves endpoints on (``access_ports`` of
+    ``access_gbps`` each), and the ``vlans`` it puts them on. ``location`` is where it stands
+    (a rack, a row or a room), to add up the fiber between places; ``quantity`` greater
+    than one makes it a group of like devices, as ``group`` builds."""
 
     name: str
     tier: str
     access_ports: int = 0
     access_gbps: float = 1.0
     vlans: tuple[int, ...] = ()
+    location: str = ""
+    quantity: int = 1
 
 
 @dataclass
@@ -61,7 +67,7 @@ class NetLink:
     """Links from switch ``a`` up to switch ``b`` (or between peers in one tier): ``count``
     links of ``gbps`` each, bundled when there are several (``lag``, the bundle's name), and
     the ``vlans`` they allow; ``None`` allows all. ``media`` is a NetBox cable type, for the
-    drawing."""
+    drawing, and ``optic`` a row of ``data/optics.toml``, for the fibers each link lights."""
 
     a: str
     b: str
@@ -70,6 +76,7 @@ class NetLink:
     vlans: tuple[int, ...] | None = None
     lag: str = ""
     media: str = ""
+    optic: str = ""
 
     @property
     def name(self) -> str:
@@ -78,6 +85,21 @@ class NetLink:
     @property
     def total_gbps(self) -> float:
         return self.gbps * self.count
+
+    @property
+    def connectors(self) -> int:
+        """The connectors the links take at each end (MPOs, LCs), by their optic; 0 without."""
+        return optic(self.optic)["connectors"] * self.count if self.optic else 0
+
+    @property
+    def lit_fibers(self) -> int:
+        """The fibers the links light, by their optic; 0 without one."""
+        return optic(self.optic)["lit_fibers"] * self.count if self.optic else 0
+
+    @property
+    def strands(self) -> int:
+        """The fibers the links' connectors hold, lit or dark: what they take of a trunk."""
+        return (optic(self.optic)["fibers_per_connector"] * self.connectors) if self.optic else 0
 
     @property
     def speed(self) -> str:
@@ -132,6 +154,26 @@ def _tiers() -> dict[str, dict]:
     from ..data import rows
 
     return {row["slug"]: row for row in rows("network", "tier")}
+
+
+@cache
+def _optics() -> dict[str, dict]:
+    from ..data import rows
+
+    return {row["slug"]: row for row in rows("optics", "optic")}
+
+
+def optic(slug: str) -> dict:
+    """A row of ``data/optics.toml``: a port's connector, connectors, fibers lit and held.
+
+    >>> o = optic("ndr-400g-sr4")
+    >>> o["connector"], o["lit_fibers"], o["fibers_per_connector"]
+    ('mpo', 8, 12)
+    """
+    found = _optics().get(slug)
+    if found is None:
+        raise KeyError(f"No optic {slug!r}; use one of {', '.join(sorted(_optics()))}.")
+    return found
 
 
 def tier_rank(tier: str) -> int:
@@ -210,7 +252,8 @@ def check(topology: Topology) -> TopologyReport:
 
     capacity = {}
     for d in t.devices:
-        down = d.access_ports * d.access_gbps + sum(k.total_gbps for k in downs[d.name])
+        down = d.access_ports * d.access_gbps * d.quantity
+        down += sum(k.total_gbps for k in downs[d.name])
         up = sum(k.total_gbps for k in ups[d.name])
         capacity[d.name] = cap = Capacity(down, up)
         limit = t.max_ratios.get(d.tier, max_ratio(d.tier))
@@ -220,7 +263,8 @@ def check(topology: Topology) -> TopologyReport:
             problems.append(Problem("oversubscription", message, d.name))
         if tier_rank(d.tier) > top and not ups[d.name]:
             problems.append(Problem("connect", f"{d.name} has no uplink.", d.name))
-        elif t.redundant and ups[d.name] and len({t.upper(k) for k in ups[d.name]}) < 2:
+        elif t.redundant and ups[d.name] and sum(
+                t.device(u).quantity for u in {t.upper(k) for k in ups[d.name]}) < 2:  # fmt: skip
             message = f"{d.name}'s uplinks all go to {t.upper(ups[d.name][0])}; it needs two."
             problems.append(Problem("redundancy", message, d.name))
 
@@ -263,7 +307,7 @@ def from_graph(g: Graph, name: str = "Fabric", *, media: str = "") -> Topology:
     t = Topology(name)
     for n, attrs in g.nodes.items():
         role = attrs.get("role", "")
-        if role in tiers:
+        if role in tiers and role != "server":  # leaves' downlinks already count servers
             ports, gbps = int(attrs.get("downlinks", 0)), float(attrs.get("downlink_gbps", 1.0))
             t.devices.append(Device(n, role, access_ports=ports, access_gbps=gbps))
     kept = {d.name for d in t.devices}
@@ -280,3 +324,84 @@ def from_graph(g: Graph, name: str = "Fabric", *, media: str = "") -> Topology:
             found.count += 1
     t.links = list(bundles.values())
     return t
+
+
+def group(topology: Topology, key=None, name: str = "") -> Topology:
+    """The topology with like devices gathered into one: ``key(device)`` names the group a
+    device goes in (by default its tier and location). Each group is a ``Device`` with the
+    ``quantity`` it holds; the links between two groups become one ``NetLink`` with their
+    count, so a fabric of hundreds of nodes draws as a few blocks.
+
+    >>> t = Topology("F", devices=[Device(f"n{i}", "server", location="R1") for i in (1, 2)]
+    ...                  + [Device("leaf1", "leaf", location="R9")],
+    ...              links=[NetLink(f"n{i}", "leaf1", 400, optic="ndr-400g-sr4") for i in (1, 2)])
+    >>> g = group(t)
+    >>> [(d.name, d.quantity) for d in g.devices], g.links[0].count
+    ([('server R1', 2), ('leaf R9', 1)], 2)
+    """
+    key = key or (lambda d: f"{d.tier} {d.location}".strip())
+    members: dict[str, list[Device]] = {}
+    for d in topology.devices:
+        members.setdefault(key(d), []).append(d)
+    of = {d.name: g for g, ds in members.items() for d in ds}
+    out = Topology(name or topology.name, vlans=list(topology.vlans),
+                   redundant=topology.redundant, max_ratios=dict(topology.max_ratios))  # fmt: skip
+    for g, ds in members.items():
+        first = ds[0]
+        where = first.location if all(d.location == first.location for d in ds) else ""
+        out.devices.append(Device(g, first.tier, first.access_ports, first.access_gbps,
+                                  first.vlans, where, sum(d.quantity for d in ds)))  # fmt: skip
+    bundles: dict[tuple, NetLink] = {}
+    for k in topology.links:
+        ident = (of[k.a], of[k.b], k.gbps, k.optic, k.media, k.vlans)
+        found = bundles.get(ident)
+        if found is None:
+            bundles[ident] = NetLink(of[k.a], of[k.b], k.gbps, k.count, k.vlans,
+                                     media=k.media, optic=k.optic)  # fmt: skip
+        else:
+            found.count += k.count
+    out.links = list(bundles.values())
+    return out
+
+
+@dataclass(frozen=True, slots=True)
+class FiberRun:
+    """The fiber between two places (or within one, ``a == b``): the links, the connectors
+    at each end, the fibers lit and the strands the connectors hold."""
+
+    a: str
+    b: str
+    links: int
+    connectors: int
+    lit_fibers: int
+    strands: int
+
+    def trunks(self, fibers: int = 144) -> int:
+        """Trunk cables of ``fibers`` strands each that carry the run's connectors."""
+        return -(-self.strands // fibers)
+
+
+def fiber_runs(topology: Topology, by=None) -> list[FiberRun]:
+    """The fiber the links light between places, ``by(device)`` naming a device's place (its
+    ``location`` by default; its ``tier`` for the fiber between tiers). Links without an
+    ``optic`` are left out. Runs come largest first.
+
+    >>> t = Topology("F", devices=[Device("n1", "server", location="R1"),
+    ...                            Device("leaf1", "leaf", location="R9")],
+    ...              links=[NetLink("n1", "leaf1", 400, count=8, optic="ndr-400g-sr4")])
+    >>> run = fiber_runs(t)[0]
+    >>> run.connectors, run.lit_fibers, run.strands, run.trunks(144)
+    (8, 64, 96, 1)
+    """
+    by = by or (lambda d: d.location)
+    place = {d.name: by(d) for d in topology.devices}
+    runs: dict[tuple[str, str], list[int]] = {}
+    for k in topology.links:
+        if not k.optic:
+            continue
+        a, b = sorted((place[k.a], place[k.b]))
+        total = runs.setdefault((a, b), [0, 0, 0, 0])
+        for i, v in enumerate((k.count, k.connectors, k.lit_fibers, k.strands)):
+            total[i] += v
+    found = [FiberRun(a, b, *v) for (a, b), v in runs.items()]
+    return sorted(found, key=lambda r: (-r.strands, r.a, r.b))

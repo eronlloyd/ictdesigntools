@@ -52,8 +52,8 @@ def test_bare_values_become_assumed_parameters_owned_by_their_discipline():
         Parameter(1, "civil")
     with pytest.raises(ValueError, match="Status"):
         Parameter(1, status="final")
-    with pytest.raises(ValueError, match="not colour"):
-        Basis(pue={"value": 1.2, "colour": "red"})
+    with pytest.raises(ValueError, match="not units"):
+        Basis(pue={"value": 1.2, "units": "kW"})
     with pytest.raises(ValueError, match="redundancy"):
         Basis(power_redundancy="3N")
     with pytest.raises(ValueError, match="liquid_fraction"):
