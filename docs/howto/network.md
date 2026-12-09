@@ -83,4 +83,7 @@ leaf its server ports:
 3.0
 ```
 
+To count the fiber a fabric lights, and to build the rail-optimized fabrics of GPU clusters,
+see [plan the fiber for a GPU cluster fabric](ai-fabric.md).
+
 ![A leaf-spine fabric: four spines and six leaves, every leaf linked to every spine at 400G, each leaf 3:1](images/fabric-network.svg)

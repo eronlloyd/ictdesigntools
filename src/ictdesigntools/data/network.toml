@@ -32,3 +32,8 @@ slug = "access"
 level = 3
 max_ratio = 20
 source = "Cisco, Campus Network for High Availability Design Guide: 20:1 for access ports on the access-to-distribution uplink"
+
+[[tier]]
+slug = "server"
+level = 3
+source = "Compute nodes under the leaves of a rail-optimized fabric, as in NVIDIA DGX SuperPOD reference architectures"

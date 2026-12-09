@@ -26,7 +26,8 @@ and splitter limits), ``interfaces.toml`` (optical transceiver interfaces) and
 (Power over Ethernet types, classes and conductor resistance) and ``device_numbers.toml``
 (IEEE C37.2 device function numbers for power single lines) and ``bonding.toml``
 (TIA-607 bonding conductor sizes and minimums) and ``backbone.toml`` (TIA-568 backbone
-distances by media) and ``network.toml`` (network tiers and their oversubscription limits).
+distances by media) and ``network.toml`` (network tiers and their oversubscription
+limits) and ``optics.toml`` (fabric optics and the fibers each port lights).
 """
 
 import tomllib
