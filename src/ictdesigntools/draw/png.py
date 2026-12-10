@@ -242,7 +242,7 @@ def png_file(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
     ----------
     compress_level
         zlib's level, 0 (none, fastest) to 9 (smallest, slowest). The default, 6, writes a
-        23-sheet set about 2.5 times faster than ``optimize`` for files about a fifth larger.
+        23-sheet set about 2.5 times faster than ``optimize`` for files 1% larger.
     optimize
         Search harder for the smallest file: about as small as level 9, and slow.
     palette

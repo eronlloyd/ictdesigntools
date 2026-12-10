@@ -300,7 +300,7 @@ between, including new data and functions that keep the API compatible.
 
 ### Changed
 - PNG files write about 2.5 times faster: `png_file` compresses at zlib level 6 instead of
-  searching for the smallest file (`optimize=True`, still there), for files about a fifth larger.
+  searching for the smallest file (`optimize=True`, still there), for files 1% larger.
   `compress_level` sets the level, and `palette=True` reduces a page to 256 colors, about a third
   of the bytes for a line drawing. `png_files` draws many drawings, such as a sheet set's pages,
   in worker processes. The H100 example set now builds in 6 s instead of 25 s on four cores
