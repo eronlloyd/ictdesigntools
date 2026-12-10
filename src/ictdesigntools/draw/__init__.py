@@ -64,6 +64,8 @@ from .drawing import (
     LayerError,
     LayerNode,
     annotation,
+    linetype_pattern,
+    linetypes,
     standard_layers,
 )
 from .layout import RACK_UNIT_MM, RACK_WIDTH_MM, circle_hull, convex_hull, grid, rack_y, stack
@@ -92,7 +94,7 @@ from .transform import IDENTITY, Transform, rotate, scale, translate
 __all__ = [
     "INK", "MUTED", "PAPER", "SOIL", "Drawing",
     "ANNOTATIONS", "STANDARD_LAYERS", "Layer", "LayerError", "LayerNode", "annotation",
-    "standard_layers",
+    "standard_layers", "linetypes", "linetype_pattern",
     "RACK_UNIT_MM", "RACK_WIDTH_MM", "circle_hull", "convex_hull", "grid", "rack_y", "stack",
     "Arc", "Circle", "Component", "Dim", "Earth", "Group", "Hatch", "Line", "Meta", "Polygon",
     "Polyline", "Rect", "Ring", "Style", "Text", "Use",

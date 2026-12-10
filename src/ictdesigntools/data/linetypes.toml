@@ -1,0 +1,87 @@
+# Line types for drawings, by their AutoCAD names (acad.lin and acadiso.lin), drawn to the
+# proportions of ISO 128-2. Read by ictdesigntools.draw.
+#
+# pattern lists the lengths of one repeat in multiples of the line's width d: a positive number
+# is drawn, a negative one is a gap. ISO 128-2 Table 4 gives dashes of 12 d, long dashes of about
+# 24 d, short dashes of 6 d, gaps of 3 d, spaces of 18 d and dots of at most d; a dot is drawn
+# here as 0.5 d. iso is the ISO 128-2 line type number. An empty pattern is a continuous line.
+
+[[linetype]]
+slug = "continuous"
+name = "CONTINUOUS"
+iso = "01"
+description = "Continuous line"
+pattern = []
+source = "ISO 128-2:2020, Table 1 (No. 01); name as in AutoCAD acad.lin"
+
+[[linetype]]
+slug = "dashed"
+name = "DASHED"
+iso = "02"
+description = "Dashed line"
+pattern = [12, -3]
+source = "ISO 128-2:2020, Table 1 and Table 4 (No. 02: dash 12 d, gap 3 d); name as in AutoCAD acad.lin"
+
+[[linetype]]
+slug = "hidden"
+name = "HIDDEN"
+iso = "02"
+description = "Hidden outline: the dashed line"
+pattern = [12, -3]
+source = "ISO 128-2:2020, Table 1 and Table 4 (No. 02, the line type of hidden edges and outlines); name as in AutoCAD acad.lin"
+
+[[linetype]]
+slug = "dashed-spaced"
+name = "DASHEDSPACED"
+iso = "03"
+description = "Dashed spaced line"
+pattern = [12, -18]
+source = "ISO 128-2:2020, Table 1 and Table 4 (No. 03: dash 12 d, space 18 d)"
+
+[[linetype]]
+slug = "center"
+name = "CENTER"
+iso = "04"
+description = "Long-dashed dotted line: center lines"
+pattern = [24, -3, 0.5, -3]
+source = "ISO 128-2:2020, Table 1 and Table 4 (No. 04: long dash about 24 d, gap 3 d, dot at most d); name as in AutoCAD acad.lin"
+
+[[linetype]]
+slug = "phantom"
+name = "PHANTOM"
+iso = "05"
+description = "Long-dashed double-dotted line"
+pattern = [24, -3, 0.5, -3, 0.5, -3]
+source = "ISO 128-2:2020, Table 1 and Table 4 (No. 05: long dash about 24 d, gap 3 d, dot at most d); name as in AutoCAD acad.lin"
+
+[[linetype]]
+slug = "dot"
+name = "DOT"
+iso = "07"
+description = "Dotted line"
+pattern = [0.5, -3]
+source = "ISO 128-2:2020, Table 1 and Table 4 (No. 07: dot at most d, gap 3 d); name as in AutoCAD acad.lin"
+
+[[linetype]]
+slug = "dashdot"
+name = "DASHDOT"
+iso = "10"
+description = "Dashed dotted line"
+pattern = [12, -3, 0.5, -3]
+source = "ISO 128-2:2020, Table 1 and Table 4 (No. 10: dash 12 d, gap 3 d, dot at most d); name as in AutoCAD acad.lin"
+
+[[linetype]]
+slug = "border"
+name = "BORDER"
+iso = "11"
+description = "Double-dashed dotted line"
+pattern = [12, -3, 12, -3, 0.5, -3]
+source = "ISO 128-2:2020, Table 1 and Table 4 (No. 11: dash 12 d, gap 3 d, dot at most d); name and shape (dash, dash, dot) as AutoCAD acad.lin BORDER"
+
+[[linetype]]
+slug = "divide"
+name = "DIVIDE"
+iso = "12"
+description = "Dashed double-dotted line"
+pattern = [12, -3, 0.5, -3, 0.5, -3]
+source = "ISO 128-2:2020, Table 1 and Table 4 (No. 12: dash 12 d, gap 3 d, dot at most d); name as in AutoCAD acad.lin"
