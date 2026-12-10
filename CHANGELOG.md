@@ -302,6 +302,9 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- PNG output draws a drawing too big to supersample at once in bands instead of refusing it, so
+  the 258-rack GB200 test fit writes 3,000 px wide (3,000 × 8,616) in 3.5 s; only the finished
+  image is limited to 40 million pixels (#233).
 - PNG output leaves out hidden layers (`Layer(visible=False)`), as SVG and PDF show them.
 - American spelling throughout, so key terms stay consistent (*fiber*, *meter*, *color*,
   *center*, *catalog*). This renames public API; the next release is a minor version:
