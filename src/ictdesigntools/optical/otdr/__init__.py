@@ -4,7 +4,9 @@
 the instrument, the event table and the samples, every quantity with its unit in its name.
 ``read_many()`` reads a batch, in one process or several, and can hand back each failure as a
 value instead of stopping. ``Trace.to_dict()`` and ``to_json()`` give JSON-safe values for a
-pipeline, the same bytes for the same file every time.
+pipeline, the same bytes for the same file every time. ``write()`` turns a trace back into a
+file, byte for byte when nothing changed, and ``synthetic()`` makes a license-clean trace of a
+designed channel (``synthesize()`` from a list of events), the same bytes for the same seed.
 
 Damaged input always raises ``OtdrError``, which names the block and the byte where reading
 stopped, never another exception, a hang or a partial trace. Unknown blocks are kept as bytes
@@ -20,11 +22,18 @@ Field descriptions credit `sor-format <https://github.com/otdrmaster/sor-format>
 (Apache-2.0), as the table's rows record.
 
 >>> from ictdesigntools.optical import otdr
+>>> t = otdr.synthesize([otdr.SyntheticEvent(1000.0, loss_db=0.1)], 2000.0, seed=1)
+>>> [(round(e.position_m), e.kind, e.loss_db) for e in t.events]
+[(1000, 'non-reflective', 0.1), (2000, 'reflective', 0.0)]
+>>> t.events[-1].kinds
+('reflective', 'end of fiber')
+>>> otdr.read(otdr.write(t)) == t
+True
 >>> try:
 ...     otdr.read(b"")
 ... except otdr.OtdrError as exc:
-...     print(type(exc).__name__)
-OtdrError
+...     print(exc)
+the file is empty (at byte 0)
 """
 
 import os
@@ -33,13 +42,15 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from typing import BinaryIO, Literal
 
-from . import _decode
+from . import _decode, _encode
 from ._layout import Layout, library_layout
 from ._model import SCHEMA, Block, Event, Instrument, OtdrError, Trace
+from ._synthetic import SyntheticEvent, synthesize, synthetic
 
 __all__ = [
-    "read", "read_many", "Trace", "Event", "Instrument", "Block", "OtdrError", "Layout",
+    "read", "read_many", "write", "Trace", "Event", "Instrument", "Block", "OtdrError", "Layout",
     "SCHEMA", "MAX_FILE_BYTES",
+    "synthetic", "synthesize", "SyntheticEvent",
 ]  # fmt: skip
 
 MAX_FILE_BYTES = _decode.MAX_FILE_BYTES
@@ -87,6 +98,26 @@ def read(source: Source, *, samples: bool = True, strict: bool = False, quirks: 
     except Exception as exc:  # a promise to callers: only OtdrError escapes
         raise OtdrError(f"the reader failed on this file ({type(exc).__name__}: {exc}); "
                         "please report it with the file", source=name) from exc  # fmt: skip
+
+
+def write(trace: Trace, path: str | os.PathLike[str] | None = None, *,
+          layout: Layout | None = None) -> bytes:  # fmt: skip
+    """The bytes of a trace file for ``trace``, saved to ``path`` when one is given.
+
+    A trace that was read and not changed is written back byte for byte. Blocks whose values
+    changed, and traces built by ``synthetic()``, are encoded from the field table, with the
+    directory's sizes and the checksum worked out again. Unknown blocks are written as read.
+
+    Raises
+    ------
+    OtdrError
+        A value doesn't fit its field, or the trace was read with ``samples=False``.
+    """
+    data = _encode.write_trace(trace, layout if layout is not None else library_layout())
+    if path is not None:
+        with open(path, "wb") as f:
+            f.write(data)
+    return data
 
 
 def read_many(sources: Iterable[Source], *, processes: int | None = None,
