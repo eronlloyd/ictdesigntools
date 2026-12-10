@@ -192,6 +192,7 @@ nav = [
       { "duraline.toml" = "reference/data/duraline.md" },
       { "fiber_colors.toml" = "reference/data/fiber_colors.md" },
       { "fibers.toml" = "reference/data/fibers.md" },
+      { "hatches.toml" = "reference/data/hatches.md" },
       { "inspection.toml" = "reference/data/inspection.md" },
       { "interfaces.toml" = "reference/data/interfaces.md" },
       { "joins.toml" = "reference/data/joins.md" },

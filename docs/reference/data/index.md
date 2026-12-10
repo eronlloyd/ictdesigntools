@@ -25,6 +25,7 @@ Every data file the library reads, generated from the TOML each time the documen
 | [`duraline.toml`](duraline.md) | microduct, round, flat, flex | 75 |  |
 | [`fiber_colors.toml`](fiber_colors.md) | color, stripe, jacket | 24 | provisional |
 | [`fibers.toml`](fibers.md) | fiber, cabling | 28 | provisional |
+| [`hatches.toml`](hatches.md) | hatch | 14 |  |
 | [`inspection.toml`](inspection.md) | criteria | 3 |  |
 | [`interfaces.toml`](interfaces.md) | interface | 6 | provisional |
 | [`joins.toml`](joins.md) | join | 21 | provisional |

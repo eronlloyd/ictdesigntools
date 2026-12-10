@@ -507,3 +507,68 @@ class TestAnnotations:
         order = re.search(rb"/Order \[([^\]]*\[[^\]]*\][^\]]*)\]", raw).group(1)
         refs = [names[n] for n in re.findall(rb"(\d+) 0 R", order)]
         assert refs == [b"Equipment", b"Labels", b"Cabling", b"Notes"]  # page 2's order kept
+
+
+class TestHatches:
+    SQUARE = ((0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0))
+
+    def test_lines_are_spaced_angled_and_cut_to_the_outline(self):
+        from ictdesigntools.draw.drawing import hatch_segments
+
+        segs = hatch_segments(self.SQUARE, Hatch("ANSI31"))
+        assert len(segs) == 5  # 45° lines 3.175 mm apart across a 10 mm square
+        for x1, y1, x2, y2 in segs:
+            assert all(-1e-9 <= v <= 10 + 1e-9 for v in (x1, y1, x2, y2))
+            assert math.isclose(
+                x2 - x1, -(y2 - y1), abs_tol=1e-9
+            )  # rising to the right on the page
+        turned = hatch_segments(self.SQUARE, Hatch("ANSI31", angle=90))
+        assert all(math.isclose(x2 - x1, y2 - y1, abs_tol=1e-9) for x1, y1, x2, y2 in turned)
+
+    def test_scale_units_and_holes_in_the_outline(self):
+        from ictdesigntools.draw.drawing import hatch_segments
+
+        assert len(hatch_segments(self.SQUARE, Hatch("NET"))) == 2 * 4  # 3.175 mm grid
+        assert len(hatch_segments(self.SQUARE, Hatch("NET", scale=0.5))) == 2 * 7
+        assert len(hatch_segments(self.SQUARE, Hatch("NET"), units="in")) == 2 * 81  # 1/8 in
+        ring = [(0, 0), (10, 0), (10, 10), (0, 10), (0, 0), (3, 3), (3, 7), (7, 7), (7, 3), (3, 3)]
+        inside = [s for s in hatch_segments(ring, Hatch("NET"))
+                  if 3 < (s[0] + s[2]) / 2 < 7 and 3 < (s[1] + s[3]) / 2 < 7]  # fmt: skip
+        assert not inside  # even-odd: the inner loop is a hole
+
+    def test_solid_and_unknown_patterns_draw_no_strokes(self):
+        from ictdesigntools.draw.drawing import hatch_segments
+
+        assert hatch_segments(self.SQUARE, Hatch("SOLID")) == []
+        assert hatch_segments(self.SQUARE, Hatch("HEX")) == []  # DXF only
+        from ictdesigntools.draw import hatches
+
+        assert {"SOLID", "ANSI31", "ANSI37", "EARTH", "AR-CONC"} <= set(hatches())
+
+    def test_too_fine_a_pattern_for_the_shape_is_refused(self):
+        from ictdesigntools.draw.drawing import hatch_segments
+
+        big = [(0, 0), (1e6, 0), (1e6, 1e6), (0, 1e6)]
+        with pytest.raises(ValueError, match="raise its scale"):
+            hatch_segments(big, Hatch("ANSI31"))
+
+    def test_every_output_draws_the_pattern(self):
+        d = Drawing(styles={"steel": Style(fill="#eee", stroke="#000", hatch=Hatch("ANSI32"))})
+        d.add(Rect(0, 0, 20, 10, style="steel"), Circle(30, 5, 5, style="steel"),
+              Polygon(((40, 0), (50, 0), (45, 10)), style="steel"))  # fmt: skip
+        assert to_svg(d).count('data-hatch="ANSI32"') == 3
+        pytest.importorskip("reportlab")
+        from ictdesigntools.draw.pdf import to_reportlab
+
+        drawn = to_reportlab(d, 100, 100).contents[0].contents
+        assert len(drawn) == 6  # each shape, then its hatch strokes
+        pytest.importorskip("PIL")
+        from ictdesigntools.draw.png import to_image
+
+        plain = to_image(Drawing(view=d.view).add(Rect(0, 0, 20, 10, fill="#eee")), dpi=200)
+        hatched = to_image(d, dpi=200)
+
+        def dark(img) -> int:
+            return img.convert("L").point(lambda v: 255 if v < 100 else 0).histogram()[255]
+
+        assert dark(hatched) > dark(plain) + 200

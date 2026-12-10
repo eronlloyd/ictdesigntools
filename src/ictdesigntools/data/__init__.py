@@ -30,7 +30,8 @@ distances by media), ``network.toml`` (network tiers and their oversubscription 
 ``optics.toml`` (fabric optics and the fibers each port lights), ``superpods.toml`` (the
 compute fabrics of NVIDIA DGX SuperPOD generations and AMD Helios) and ``capacity.toml``
 (cooling fluids and planning rules for a building's capacity plan) and ``planning.toml``
-(BICSI 002 availability classes, compute rack data and planning defaults).
+(BICSI 002 availability classes, compute rack data and planning defaults) and
+``hatches.toml`` (hatch patterns by their AutoCAD names, as line families).
 """
 
 import tomllib
