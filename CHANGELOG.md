@@ -12,6 +12,14 @@ between, including new data and functions that keep the API compatible.
   *Standards* section of the docs: the record, TIA-606 identifiers, five views (row bedsheet,
   rack sheet, detail sheets, path trace, patching schedule), equipment, corridors, routing,
   encoding, bundles and net flags, polarity, sheets, and which rules the library checks.
+- TRACE records (#49, #41). `cabling.trace` reads and writes the record a TRACE set is drawn
+  from, as TOML for people or JSON for programs (`load`, `loads`, `dumps`, `save`), with a JSON
+  Schema (`schema()`, published as `docs/standards/trace-1.0.schema.json`). A record holds
+  planes, its own device types, racks by TIA-606 identifier and every connection by port.
+  `Trace.problems` checks it against the TRACE rules, each problem naming its rule, including
+  duplex channels where transmit doesn't meet receive; `identifier` and `label` give TIA-606
+  labels; `schedule` and `schedule_csv` the patching schedule; `path` a channel's hops with
+  the connection count; `rack_list` and `plant` the library's own models.
 - Construction-document sheets (#55). `draw.sheets` puts drawings on sheets as a set:
   ISO A, ANSI and ARCH paper with a bordered frame and zone references; standard metric and
   imperial scales only (`scale`, `fit_scale`) and a graphic scale; `View`s that fold a drawing

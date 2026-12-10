@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.ictdesign.tools/standards/trace-1.0.schema.json",
+  "title": "TRACE 1.0 record",
+  "type": "object",
+  "required": [
+    "trace",
+    "racks",
+    "connections"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "trace": {
+      "const": "1.0"
+    },
+    "title": {
+      "type": "string"
+    },
+    "admin_class": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    },
+    "gutters": {
+      "enum": [
+        "destination",
+        "plane"
+      ]
+    },
+    "planes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "device_types": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "model"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "u_height": {
+            "type": "number",
+            "minimum": 0
+          },
+          "is_full_depth": {
+            "type": "boolean"
+          },
+          "role": {
+            "type": "string"
+          },
+          "manufacturer": {
+            "type": "string"
+          },
+          "part_number": {
+            "type": "string"
+          },
+          "front_ports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "name": {
+                  "type": "string"
+                },
+                "positions": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "connector": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "rear_ports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "name": {
+                  "type": "string"
+                },
+                "positions": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "connector": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "racks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "rack_type"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rack_type": {
+            "type": "string"
+          },
+          "devices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "device_type"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "device_type": {
+                  "type": "string"
+                },
+                "position": {
+                  "type": "number"
+                },
+                "face": {
+                  "enum": [
+                    "front",
+                    "rear"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "a",
+          "b"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(.+?) (front|rear) (.+)$"
+            },
+            "minItems": 1
+          },
+          "b": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(.+?) (front|rear) (.+)$"
+            },
+            "minItems": 1
+          },
+          "assembly": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "cat3",
+              "cat5",
+              "cat5e",
+              "cat6",
+              "cat6a",
+              "cat7",
+              "cat7a",
+              "cat8",
+              "mrj21-trunk",
+              "dac-active",
+              "dac-passive",
+              "coaxial",
+              "rg-6",
+              "rg-8",
+              "rg-11",
+              "rg-59",
+              "rg-62",
+              "rg-213",
+              "lmr-100",
+              "lmr-200",
+              "lmr-400",
+              "mmf",
+              "mmf-om1",
+              "mmf-om2",
+              "mmf-om3",
+              "mmf-om4",
+              "mmf-om5",
+              "smf",
+              "smf-os1",
+              "smf-os2",
+              "aoc",
+              "power",
+              "usb"
+            ]
+          },
+          "plane": {
+            "type": "string"
+          },
+          "polarity": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "U1",
+              "U2"
+            ]
+          },
+          "status": {
+            "enum": [
+              "connected",
+              "planned",
+              "decommissioning"
+            ]
+          },
+          "length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
