@@ -6,7 +6,7 @@ job can stop on a failed check:
 
 * 0: everything passed;
 * 1: a check failed: a SKU that can't be built, a channel over its budget, a channel that
-  doesn't mate;
+  doesn't mate, a trace that fails acceptance;
 * 2: the command or its input was wrong: an unknown option, a file that can't be read or
   parsed.
 
@@ -250,6 +250,60 @@ def cmd_channel(args, out, err, stdin) -> int:
     return PASS if ok else FAIL
 
 
+# --- otdr --------------------------------------------------------------------------------------
+
+
+def _traces(paths, what: str) -> dict:
+    from .optical import otdr
+
+    out = {}
+    for path in paths or ():
+        try:
+            t = otdr.read(path)
+        except OSError as e:
+            raise InputError(f"cannot read {path}: {e.strerror}") from None
+        except otdr.OtdrError as e:
+            raise InputError(f"{path}: {e}") from None
+        if t.wavelength_nm is None:
+            raise InputError(f"{path} gives no wavelength")
+        if t.wavelength_nm in out:
+            raise InputError(f"two {what} traces at {t.wavelength_nm:g} nm")
+        out[t.wavelength_nm] = (path, t)
+    return out
+
+
+def cmd_otdr(args, out, err, stdin) -> int:
+    from .cabling.catalog import channel
+    from .optical import otdr
+
+    spec = _toml(_read(args.channel, stdin), args.channel)
+    if "items" not in spec:
+        raise InputError(f"{args.channel} needs items = [...] (part numbers or join slugs).")
+    ch = channel(spec["items"], spec.get("name", ""))
+    a_to_b = _traces(args.traces, "A-to-B")
+    b_to_a = _traces(args.b_to_a, "B-to-A")
+    unpaired = sorted(b_to_a.keys() - a_to_b.keys())
+    if unpaired:
+        raise InputError(f"the B-to-A trace at {unpaired[0]:g} nm has no A-to-B trace to pair with")
+    results, lines = [], []
+    for nm, (path, t) in sorted(a_to_b.items()):
+        others = [o for n, (_, o) in sorted(a_to_b.items()) if n != nm]
+        b = b_to_a.get(nm)
+        r = otdr.compare(t, ch, b_to_a=b[1] if b else None, other=others[0] if others else None,
+                         grade=args.grade, rl_grade=args.rl_grade)  # fmt: skip
+        for p in r.problems:
+            if p.severity == "error":
+                err.write(f"{path}: {p.message}\n")
+        results.append({"file": path, "b_to_a_file": b[0] if b else None, **r.to_dict()})
+        lines += ([""] if lines else []) + [f"{path}"] + r.lines()
+    ok = all(r["passes"] for r in results)
+    data = {"name": ch.name, "passes": ok, "traces": results}
+    _emit(
+        out, data, args.json, "\n".join([f"{ch.name or 'Channel'}: {ch.length_m:g} m", ""] + lines)
+    )
+    return PASS if ok else FAIL
+
+
 # --- grid --------------------------------------------------------------------------------------
 
 
@@ -375,6 +429,24 @@ def parser() -> argparse.ArgumentParser:
     )
     _budget_options(p)
     p.set_defaults(run=cmd_channel)
+
+    p = command("otdr", "Accept a link from its OTDR traces: events against the design.")
+    p.add_argument("traces", nargs="+", help="A-to-B trace files (.sor), one per wavelength")
+    p.add_argument(
+        "-c",
+        "--channel",
+        required=True,
+        help="the designed channel, TOML with name and items (- for standard input)",
+    )
+    p.add_argument(
+        "--b-to-a",
+        nargs="+",
+        metavar="TRACE",
+        help="the traces from the B end, for bidirectional losses",
+    )
+    p.add_argument("--grade", default="", help="connection attenuation grade (default: TIA)")
+    p.add_argument("--rl-grade", default="", help="return loss grade, for reflectance limits")
+    p.set_defaults(run=cmd_otdr)
 
     p = command("grid", "List WDM channels: a DWDM fixed grid or the CWDM wavelengths.")
     p.add_argument("kind", choices=("dwdm", "cwdm"), help="which grid")

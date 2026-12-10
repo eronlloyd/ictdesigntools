@@ -38,6 +38,7 @@ nav = [
     { "Lay out a data hall" = "howto/floor-plan.md" },
     { "Coordinate a data hall in height" = "howto/hall-views.md" },
     { "Check a wavelength across a ROADM network" = "howto/roadm-path.md" },
+    { "Accept a fiber link from its OTDR traces" = "howto/otdr-acceptance.md" },
     { "Draw a single line diagram" = "howto/schematics.md" },
     { "Design a building's telecom bonding" = "howto/bonding.md" },
     { "Plan a building's backbone riser" = "howto/backbone.md" },

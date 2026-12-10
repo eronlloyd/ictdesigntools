@@ -14,6 +14,9 @@ the [tutorial](../intro/tutorial01.md).
   elevations and sections.
 - [Check a wavelength across a ROADM network](roadm-path.md): DWDM slots, filter narrowing,
   OSNR and latency (advanced).
+- [Accept a fiber link from its OTDR traces](otdr-acceptance.md): installed traces checked
+  against the design, event by event, with bends told from splices and both directions
+  averaged, in Python or with `ictutils otdr`.
 - [Draw a single line diagram](schematics.md): a feeder from the utility to rack PDUs,
   with branches, a symbol of your own and a routed link.
 - [Design a building's telecom bonding](bonding.md): TIA-607 busbars, backbones and bonds

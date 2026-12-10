@@ -199,6 +199,13 @@ def test_to_dict_turns_bytes_and_infinities_into_json():
     assert otdr.Event(1, reflectance_db=-40.0).is_reflective
 
 
+def test_is_reflective_follows_the_code_then_the_reflectance():
+    assert not otdr.Event(1, reflectance_db=0.0).is_reflective
+    assert not otdr.Event(1, reflectance_db=-44.2, kinds=("non-reflective",)).is_reflective
+    assert otdr.Event(1, reflectance_db=0.0, kinds=("reflective", "end of fiber")).is_reflective
+    assert otdr.Event(1, kinds=("saturated reflective",)).is_reflective
+
+
 def test_unconfirmed_fields_are_listed():
     t = read(build())
     assert "Info.spacing" in t.unconfirmed

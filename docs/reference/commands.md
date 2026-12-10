@@ -9,7 +9,7 @@ Run it as `ictutils` once the package is installed, or as `python -m ictdesignto
 | Exit code | Meaning |
 |---|---|
 | 0 | Everything passed |
-| 1 | A check failed: a SKU that can't be built, a channel over budget or that doesn't mate |
+| 1 | A check failed: a SKU that can't be built, a channel over budget or that doesn't mate, a trace that fails acceptance |
 | 2 | Bad usage or input: an unknown option, a file that can't be read or parsed |
 
 ## `ictutils catalog`
@@ -52,6 +52,19 @@ Loss budget and checks for a channel described in TOML.
 | `--preset` *PRESET* | also check the power budget for this equipment preset, at its wavelength |
 | `--margin` *MARGIN* | system margin, dB (default: the preset's) |
 | `--penalty` *PENALTY* | optical path penalty, dB (default: the preset's) |
+
+## `ictutils otdr`
+
+Accept a link from its OTDR traces: events against the design.
+
+| Argument | Description |
+|---|---|
+| `--json` | print JSON instead of text |
+| `traces` | A-to-B trace files (.sor), one per wavelength |
+| `-c`, `--channel` *CHANNEL* | the designed channel, TOML with name and items (- for standard input) |
+| `--b-to-a` *B_TO_A* | the traces from the B end, for bidirectional losses |
+| `--grade` *GRADE* | connection attenuation grade (default: TIA) (default ``) |
+| `--rl-grade` *RL_GRADE* | return loss grade, for reflectance limits (default ``) |
 
 ## `ictutils grid`
 
