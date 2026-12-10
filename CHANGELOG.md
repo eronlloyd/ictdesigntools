@@ -324,6 +324,9 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- The TRACE post and the standard's Annex A now describe Splice.me's color rule (4.7) correctly:
+  cable faces in black and white, and splices that may be colored, but never by the fiber
+  color code.
 - PNG pages draw about twice as fast (#233): the supersampled canvas is a whole number of
   pixels to each one and is averaged down (`Image.reduce`) instead of resampled with Lanczos,
   the same picture at full size (under 0.01% of pixels differ on the H100 set) in about a third
