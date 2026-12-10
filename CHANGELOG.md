@@ -315,6 +315,9 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- PNG output draws a drawing too big to supersample at once in bands instead of refusing it, so
+  the 258-rack GB200 test fit writes 3,000 px wide (3,000 × 8,616) in 3.5 s; only the finished
+  image is limited to 40 million pixels (#233).
 - PNG files write about 2.5 times faster: `png_file` compresses at zlib level 6 instead of
   searching for the smallest file (`optimize=True`, still there), for files 1% larger.
   `compress_level` sets the level, and `palette=True` reduces a page to 256 colors, about a third
