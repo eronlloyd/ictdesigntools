@@ -327,6 +327,9 @@ between, including new data and functions that keep the API compatible.
 - PDF drawings build about 20% faster (#240): the writer makes reportlab's shapes through
   subclasses that skip its check of every attribute as it is set, so 30,000 shapes take 1.55 s
   instead of 1.95 s. reportlab's own classes still check for any other code.
+- The TRACE post and the standard's Annex A now describe Splice.me's color rule (4.7) correctly:
+  cable faces in black and white, and splices that may be colored, but never by the fiber
+  color code.
 - PNG pages draw about twice as fast (#233): the supersampled canvas is a whole number of
   pixels to each one and is averaged down (`Image.reduce`) instead of resampled with Lanczos,
   the same picture at full size (under 0.01% of pixels differ on the H100 set) in about a third
