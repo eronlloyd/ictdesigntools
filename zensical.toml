@@ -149,6 +149,7 @@ nav = [
       { "draw.dxf" = "reference/draw/dxf.md" },
       { "draw.graph" = "reference/draw/graph.md" },
       { "draw.layout" = "reference/draw/layout.md" },
+      { "draw.lower" = "reference/draw/lower.md" },
       { "draw.pdf" = "reference/draw/pdf.md" },
       { "draw.png" = "reference/draw/png.md" },
       { "draw.route" = "reference/draw/route.md" },
