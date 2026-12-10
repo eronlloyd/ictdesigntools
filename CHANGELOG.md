@@ -8,6 +8,10 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- A Research post, *Who designs ICT infrastructure, and what they need from this library*:
+  eight user profiles of ICT design engineers, their jobs, deliverables, tools and pain points,
+  a map of what the library covers today, ranked opportunities and open questions to validate
+  with working engineers.
 - Construction-document sheets (#55). `draw.sheets` puts drawings on sheets as a set:
   ISO A, ANSI and ARCH paper with a bordered frame and zone references; standard metric and
   imperial scales only (`scale`, `fit_scale`) and a graphic scale; `View`s that fold a drawing
