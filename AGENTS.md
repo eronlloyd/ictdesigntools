@@ -27,3 +27,6 @@ uv run pytest -q
 - Use American spelling in code, data and docs (*fiber*, *meter*, *color*, *catalog*);
   `tests/test_spelling.py` enforces it.
 - Don't silence a ruff finding without a reason: `# noqa: CODE (why)`.
+- Keep issues current: after each pull request, tick the boxes it completes in every issue it
+  touches, and say in the issue what is still open
+  ([issues and pull requests](docs/contributing.md#issues-and-pull-requests)).
