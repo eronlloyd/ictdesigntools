@@ -8,6 +8,11 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Hatches in every output (#237). A `Style(hatch=Hatch("ANSI31"))` on a `Rect`, `Circle` or
+  `Polygon` is drawn in SVG, PDF and PNG as strokes over the fill, lined up with the native
+  HATCH that DXF writes: ANSI31 to ANSI38, AR-CONC, AR-SAND, DOTS, EARTH, GRAVEL and NET, from
+  the new `data/hatches.toml` (AutoCAD's metric definitions, as ezdxf publishes them), at the
+  hatch's scale and angle and in its AutoCAD color. `draw.hatches()` lists them.
 - Line types (#238). `Style(linetype="CENTER")` draws a line in a named line type in every
   output: CONTINUOUS, DASHED, HIDDEN, DASHEDSPACED, CENTER, PHANTOM, DOT, DASHDOT, BORDER and
   DIVIDE, by their AutoCAD names and to ISO 128-2 proportions (dashes 12 and long dashes 24 times

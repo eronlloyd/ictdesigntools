@@ -4,6 +4,10 @@ Copyright 2026 Eron Lloyd
 This product includes software developed by Eron Lloyd and the ictdesigntools contributors.
 Versions 0.3.1 and earlier were released under the MIT License.
 
+The hatch patterns (src/ictdesigntools/data/hatches.toml) are AutoCAD's acadiso.pat
+definitions as published in ezdxf (ezdxf.tools.pattern), Copyright Manfred Moitzi, MIT License
+(https://github.com/mozman/ezdxf).
+
 The OTDR field table (src/ictdesigntools/data/sor.toml) draws on:
 - OpenSOD, RFC 0001, Copyright 2024 BaldrAI Ltd., Apache License 2.0
   (https://github.com/BaldrAI/OpenSOD)
