@@ -139,3 +139,35 @@ def test_hidden_layers_are_left_out():
     img = to_image(d, dpi=25.4)
     assert img.getpixel((8, 8)) == (255, 255, 255, 255)  # its parent is hidden
     assert img.getpixel((2, 2)) == (0, 0, 255, 255)
+
+
+def tall() -> Drawing:
+    d = Drawing(styles={"s": Style(fill="#1f5fd1", opacity=0.5)})
+    for i in range(12):
+        d.add(Rect(2, 2 + i * 20, 16, 12, fill="#e8710a", stroke="#000"),
+              Rect(8, 8 + i * 20, 16, 12, style="s"),
+              Text(10, 8 + i * 20, f"R{i}", 4, rotate=30),
+              Line(0, 10 * i, 26, 10 * i + 5, dash=True))  # fmt: skip
+    return d.fit(2)
+
+
+def test_a_drawing_too_big_to_draw_at_once_is_drawn_in_bands(monkeypatch):
+    from PIL import ImageChops
+
+    from ictdesigntools.draw import png
+
+    whole = to_image(tall(), width_px=120)
+    monkeypatch.setattr(png, "MAX_PIXELS", 120 * 1000)  # the canvas, 240 × 1952, takes 5 bands
+    banded = to_image(tall(), width_px=120)
+    assert banded.size == whole.size
+    worst = max(hi for _, hi in ImageChops.difference(whole, banded).getextrema())
+    assert worst <= 8  # no seams: the same picture, to rounding in the downsampling
+
+
+def test_only_the_finished_image_is_limited(monkeypatch):
+    from ictdesigntools.draw import png
+
+    monkeypatch.setattr(png, "MAX_PIXELS", 120 * 1000)
+    assert to_image(tall(), width_px=120, supersample=3).width == 120  # drawn in bands
+    with pytest.raises(ValueError, match="lower dpi"):
+        to_image(tall(), width_px=1200)

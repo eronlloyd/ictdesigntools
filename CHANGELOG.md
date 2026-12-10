@@ -320,6 +320,9 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- PNG output draws a drawing too big to supersample at once in bands instead of refusing it, so
+  the 258-rack GB200 test fit writes 3,000 px wide (3,000 × 8,616) in 3.5 s; only the finished
+  image is limited to 40 million pixels (#233).
 - Drawings write faster: each distinct look (a shape's own values over its named style and the
   theme) is worked out once and shared, so SVG output of a 30,000-shape plan takes about a third
   less time and `draw.diff.compare` about a fifth less (#234).
