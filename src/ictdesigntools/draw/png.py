@@ -1,10 +1,11 @@
 """PNG output through Pillow, an optional dependency: ``pip install ictdesigntools[png]``.
 
-``to_image`` gives a Pillow ``Image`` of a drawing at a resolution in dots per inch, and
-``png_file`` the bytes of a PNG file. Shapes are drawn at ``supersample`` times the size and
-scaled down, so lines and text come out smooth. Text uses Pillow's built-in font unless
-``font`` names a TrueType or OpenType file, so its widths differ a little from the SVG's
-Helvetica.
+``to_image`` gives a Pillow ``Image`` of a drawing at a resolution in dots per inch,
+``png_file`` the bytes of a PNG file, and ``png_files`` those of many drawings (a sheet
+set's pages), drawn side by side in worker processes. Shapes are drawn at ``supersample``
+times the size and scaled down, so lines and text come out smooth. Text uses Pillow's built-in
+font unless ``font`` names a TrueType or OpenType file, so its widths differ a little from the
+SVG's Helvetica.
 
 >>> from ictdesigntools.draw import Drawing, Rect, Text
 >>> from ictdesigntools.draw.png import png_file
@@ -232,14 +233,79 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
 
 def png_file(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | None = None,
              background: str | None = "#ffffff", supersample: int = 2, font: str | None = None,
-             width_px: int | None = None) -> bytes:  # fmt: skip
-    """The drawing as the bytes of a PNG file; the parameters are those of ``to_image``."""
+             width_px: int | None = None, *, compress_level: int = 6, optimize: bool = False,
+             palette: bool = False) -> bytes:  # fmt: skip
+    """The drawing as the bytes of a PNG file. The first parameters are those of
+    ``to_image``; the rest say how the file is compressed.
+
+    Parameters
+    ----------
+    compress_level
+        zlib's level, 0 (none, fastest) to 9 (smallest, slowest). The default, 6, writes a
+        23-sheet set about 2.5 times faster than ``optimize`` for files about a fifth larger.
+    optimize
+        Search harder for the smallest file: about as small as level 9, and slow.
+    palette
+        Reduce the image to 256 colors first. A line drawing on an opaque page looks the same
+        in about a third of the bytes (its page color is kept exactly); translucent fills and
+        gradients may band, and a transparent page (``background=None``) is approximated more
+        coarsely, so look before using it for those.
+
+    Raises
+    ------
+    ValueError
+        ``compress_level`` is not 0 to 9, or as ``to_image``.
+    """
     import io
 
+    if not 0 <= compress_level <= 9:
+        raise ValueError(f"compress_level must be 0 to 9, not {compress_level}.")
     img = to_image(drawing, dpi, theme, background, supersample, font, width_px)
+    if palette:
+        from PIL import Image
+
+        if img.getextrema()[3][0] == 255:  # an opaque page: median cut keeps it exact
+            img = img.convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT,
+                                              dither=Image.Dither.NONE)  # fmt: skip
+        else:  # the only method Pillow has for transparency
+            img = img.quantize(256, method=Image.Quantize.FASTOCTREE)
     buffer = io.BytesIO()
-    img.save(buffer, "PNG", dpi=(dpi, dpi), optimize=True)
+    img.save(buffer, "PNG", dpi=(dpi, dpi), compress_level=compress_level, optimize=optimize)
     return buffer.getvalue()
+
+
+def png_files(drawings: list[Drawing], workers: int | None = None, **options) -> list[bytes]:
+    """PNG files of many drawings, such as a sheet set's pages, in their order.
+
+    Drawing a page is independent of the others and takes the processor, so they are drawn
+    in ``workers`` processes at once (the number of processors by default); ``workers=1``
+    draws them one after another in this process. ``options`` are ``png_file``'s.
+
+    Run from a script, the calling code must sit under ``if __name__ == "__main__":``, as for
+    any use of worker processes, so the workers can import the script without running it.
+
+    >>> from ictdesigntools.draw import Drawing, Rect
+    >>> pages = [Drawing().add(Rect(0, 0, 10, 10, fill="#000")).fit(1) for _ in range(2)]
+    >>> [f[:4] for f in png_files(pages, workers=1, dpi=72)]
+    [b'\\x89PNG', b'\\x89PNG']
+    """
+    _pillow()
+    import os
+
+    drawings = list(drawings)
+    count = min(len(drawings), workers or os.process_cpu_count() or 1)
+    if count <= 1:
+        return [png_file(d, **options) for d in drawings]
+    from concurrent.futures import ProcessPoolExecutor
+    from functools import partial
+
+    with ProcessPoolExecutor(count) as pool:
+        return list(pool.map(partial(_png_file, options), drawings))
+
+
+def _png_file(options: dict, drawing: Drawing) -> bytes:
+    """``png_file`` with its options first, for a worker process."""
+    return png_file(drawing, **options)
 
 
 def _system_font(image_font) -> str | None:

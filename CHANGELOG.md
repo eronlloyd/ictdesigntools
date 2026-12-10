@@ -299,6 +299,12 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- PNG files write about 2.5 times faster: `png_file` compresses at zlib level 6 instead of
+  searching for the smallest file (`optimize=True`, still there), for files about a fifth larger.
+  `compress_level` sets the level, and `palette=True` reduces a page to 256 colors, about a third
+  of the bytes for a line drawing. `png_files` draws many drawings, such as a sheet set's pages,
+  in worker processes. The H100 example set now builds in 6 s instead of 25 s on four cores
+  (#232, #235).
 - PNG output leaves out hidden layers (`Layer(visible=False)`), as SVG and PDF show them.
 - American spelling throughout, so key terms stay consistent (*fiber*, *meter*, *color*,
   *center*, *catalog*). This renames public API; the next release is a minor version:
