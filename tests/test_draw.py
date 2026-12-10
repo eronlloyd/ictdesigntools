@@ -103,6 +103,16 @@ class TestDrawing:
         assert d.style(Line(0, 0, 1, 1)).stroke  # lines are always inked
         assert d.style(Rect(0, 0, 1, 1)).stroke is None  # closed shapes only when asked
 
+    def test_a_restyled_drawing_draws_its_new_look(self):
+        # Looks are worked out once per distinct look; changing a style must still show.
+        d = Drawing(styles={"wall": Style(fill="#111")})
+        r = Rect(0, 0, 1, 1, style="wall")
+        assert d.style(r).fill == "#111"
+        d.styles["wall"] = Style(fill="#222")
+        assert d.style(r).fill == "#222"
+        assert d.style(r, theme={"wall": Style(fill="#333")}).fill == "#333"
+        assert d.style(r) is d.style(Rect(5, 5, 2, 2, style="wall"))  # one look, shared
+
     def test_components_are_collected_once_and_names_are_unique(self):
         d = panel()
         assert [c.name for c in d.components()] == ["port"]

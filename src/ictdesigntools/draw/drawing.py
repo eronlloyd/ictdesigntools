@@ -200,6 +200,20 @@ def dash_pattern(s: Style, width: float, stroke: float) -> tuple[float, ...]:
 DEFAULT_STYLE = Style(dash=False, color=INK, cad_color=False)  # closed shapes: no stroke unless set
 
 
+@functools.lru_cache(maxsize=4096)
+def _resolve(own: Style, named: Style | None, themed: Style | None, line: bool) -> Style:
+    """A shape's look from its own values, its named style (the theme's over the drawing's)
+    and the defaults. Drawings hold many shapes but few distinct looks, so each is worked out
+    once: styles are frozen, so the answer can't go stale."""
+    base = named or Style()
+    if themed is not None:
+        base = themed.over(base)
+    s = own.over(base).over(DEFAULT_STYLE)
+    if s.stroke is None and line:  # lines are always inked
+        s = Style(stroke=INK).over(s)
+    return s
+
+
 @dataclass
 class Drawing:
     """A drawing in ``units`` (``"mm"``, the default, or ``"in"``), framed by ``view``
@@ -226,17 +240,10 @@ class Drawing:
     def style(self, it, theme: dict[str, Style] | None = None) -> Style:
         """The look of a shape: its own values, then its named style (from ``theme`` first,
         then the drawing's), then the defaults."""
-        named = Style()
         name = getattr(it, "style", "")
-        if name:
-            if theme and name in theme:
-                named = theme[name].over(self.styles.get(name, Style()))
-            else:
-                named = self.styles.get(name, Style())
-        s = own_style(it).over(named).over(DEFAULT_STYLE)
-        if s.stroke is None and isinstance(it, (Line, Polyline, Arc)):  # lines are always inked
-            s = Style(stroke=INK).over(s)
-        return s
+        named = self.styles.get(name) if name else None
+        themed = theme.get(name) if name and theme else None
+        return _resolve(own_style(it), named, themed, isinstance(it, (Line, Polyline, Arc)))
 
     def components(self) -> list[Component]:
         """Every component placed, inner ones first, each once."""
