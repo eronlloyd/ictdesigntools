@@ -7,6 +7,8 @@ value instead of stopping. ``Trace.to_dict()`` and ``to_json()`` give JSON-safe 
 pipeline, the same bytes for the same file every time. ``write()`` turns a trace back into a
 file, byte for byte when nothing changed, and ``synthetic()`` makes a license-clean trace of a
 designed channel (``synthesize()`` from a list of events), the same bytes for the same seed.
+``compare()`` accepts an installed link: it checks a trace's events against the design and
+names what fails, with the trace from the other end and at a second wavelength if you have them.
 
 Damaged input always raises ``OtdrError``, which names the block and the byte where reading
 stopped, never another exception, a hang or a partial trace. Unknown blocks are kept as bytes
@@ -43,6 +45,7 @@ from functools import partial
 from typing import BinaryIO, Literal
 
 from . import _decode, _encode
+from ._compare import Comparison, Match, Problem, compare
 from ._layout import Layout, library_layout
 from ._model import SCHEMA, Block, Event, Instrument, OtdrError, Trace
 from ._synthetic import SyntheticEvent, synthesize, synthetic
@@ -50,7 +53,7 @@ from ._synthetic import SyntheticEvent, synthesize, synthetic
 __all__ = [
     "read", "read_many", "write", "Trace", "Event", "Instrument", "Block", "OtdrError", "Layout",
     "SCHEMA", "MAX_FILE_BYTES",
-    "synthetic", "synthesize", "SyntheticEvent",
+    "synthetic", "synthesize", "SyntheticEvent", "compare", "Comparison", "Match", "Problem",
 ]  # fmt: skip
 
 MAX_FILE_BYTES = _decode.MAX_FILE_BYTES

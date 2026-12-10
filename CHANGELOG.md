@@ -295,6 +295,14 @@ between, including new data and functions that keep the API compatible.
   `tests/data/otdr/synthetic/` (`scripts/make_otdr_fixtures.py`). `Trace.fields` and the new
   `Trace.records` now hold the values as written; vendor quirks correct only the trace's
   attributes and events.
+- `optical.otdr.compare()` accepts an installed link from its traces (#155): each event
+  `testing.otdr_events()` designs is paired with the nearest measured one and checked against
+  its loss and reflectance limits, and extra events, missing events, sections that attenuate
+  too much and a fiber that ends short or long are reported as `Problem`s (kind, message,
+  position, refs, severity, after #128). The trace from the other end (`b_to_a`) averages
+  each event's loss over both directions; a trace at a second wavelength (`other`) tells a
+  bend from a splice. `ictutils otdr` runs it from the command line, and the new
+  [OTDR acceptance guide](docs/howto/otdr-acceptance.md) walks through it.
 - `optical.otdr.draw`: OTDR traces as drawings (#158). `trace_drawing()` draws the curve
   (thinned to keep reflections), event markers, the event table, a second trace over it (the
   other direction, mirrored to the A end, or before and after), the designed events from
@@ -337,6 +345,9 @@ between, including new data and functions that keep the API compatible.
   next release.
 
 ### Fixed
+- `optical.otdr.Event.is_reflective` follows the event's code (non-reflective, reflective)
+  when the field table names it, and no longer counts the 0 dB a file writes for a
+  non-reflective event as a reflection.
 - `spaces.floor`: rows facing east and west get aisles (#124). `Layout.aisles()` finds the
   hot and cold aisles between them (the west row first), so `perforate()` places tiles in
   their cold aisles, a perforated tile there is no longer reported as outside one,

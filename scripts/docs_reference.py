@@ -109,7 +109,8 @@ def commands_page() -> str:
            "output, and `-` in place of a file reads standard input.", "",
            "| Exit code | Meaning |", "|---|---|", "| 0 | Everything passed |",
            "| 1 | A check failed: a SKU that can't be built, a channel over budget or that "
-           "doesn't mate |", "| 2 | Bad usage or input: an unknown option, a file that can't "
+           "doesn't mate, a trace that fails acceptance |",
+           "| 2 | Bad usage or input: an unknown option, a file that can't "
            "be read or parsed |", ""]  # fmt: skip
     for name, p in sub.choices.items():
         out += [f"## `ictutils {name}`", "", p.description, "",

@@ -150,3 +150,58 @@ def test_catalog_problems_name_their_table():
     (p,) = json.loads(out)["problems"]
     assert code == FAIL and (p["table"], p["row"]) == ("kit", 1)
     assert "-, kit row 1 (K1)" in err
+
+
+# --- otdr --------------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def shots(tmp_path):
+    """A clean link's traces at 1310 and 1550 nm from each end, and a bent one's."""
+    import tomllib
+
+    from ictdesigntools.cabling.catalog import channel
+    from ictdesigntools.optical import otdr
+
+    (tmp_path / "link.toml").write_bytes(LINK.read_bytes())
+    ch = channel(tomllib.loads(LINK.read_text(encoding="utf-8"))["items"])
+    for nm in (1310, 1550):
+        otdr.write(otdr.synthetic(ch, nm, 10, seed=nm), tmp_path / f"a{nm}.sor")
+        otdr.write(otdr.synthetic(ch, nm, 10, seed=nm + 1), tmp_path / f"b{nm}.sor")
+        bend = otdr.SyntheticEvent(600.0, 0.8 if nm == 1550 else 0.15)
+        otdr.write(otdr.synthetic(ch, nm, 10, seed=nm, extra=[bend]), tmp_path / f"bent{nm}.sor")
+    return tmp_path
+
+
+def test_otdr_passes_a_clean_link_from_both_ends(shots):
+    code, out, err = run("otdr", str(shots / "a1310.sor"), str(shots / "a1550.sor"),
+                         "-c", str(shots / "link.toml"), "--b-to-a", str(shots / "b1310.sor"),
+                         str(shots / "b1550.sor"), "--json")  # fmt: skip
+    assert (code, err) == (PASS, "")
+    data = json.loads(out)
+    assert data["passes"] is True
+    assert [t["wavelength_nm"] for t in data["traces"]] == [1310, 1550]
+    assert data["traces"][0]["b_to_a_file"].endswith("b1310.sor")
+
+
+def test_otdr_names_a_bend_and_fails(shots):
+    code, out, err = run("otdr", str(shots / "bent1310.sor"), str(shots / "bent1550.sor"),
+                         "-c", str(shots / "link.toml"))  # fmt: skip
+    assert code == FAIL
+    assert "OTDR acceptance at 1550 nm: FAIL" in out
+    assert "a bend at 600.0 m: 0.80 dB at the longer wavelength against 0.15 dB" in err
+
+
+def test_otdr_input_errors_exit_2(shots, tmp_path):
+    link = str(shots / "link.toml")
+    (tmp_path / "junk.sor").write_bytes(b"not a trace")
+    for argv in (
+        [str(tmp_path / "missing.sor"), "-c", link],
+        [str(tmp_path / "junk.sor"), "-c", link],
+        [str(shots / "a1310.sor"), str(shots / "bent1310.sor"), "-c", link],
+        [str(shots / "a1310.sor"), "-c", link, "--b-to-a", str(shots / "b1550.sor")],
+        [str(shots / "a1310.sor"), "-c", str(shots / "a1310.sor")],
+    ):
+        code, _, err = run("otdr", *argv)
+        assert code == USAGE, argv
+        assert err.startswith("ictutils otdr: error:"), err

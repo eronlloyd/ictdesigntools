@@ -131,7 +131,15 @@ class Event:
 
     @property
     def is_reflective(self) -> bool:
-        return self.reflectance_db is not None and not math.isinf(self.reflectance_db)
+        """Whether the event reflects: as its code says when the table names the code's kind,
+        else whether it gives a reflectance. Files write 0 dB for a non-reflective event, and
+        an instrument can code an event under its reflectance threshold non-reflective."""
+        if "non-reflective" in self.kinds:
+            return False
+        if any(k.endswith("reflective") for k in self.kinds):
+            return True
+        r = self.reflectance_db
+        return r is not None and r != 0 and not math.isinf(r)
 
 
 @dataclass(frozen=True, slots=True, eq=False)

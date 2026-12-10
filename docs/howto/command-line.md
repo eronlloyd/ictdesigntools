@@ -45,6 +45,17 @@ $ ictutils budget --preset 10gbase-lr --loss 2.71 --json | jq .sensitivity_margi
 3.49
 ```
 
+## Accept the installed link
+
+Once the link is in, `ictutils otdr` checks its OTDR traces against the same file: each
+designed connection found and within its limit, nothing extra, the fiber ending where it
+should. Give it a trace per wavelength and it tells bends from splices; the
+[OTDR acceptance guide](otdr-acceptance.md) covers what it checks:
+
+```console
+$ ictutils otdr a-1310.sor a-1550.sor --channel link.toml
+```
+
 ## Check and build a catalog
 
 `--check` validates a SKU list without writing anything; each problem goes to standard error
