@@ -16,6 +16,9 @@ between, including new data and functions that keep the API compatible.
   line by its width (`ltscale`). `draw.linetypes()` lists them and `linetype_pattern()` gives
   one. `dash=True` keeps the library's own short dash in SVG, PDF and PNG; in DXF it is now the
   ISO DASHED scaled to the drawing's line width.
+- Visual regression tests for the drawing engine (#236): ten reference drawings drawn as PNG and
+  compared with golden images under a pixel tolerance, with an overlay of what changed when one
+  fails. `ICTDESIGNTOOLS_UPDATE_GOLDEN=1` regenerates them ([contributing](docs/contributing.md#visual-tests)).
 - TRACE 1.0 (draft), the library's standard for documenting rack connections (#49), in a new
   *Standards* section of the docs: the record, TIA-606 identifiers, five views (row bedsheet,
   rack sheet, detail sheets, path trace, patching schedule), equipment, corridors, routing,
@@ -325,6 +328,12 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- PNG files write about 2.5 times faster: `png_file` compresses at zlib level 6 instead of
+  searching for the smallest file (`optimize=True`, still there), for files 1% larger.
+  `compress_level` sets the level, and `palette=True` reduces a page to 256 colors, about a third
+  of the bytes for a line drawing. `png_files` draws many drawings, such as a sheet set's pages,
+  in worker processes. The H100 example set now builds in 6 s instead of 25 s on four cores
+  (#232, #235).
 - Drawings write faster: each distinct look (a shape's own values over its named style and the
   theme) is worked out once and shared, so SVG output of a 30,000-shape plan takes about a third
   less time and `draw.diff.compare` about a fifth less (#234).
