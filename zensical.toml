@@ -52,6 +52,7 @@ nav = [
   { "Standards" = [
     "standards/index.md",
     { "TRACE 1.0 (draft)" = "standards/trace.md" },
+    { "TRACE records" = "standards/trace-format.md" },
   ] },
   # reference: start
   { "Reference" = [
@@ -77,6 +78,7 @@ nav = [
       { "cabling.crossconnect" = "reference/cabling/crossconnect.md" },
       { "cabling.polarity" = "reference/cabling/polarity.md" },
       { "cabling.splices" = "reference/cabling/splices.md" },
+      { "cabling.trace" = "reference/cabling/trace.md" },
     ] },
     { "Optical links" = [
       "reference/optical/index.md",
