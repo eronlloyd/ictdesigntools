@@ -1217,11 +1217,10 @@ def main(out: Path) -> None:
         w.writeheader()
         w.writerows(tr)
     try:
-        from ictdesigntools.draw.png import png_file
+        from ictdesigntools.draw.png import png_files
 
-        for p in pages:
-            name = p.title.split(" ", 1)[0].lower()
-            (out / f"{name}.png").write_bytes(png_file(p, width_px=3000, font=FONT))
+        for p, png in zip(pages, png_files(pages, width_px=3000, font=FONT), strict=True):
+            (out / f"{p.title.split(' ', 1)[0].lower()}.png").write_bytes(png)
     except ImportError:
         pass
     with contextlib.suppress(ImportError):  # PDF output needs ictdesigntools[pdf]
