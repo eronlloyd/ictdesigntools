@@ -42,6 +42,19 @@ they run through, and copper beside them. Most of it is already merged; see the
 - Channel drawings with joins, scaled lengths and coils (#62)
 - Fiber category and passive component data (#65, #66)
 
+**OTDR traces** ([`optical.otdr`](reference/optical/otdr.md), #153), written clean-room
+from a cited field table. Five milestones are done:
+
+- Reading `.sor` files, versions 1 and 2, into plain values (#157)
+- Writing them back byte for byte, and synthetic traces with planted faults (#154, PR 246)
+- Drawing traces with their events and the design (#158)
+- Accepting a link against its design, with bends told from splices and both directions
+  averaged, from Python or `ictutils otdr` (#155, PR 248)
+- Finding the events in the samples by least squares, whoever made the file (PR 249)
+
+What's left waits on real traces: the VeEX baselines with Fiberizer readings, to confirm
+the table's fields and check the analysis against a second instrument's.
+
 ## Proposed next steps
 
 These are the areas after 0.4. Their order isn't set yet: comment on
@@ -121,7 +134,7 @@ proposed for each package:
 
 | Package | Next post, proposed |
 | --- | --- |
-| `optical` | Optical link design: fiber categories, budgets, dispersion and acceptance testing |
+| `optical` | OTDR traces: read, synthesize, draw, analyze and accept a link, clean-room |
 | `network` | PON split plans, leaf-spine fabrics and a ROADM path |
 | `parts` | Connectors and plugs, drawn in detail |
 | `geometry` | Cable cross-sections with `geometry.packing` |
