@@ -7,7 +7,7 @@ import pytest
 from ictdesigntools.cabling import trace
 from ictdesigntools.cabling.trace import Connection, Placement, RackEntry, Trace
 
-ROW = Path(__file__).parent / "data" / "trace-row.toml"
+ROW = Path(__file__).parent / "data" / "trace-row.json"
 
 
 @pytest.fixture
@@ -25,17 +25,16 @@ def test_the_sample_record_is_clean(doc):
     assert doc.device_types["leaf-8"].front_ports[0].names()[:2] == ["Eth1", "Eth2"]
 
 
-@pytest.mark.parametrize("fmt", ["json", "toml"])
-def test_round_trip(doc, fmt, tmp_path):
-    assert trace.loads(trace.dumps(doc, fmt)) == doc
-    path = tmp_path / f"row.{fmt}"
+def test_round_trip(doc, tmp_path):
+    assert trace.loads(trace.dumps(doc)) == doc
+    path = tmp_path / "row.trace.json"
     trace.save(doc, path)
     assert trace.load(path) == doc
 
 
-def test_toml_round_trip_is_byte_stable(doc):
-    text = trace.dumps(doc, "toml")
-    assert trace.dumps(trace.loads(text), "toml") == text
+def test_json_round_trip_is_byte_stable():
+    text = ROW.read_text(encoding="utf-8")
+    assert trace.dumps(trace.loads(text)) == text
 
 
 def test_json_is_plain_data_without_defaults(doc):
@@ -134,11 +133,11 @@ def test_plant_problems_carry_their_rules(doc):
 
 def test_loading_refuses_what_is_not_a_record():
     with pytest.raises(ValueError, match="version"):
-        trace.loads('title = "x"')
+        trace.loads('{"title": "x"}')
     with pytest.raises(ValueError, match="Unknown keys"):
-        trace.loads('trace = "1.0"\nshade = "red"')
-    with pytest.raises(ValueError, match="json or toml"):
-        trace.dumps(Trace(), "yaml")
+        trace.loads('{"trace": "1.0", "shade": "red"}')
+    with pytest.raises(ValueError):  # TOML and other text is not a record
+        trace.loads('trace = "1.0"')
     with pytest.raises(ValueError, match="not a port"):
         trace.port("PP-A MPO 1")
 

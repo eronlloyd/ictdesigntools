@@ -324,6 +324,10 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- TRACE records are JSON only (#257). `.trace.json` is the one canonical form, so there is no
+  second copy to drift: `cabling.trace` drops its TOML reader and writer, `dumps` and `save`
+  take no format, and the sample record is now `row-a.trace.json`. The standard's rule R-7 asks
+  for one canonical format.
 - Text is fitted to DejaVu Sans instead of Helvetica (#239). DejaVu is about 7% wider, so
   `fit_size`, `truncate` and `wrap` give smaller or shorter labels and boxes sized to their text
   are a little wider. Text is centered on the height of its capitals in every output; the SVG

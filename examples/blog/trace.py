@@ -3,7 +3,7 @@
     python examples/blog/trace.py [out_dir]
 
 Writes ``trace-path.svg``: the channel from the leaf switch's first port to the storage
-server, through both patch panels and the MPO trunk, from ``docs/blog/files/row-a.trace.toml``.
+server, through both patch panels and the MPO trunk, from ``docs/blog/files/row-a.trace.json``.
 """
 
 import sys
@@ -12,7 +12,7 @@ from pathlib import Path
 from ictdesigntools.cabling import trace
 from ictdesigntools.draw import Drawing, svg_file
 
-RECORD = Path(__file__).resolve().parents[2] / "docs" / "blog" / "files" / "row-a.trace.toml"
+RECORD = Path(__file__).resolve().parents[2] / "docs" / "blog" / "files" / "row-a.trace.json"
 
 
 def drawings() -> dict[str, Drawing]:
