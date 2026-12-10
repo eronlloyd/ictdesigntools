@@ -31,9 +31,14 @@ class Meta:
 
 @dataclass(frozen=True, slots=True)
 class Hatch:
-    """How a closed shape is filled in CAD: ``"SOLID"`` or a named pattern such as
-    ``"AR-CONC"``, ``"ANSI31"`` or ``"EARTH"``, with its scale and an AutoCAD color index
-    (None: the layer's color)."""
+    """How a closed shape (a ``Rect``, ``Circle`` or ``Polygon``) is hatched: ``"SOLID"`` or a
+    named pattern such as ``"ANSI31"``, ``"AR-CONC"`` or ``"EARTH"``, at ``scale`` (1 is
+    AutoCAD's metric size, in millimeters) and turned by ``angle`` degrees, with an AutoCAD
+    color index (None: the layer's color in CAD, the outline's elsewhere).
+
+    DXF writes a native, editable HATCH. SVG, PDF and PNG draw the patterns
+    ``draw.hatches()`` lists as strokes over the shape's fill, lined up with the DXF; a solid
+    hatch is the fill there."""
 
     pattern: str = "SOLID"
     scale: float = 1.0

@@ -29,6 +29,7 @@ from ictdesigntools.draw import (
     Drawing,
     Earth,
     Group,
+    Hatch,
     Layer,
     Line,
     Meta,
@@ -128,6 +129,16 @@ def earth_rings_and_dims() -> Drawing:
     return d.fit(5)
 
 
+def hatched() -> Drawing:
+    d = Drawing()
+    for i, name in enumerate(("ANSI31", "ANSI37", "EARTH", "GRAVEL", "DOTS", "NET")):
+        d.styles[name] = Style(fill="#f4f1ea", stroke="#0b0b0b", width=0.35, hatch=Hatch(name))
+        d.add(Rect((i % 3) * 40, (i // 3) * 30, 34, 24, style=name))
+    d.styles["turned"] = Style(stroke="#1f5fd1", hatch=Hatch("ANSI31", scale=2, angle=90, color=5))
+    corners = ((128, 32), (152, 30), (150, 54), (126, 50))
+    return d.add(Circle(140, 12, 12, style="turned"), Polygon(corners, style="ANSI37")).fit(3)
+
+
 def themed() -> Drawing:
     d = shapes()
     d.styles["wall"] = Style(fill="#2b2b2b", stroke="#fcfcfb", width=0.5)
@@ -177,8 +188,8 @@ def revision_diff() -> Drawing:
     return compare(old, new).drawing()
 
 
-CASES = {f.__name__: f for f in (shapes, text, components, layers, earth_rings_and_dims, themed,
-                                 charts, network, sheet, revision_diff)}  # fmt: skip
+CASES = {f.__name__: f for f in (shapes, text, components, layers, earth_rings_and_dims, hatched,
+                                 themed, charts, network, sheet, revision_diff)}  # fmt: skip
 
 
 def draw(case: str, monkeypatch) -> Image.Image:

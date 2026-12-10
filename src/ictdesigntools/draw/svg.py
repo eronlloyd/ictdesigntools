@@ -26,6 +26,9 @@ from .drawing import (
     dash_pattern,
     dim_geometry,
     earth_strokes,
+    hatch_look,
+    hatch_outline,
+    hatch_segments,
 )
 from .shapes import (
     Arc,
@@ -156,6 +159,17 @@ class _Renderer:
         alpha = f' fill-opacity="{_f(s.opacity)}"' if s.opacity is not None else ""
         return f' fill="{s.fill}"{alpha}'
 
+    def hatch(self, it, s: Style, out: list[str]) -> None:
+        """A closed shape's hatch pattern, as one path of strokes over its fill."""
+        if s.hatch is None:
+            return
+        segs = hatch_segments(hatch_outline(it), s.hatch, self.d.units, self.sw * 0.5)
+        if segs:
+            color, width = hatch_look(self.d, s)
+            d = "".join(f"M{_f(a)} {_f(b)}L{_f(c)} {_f(e)}" for a, b, c, e in segs)
+            out.append(f'<path d="{d}" stroke="{color}" stroke-width="{_f(width)}" fill="none"'
+                       ' data-hatch="' + escape(s.hatch.pattern.upper()) + '"/>')  # fmt: skip
+
     def layer_id(self, name: str) -> str:
         return f"{self.prefix}layer-" + _KEY.sub("-", name.replace(SEP, "--").lower()).strip("-")
 
@@ -204,6 +218,7 @@ class _Renderer:
                 + self.fill(s) + self.stroke(s) + self.cls(it)
                 + meta_attrs(it.meta) + _close("rect", it.title)
             )  # fmt: skip
+            self.hatch(it, s, out)
         elif isinstance(it, Circle):
             s = self.d.style(it, self.theme)
             out.append(
@@ -211,6 +226,7 @@ class _Renderer:
                 + self.fill(s) + self.stroke(s) + self.cls(it)
                 + meta_attrs(it.meta) + _close("circle", it.title)
             )  # fmt: skip
+            self.hatch(it, s, out)
         elif isinstance(it, Ring):
             mid, width = (it.r_outer + it.r_inner) / 2, it.r_outer - it.r_inner
             c = f'cx="{_f(it.cx)}" cy="{_f(it.cy)}"'
@@ -231,6 +247,8 @@ class _Renderer:
             d = "M" + "L".join(f"{_f(x)} {_f(y)}" for x, y in it.points) + ("Z" if closed else "")
             out.append(f'<path d="{d}"' + self.fill(s, closed) + self.stroke(s) + self.cls(it)
                        + meta_attrs(it.meta) + _close("path", it.title))  # fmt: skip
+            if closed:
+                self.hatch(it, s, out)
         elif isinstance(it, Arc):
             s = self.d.style(it, self.theme)
             pts = arc_points(it)

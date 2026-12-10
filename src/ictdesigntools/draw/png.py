@@ -27,6 +27,9 @@ from .drawing import (
     dash_pattern,
     dim_geometry,
     earth_strokes,
+    hatch_look,
+    hatch_outline,
+    hatch_segments,
     hex6,
     rect_points,
 )
@@ -164,6 +167,13 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
             pattern = dash_pattern(s, width, sw)
             stroke_path(pts, s.stroke, line_px(t, width), pattern, closed, t.scale_factor)
 
+        def hatch(it, s: Style, t: Transform):
+            if s.hatch is None:
+                return
+            color, width = hatch_look(drawing, s)
+            for a, b, c, e in hatch_segments(hatch_outline(it), s.hatch, drawing.units, sw * 0.5):
+                stroke_path(px(t, [(a, b), (c, e)]), color, line_px(t, width), (), False, 1)
+
         def text(t: Transform, x, y, value, size, color, anchor, rotate):
             if not value:
                 return
@@ -205,10 +215,13 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
                 for a, b, c, e in earth_strokes(it):
                     stroke_path(px(t, [(a, b), (c, e)]), SOIL, line_px(t, sw * 0.5), (), False, 1)
             elif isinstance(it, Rect):
-                styled(px(t, rect_points(it)), t, drawing.style(it, theme), True)
+                s = drawing.style(it, theme)
+                styled(px(t, rect_points(it)), t, s, True)
+                hatch(it, s, t)
             elif isinstance(it, Circle):
                 s = drawing.style(it, theme)
                 styled(px(t, _circle(it.cx, it.cy, it.r)), t, s, True)
+                hatch(it, s, t)
             elif isinstance(it, Ring):
                 mid, width = (it.r_outer + it.r_inner) / 2, it.r_outer - it.r_inner
                 fill_poly(px(t, _circle(it.cx, it.cy, it.r_inner)), Style(fill=it.bore))
@@ -219,7 +232,9 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
                         stroke_path(px(t, _circle(it.cx, it.cy, r)), it.edge, line_px(t, sw * 0.6),
                                     (), True, 1)  # fmt: skip
             elif isinstance(it, Polygon):
-                styled(px(t, it.points), t, drawing.style(it, theme), True)
+                s = drawing.style(it, theme)
+                styled(px(t, it.points), t, s, True)
+                hatch(it, s, t)
             elif isinstance(it, Polyline):
                 styled(px(t, it.points), t, drawing.style(it, theme), False)
             elif isinstance(it, Arc):
