@@ -3,9 +3,8 @@
 ``to_image`` gives a Pillow ``Image`` of a drawing at a resolution in dots per inch,
 ``png_file`` the bytes of a PNG file, and ``png_files`` those of many drawings (a sheet
 set's pages), drawn side by side in worker processes. Shapes are drawn at ``supersample``
-times the size and scaled down, so lines and text come out smooth. Text uses Pillow's built-in
-font unless ``font`` names a TrueType or OpenType file, so its widths differ a little from the
-SVG's Helvetica.
+times the size and scaled down, so lines and text come out smooth. Text is set in the bundled
+DejaVu Sans (``draw.text``), as in the SVG and PDF, unless ``font`` names another file.
 
 >>> from ictdesigntools.draw import Drawing, Rect, Text
 >>> from ictdesigntools.draw.png import png_file
@@ -30,13 +29,10 @@ from .drawing import (
     rect_points,
 )
 from .shapes import Arc, Circle, Dim, Earth, Line, Polygon, Polyline, Rect, Ring, Style, Text
+from .text import FONT_FILE, LINE_SPACING, baselines
 from .transform import Transform
 
 MAX_PIXELS = 40_000_000  # of the supersampled canvas, about 160 MB as RGBA
-# Sans-serif fonts tried in turn, by file name, before Pillow's built-in font.
-FONTS = ("Arial.ttf", "Helvetica.ttc", "DejaVuSans.ttf", "LiberationSans-Regular.ttf")
-# Pillow's built-in font lacks a few glyphs the drawings use; these stand in for them.
-_FALLBACK = str.maketrans({"\u2013": "-", "\u2014": "-", "\u2212": "-", "\u00d7": "x"})
 
 
 def _pillow():
@@ -68,9 +64,8 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
         The image's width in pixels, its height in proportion; ``dpi`` is then only recorded
         in the file.
     font
-        A TrueType or OpenType font file for text. By default the first of ``FONTS`` that is
-        installed, else Pillow's built-in font (with ``-`` and ``x`` for dashes, minus signs
-        and ``×``, which it lacks).
+        A TrueType or OpenType font file for text, by default the bundled DejaVu Sans
+        (``draw.text.FONT_FILE``), whose widths labels are fitted to.
 
     Raises
     ------
@@ -94,14 +89,14 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
     img = Image.new("RGBA", (w, h), _rgba(background) if background else (0, 0, 0, 0))
     canvas = ImageDraw.Draw(img, "RGBA")
     page = Transform(k, 0, 0, k, -vx * k, -vy * k)
-    fonts: dict[int, object] = {}
-    face = font or _system_font(ImageFont)
+    fonts: dict[float, object] = {}
+    face = font or FONT_FILE
 
     def get_font(px: float):
-        size = max(1, round(px))
+        size = max(1.0, round(px * 4) / 4)  # to a quarter pixel, so widths stay true
         if size not in fonts:
-            fonts[size] = (ImageFont.truetype(face, size) if face
-                           else ImageFont.load_default(size))  # fmt: skip
+            # Basic layout, which doesn't kern, sets text to the widths draw.text gives.
+            fonts[size] = ImageFont.truetype(face, size, layout_engine=ImageFont.Layout.BASIC)
         return fonts[size]
 
     sw = drawing.stroke
@@ -150,26 +145,28 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
         width = s.width if s.width is not None else sw
         stroke_path(pts, s.stroke, line_px(t, width), bool(s.dash), closed, t.scale_factor)
 
-    def text(t: Transform, x, y, value, size, color, anchor, rotate):
-        if not value:
+    def text(t: Transform, x, y, value, size, color, anchor, rotate, valign="middle",
+             line_spacing=LINE_SPACING):  # fmt: skip
+        if not value.strip():
             return
-        if not face:
-            value = value.translate(_FALLBACK)
-        ox, oy = t.apply(x, y)
-        dx, dy = t.vector(*Transform.rotate(rotate).vector(1.0, 0.0))
+        turn = Transform.rotate(rotate)
+        dx, dy = t.vector(*turn.vector(1.0, 0.0))
         angle = math.degrees(math.atan2(-dy, dx))
         f = get_font(size * t.scale_factor)
-        a = {"start": "lm", "middle": "mm", "end": "rm"}[anchor]
-        if abs(angle) < 0.01:
-            canvas.text((ox, oy), value, font=f, fill=_rgba(color or "#000000"), anchor=a)
-            return
-        box = canvas.textbbox((0, 0), value, font=f, anchor=a)
-        side = 2 * math.ceil(max(abs(v) for v in box)) + 4
-        tile = Image.new("RGBA", (side, side), (0, 0, 0, 0))
-        c = side / 2
-        ImageDraw.Draw(tile).text((c, c), value, font=f, fill=_rgba(color or "#000000"), anchor=a)
-        tile = tile.rotate(angle, resample=Image.Resampling.BICUBIC, center=(c, c))
-        img.alpha_composite(tile, (round(ox - c), round(oy - c)))
+        a = {"start": "ls", "middle": "ms", "end": "rs"}[anchor]
+        fill = _rgba(color or "#000000")
+        for row, below in baselines(value, size, valign, line_spacing):
+            ox, oy = t.apply(*(p + q for p, q in zip((x, y), turn.vector(0.0, below), strict=True)))
+            if abs(angle) < 0.01:
+                canvas.text((ox, oy), row, font=f, fill=fill, anchor=a)
+                continue
+            box = canvas.textbbox((0, 0), row, font=f, anchor=a)
+            side = 2 * math.ceil(max(abs(v) for v in box)) + 4
+            tile = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+            c = side / 2
+            ImageDraw.Draw(tile).text((c, c), row, font=f, fill=fill, anchor=a)
+            tile = tile.rotate(angle, resample=Image.Resampling.BICUBIC, center=(c, c))
+            img.alpha_composite(tile, (round(ox - c), round(oy - c)))
 
     hidden: dict[str, bool] = {}
 
@@ -216,7 +213,8 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
                 canvas.polygon(px(t, head), fill=_rgba(s.stroke or "#000000"))
         elif isinstance(it, Text):
             s = drawing.style(it, theme)
-            text(t, it.x, it.y, it.text, it.size, s.color, it.anchor, it.rotate)
+            text(t, it.x, it.y, it.text, it.size, s.color, it.anchor, it.rotate, it.valign,
+                 it.line_spacing)  # fmt: skip
         elif isinstance(it, Dim):
             line, ext, ticks, (tx, ty, rot) = dim_geometry(it, drawing.font)
             for a, b, c, e in (line, *ext, *ticks):
@@ -306,16 +304,6 @@ def png_files(drawings: list[Drawing], workers: int | None = None, **options) ->
 def _png_file(options: dict, drawing: Drawing) -> bytes:
     """``png_file`` with its options first, for a worker process."""
     return png_file(drawing, **options)
-
-
-def _system_font(image_font) -> str | None:
-    for name in FONTS:
-        try:
-            image_font.truetype(name, 10)
-        except OSError:
-            continue
-        return name
-    return None
 
 
 def _rgba(color: str, opacity: float | None = None) -> tuple[int, int, int, int]:

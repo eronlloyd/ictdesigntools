@@ -141,7 +141,9 @@ class TestMoves:
         diff = compare(*self.layouts())
         by = {c.label: c for c in diff.changes}
         assert by["switch ACC-1"].status == "moved"
-        assert by["switch ACC-1"].motion == Motion(40, 0, x_mm=10, y_mm=5.875)
+        m = by["switch ACC-1"].motion
+        assert (m.dx_mm, m.dy_mm, m.x_mm) == (40, 0, 10)
+        assert m.y_mm == pytest.approx(5.95, abs=0.001)  # the middle of its box and label
         assert not by["switch ACC-1"].layout  # drawn in blue and red, with an arrow
         assert by["switch ACC-2"].status == "changed"  # its ratio too
         layers = [n.name for top in diff.drawing().layer_tree() for n in top.walk()]

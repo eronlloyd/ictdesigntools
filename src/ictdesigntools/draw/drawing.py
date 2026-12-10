@@ -468,14 +468,18 @@ def rect_points(it: Rect, steps: int = 8) -> list[tuple[float, float]]:
 
 
 def text_box(it: Text) -> list[tuple[float, float]]:
-    from .text import text_width
+    """The corners of the box a ``Text`` takes: its widest line across, and from the top of
+    the capitals on its first line to below the descenders of its last."""
+    from .text import CAP_HEIGHT, DESCENT, baselines, text_width
 
     w = text_width(it.text, it.size)
     x0 = {"start": 0.0, "middle": -w / 2, "end": -w}[it.anchor]
+    rows = baselines(it.text, it.size, it.valign, it.line_spacing)
+    top, bottom = rows[0][1] - it.size * CAP_HEIGHT, rows[-1][1] + it.size * DESCENT
     rot = Transform.rotate(it.rotate)
     return [
         (it.x + px, it.y + py)
-        for px, py in (rot.vector(x, y) for x in (x0, x0 + w) for y in (-it.size / 2, it.size / 2))
+        for px, py in (rot.vector(x, y) for x in (x0, x0 + w) for y in (top, bottom))
     ]
 
 

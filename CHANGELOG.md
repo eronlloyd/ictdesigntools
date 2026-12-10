@@ -8,6 +8,15 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- One drawing font (#239). Every output sets text in DejaVu Sans 2.37, which now comes with
+  the package (`draw.text.FONT_FILE`, about 740 kB): the SVG names it first, PDFs embed it (so
+  `⌀` and other symbols print instead of a box) and PNGs draw with it. `draw.text` reads its
+  widths from the font itself, so labels fitted there fit in every output; `has_glyph` says
+  whether the font draws a character.
+- Multi-line `Text` (#239): a newline starts a new line, `line_spacing` (1.2 by default) times
+  the size below, and `valign` places the lines by the top of the capitals, the middle, the
+  last baseline or the first. Every output sets text on the same baselines
+  (`draw.text.baselines`); DXF writes several lines as MTEXT.
 - Visual regression tests for the drawing engine (#236): ten reference drawings drawn as PNG and
   compared with golden images under a pixel tolerance, with an overlay of what changed when one
   fails. `ICTDESIGNTOOLS_UPDATE_GOLDEN=1` regenerates them ([contributing](docs/contributing.md#visual-tests)).
@@ -320,6 +329,15 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- Text is fitted to DejaVu Sans instead of Helvetica (#239). DejaVu is about 7% wider, so
+  `fit_size`, `truncate` and `wrap` give smaller or shorter labels and boxes sized to their text
+  are a little wider. Text is centered on the height of its capitals in every output; the SVG
+  sets it on its baseline rather than with `dominant-baseline`. The splice diagram's fiber
+  column is 25 mm wide (from 24 mm), so every spare label still fits.
+- `draw.png` draws text in the bundled font by default and no longer looks for a system font:
+  `draw.png.FONTS` is gone, and `font=` still takes another file. PNG text no longer kerns, so it
+  is as wide as the PDF's and as `draw.text` says. DXF text heights are the font's capitals and
+  its `Standard` style names `DejaVuSans.ttf`.
 - PNG files write about 2.5 times faster: `png_file` compresses at zlib level 6 instead of
   searching for the smallest file (`optimize=True`, still there), for files 1% larger.
   `compress_level` sets the level, and `palette=True` reduces a page to 256 colors, about a third

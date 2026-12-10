@@ -193,6 +193,12 @@ class Line:
 
 @dataclass(frozen=True, slots=True)
 class Text:
+    """Text set in DejaVu Sans (``draw.text``). A newline starts a new line, ``line_spacing``
+    times ``size`` below. ``anchor`` places the lines across from ``x``; ``valign`` places
+    them up and down from ``y``: by the top of the capitals on the first line (``top``), the
+    middle of the text from there to the last baseline (``middle``), the last baseline
+    (``bottom``) or the first baseline (``baseline``)."""
+
     x: float
     y: float
     text: str
@@ -203,6 +209,8 @@ class Text:
     layer: str = "0"
     style: str = ""
     meta: Meta = Meta()
+    valign: str = "middle"  # top, middle, bottom, baseline
+    line_spacing: float = 1.2  # baseline to baseline, in multiples of size
 
 
 @dataclass(frozen=True, slots=True)

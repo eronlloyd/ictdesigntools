@@ -43,6 +43,7 @@ from .shapes import (
     Text,
     Use,
 )
+from .text import FONT_NAME, LINE_SPACING, baselines
 from .transform import _f
 
 
@@ -71,7 +72,7 @@ def to_svg(drawing: Drawing, css_class: str = "", standalone: bool = False,
         f' xmlns:inkscape="{INKSCAPE}"' if tree else "",
         f' xmlns:sodipodi="{SODIPODI}"' if locked else "",
         f' width="{_f(w)}{drawing.units}" height="{_f(h)}{drawing.units}"' if standalone else "",
-        ' font-family="Helvetica, Arial, sans-serif">',
+        f' font-family="{FONT_FAMILY}">',
         f"<title>{escape(drawing.title)}</title>" if drawing.title else "",
         f"<desc>{escape(drawing.desc)}</desc>" if drawing.desc else "",
     ]
@@ -100,6 +101,8 @@ def svg_file(drawing: Drawing, theme: dict[str, Style] | None = None) -> bytes:
 
 
 _KEY = re.compile(r"[^a-z0-9-]+")
+# The bundled font first, then faces as wide or narrower, so fitted labels still fit.
+FONT_FAMILY = f"'{FONT_NAME}', Helvetica, Arial, sans-serif"
 INKSCAPE = "http://www.inkscape.org/namespaces/inkscape"
 SODIPODI = "http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
 
@@ -248,7 +251,8 @@ class _Renderer:
         elif isinstance(it, Text):
             s = self.d.style(it, self.theme)
             out.append(svg_text(it.x, it.y, it.text, it.size, s.color, it.anchor, it.rotate,
-                                self.cls(it) + meta_attrs(it.meta)))  # fmt: skip
+                                self.cls(it) + meta_attrs(it.meta), it.valign,
+                                it.line_spacing))  # fmt: skip
         elif isinstance(it, Dim):
             line, ext, ticks, (tx, ty, rot) = dim_geometry(it, self.d.font)
             d = "".join(f"M{_f(a)} {_f(b)}L{_f(c)} {_f(e)}" for a, b, c, e in [line, *ext, *ticks])
@@ -258,10 +262,16 @@ class _Renderer:
             raise TypeError(f"Cannot draw {type(it).__name__}.")
 
 
-def svg_text(x, y, text, size, color, anchor, rotate, attrs: str = "") -> str:
+def svg_text(x, y, text, size, color, anchor, rotate, attrs: str = "", valign: str = "middle",
+             line_spacing: float = LINE_SPACING) -> str:  # fmt: skip
+    """A ``<text>`` element set on its baselines (``draw.text.baselines``), so it lines up
+    with the PDF and PNG; one ``<tspan>`` a line when there are more than one."""
     transform = f' transform="rotate({_f(-rotate)} {_f(x)} {_f(y)})"' if rotate else ""
-    return (
-        f'<text x="{_f(x)}" y="{_f(y)}" font-size="{_f(size)}" fill="{color}"'
-        f' text-anchor="{anchor}" dominant-baseline="central"{transform}{attrs}>'
-        f"{escape(text)}</text>"
-    )
+    rows = baselines(text, size, valign, line_spacing)
+    head = f'<text x="{_f(x)}" y="{_f(y + rows[0][1])}" font-size="{_f(size)}" fill="{color}"'
+    head += f' text-anchor="{anchor}"{transform}{attrs}>'
+    if len(rows) == 1:
+        return head + f"{escape(text)}</text>"
+    spans = "".join(f'<tspan x="{_f(x)}" y="{_f(y + below)}">{escape(row)}</tspan>'
+                    for row, below in rows)  # fmt: skip
+    return head + spans + "</text>"

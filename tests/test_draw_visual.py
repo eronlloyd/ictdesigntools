@@ -2,11 +2,11 @@
 
 The other draw tests check what a drawing is made of; these check what it looks like, so a
 change to line types, hatches, text or the PNG pipeline shows up as pixels. Each case is drawn
-at a small size with Pillow's built-in font (the same on every machine for one Pillow version)
-and compared with ``tests/visual/<case>.png``. A case fails when more than ``TOLERANCE`` of its
-pixels differ by more than ``LEVEL`` in any channel; the failure writes the image drawn and an
-overlay of the two (``draw.diff.raster_overlay``: gray in both, blue only golden, red only new)
-next to the test's temporary folder, and names them.
+at a small size with the bundled font (``draw.text``), the same on every machine for one
+Pillow version, and compared with ``tests/visual/<case>.png``. A case fails when more than
+``TOLERANCE`` of its pixels differ by more than ``LEVEL`` in any channel; the failure writes the
+image drawn and an overlay of the two (``draw.diff.raster_overlay``: gray in both, blue only
+golden, red only new) next to the test's temporary folder, and names them.
 
 When a change is meant to change how drawings look, regenerate the golden images and review
 them in the pull request::
@@ -84,7 +84,12 @@ def text() -> Drawing:
               Text(50, 8 + i * 10, f"Anchor {anchor} 12-port", 4, anchor=anchor))  # fmt: skip
     for k, angle in enumerate((0, 30, 90, -45)):
         d.add(Text(15 + k * 22, 55, f"{angle}°", 4, rotate=angle, color="#1f5fd1"))
-    d.add(Text(50, 75, "Small 2 mm · µ ± ×", 2), Text(50, 85, "Large 6 mm", 6))
+    d.add(Text(50, 75, "Small 2 mm · µ ± × ⌀ −", 2), Text(50, 85, "Large 6 mm", 6))
+    for k, valign in enumerate(("top", "middle", "bottom", "baseline")):  # each on the red line
+        x = 4 + k * 24
+        d.add(Line(x, 105, x + 18, 105, color="#d7263d", width=0.2),
+              Text(x, 105, f"{valign}\nline two", 3, anchor="start", valign=valign))  # fmt: skip
+    d.add(Text(50, 125, "Rotated\nthree\nlines", 3, rotate=20, line_spacing=1.5))
     return d.fit(4)
 
 
@@ -181,8 +186,7 @@ CASES = {f.__name__: f for f in (shapes, text, components, layers, earth_rings_a
                                  charts, network, sheet, revision_diff)}  # fmt: skip
 
 
-def draw(case: str, monkeypatch) -> Image.Image:
-    monkeypatch.setattr(draw_png, "FONTS", ())  # Pillow's built-in font on every machine
+def draw(case: str) -> Image.Image:
     data = draw_png.png_file(CASES[case](), width_px=WIDTH_PX, dpi=96)
     return Image.open(io.BytesIO(data)).convert("RGB")
 
@@ -195,8 +199,8 @@ def changed_share(a: Image.Image, b: Image.Image) -> float:
 
 
 @pytest.mark.parametrize("case", list(CASES))
-def test_drawings_look_as_they_did(case, monkeypatch, tmp_path):
-    img = draw(case, monkeypatch)
+def test_drawings_look_as_they_did(case, tmp_path):
+    img = draw(case)
     golden = GOLDEN / f"{case}.png"
     if UPDATE:
         GOLDEN.mkdir(exist_ok=True)
@@ -220,11 +224,11 @@ def test_drawings_look_as_they_did(case, monkeypatch, tmp_path):
 
 def test_the_comparison_notices_a_small_change(monkeypatch):
     # A guard on the guard: a 2 mm move of one shape must fail the tolerance.
-    a = draw("shapes", monkeypatch)
+    a = draw("shapes")
     moved = shapes()
     moved.items[3] = Circle(83, 15, 10, fill="#ffffff", stroke="#d7263d", width=1.0)
     monkeypatch.setitem(CASES, "moved", lambda: moved)
-    b = draw("moved", monkeypatch)
+    b = draw("moved")
     assert a.size == b.size and changed_share(a, b) > TOLERANCE
 
 
