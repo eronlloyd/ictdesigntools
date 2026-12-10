@@ -118,3 +118,22 @@ def test_from_racks_needs_unique_names():
     assert set(Plant.from_racks([r]).devices) == {"P1", "P2"}
     with pytest.raises(ValueError, match="named"):
         Plant.from_racks([r, r])
+
+
+def test_a_duplex_interface_takes_both_plugs_of_a_duplex_cord():
+    # One port with two positions (transmit, receive) meets a cord's two LC plugs in order.
+    switch = DeviceType("Switch", 1, front_ports=(PortTemplate("lc", 4, "Eth{n}", positions=2),))
+    p = Plant({"P1": PANEL, "S1": switch})
+    p.connect(
+        [("S1", "front", "Eth1")],
+        [("P1", "front", "1"), ("P1", "front", "2")],
+        assembly("lc-lc-duplex-om4-2m"),
+    )
+    assert p.problems() == []
+    lanes = p.lanes(0)
+    assert {lanes[(Termination("S1", "front", "Eth1"), k)][0].port for k in (1, 2)} == {"1", "2"}
+    # A plain cable joins the lanes in order; three plugs for two positions is a count problem.
+    p.connect([("S1", "front", "Eth2")], [("P1", "front", "3"), ("P1", "front", "4")])
+    assert p.problems() == []
+    p.connect([("S1", "front", "Eth3")], [("P1", "front", n) for n in ("5", "6", "7")])
+    assert [x.kind for x in p.problems()] == ["count"]

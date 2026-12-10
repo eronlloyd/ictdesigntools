@@ -332,6 +332,17 @@ between, including new data and functions that keep the API compatible.
   `draw/png.py` no longer knows about rectangles, rings or dimensions, and a component placed
   many times is worked out once. Rounded corners are drawn smoother (18 steps a corner, from 8);
   everything else draws as before, and a drawing of 30,000 shapes draws about 5% faster.
+- One port per interface on equipment (#256). A duplex interface is one port with two
+  positions (1 transmit, 2 receive), as TRACE's new rule E-7 asks, so a label names it once and
+  a path trace names the lane: `LEAF-1 Eth1.1` reaches `SRV-1 P1.2`, the server's receive,
+  instead of looking like a mispatch onto a second port. `cabling.connections.Plant` lets a
+  port with several positions take as many single-position plugs, in order (a duplex cord's
+  two LC plugs on one interface), and `Trace.problems` checks such an interface's two lanes
+  for P-2. The sample record's switch and server use duplex ports.
+- TRACE records are JSON only (#257). `.trace.json` is the one canonical form, so there is no
+  second copy to drift: `cabling.trace` drops its TOML reader and writer, `dumps` and `save`
+  take no format, and the sample record is now `row-a.trace.json`. The standard's rule R-7 asks
+  for one canonical format.
 - PDF drawings build about 20% faster (#240): the writer makes reportlab's shapes through
   subclasses that skip its check of every attribute as it is set, so 30,000 shapes take 1.55 s
   instead of 1.95 s. reportlab's own classes still check for any other code.
