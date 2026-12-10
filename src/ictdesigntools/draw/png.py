@@ -93,11 +93,13 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
     k = (width_px / vw if width_px else dpi / per_inch) * supersample  # pixels per unit
     w, h = max(1, round(vw * k)), max(1, round(vh * k))
     out_w, out_h = max(1, round(w / supersample)), max(1, round(h / supersample))
+    w, h = out_w * supersample, out_h * supersample  # a whole number of pixels to each one
     if out_w * out_h > MAX_PIXELS:
         raise ValueError(f"The image would be {out_w} × {out_h} pixels; lower dpi ({dpi:g}) "
                          "or give width_px.")  # fmt: skip
     paper = _rgba(background) if background else (0, 0, 0, 0)
     fonts: dict[float, object] = {}
+    turned: dict[tuple, tuple] = {}  # rotated labels, drawn once each
     face = font or FONT_FILE
 
     def get_font(px: float):
@@ -186,13 +188,13 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
                 if abs(angle) < 0.01:
                     canvas.text((ox, oy), row, font=f, fill=fill, anchor=a)
                     continue
-                box = canvas.textbbox((0, 0), row, font=f, anchor=a)
-                side = 2 * math.ceil(max(abs(v) for v in box)) + 4
-                tile = Image.new("RGBA", (side, side), (0, 0, 0, 0))
-                c = side / 2
-                ImageDraw.Draw(tile).text((c, c), row, font=f, fill=fill, anchor=a)
-                tile = tile.rotate(angle, resample=Image.Resampling.BICUBIC, center=(c, c))
-                img.alpha_composite(tile, (round(ox - c), round(oy - c)))
+                key = (id(f), row, a, round(angle, 2))
+                if key not in turned:
+                    turned[key] = _turned(f, row, a, angle)
+                mask, (px_, py_) = turned[key]
+                solid = Image.new("RGBA", mask.size, fill[:3] + (0,))
+                solid.putalpha(mask if fill[3] == 255 else mask.point(lambda v: v * fill[3] // 255))
+                img.alpha_composite(solid, (round(ox - px_), round(oy - py_)))
 
         hidden: dict[str, bool] = {}
 
@@ -256,11 +258,9 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
         return img
 
     if w * h <= MAX_PIXELS:  # at once
-        img = paint(0, h)
-        if supersample > 1:
-            img = img.resize((out_w, out_h), Image.Resampling.LANCZOS)
+        img = _shrink(paint(0, h), supersample, paper[3] == 255)
     else:  # in bands, each drawn with a margin so the downsampling has no seams at their edges
-        margin = 8  # rows of the image, more than Lanczos reaches
+        margin = 1  # a row of the image either side, so strokes cut at a band's edge are whole
         rows = MAX_PIXELS // (w * supersample) - 2 * margin
         if rows < 1:
             raise ValueError(f"The image is too wide to draw at {supersample} times its size; "
@@ -268,7 +268,7 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
         img = Image.new("RGBA", (out_w, out_h), paper)
         for top in range(0, out_h, rows):
             band = paint((top - margin) * supersample, (rows + 2 * margin) * supersample)
-            band = band.resize((out_w, rows + 2 * margin), Image.Resampling.LANCZOS)
+            band = _shrink(band, supersample, paper[3] == 255)
             img.paste(band.crop((0, margin, out_w, margin + min(rows, out_h - top))), (0, top))
     img.info["dpi"] = (dpi, dpi)
     return img
@@ -349,6 +349,42 @@ def png_files(drawings: list[Drawing], workers: int | None = None, **options) ->
 def _png_file(options: dict, drawing: Drawing) -> bytes:
     """``png_file`` with its options first, for a worker process."""
     return png_file(drawing, **options)
+
+
+def _turned(font, row: str, anchor: str, angle: float):
+    """A label's coverage turned ``angle`` degrees counter-clockwise (an ``L`` image), and
+    where its anchor point is in it. Only the label's own box is drawn and turned; a quarter
+    turn is exact."""
+    from PIL import Image, ImageDraw
+
+    x0, y0, x1, y1 = font.getbbox(row, anchor=anchor)
+    label = Image.new("L", (max(1, x1 - x0), max(1, y1 - y0)), 0)
+    ImageDraw.Draw(label).text((-x0, -y0), row, font=font, fill=255, anchor=anchor)
+    ax, ay = -x0, -y0  # the anchor point, in the label's own pixels
+    quarter = round(angle / 90)
+    if abs(angle - 90 * quarter) < 0.01:
+        w, h = label.size
+        for _ in range(quarter % 4):  # each a quarter turn counter-clockwise
+            label = label.transpose(Image.Transpose.ROTATE_90)
+            ax, ay, w, h = ay, w - ax, h, w
+        return label, (ax, ay)
+    w, h = label.size
+    turned = label.rotate(angle, resample=Image.Resampling.BICUBIC, expand=True)
+    c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    dx, dy = ax - w / 2, ay - h / 2  # y down: counter-clockwise on the page
+    return turned, (turned.width / 2 + c * dx + s * dy, turned.height / 2 - s * dx + c * dy)
+
+
+def _shrink(img, factor: int, opaque: bool):
+    """``img`` made ``factor`` times smaller, each pixel the average of the ``factor`` ×
+    ``factor`` it covers: as smooth as a Lanczos filter for a drawing at 2 or 3 times, and
+    several times faster. On a see-through page they are weighted by their alpha, so the edges
+    of what is drawn keep their color."""
+    if factor == 1:
+        return img
+    if opaque:
+        return img.convert("RGB").reduce(factor).convert("RGBA")
+    return img.convert("RGBa").reduce(factor).convert("RGBA")
 
 
 def _rgba(color: str, opacity: float | None = None) -> tuple[int, int, int, int]:

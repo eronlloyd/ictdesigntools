@@ -327,6 +327,12 @@ between, including new data and functions that keep the API compatible.
 - PDF drawings build about 20% faster (#240): the writer makes reportlab's shapes through
   subclasses that skip its check of every attribute as it is set, so 30,000 shapes take 1.55 s
   instead of 1.95 s. reportlab's own classes still check for any other code.
+- PNG pages draw about twice as fast (#233): the supersampled canvas is a whole number of
+  pixels to each one and is averaged down (`Image.reduce`) instead of resampled with Lanczos,
+  the same picture at full size (under 0.01% of pixels differ on the H100 set) in about a third
+  of the time. The H100 set's 23 pages take 5.4 s instead of 12.6 s, or 2.6 s with `png_files`.
+  Turned labels are drawn once each into their own box and turned, a quarter turn exactly,
+  instead of on a square tile: 6,000 of them take 0.8 s instead of 1.7 s.
 - Text is fitted to DejaVu Sans instead of Helvetica (#239). DejaVu is about 7% wider, so
   `fit_size`, `truncate` and `wrap` give smaller or shorter labels and boxes sized to their text
   are a little wider. Text is centered on the height of its capitals in every output; the SVG
