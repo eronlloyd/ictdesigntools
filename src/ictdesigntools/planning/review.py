@@ -109,7 +109,7 @@ def power_single_line(plan: CapacityPlan, r: CapacityReport | None = None) -> Sc
     """The plan's power single line, one block per space: utility, transformer and switchgear;
     for each path a transfer switch with its generator, the UPS (its modules and redundancy
     from the basis) and a distribution board with a feeder to each space with racks, labeled
-    with the space's power and IT load."""
+    with the space's IT load and the power provided to it (each path sized for all of it)."""
     r = r or report(plan)
     b = plan.basis
     paths = _paths(plan)
@@ -120,7 +120,9 @@ def power_single_line(plan: CapacityPlan, r: CapacityReport | None = None) -> Sc
     d += Utility("Utility", **rating).down().at((0, 0))
     d += Transformer("T-1").length(16).main()
     d += Breaker("MB").length(12).main()
-    width = max(60.0, 70.0 * len(paths))
+    pitch = 45.0  # mm between feeders, wide enough for a feeder's label box
+    board = pitch * max(1, len(fed))
+    width = max(60.0, len(paths) * max(70.0, board + 20.0))  # boards side by side, no overlap
     d += (sw := Panelboard("SWGR-1", taps=len(paths), w_mm=width)).down()
     ups_text = "UPS"
     if b.ups_module_kw is not None and r.ups_modules is not None:
@@ -140,12 +142,12 @@ def power_single_line(plan: CapacityPlan, r: CapacityReport | None = None) -> Sc
         d += Breaker().down().at(ats.load).length(12).main()
         d += UPS(f"UPS-{side}", redundancy=ups_text)
         d += Line().length(8).main()
-        d += (pb := Panelboard(f"DIST-{side}", taps=max(1, len(fed)), w_mm=30 * max(1, len(fed))))
+        d += (pb := Panelboard(f"DIST-{side}", taps=max(1, len(fed)), w_mm=board))
         for j, s in enumerate(fed):
             ld = loads.get(s.name)
             text = f"{s.name}\n{ld.it_kw:,.0f} kW IT" if ld else s.name
             if s.power_kw is not None:
-                text += f"\n{s.power_kw.value / len(paths):,.0f} kW path {side}"
+                text += f"\n{s.power_kw.value:,.0f} kW provided"
             d += Breaker().down().at(pb.anchors[f"tap{j + 1}"]).length(10)
             d += Box(text)
     return d

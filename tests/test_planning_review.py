@@ -80,3 +80,24 @@ def test_a_plan_written_by_hand_without_halls_still_draws():
 def test_the_review_set_as_one_pdf():
     pdf = review_pdf(compose(Requirement("x", system="dgx-b200", sus=1)))
     assert pdf.startswith(b"%PDF") and pdf.count(b"/Type /Page") >= 7
+
+
+def test_single_line_boards_do_not_overlap_with_many_halls():
+    """Found by the stress test: with three halls and an MDA the two boards overlapped."""
+    import re
+
+    from ictdesigntools.planning import Hall
+
+    need = Requirement("Big", system="dgx-gb200", gpus=9216, availability="F4", phases=4)
+    plan = compose(need, [Hall(racks_per_hall=48, racks_per_row=10)])
+    svg = to_svg(power_single_line(plan).drawing())
+    boards = [
+        (float(x), float(w))
+        for x, w in re.findall(
+            r'translate\(([-\d.]+) [-\d.]+\)"><rect x="0" y="0" width="([\d.]+)" height="8"', svg
+        )
+    ]
+    swgr = max(boards, key=lambda b: b[1])
+    (ax, aw), (bx, _) = sorted(b for b in boards if b != swgr)  # DIST-A, DIST-B
+    assert ax + aw <= bx, boards
+    assert "7,500 kW provided" in svg
