@@ -295,7 +295,7 @@ the graph is how the question shows up.
 `cooling_graph`, `network_graph` and `space_graph` (the rooms, rows and racks of the test fit,
 with the rooms that share a wall) work the same way. Every graph exports as JSON
 (`to_json`), to NetworkX (`to_networkx`) or as cells for Topologic (`topologic_cells`, and
-`to_topologic` with the TopologicPy extra).
+`to_topologic` where TopologicPy is installed; it is not a dependency).
 
 ## Run a study from a case file
 

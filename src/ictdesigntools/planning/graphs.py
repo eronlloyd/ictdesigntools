@@ -3,8 +3,8 @@
 Drawings show whether an option fits; graphs show whether it works: what is left when a
 module fails, whether each space really has two independent paths, how the spaces connect.
 Every graph here is plain data, a ``Graph`` of nodes and edges with attributes, so it needs
-no dependency and exports as JSON, to NetworkX (``to_networkx``) or, through the TopologicPy
-extra of #115, to Topologic cells (``topologic_cells`` and ``to_topologic``).
+no dependency and exports as JSON, to NetworkX (``to_networkx``) or, with TopologicPy installed
+(it is not a dependency; see #115), to Topologic cells (``topologic_cells`` and ``to_topologic``).
 
 * ``space_graph(fit)``: the building, its rooms, their rows and racks by containment, and the
   rooms that share a wall by adjacency;
@@ -376,7 +376,7 @@ def topologic_cells(fit: Fit) -> list[dict]:
 
 def to_topologic(fit: Fit):
     """The test fit as a Topologic ``Cluster`` of cells, each with its dictionary (needs
-    TopologicPy and its OpenCASCADE backend, the optional extra of #115)."""
+    TopologicPy and its OpenCASCADE backend, installed separately; see #115)."""
     from topologicpy.Cell import Cell
     from topologicpy.Cluster import Cluster
     from topologicpy.Dictionary import Dictionary
