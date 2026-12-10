@@ -15,6 +15,7 @@ them in the pull request::
 """
 
 import io
+import math
 import os
 from pathlib import Path
 
@@ -40,6 +41,7 @@ from ictdesigntools.draw import (
     Style,
     Text,
     Use,
+    linetypes,
     rotate,
     scale,
     translate,
@@ -144,6 +146,18 @@ def hatched() -> Drawing:
     return d.add(Circle(140, 12, 12, style="turned"), Polygon(corners, style="ANSI37")).fit(3)
 
 
+def line_types() -> Drawing:
+    """Each named line type, straight, along a curve and round an arc, at two widths."""
+    d = Drawing()
+    for i, name in enumerate(linetypes()):
+        d.styles[name] = Style(stroke="#0b0b0b", width=0.5, linetype=name)
+        y = 6 + i * 6
+        d.add(Text(0, y, name, 2.5, anchor="start"), Line(26, y, 110, y, style=name))
+    d.styles["wide"] = Style(stroke="#1f5fd1", width=1.0, linetype="CENTER")
+    wave = tuple((120 + x, 20 + 12 * math.sin(x / 8)) for x in range(0, 60, 2))
+    return d.add(Polyline(wave, style="wide"), Arc(150, 45, 16, 0, 270, style="PHANTOM")).fit(3)
+
+
 def themed() -> Drawing:
     d = shapes()
     d.styles["wall"] = Style(fill="#2b2b2b", stroke="#fcfcfb", width=0.5)
@@ -194,7 +208,8 @@ def revision_diff() -> Drawing:
 
 
 CASES = {f.__name__: f for f in (shapes, text, components, layers, earth_rings_and_dims, hatched,
-                                 themed, charts, network, sheet, revision_diff)}  # fmt: skip
+                                 line_types, themed, charts, network, sheet,
+                                 revision_diff)}  # fmt: skip
 
 
 def draw(case: str) -> Image.Image:
