@@ -299,6 +299,8 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- The draft rack and interconnect drawing standard is renamed from REIR to TRACE (#49):
+  every connection in a TRACE drawing can be traced end to end.
 - PNG output leaves out hidden layers (`Layer(visible=False)`), as SVG and PDF show them.
 - American spelling throughout, so key terms stay consistent (*fiber*, *meter*, *color*,
   *center*, *catalog*). This renames public API; the next release is a minor version:
