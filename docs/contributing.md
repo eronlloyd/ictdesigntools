@@ -99,7 +99,7 @@ Cite every row, as described in [reference data and citations](topics/data.md).
 ### Clean room: OTDR files
 
 The `.sor` reader is built clean room ([#153](https://github.com/eronlloyd/ictdesigntools/issues/153)).
-A researcher writes `data/sor.toml` from allowed inputs only; the
+A researcher writes [`data/sor.toml`](reference/data/sor.md) from allowed inputs only; the
 implementer codes `optical/otdr/` against the merged table, never the researcher's notes.
 
 - **Allowed:** OpenSOD and OTDRFile (Apache-2.0), sor-format (CC BY 4.0), Wikipedia, vendor
