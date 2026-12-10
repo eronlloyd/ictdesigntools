@@ -26,7 +26,7 @@ from ictdesigntools.draw import (
 
 pytest.importorskip("PIL")
 
-from ictdesigntools.draw.png import _dashes, png_file, to_image
+from ictdesigntools.draw.png import _dashes, png_file, png_files, to_image
 
 WHITE = (255, 255, 255, 255)
 
@@ -139,3 +139,32 @@ def test_hidden_layers_are_left_out():
     img = to_image(d, dpi=25.4)
     assert img.getpixel((8, 8)) == (255, 255, 255, 255)  # its parent is hidden
     assert img.getpixel((2, 2)) == (0, 0, 255, 255)
+
+
+def test_compression_settings_change_the_bytes_not_the_picture():
+    from PIL import Image
+
+    d = square()
+    fast, small = png_file(d, dpi=96, compress_level=1), png_file(d, dpi=96, optimize=True)
+    a, b = Image.open(io.BytesIO(fast)), Image.open(io.BytesIO(small))
+    assert a.tobytes() == b.tobytes()
+    with pytest.raises(ValueError, match="compress_level"):
+        png_file(d, compress_level=10)
+
+
+def test_a_palette_png_keeps_the_colors_of_a_line_drawing():
+    from PIL import Image
+
+    img = Image.open(io.BytesIO(png_file(square(), dpi=96, palette=True)))
+    assert img.mode == "P"
+    rgba = img.convert("RGBA")
+    assert rgba.getpixel((1, 1)) == WHITE
+    assert rgba.getpixel((19, 19))[:3] == (255, 0, 0)
+
+
+def test_png_files_draw_every_page_in_order_in_workers_or_not():
+    pages = [square(c) for c in ("#ff0000", "#00ff00", "#0000ff")]
+    serial = png_files(pages, workers=1, dpi=96)
+    assert serial == [png_file(p, dpi=96) for p in pages]
+    assert png_files(pages, workers=2, dpi=96) == serial
+    assert png_files([], dpi=96) == []

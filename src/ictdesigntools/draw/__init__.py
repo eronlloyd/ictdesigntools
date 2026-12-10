@@ -13,7 +13,7 @@ Outputs:
 * ``to_svg`` / ``svg_file``: the standard library only.
 * ``draw.pdf.to_reportlab`` / ``pdf_file`` / ``pdf_pages``: needs ``ictdesigntools[pdf]``.
 * ``draw.dxf.to_dxf``: needs ``ictdesigntools[dxf]``; components become blocks.
-* ``draw.png.png_file`` / ``to_image``: needs ``ictdesigntools[png]`` (Pillow).
+* ``draw.png.png_file`` / ``png_files`` / ``to_image``: needs ``ictdesigntools[png]`` (Pillow).
 
 ``to_svg(classes=True)`` names each styled shape's class after its style, so a page's CSS can
 theme it (dark mode); ``to_svg(interactive=True)`` with ``interactive_script()`` served on the
