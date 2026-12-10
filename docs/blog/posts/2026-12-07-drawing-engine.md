@@ -110,7 +110,18 @@ to draw the patch cords between rack elevations, straight from the connections i
 
 <!-- fmt:off -->
 ```python
+from dataclasses import replace
+from pathlib import Path
+
+from ictdesigntools.cabling.assemblies import assembly
+from ictdesigntools.cabling.connections import Plant
+from ictdesigntools.cabling.crossconnect import cross_connect
+from ictdesigntools.draw import Drawing, svg_file
+from ictdesigntools.spaces.racks import Device, DeviceType, PortTemplate, Rack, rack_type
+
 --8<-- "examples/blog/drawing_engine.py:patching"
+
+Path("cross-connect.svg").write_bytes(svg_file(patching()))
 ```
 <!-- fmt:on -->
 

@@ -124,7 +124,16 @@ uv run zensical serve
 
 - After adding or removing a module, run `uv run python scripts/docs_reference.py` to update
   the API reference pages and navigation. CI checks that they're up to date.
-- Examples in `pycon` code blocks are run as tests, so keep their output exact.
+- Every code example in the docs must run as a reader would run it, and be correct: in a
+  folder of their own with the package installed, not in a clone of the repository. Import
+  only from `ictdesigntools` and its dependencies, never from `examples/` or through
+  `sys.path`, and name a file the docs offer to download by its bare name (`hall-rev-A.json`),
+  as it lands in the reader's folder. A `python` block runs on its own, so give it its
+  imports, including around a `--8<--` snippet. Show output exactly as Python prints it.
+- The tests run them: `pycon` sessions page by page, and `python` blocks one at a time (with
+  their snippets filled in), each in an empty folder holding the files in
+  `docs/blog/files/`. A block that shows another library (schemdraw, on its topic page) is
+  left out.
 - Images in the docs are drawn by the scripts in `examples/`. After a change that alters a
   drawing, run `uv run python scripts/docs_images.py` to redraw them. The tests fail while any
   image is out of date, and they also run every example script.
