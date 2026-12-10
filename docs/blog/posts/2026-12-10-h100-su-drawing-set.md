@@ -3,7 +3,7 @@ date: 2026-12-10T21:00:00
 authors:
   - eronlloyd
 categories:
-  - New features
+  - Research
 slug: h100-su-drawing-set
 tags:
   - draw

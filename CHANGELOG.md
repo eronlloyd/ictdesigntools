@@ -19,7 +19,8 @@ between, including new data and functions that keep the API compatible.
   across columns; `SheetSet.check` for malformed, repeated or out-of-order numbers, views that
   don't fit their scale, and text and lines too small to print; and `SheetSet.pdf` for the
   whole set. `examples/sheets/h100_su.py` draws a 22-sheet Division 27 set for one NVIDIA
-  DGX H100 scalable unit in a fictional colocation hall, with a how-to guide and a blog post.
+  DGX H100 scalable unit in a fictional colocation hall, with a how-to guide and a blog post,
+  the first in the blog's new *Research* category (see the contributing guide).
 - Storing drawings. `draw.store` saves a drawing's model (shapes, groups, components, styles,
   layers and `Meta`) as canonical JSON (`save`, `dumps`) and loads it back exactly (`load`,
   `loads`): keys sorted, numbers rounded to a millionth, defaults left out, components written

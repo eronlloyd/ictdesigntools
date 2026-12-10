@@ -193,6 +193,19 @@ it. Name it `<date>-<feature>.md`, with the category `New features`, and:
   must print what the block shows (`...` stands for lines left out), and `$ echo $?` shows
   the exit code.
 
+### Research posts
+
+A *Research* post takes the library past a single feature, to a worked design problem from
+practice: a drawing set, a study or a comparison, built from published sources and the
+library's own models. Name it `<date>-<topic>.md`, with the category `Research`, and:
+
+- Open with the question or brief, and cite and link the standards, vendor guides and other
+  sources it relies on, saying which facts come from them and which are assumed.
+- Show how the library answers it, in `pycon` sessions where code helps, and its output:
+  images and any PDF drawn by an example script listed in `scripts/docs_images.py`.
+- Say plainly where it stops: what is invented, unverified or left to a designer.
+- End with a **Learn more** section, as a feature post does.
+
 ### Package tags
 
 Tag every post, milestone posts included, with the packages it's about, by their names under
