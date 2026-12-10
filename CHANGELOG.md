@@ -302,6 +302,8 @@ between, including new data and functions that keep the API compatible.
 - The contributing guide and `AGENTS.md` ask that every pull request tick the boxes it
   completes in the issues it touches, and say what is still open
   ([issues and pull requests](docs/contributing.md#issues-and-pull-requests)).
+- The draft rack and interconnect drawing standard is renamed from REIR to TRACE (#49):
+  every connection in a TRACE drawing can be traced end to end.
 - PNG output leaves out hidden layers (`Layer(visible=False)`), as SVG and PDF show them.
 - American spelling throughout, so key terms stay consistent (*fiber*, *meter*, *color*,
   *center*, *catalog*). This renames public API; the next release is a minor version:
