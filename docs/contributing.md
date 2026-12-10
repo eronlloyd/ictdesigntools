@@ -99,7 +99,7 @@ Cite every row, as described in [reference data and citations](topics/data.md).
 ### Clean room: OTDR files
 
 The `.sor` reader is built clean room ([#153](https://github.com/eronlloyd/ictdesigntools/issues/153)).
-A researcher writes [`data/sor.toml`](reference/data/sor.md) from allowed inputs only; the
+A researcher writes `data/sor.toml` from allowed inputs only; the
 implementer codes `optical/otdr/` against the merged table, never the researcher's notes.
 
 - **Allowed:** OpenSOD and OTDRFile (Apache-2.0), sor-format (CC BY 4.0), Wikipedia, vendor
@@ -111,6 +111,23 @@ implementer codes `optical/otdr/` against the merged table, never the researcher
 - A row is `confirmed` only when two independent sources agree and one of them is file bytes.
 - Every commit that touches `data/sor.toml` or `optical/otdr/` ends with a
   `Clean-room-inputs:` trailer listing what was read.
+
+## Visual tests
+
+`tests/test_draw_visual.py` draws a set of reference drawings (every shape, text, components,
+layers, a theme, charts, a network, a sheet and a revision diff) as small PNGs and compares
+them with the golden images in `tests/visual/`. A case fails when more than 0.2% of its pixels
+change; the failure names the image it drew and an overlay of the two (gray in both, blue only
+in the golden image, red only in the new one).
+
+When a change is meant to alter how drawings look, regenerate the golden images, look at them,
+and commit them with the change so the review shows the difference:
+
+```sh
+ICTDESIGNTOOLS_UPDATE_GOLDEN=1 uv run pytest tests/test_draw_visual.py
+```
+
+Add a case there for a new shape, output feature or look.
 
 ## Documentation
 

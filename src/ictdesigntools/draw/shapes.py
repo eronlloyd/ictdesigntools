@@ -31,9 +31,14 @@ class Meta:
 
 @dataclass(frozen=True, slots=True)
 class Hatch:
-    """How a closed shape is filled in CAD: ``"SOLID"`` or a named pattern such as
-    ``"AR-CONC"``, ``"ANSI31"`` or ``"EARTH"``, with its scale and an AutoCAD color index
-    (None: the layer's color)."""
+    """How a closed shape (a ``Rect``, ``Circle`` or ``Polygon``) is hatched: ``"SOLID"`` or a
+    named pattern such as ``"ANSI31"``, ``"AR-CONC"`` or ``"EARTH"``, at ``scale`` (1 is
+    AutoCAD's metric size, in millimeters) and turned by ``angle`` degrees, with an AutoCAD
+    color index (None: the layer's color in CAD, the outline's elsewhere).
+
+    DXF writes a native, editable HATCH. SVG, PDF and PNG draw the patterns
+    ``draw.hatches()`` lists as strokes over the shape's fill, lined up with the DXF; a solid
+    hatch is the fill there."""
 
     pattern: str = "SOLID"
     scale: float = 1.0
@@ -47,7 +52,13 @@ class Style:
     """A named look. ``None`` leaves a value to the next style down (the drawing's, then the
     built-in default); colors are CSS hex strings. ``layer`` puts the shapes drawn in this style
     on a layer, as a CAD layer carries a look: a shape's own ``layer`` comes first, then its
-    style's, then its group's (see ``Drawing.layer_of``)."""
+    style's, then its group's (see ``Drawing.layer_of``).
+
+    ``linetype`` draws a line in a named line type, by its AutoCAD name (``"DASHED"``,
+    ``"CENTER"``, ``"PHANTOM"``, …; ``draw.linetypes()`` lists them) and to ISO 128-2
+    proportions: its dashes and gaps are multiples of the line's width, so a thicker line has
+    longer dashes, as on a drawing to standard. It wins over ``dash``, which draws the library's
+    own short dash, scaled by the drawing's ``stroke``."""
 
     fill: str | None = None
     stroke: str | None = None
@@ -58,6 +69,7 @@ class Style:
     cad_color: bool | None = None  # carry the stroke color into CAD as a true color
     opacity: float | None = None  # of the fill, 0 to 1; SVG and PDF (CAD fills stay opaque)
     layer: str | None = None  # the layer of shapes in this style that name none of their own
+    linetype: str | None = None  # a named line type ("CENTER"); see ``draw.linetypes()``
 
     def over(self, base: Style) -> Style:
         """This style with ``base`` filling what it leaves unset."""
@@ -66,7 +78,8 @@ class Style:
 
 
 def _fields(s: Style) -> tuple:
-    return (s.fill, s.stroke, s.width, s.dash, s.color, s.hatch, s.cad_color, s.opacity, s.layer)
+    return (s.fill, s.stroke, s.width, s.dash, s.color, s.hatch, s.cad_color, s.opacity, s.layer,
+            s.linetype)  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)

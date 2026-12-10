@@ -1,10 +1,11 @@
 """PNG output through Pillow, an optional dependency: ``pip install ictdesigntools[png]``.
 
-``to_image`` gives a Pillow ``Image`` of a drawing at a resolution in dots per inch, and
-``png_file`` the bytes of a PNG file. Shapes are drawn at ``supersample`` times the size and
-scaled down, so lines and text come out smooth. Text uses Pillow's built-in font unless
-``font`` names a TrueType or OpenType file, so its widths differ a little from the SVG's
-Helvetica.
+``to_image`` gives a Pillow ``Image`` of a drawing at a resolution in dots per inch,
+``png_file`` the bytes of a PNG file, and ``png_files`` those of many drawings (a sheet
+set's pages), drawn side by side in worker processes. Shapes are drawn at ``supersample``
+times the size and scaled down, so lines and text come out smooth. Text uses Pillow's built-in
+font unless ``font`` names a TrueType or OpenType file, so its widths differ a little from the
+SVG's Helvetica.
 
 >>> from ictdesigntools.draw import Drawing, Rect, Text
 >>> from ictdesigntools.draw.png import png_file
@@ -23,8 +24,12 @@ from .drawing import (
     Drawing,
     arc_points,
     arrowheads,
+    dash_pattern,
     dim_geometry,
     earth_strokes,
+    hatch_look,
+    hatch_outline,
+    hatch_segments,
     hex6,
     rect_points,
 )
@@ -111,13 +116,14 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
     def line_px(t: Transform, width: float) -> int:
         return max(1, round(width * t.scale_factor))
 
-    def stroke_path(pts, color, width_px: int, dashed: bool, closed: bool, unit: float):
+    def stroke_path(pts, color, width_px: int, pattern: tuple, closed: bool, unit: float):
+        """``pattern``: dash and gap lengths in drawing units, ``unit`` pixels each."""
         if not color or len(pts) < 2:
             return
         if closed:
             pts = [*pts, pts[0]]
         rgba = _rgba(color)
-        runs = _dashes(pts, sw * 6 * unit, sw * 4 * unit) if dashed else [pts]
+        runs = _pattern(pts, [v * unit for v in pattern]) if pattern else [pts]
         for run in runs:
             if len(run) > 1:
                 canvas.line(run, fill=rgba, width=width_px, joint="curve")
@@ -147,7 +153,15 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
         if closed:
             fill_poly(pts, s)
         width = s.width if s.width is not None else sw
-        stroke_path(pts, s.stroke, line_px(t, width), bool(s.dash), closed, t.scale_factor)
+        pattern = dash_pattern(s, width, sw)
+        stroke_path(pts, s.stroke, line_px(t, width), pattern, closed, t.scale_factor)
+
+    def hatch(it, s: Style, t: Transform):
+        if s.hatch is None:
+            return
+        color, width = hatch_look(drawing, s)
+        for a, b, c, e in hatch_segments(hatch_outline(it), s.hatch, drawing.units, sw * 0.5):
+            stroke_path(px(t, [(a, b), (c, e)]), color, line_px(t, width), False, False, 1)
 
     def text(t: Transform, x, y, value, size, color, anchor, rotate):
         if not value:
@@ -186,23 +200,28 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
         t = page @ t0
         if isinstance(it, Earth):
             for a, b, c, e in earth_strokes(it):
-                stroke_path(px(t, [(a, b), (c, e)]), SOIL, line_px(t, sw * 0.5), False, False, 1)
+                stroke_path(px(t, [(a, b), (c, e)]), SOIL, line_px(t, sw * 0.5), (), False, 1)
         elif isinstance(it, Rect):
-            styled(px(t, rect_points(it)), t, drawing.style(it, theme), True)
+            s = drawing.style(it, theme)
+            styled(px(t, rect_points(it)), t, s, True)
+            hatch(it, s, t)
         elif isinstance(it, Circle):
             s = drawing.style(it, theme)
             styled(px(t, _circle(it.cx, it.cy, it.r)), t, s, True)
+            hatch(it, s, t)
         elif isinstance(it, Ring):
             mid, width = (it.r_outer + it.r_inner) / 2, it.r_outer - it.r_inner
             fill_poly(px(t, _circle(it.cx, it.cy, it.r_inner)), Style(fill=it.bore))
-            stroke_path(px(t, _circle(it.cx, it.cy, mid)), it.color, line_px(t, width), False,
+            stroke_path(px(t, _circle(it.cx, it.cy, mid)), it.color, line_px(t, width), (),
                         True, 1)  # fmt: skip
             if it.edge:
                 for r in (it.r_outer, it.r_inner):
                     stroke_path(px(t, _circle(it.cx, it.cy, r)), it.edge, line_px(t, sw * 0.6),
-                                False, True, 1)  # fmt: skip
+                                (), True, 1)  # fmt: skip
         elif isinstance(it, Polygon):
-            styled(px(t, it.points), t, drawing.style(it, theme), True)
+            s = drawing.style(it, theme)
+            styled(px(t, it.points), t, s, True)
+            hatch(it, s, t)
         elif isinstance(it, Polyline):
             styled(px(t, it.points), t, drawing.style(it, theme), False)
         elif isinstance(it, Arc):
@@ -219,7 +238,7 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
         elif isinstance(it, Dim):
             line, ext, ticks, (tx, ty, rot) = dim_geometry(it, drawing.font)
             for a, b, c, e in (line, *ext, *ticks):
-                stroke_path(px(t, [(a, b), (c, e)]), MUTED, line_px(t, sw), False, False, 1)
+                stroke_path(px(t, [(a, b), (c, e)]), MUTED, line_px(t, sw), (), False, 1)
             text(t, tx, ty, it.text, drawing.font, MUTED, "middle", rot)
         else:
             raise TypeError(f"Cannot draw {type(it).__name__}.")
@@ -232,14 +251,79 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
 
 def png_file(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | None = None,
              background: str | None = "#ffffff", supersample: int = 2, font: str | None = None,
-             width_px: int | None = None) -> bytes:  # fmt: skip
-    """The drawing as the bytes of a PNG file; the parameters are those of ``to_image``."""
+             width_px: int | None = None, *, compress_level: int = 6, optimize: bool = False,
+             palette: bool = False) -> bytes:  # fmt: skip
+    """The drawing as the bytes of a PNG file. The first parameters are those of
+    ``to_image``; the rest say how the file is compressed.
+
+    Parameters
+    ----------
+    compress_level
+        zlib's level, 0 (none, fastest) to 9 (smallest, slowest). The default, 6, writes a
+        23-sheet set about 2.5 times faster than ``optimize`` for files 1% larger.
+    optimize
+        Search harder for the smallest file: about as small as level 9, and slow.
+    palette
+        Reduce the image to 256 colors first. A line drawing on an opaque page looks the same
+        in about a third of the bytes (its page color is kept exactly); translucent fills and
+        gradients may band, and a transparent page (``background=None``) is approximated more
+        coarsely, so look before using it for those.
+
+    Raises
+    ------
+    ValueError
+        ``compress_level`` is not 0 to 9, or as ``to_image``.
+    """
     import io
 
+    if not 0 <= compress_level <= 9:
+        raise ValueError(f"compress_level must be 0 to 9, not {compress_level}.")
     img = to_image(drawing, dpi, theme, background, supersample, font, width_px)
+    if palette:
+        from PIL import Image
+
+        if img.getextrema()[3][0] == 255:  # an opaque page: median cut keeps it exact
+            img = img.convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT,
+                                              dither=Image.Dither.NONE)  # fmt: skip
+        else:  # the only method Pillow has for transparency
+            img = img.quantize(256, method=Image.Quantize.FASTOCTREE)
     buffer = io.BytesIO()
-    img.save(buffer, "PNG", dpi=(dpi, dpi), optimize=True)
+    img.save(buffer, "PNG", dpi=(dpi, dpi), compress_level=compress_level, optimize=optimize)
     return buffer.getvalue()
+
+
+def png_files(drawings: list[Drawing], workers: int | None = None, **options) -> list[bytes]:
+    """PNG files of many drawings, such as a sheet set's pages, in their order.
+
+    Drawing a page is independent of the others and takes the processor, so they are drawn
+    in ``workers`` processes at once (the number of processors by default); ``workers=1``
+    draws them one after another in this process. ``options`` are ``png_file``'s.
+
+    Run from a script, the calling code must sit under ``if __name__ == "__main__":``, as for
+    any use of worker processes, so the workers can import the script without running it.
+
+    >>> from ictdesigntools.draw import Drawing, Rect
+    >>> pages = [Drawing().add(Rect(0, 0, 10, 10, fill="#000")).fit(1) for _ in range(2)]
+    >>> [f[:4] for f in png_files(pages, workers=1, dpi=72)]
+    [b'\\x89PNG', b'\\x89PNG']
+    """
+    _pillow()
+    import os
+
+    drawings = list(drawings)
+    count = min(len(drawings), workers or os.process_cpu_count() or 1)
+    if count <= 1:
+        return [png_file(d, **options) for d in drawings]
+    from concurrent.futures import ProcessPoolExecutor
+    from functools import partial
+
+    with ProcessPoolExecutor(count) as pool:
+        return list(pool.map(partial(_png_file, options), drawings))
+
+
+def _png_file(options: dict, drawing: Drawing) -> bytes:
+    """``png_file`` with its options first, for a worker process."""
+    return png_file(drawing, **options)
 
 
 def _system_font(image_font) -> str | None:
@@ -265,8 +349,19 @@ def _circle(cx: float, cy: float, r: float, steps: int = 72) -> list[tuple[float
 
 def _dashes(pts, on: float, off: float) -> list[list[tuple[float, float]]]:
     """A polyline cut into dashes ``on`` long with gaps ``off`` long, in pixels."""
+    return _pattern(pts, [on, off])
+
+
+def _pattern(pts, lengths) -> list[list[tuple[float, float]]]:
+    """A polyline cut into runs by ``lengths`` in pixels, repeated: a dash, a gap, a dash, ….
+    A repeat under half a pixel can't be drawn, and the line is drawn whole."""
+    if len(lengths) % 2:
+        lengths = [*lengths, *lengths]  # an odd count alternates on the repeat, as in SVG
+    if sum(lengths) < 0.5:
+        return [list(pts)]
+    steps = itertools.cycle(lengths)
     runs: list[list[tuple[float, float]]] = []
-    drawing, left = True, on
+    drawing, left = True, next(steps)
     current = [pts[0]]
     for (x0, y0), (x1, y1) in itertools.pairwise(pts):
         seg = math.hypot(x1 - x0, y1 - y0)
@@ -280,7 +375,7 @@ def _dashes(pts, on: float, off: float) -> list[list[tuple[float, float]]]:
             else:
                 current = [p]
             drawing = not drawing
-            left = on if drawing else off
+            left = next(steps)
         left -= seg - pos
         if drawing:
             current.append((x1, y1))

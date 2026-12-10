@@ -25,9 +25,11 @@ Every data file the library reads, generated from the TOML each time the documen
 | [`duraline.toml`](duraline.md) | microduct, round, flat, flex | 75 |  |
 | [`fiber_colors.toml`](fiber_colors.md) | color, stripe, jacket | 24 | provisional |
 | [`fibers.toml`](fibers.md) | fiber, cabling | 28 | provisional |
+| [`hatches.toml`](hatches.md) | hatch | 14 |  |
 | [`inspection.toml`](inspection.md) | criteria | 3 |  |
 | [`interfaces.toml`](interfaces.md) | interface | 6 | provisional |
 | [`joins.toml`](joins.md) | join | 21 | provisional |
+| [`linetypes.toml`](linetypes.md) | linetype | 10 |  |
 | [`micro_cables.toml`](micro_cables.md) | micro_cable | 11 |  |
 | [`microtrench_cover.toml`](microtrench_cover.md) | cover | 2 |  |
 | [`nema_ve1.toml`](nema_ve1.md) | spans_ft | 4 | provisional |
@@ -37,5 +39,4 @@ Every data file the library reads, generated from the TOML each time the documen
 | [`plugs.toml`](plugs.md) | plug | 7 | provisional |
 | [`poe.toml`](poe.md) | pse_type, power_class, gauge, nec_ampacity, bundle_capacity, installation | 50 | provisional |
 | [`racks.toml`](racks.md) | role, rack_type, device_type | 27 |  |
-| [`sor.toml`](sor.md) | source, sample, check, format_version, block, field, group, event_kind, formula, quirk | 131 |  |
 | [`superpods.toml`](superpods.md) | superpod | 10 |  |

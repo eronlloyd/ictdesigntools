@@ -1,0 +1,204 @@
+# Hatch patterns for closed shapes, by their AutoCAD names, drawn in every output. Read by
+# ictdesigntools.draw (draw.Hatch).
+#
+# Each pattern is a list of line families in the form a DXF HATCH stores them, for the metric
+# (ISO) definitions: angle in degrees counter-clockwise with y up, base = [x, y] the point a line
+# of the family passes through, offset = [x, y] from one line of the family to the next (in
+# drawing coordinates, y up), and dashes = lengths along the line, positive drawn, negative a
+# gap, zero a dot; no dashes is a continuous line. Lengths are millimeters at scale 1.
+
+[[hatch]]
+slug = "ansi31"
+name = "ANSI31"
+description = "ANSI iron, brick, stone masonry (45° lines)"
+lines = [
+    { angle = 45.0, base = [0.0, 0.0], offset = [-2.24506403, 2.24506403], dashes = [] },
+]
+source = "AutoCAD acadiso.pat definition of ANSI31, as published in ezdxf 1.4.5 (ezdxf.tools.pattern.ISO_PATTERN, MIT License)"
+
+[[hatch]]
+slug = "ansi32"
+name = "ANSI32"
+description = "ANSI steel"
+lines = [
+    { angle = 45.0, base = [0.0, 0.0], offset = [-6.735192091, 6.735192091], dashes = [] },
+    { angle = 45.0, base = [4.490128053, 0.0], offset = [-6.735192091, 6.735192091], dashes = [] },
+]
+source = "AutoCAD acadiso.pat definition of ANSI32, as published in ezdxf 1.4.5 (ezdxf.tools.pattern.ISO_PATTERN, MIT License)"
+
+[[hatch]]
+slug = "ansi33"
+name = "ANSI33"
+description = "ANSI bronze, brass, copper"
+lines = [
+    { angle = 45.0, base = [0.0, 0.0], offset = [-4.490128061, 4.490128061], dashes = [] },
+    { angle = 45.0, base = [4.490128053, 0.0], offset = [-4.490128061, 4.490128061], dashes = [3.175, -1.5875] },
+]
+source = "AutoCAD acadiso.pat definition of ANSI33, as published in ezdxf 1.4.5 (ezdxf.tools.pattern.ISO_PATTERN, MIT License)"
+
+[[hatch]]
+slug = "ansi34"
+name = "ANSI34"
+description = "ANSI plastic, rubber"
+lines = [
+    { angle = 45.0, base = [0.0, 0.0], offset = [-13.47038418, 13.47038418], dashes = [] },
+    { angle = 45.0, base = [4.490128053, 0.0], offset = [-13.47038418, 13.47038418], dashes = [] },
+    { angle = 45.0, base = [8.980256131, 0.0], offset = [-13.47038418, 13.47038418], dashes = [] },
+    { angle = 45.0, base = [13.47038418, 0.0], offset = [-13.47038418, 13.47038418], dashes = [] },
+]
+source = "AutoCAD acadiso.pat definition of ANSI34, as published in ezdxf 1.4.5 (ezdxf.tools.pattern.ISO_PATTERN, MIT License)"
+
+[[hatch]]
+slug = "ansi35"
+name = "ANSI35"
+description = "ANSI fire brick, refractory material"
+lines = [
+    { angle = 45.0, base = [0.0, 0.0], offset = [-4.490128061, 4.490128061], dashes = [] },
+    { angle = 45.0, base = [4.490128053, 0.0], offset = [-4.490128061, 4.490128061], dashes = [7.9375, -1.5875, 0.0, -1.5875] },
+]
+source = "AutoCAD acadiso.pat definition of ANSI35, as published in ezdxf 1.4.5 (ezdxf.tools.pattern.ISO_PATTERN, MIT License)"
+
+[[hatch]]
+slug = "ansi36"
+name = "ANSI36"
+description = "ANSI marble, slate, glass"
+lines = [
+    { angle = 45.0, base = [0.0, 0.0], offset = [1.683798023, 6.173926083], dashes = [7.9375, -1.5875, 0.0, -1.5875] },
+]
+source = "AutoCAD acadiso.pat definition of ANSI36, as published in ezdxf 1.4.5 (ezdxf.tools.pattern.ISO_PATTERN, MIT License)"
+
+[[hatch]]
+slug = "ansi37"
+name = "ANSI37"
+description = "ANSI lead, zinc, magnesium, sound/heat/electric insulation (crosshatch)"
+lines = [
+    { angle = 45.0, base = [0.0, 0.0], offset = [-2.24506403, 2.24506403], dashes = [] },
+    { angle = 135.0, base = [0.0, 0.0], offset = [-2.24506403, -2.24506403], dashes = [] },
+]
+source = "AutoCAD acadiso.pat definition of ANSI37, as published in ezdxf 1.4.5 (ezdxf.tools.pattern.ISO_PATTERN, MIT License)"
+
+[[hatch]]
+slug = "ansi38"
+name = "ANSI38"
+description = "ANSI aluminum"
+lines = [
+    { angle = 45.0, base = [0.0, 0.0], offset = [-2.24506403, 2.24506403], dashes = [] },
+    { angle = 135.0, base = [0.0, 0.0], offset = [-6.735192091, 2.24506403], dashes = [7.9375, -4.7625] },
+]
+source = "AutoCAD acadiso.pat definition of ANSI38, as published in ezdxf 1.4.5 (ezdxf.tools.pattern.ISO_PATTERN, MIT License)"
+
+[[hatch]]
+slug = "ar-conc"
+name = "AR-CONC"
+description = "Random dot and stone pattern (concrete)"
+lines = [
+    { angle = 50.0, base = [0.0, 0.0], offset = [182.184669, -15.93908554], dashes = [19.05, -209.55] },
+    { angle = 355.0, base = [0.0, 0.0], offset = [-35.24342143, 191.0568452], dashes = [15.24, -167.6405842] },
+    { angle = 100.4514447, base = [15.182007, -1.3282535], offset = [146.9412471, 175.1177519], dashes = [16.1900088, -178.0902446] },
+    { angle = 46.1842, base = [0.0, 50.8], offset = [271.0790409, -42.04232793], dashes = [28.575, -314.325] },
+    { angle = 96.63555761, base = [22.5899, 47.2965], offset = [237.4041341, 247.4261246], dashes = [24.28502314, -267.1356082] },
+    { angle = 351.1841512, base = [0.0, 50.8], offset = [237.4041341, 247.4261246], dashes = [22.85996707, -251.4597319] },
+    { angle = 21.0, base = [25.4, 38.1], offset = [151.6143913, -102.2651982], dashes = [19.05, -209.55] },
+    { angle = 326.0, base = [25.4, 38.1], offset = [61.80202835, 184.1879661], dashes = [15.24, -167.64] },
+    { angle = 71.451445, base = [38.0345326, 29.5779001], offset = [213.4164193, 81.92276889], dashes = [16.1900088, -178.0899376] },
+    { angle = 37.5, base = [0.0, 0.0], offset = [3.088603251, 84.55503887], dashes = [0.0, -165.608, 0.0, -170.18, 0.0, -168.275] },
+    { angle = 7.5, base = [0.0, 0.0], offset = [66.81966251, 100.1805748], dashes = [0.0, -97.028, 0.0, -161.798, 0.0, -64.135] },
+    { angle = -32.5, base = [-56.642, 0.0], offset = [135.5905952, -5.728743993], dashes = [0.0, -63.5, 0.0, -198.12, 0.0, -262.89] },
+    { angle = -42.5, base = [-82.042, 0.0], offset = [148.1291814, 25.42649103], dashes = [0.0, -82.55, 0.0, -131.572, 0.0, -186.69] },
+]
+source = "AutoCAD acadiso.pat definition of AR-CONC, as published in ezdxf 1.4.5 (ezdxf.tools.pattern.ISO_PATTERN, MIT License)"
+
+[[hatch]]
+slug = "ar-sand"
+name = "AR-SAND"
+description = "Random dot pattern (sand)"
+lines = [
+    { angle = 37.5, base = [0.0, 0.0], offset = [-1.600031296, 48.94132373], dashes = [0.0, -38.608, 0.0, -43.18, 0.0, -41.275] },
+    { angle = 7.5, base = [0.0, 0.0], offset = [44.95232831, 71.68251006], dashes = [0.0, -20.828, 0.0, -34.798, 0.0, -13.335] },
+    { angle = -32.5, base = [-31.242, 0.0], offset = [79.09923702, 0.1437184679], dashes = [0.0, -12.7, 0.0, -45.72, 0.0, -59.69] },
+    { angle = -42.5, base = [-31.242, 0.0], offset = [76.35564525, 22.29293233], dashes = [0.0, -6.35, 0.0, -29.972, 0.0, -34.29] },
+]
+source = "AutoCAD acadiso.pat definition of AR-SAND, as published in ezdxf 1.4.5 (ezdxf.tools.pattern.ISO_PATTERN, MIT License)"
+
+[[hatch]]
+slug = "dots"
+name = "DOTS"
+description = "A series of dots"
+lines = [
+    { angle = 0.0, base = [0.0, 0.0], offset = [0.79375, 1.5875], dashes = [0.0, -1.5875] },
+]
+source = "AutoCAD acadiso.pat definition of DOTS, as published in ezdxf 1.4.5 (ezdxf.tools.pattern.ISO_PATTERN, MIT License)"
+
+[[hatch]]
+slug = "earth"
+name = "EARTH"
+description = "Earth or ground (subterranean)"
+lines = [
+    { angle = 0.0, base = [0.0, 0.0], offset = [6.35, 6.35], dashes = [6.35, -6.35] },
+    { angle = 0.0, base = [0.0, 2.38125], offset = [6.35, 6.35], dashes = [6.35, -6.35] },
+    { angle = 0.0, base = [0.0, 4.7625], offset = [6.35, 6.35], dashes = [6.35, -6.35] },
+    { angle = 90.0, base = [0.79375, 5.55625], offset = [-6.35, 6.35], dashes = [6.35, -6.35] },
+    { angle = 90.0, base = [3.175, 5.55625], offset = [-6.35, 6.35], dashes = [6.35, -6.35] },
+    { angle = 90.0, base = [5.55625, 5.55625], offset = [-6.35, 6.35], dashes = [6.35, -6.35] },
+]
+source = "AutoCAD acadiso.pat definition of EARTH, as published in ezdxf 1.4.5 (ezdxf.tools.pattern.ISO_PATTERN, MIT License)"
+
+[[hatch]]
+slug = "gravel"
+name = "GRAVEL"
+description = "Gravel pattern"
+lines = [
+    { angle = 228.0127875, base = [18.288, 25.4], offset = [-203.2, -228.6], dashes = [3.4172144, -338.3048364] },
+    { angle = 184.969741, base = [16.002, 22.86], offset = [304.7999999, 25.40000145], dashes = [5.8640472, -580.5404889] },
+    { angle = 132.5104471, base = [10.16, 22.352], offset = [254.0000001, -279.3999999], dashes = [4.1348152, -409.3472279] },
+    { angle = 267.273689, base = [0.254, 16.002], offset = [25.40000005, 508.0], dashes = [5.3400452, -528.6643743] },
+    { angle = 292.8336542, base = [0.0, 10.668], offset = [-127.0, 304.8], dashes = [5.236337, -518.3980775] },
+    { angle = 357.273689, base = [2.032, 5.842], offset = [-508.0, 25.40000005], dashes = [5.3400452, -528.6643743] },
+    { angle = 37.69424047, base = [7.366, 5.588], offset = [-330.2, -254.0], dashes = [7.0619366, -699.1311531] },
+    { angle = 72.25532837, base = [12.954, 9.906], offset = [177.8, 558.8], dashes = [6.6671952, -660.052566] },
+    { angle = 121.4295656, base = [14.986, 16.256], offset = [-203.2, 330.2], dashes = [5.35813, -530.455457] },
+    { angle = 175.2363583, base = [12.192, 20.828], offset = [279.4, -25.40000004], dashes = [6.1171328, -299.7393695] },
+    { angle = 222.3974378, base = [6.096, 21.336], offset = [-304.8, -279.4], dashes = [7.9107792, -783.1677251] },
+    { angle = 138.8140748, base = [25.4, 15.748], offset = [-177.8, 152.4], dashes = [2.7000454, -267.3056582] },
+    { angle = 171.4692344, base = [23.368, 17.526], offset = [330.2, -50.79999994], dashes = [5.1368198, -508.54639] },
+    { angle = 225.0, base = [18.288, 18.288], offset = [-0.0, -25.4], dashes = [3.5920934, -32.32893108] },
+    { angle = 203.1985905, base = [16.51, 21.336], offset = [127.0, 50.79999999], dashes = [1.9344132, -191.5062237] },
+    { angle = 291.8014095, base = [14.732, 20.574], offset = [-25.40000001, 76.2], dashes = [2.7356562, -134.0475299] },
+    { angle = 30.96375653, base = [15.748, 18.034], offset = [76.2, 50.8], dashes = [4.4431966, -143.6629815] },
+    { angle = 161.5650512, base = [19.558, 20.32], offset = [50.8, -25.4], dashes = [3.2128714, -77.10898117] },
+    { angle = 16.38954033, base = [0.0, 20.574], offset = [254.0, 76.2], dashes = [4.50088, -445.5882667] },
+    { angle = 70.34617594, base = [4.318, 21.844], offset = [-101.6, -279.4], dashes = [3.7759894, -373.8221568] },
+    { angle = 293.1985905, base = [19.558, 25.4], offset = [-50.79999999, 127.0], dashes = [3.868801, -189.5718359] },
+    { angle = 343.6104597, base = [21.082, 21.844], offset = [-254.0, 76.19999998], dashes = [4.50088, -445.5882667] },
+    { angle = 339.4439548, base = [0.0, 4.826], offset = [-127.0, 50.8], dashes = [4.340352, -212.6773431] },
+    { angle = 294.7751406, base = [4.064, 3.302], offset = [-127.0000002, 279.3999999], dashes = [3.6367212, -360.0359338] },
+    { angle = 66.80140949, base = [19.812, 0.0], offset = [50.79999999, 127.0], dashes = [3.868801, -189.5718359] },
+    { angle = 17.35402464, base = [21.336, 3.556], offset = [-330.2, -101.6], dashes = [4.2578274, -421.5237598] },
+    { angle = 69.44395478, base = [7.366, 0.0], offset = [-50.8, -127.0], dashes = [2.170176, -214.8475191] },
+    { angle = 101.3099325, base = [18.288, 0.0], offset = [-25.4, 101.6], dashes = [1.295146, -128.2199496] },
+    { angle = 165.9637565, base = [18.034, 1.27], offset = [76.2, -25.4], dashes = [5.236337, -99.49054589] },
+    { angle = 186.009006, base = [12.954, 2.54], offset = [254.0, 25.40000001], dashes = [4.85267, -480.4136486] },
+    { angle = 303.6900675, base = [15.748, 15.748], offset = [-25.4, 50.8], dashes = [3.6632388, -87.9177636] },
+    { angle = 353.1572266, base = [17.78, 12.7], offset = [431.8, -50.79999998], dashes = [6.3955676, -633.1600907] },
+    { angle = 60.9453959, base = [24.13, 11.938], offset = [-101.6, -177.8], dashes = [2.6150824, -258.8939232] },
+    { angle = 90.0, base = [25.4, 14.224], offset = [-25.4, 25.4], dashes = [1.524, -23.876] },
+    { angle = 120.2564372, base = [12.446, 3.302], offset = [101.6, -177.8], dashes = [3.5286696, -349.3394077] },
+    { angle = 48.0127875, base = [10.668, 6.35], offset = [203.2, 228.6], dashes = [6.8344288, -334.887622] },
+    { angle = 0.0, base = [15.24, 11.43], offset = [25.4, 25.4], dashes = [6.604, -18.796] },
+    { angle = 325.3048465, base = [21.844, 11.43], offset = [254.0000001, -177.7999999], dashes = [4.0160956, -397.5931672] },
+    { angle = 254.0546041, base = [25.146, 9.144], offset = [-25.4, -101.6], dashes = [3.6982908, -181.2165004] },
+    { angle = 207.6459754, base = [24.13, 5.588], offset = [-482.6, -254.0], dashes = [6.021451, -596.1246442] },
+    { angle = 175.4260787, base = [18.796, 2.794], offset = [-330.2, 25.4], dashes = [6.3702946, -630.6584646] },
+]
+source = "AutoCAD acadiso.pat definition of GRAVEL, as published in ezdxf 1.4.5 (ezdxf.tools.pattern.ISO_PATTERN, MIT License)"
+
+[[hatch]]
+slug = "net"
+name = "NET"
+description = "Horizontal and vertical grid"
+lines = [
+    { angle = 0.0, base = [0.0, 0.0], offset = [0.0, 3.175], dashes = [] },
+    { angle = 90.0, base = [0.0, 0.0], offset = [-3.175, 0.0], dashes = [] },
+]
+source = "AutoCAD acadiso.pat definition of NET, as published in ezdxf 1.4.5 (ezdxf.tools.pattern.ISO_PATTERN, MIT License)"
+

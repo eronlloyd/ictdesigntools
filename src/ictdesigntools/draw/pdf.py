@@ -22,8 +22,12 @@ from .drawing import (
     LayerNode,
     arc_points,
     arrowheads,
+    dash_pattern,
     dim_geometry,
     earth_strokes,
+    hatch_look,
+    hatch_outline,
+    hatch_segments,
     hex6,
 )
 from .shapes import (
@@ -76,7 +80,6 @@ def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
     root.transform = (k, 0, 0, -k, -vx * k, (vh + vy) * k)  # y down, in drawing units
     out.add(root)
     sw = drawing.stroke
-    dash = [sw * 6, sw * 4]
 
     def col(c):
         return colors.HexColor(hex6(c)) if c else None
@@ -90,9 +93,11 @@ def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
 
     def stroked(shape, s: Style):
         shape.strokeColor = col(s.stroke)
-        shape.strokeWidth = (s.width if s.width is not None else sw) if s.stroke else 0
-        if s.dash and s.stroke:
-            shape.strokeDashArray = dash
+        width = s.width if s.width is not None else sw
+        shape.strokeWidth = width if s.stroke else 0
+        pattern = dash_pattern(s, width, sw) if s.stroke else ()
+        if pattern:
+            shape.strokeDashArray = list(pattern)
         return shape
 
     def text(group, x, y, s, size, color, anchor, rotate):
@@ -123,6 +128,12 @@ def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
             p.lineTo(c, e)
         group.add(p)
 
+    def hatch(group, it, s: Style):
+        if s.hatch is not None:
+            segs = hatch_segments(hatch_outline(it), s.hatch, drawing.units, sw * 0.5)
+            if segs:
+                segments(group, segs, *hatch_look(drawing, s))
+
     def build(items, group):
         for it in items:
             if isinstance(it, (Group, Use)):
@@ -136,9 +147,11 @@ def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
                 s = drawing.style(it, theme)
                 group.add(stroked(RRect(it.x, it.y, it.w, it.h, rx=it.rx, ry=it.rx,
                                         fillColor=fill(s)), s))  # fmt: skip
+                hatch(group, it, s)
             elif isinstance(it, Circle):
                 s = drawing.style(it, theme)
                 group.add(stroked(RCircle(it.cx, it.cy, it.r, fillColor=fill(s)), s))
+                hatch(group, it, s)
             elif isinstance(it, Ring):
                 mid, width = (it.r_outer + it.r_inner) / 2, it.r_outer - it.r_inner
                 group.add(RCircle(it.cx, it.cy, it.r_inner, fillColor=col(it.bore),
@@ -153,6 +166,7 @@ def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
             elif isinstance(it, Polygon):
                 s = drawing.style(it, theme)
                 group.add(path(it.points, True, s.fill, s))
+                hatch(group, it, s)
             elif isinstance(it, Polyline):
                 group.add(path(it.points, False, None, drawing.style(it, theme)))
             elif isinstance(it, Arc):

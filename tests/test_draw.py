@@ -103,6 +103,16 @@ class TestDrawing:
         assert d.style(Line(0, 0, 1, 1)).stroke  # lines are always inked
         assert d.style(Rect(0, 0, 1, 1)).stroke is None  # closed shapes only when asked
 
+    def test_a_restyled_drawing_draws_its_new_look(self):
+        # Looks are worked out once per distinct look; changing a style must still show.
+        d = Drawing(styles={"wall": Style(fill="#111")})
+        r = Rect(0, 0, 1, 1, style="wall")
+        assert d.style(r).fill == "#111"
+        d.styles["wall"] = Style(fill="#222")
+        assert d.style(r).fill == "#222"
+        assert d.style(r, theme={"wall": Style(fill="#333")}).fill == "#333"
+        assert d.style(r) is d.style(Rect(5, 5, 2, 2, style="wall"))  # one look, shared
+
     def test_components_are_collected_once_and_names_are_unique(self):
         d = panel()
         assert [c.name for c in d.components()] == ["port"]
@@ -507,3 +517,124 @@ class TestAnnotations:
         order = re.search(rb"/Order \[([^\]]*\[[^\]]*\][^\]]*)\]", raw).group(1)
         refs = [names[n] for n in re.findall(rb"(\d+) 0 R", order)]
         assert refs == [b"Equipment", b"Labels", b"Cabling", b"Notes"]  # page 2's order kept
+
+
+class TestHatches:
+    SQUARE = ((0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0))
+
+    def test_lines_are_spaced_angled_and_cut_to_the_outline(self):
+        from ictdesigntools.draw.drawing import hatch_segments
+
+        segs = hatch_segments(self.SQUARE, Hatch("ANSI31"))
+        assert len(segs) == 5  # 45° lines 3.175 mm apart across a 10 mm square
+        for x1, y1, x2, y2 in segs:
+            assert all(-1e-9 <= v <= 10 + 1e-9 for v in (x1, y1, x2, y2))
+            assert math.isclose(
+                x2 - x1, -(y2 - y1), abs_tol=1e-9
+            )  # rising to the right on the page
+        turned = hatch_segments(self.SQUARE, Hatch("ANSI31", angle=90))
+        assert all(math.isclose(x2 - x1, y2 - y1, abs_tol=1e-9) for x1, y1, x2, y2 in turned)
+
+    def test_scale_units_and_holes_in_the_outline(self):
+        from ictdesigntools.draw.drawing import hatch_segments
+
+        assert len(hatch_segments(self.SQUARE, Hatch("NET"))) == 2 * 4  # 3.175 mm grid
+        assert len(hatch_segments(self.SQUARE, Hatch("NET", scale=0.5))) == 2 * 7
+        assert len(hatch_segments(self.SQUARE, Hatch("NET"), units="in")) == 2 * 81  # 1/8 in
+        ring = [(0, 0), (10, 0), (10, 10), (0, 10), (0, 0), (3, 3), (3, 7), (7, 7), (7, 3), (3, 3)]
+        inside = [s for s in hatch_segments(ring, Hatch("NET"))
+                  if 3 < (s[0] + s[2]) / 2 < 7 and 3 < (s[1] + s[3]) / 2 < 7]  # fmt: skip
+        assert not inside  # even-odd: the inner loop is a hole
+
+    def test_solid_and_unknown_patterns_draw_no_strokes(self):
+        from ictdesigntools.draw.drawing import hatch_segments
+
+        assert hatch_segments(self.SQUARE, Hatch("SOLID")) == []
+        assert hatch_segments(self.SQUARE, Hatch("HEX")) == []  # DXF only
+        from ictdesigntools.draw import hatches
+
+        assert {"SOLID", "ANSI31", "ANSI37", "EARTH", "AR-CONC"} <= set(hatches())
+
+    def test_too_fine_a_pattern_for_the_shape_is_refused(self):
+        from ictdesigntools.draw.drawing import hatch_segments
+
+        big = [(0, 0), (1e6, 0), (1e6, 1e6), (0, 1e6)]
+        with pytest.raises(ValueError, match="raise its scale"):
+            hatch_segments(big, Hatch("ANSI31"))
+
+    def test_every_output_draws_the_pattern(self):
+        d = Drawing(styles={"steel": Style(fill="#eee", stroke="#000", hatch=Hatch("ANSI32"))})
+        d.add(Rect(0, 0, 20, 10, style="steel"), Circle(30, 5, 5, style="steel"),
+              Polygon(((40, 0), (50, 0), (45, 10)), style="steel"))  # fmt: skip
+        assert to_svg(d).count('data-hatch="ANSI32"') == 3
+        pytest.importorskip("reportlab")
+        from ictdesigntools.draw.pdf import to_reportlab
+
+        drawn = to_reportlab(d, 100, 100).contents[0].contents
+        assert len(drawn) == 6  # each shape, then its hatch strokes
+        pytest.importorskip("PIL")
+        from ictdesigntools.draw.png import to_image
+
+        plain = to_image(Drawing(view=d.view).add(Rect(0, 0, 20, 10, fill="#eee")), dpi=200)
+        hatched = to_image(d, dpi=200)
+
+        def dark(img) -> int:
+            return img.convert("L").point(lambda v: 255 if v < 100 else 0).histogram()[255]
+
+        assert dark(hatched) > dark(plain) + 200
+
+
+class TestLinetypes:
+    def drawing(self) -> Drawing:
+        d = Drawing(stroke=0.25, styles={"axis": Style(stroke="#000", width=0.5,
+                                                       linetype="CENTER")})  # fmt: skip
+        return d.add(Line(0, 0, 100, 0, style="axis"), Line(0, 10, 100, 10, dash=True))
+
+    def test_names_and_iso_proportions(self):
+        from ictdesigntools.draw import linetype_pattern, linetypes
+
+        assert {"CONTINUOUS", "DASHED", "HIDDEN", "CENTER", "PHANTOM", "DOT"} <= set(linetypes())
+        assert linetype_pattern("dashed") == (12, -3)  # ISO 128-2 No. 02: 12 d, gap 3 d
+        assert linetype_pattern("CONTINUOUS") == ()
+        with pytest.raises(ValueError, match="No line type 'WAVY'"):
+            linetype_pattern("WAVY")
+
+    def test_a_pattern_scales_with_the_lines_width_and_wins_over_dash(self):
+        from ictdesigntools.draw.drawing import dash_pattern
+
+        assert dash_pattern(Style(linetype="CENTER"), 0.5, 0.25) == (12, 1.5, 0.25, 1.5)
+        assert dash_pattern(Style(linetype="DASHED", dash=True), 1, 0.25) == (12, 3)
+        assert dash_pattern(Style(dash=True), 1, 0.25) == (1.5, 1.0)  # the library's own dash
+        assert dash_pattern(Style(linetype="CONTINUOUS", dash=True), 1, 0.25) == ()
+        assert dash_pattern(Style(), 1, 0.25) == ()
+
+    def test_svg_and_pdf_dash_arrays(self):
+        svg = to_svg(self.drawing())
+        assert 'stroke-dasharray="12 1.5 0.25 1.5"' in svg and 'stroke-dasharray="1.5 1"' in svg
+        pytest.importorskip("reportlab")
+        from ictdesigntools.draw.pdf import to_reportlab
+
+        lines = to_reportlab(self.drawing(), 100, 100).contents[0].contents
+        assert [ln.strokeDashArray for ln in lines] == [[12, 1.5, 0.25, 1.5], [1.5, 1.0]]
+
+    def test_dxf_defines_iso_linetypes_and_scales_each_line(self):
+        doc = TestDxf().doc(self.drawing())
+        center = doc.linetypes.get("CENTER")
+        assert "ISO 128-2" in center.dxf.description
+        lines = sorted(doc.modelspace().query("LINE"), key=lambda e: e.dxf.start.y)
+        dashed, axis = lines
+        assert (axis.dxf.linetype, axis.dxf.ltscale) == ("CENTER", 0.5)
+        assert (dashed.dxf.linetype, dashed.dxf.ltscale) == ("DASHED", 0.125)
+
+    def test_png_draws_the_pattern(self):
+        pytest.importorskip("PIL")
+        from ictdesigntools.draw.png import _pattern
+
+        runs = _pattern([(0.0, 0.0), (60.0, 0.0)], [24, 3, 1, 3])
+        assert [round(r[-1][0] - r[0][0], 6) for r in runs] == [24, 1, 24, 1]
+
+    def test_an_unknown_linetype_is_named_in_the_error(self):
+        d = Drawing().add(Line(0, 0, 1, 1, style="s"))
+        d.styles["s"] = Style(linetype="ZIGZAG")
+        with pytest.raises(ValueError, match="ZIGZAG"):
+            to_svg(d)

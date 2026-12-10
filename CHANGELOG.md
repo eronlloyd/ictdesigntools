@@ -8,10 +8,36 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Hatches in every output (#237). A `Style(hatch=Hatch("ANSI31"))` on a `Rect`, `Circle` or
+  `Polygon` is drawn in SVG, PDF and PNG as strokes over the fill, lined up with the native
+  HATCH that DXF writes: ANSI31 to ANSI38, AR-CONC, AR-SAND, DOTS, EARTH, GRAVEL and NET, from
+  the new `data/hatches.toml` (AutoCAD's metric definitions, as ezdxf publishes them), at the
+  hatch's scale and angle and in its AutoCAD color. `draw.hatches()` lists them.
+- Line types (#238). `Style(linetype="CENTER")` draws a line in a named line type in every
+  output: CONTINUOUS, DASHED, HIDDEN, DASHEDSPACED, CENTER, PHANTOM, DOT, DASHDOT, BORDER and
+  DIVIDE, by their AutoCAD names and to ISO 128-2 proportions (dashes 12 and long dashes 24 times
+  the line's width, gaps 3 times), from the new `data/linetypes.toml`. SVG and PDF get dash
+  arrays, PNG cuts the line, and DXF defines the line types to ISO proportions and scales each
+  line by its width (`ltscale`). `draw.linetypes()` lists them and `linetype_pattern()` gives
+  one. `dash=True` keeps the library's own short dash in SVG, PDF and PNG; in DXF it is now the
+  ISO DASHED scaled to the drawing's line width.
+- Visual regression tests for the drawing engine (#236): ten reference drawings drawn as PNG and
+  compared with golden images under a pixel tolerance, with an overlay of what changed when one
+  fails. `ICTDESIGNTOOLS_UPDATE_GOLDEN=1` regenerates them ([contributing](docs/contributing.md#visual-tests)).
 - TRACE 1.0 (draft), the library's standard for documenting rack connections (#49), in a new
   *Standards* section of the docs: the record, TIA-606 identifiers, five views (row bedsheet,
   rack sheet, detail sheets, path trace, patching schedule), equipment, corridors, routing,
   encoding, bundles and net flags, polarity, sheets, and which rules the library checks.
+- TRACE records (#49, #41). `cabling.trace` reads and writes the record a TRACE set is drawn
+  from, as TOML for people or JSON for programs (`load`, `loads`, `dumps`, `save`), with a JSON
+  Schema (`schema()`, published as `docs/standards/trace-1.0.schema.json`). A record holds
+  planes, its own device types, racks by TIA-606 identifier and every connection by port.
+  `Trace.problems` checks it against the TRACE rules, each problem naming its rule, including
+  duplex channels where transmit doesn't meet receive; `identifier` and `label` give TIA-606
+  labels; `schedule` and `schedule_csv` the patching schedule; `path` a channel's hops with
+  the connection count, and `path_drawing` its path trace sheet; `plane_colors` assigns plane
+  colors from Okabe and Ito's palette; `rack_list` and `plant` the library's own models.
+  A blog post introduces TRACE, drawn by `examples/blog/trace.py`.
 - A stress-test harness for the planning tool, `scripts/planning_stress.py`: eleven synthetic
   cases from one B200 SU to a GB200 build past the reference fabric, each composed, test fit,
   drawn and run through N−1, with tool checks (invariants that must hold for any case), a
@@ -333,6 +359,15 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- PNG files write about 2.5 times faster: `png_file` compresses at zlib level 6 instead of
+  searching for the smallest file (`optimize=True`, still there), for files 1% larger.
+  `compress_level` sets the level, and `palette=True` reduces a page to 256 colors, about a third
+  of the bytes for a line drawing. `png_files` draws many drawings, such as a sheet set's pages,
+  in worker processes. The H100 example set now builds in 6 s instead of 25 s on four cores
+  (#232, #235).
+- Drawings write faster: each distinct look (a shape's own values over its named style and the
+  theme) is worked out once and shared, so SVG output of a 30,000-shape plan takes about a third
+  less time and `draw.diff.compare` about a fifth less (#234).
 - The contributing guide and `AGENTS.md` ask that every pull request tick the boxes it
   completes in the issues it touches, and say what is still open
   ([issues and pull requests](docs/contributing.md#issues-and-pull-requests)).
@@ -410,11 +445,6 @@ between, including new data and functions that keep the API compatible.
   pathway may run through several ICT pathway zones that meet.
 
 ### Added
-- Data: `sor.toml`, the byte layout of OTDR trace files (SR-4731 versions 1 and 2) for the
-  coming `optical.otdr` reader (#153). Each row gives its source, the sample files that back
-  it and a status (confirmed, provisional or disputed); vendor quirks, the checksum and the
-  sample-to-distance formulas are rows too. Written clean room; the contributing guide now
-  states the rules.
 - Docs: a blog with a post for each milestone (0.1, 0.2, 0.3 and 0.4 so far), each with its
   objectives, what it added, sample code run as tests, and drawings made with the library
   (`examples/blog/milestones.py`); a *New features* post on splice diagrams, with a PDF

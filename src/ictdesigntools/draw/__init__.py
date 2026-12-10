@@ -13,7 +13,7 @@ Outputs:
 * ``to_svg`` / ``svg_file``: the standard library only.
 * ``draw.pdf.to_reportlab`` / ``pdf_file`` / ``pdf_pages``: needs ``ictdesigntools[pdf]``.
 * ``draw.dxf.to_dxf``: needs ``ictdesigntools[dxf]``; components become blocks.
-* ``draw.png.png_file`` / ``to_image``: needs ``ictdesigntools[png]`` (Pillow).
+* ``draw.png.png_file`` / ``png_files`` / ``to_image``: needs ``ictdesigntools[png]`` (Pillow).
 
 ``to_svg(classes=True)`` names each styled shape's class after its style, so a page's CSS can
 theme it (dark mode); ``to_svg(interactive=True)`` with ``interactive_script()`` served on the
@@ -64,6 +64,9 @@ from .drawing import (
     LayerError,
     LayerNode,
     annotation,
+    hatches,
+    linetype_pattern,
+    linetypes,
     standard_layers,
 )
 from .layout import RACK_UNIT_MM, RACK_WIDTH_MM, circle_hull, convex_hull, grid, rack_y, stack
@@ -92,7 +95,7 @@ from .transform import IDENTITY, Transform, rotate, scale, translate
 __all__ = [
     "INK", "MUTED", "PAPER", "SOIL", "Drawing",
     "ANNOTATIONS", "STANDARD_LAYERS", "Layer", "LayerError", "LayerNode", "annotation",
-    "standard_layers",
+    "standard_layers", "hatches", "linetypes", "linetype_pattern",
     "RACK_UNIT_MM", "RACK_WIDTH_MM", "circle_hull", "convex_hull", "grid", "rack_y", "stack",
     "Arc", "Circle", "Component", "Dim", "Earth", "Group", "Hatch", "Line", "Meta", "Polygon",
     "Polyline", "Rect", "Ring", "Style", "Text", "Use",

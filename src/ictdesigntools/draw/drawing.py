@@ -1,5 +1,6 @@
 """A drawing: its frame, shapes, layers and named styles, and the walk every output shares."""
 
+import functools
 import math
 from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
@@ -11,6 +12,7 @@ from .shapes import (
     Dim,
     Earth,
     Group,
+    Hatch,
     Line,
     Polygon,
     Polyline,
@@ -152,7 +154,65 @@ class LayerNode:
             yield from sub.walk()
 
 
+@functools.cache
+def _linetypes() -> dict[str, tuple[float, ...]]:
+    from ..data import rows
+
+    return {r["name"]: tuple(float(v) for v in r["pattern"])
+            for r in rows("linetypes", "linetype")}  # fmt: skip
+
+
+def linetypes() -> tuple[str, ...]:
+    """The names of the line types a ``Style`` can take, as in ``data/linetypes.toml``.
+
+    >>> linetypes()[:4]
+    ('CONTINUOUS', 'DASHED', 'HIDDEN', 'DASHEDSPACED')
+    """
+    return tuple(_linetypes())
+
+
+def linetype_pattern(name: str) -> tuple[float, ...]:
+    """The repeat of line type ``name`` in multiples of the line's width: positive lengths
+    drawn, negative ones gaps; empty for a continuous line.
+
+    >>> linetype_pattern("center")
+    (24.0, -3.0, 0.5, -3.0)
+    """
+    try:
+        return _linetypes()[name.upper()]
+    except KeyError:
+        raise ValueError(f"No line type {name!r}; use one of {', '.join(_linetypes())}.") from None
+
+
+def dash_pattern(s: Style, width: float, stroke: float) -> tuple[float, ...]:
+    """The lengths, in drawing units, that a line of look ``s`` and ``width`` is drawn in:
+    a dash, a gap, a dash, … repeated; empty for a continuous line. A ``linetype`` is scaled by
+    the line's width; ``dash`` alone is the library's short dash, 6 and 4 times ``stroke`` (the
+    drawing's line width)."""
+    if s.linetype:
+        if width <= 0:
+            return ()
+        return tuple(abs(v) * width for v in linetype_pattern(s.linetype))
+    if s.dash:
+        return (stroke * 6, stroke * 4)
+    return ()
+
+
 DEFAULT_STYLE = Style(dash=False, color=INK, cad_color=False)  # closed shapes: no stroke unless set
+
+
+@functools.lru_cache(maxsize=4096)
+def _resolve(own: Style, named: Style | None, themed: Style | None, line: bool) -> Style:
+    """A shape's look from its own values, its named style (the theme's over the drawing's)
+    and the defaults. Drawings hold many shapes but few distinct looks, so each is worked out
+    once: styles are frozen, so the answer can't go stale."""
+    base = named or Style()
+    if themed is not None:
+        base = themed.over(base)
+    s = own.over(base).over(DEFAULT_STYLE)
+    if s.stroke is None and line:  # lines are always inked
+        s = Style(stroke=INK).over(s)
+    return s
 
 
 @dataclass
@@ -181,17 +241,10 @@ class Drawing:
     def style(self, it, theme: dict[str, Style] | None = None) -> Style:
         """The look of a shape: its own values, then its named style (from ``theme`` first,
         then the drawing's), then the defaults."""
-        named = Style()
         name = getattr(it, "style", "")
-        if name:
-            if theme and name in theme:
-                named = theme[name].over(self.styles.get(name, Style()))
-            else:
-                named = self.styles.get(name, Style())
-        s = own_style(it).over(named).over(DEFAULT_STYLE)
-        if s.stroke is None and isinstance(it, (Line, Polyline, Arc)):  # lines are always inked
-            s = Style(stroke=INK).over(s)
-        return s
+        named = self.styles.get(name) if name else None
+        themed = theme.get(name) if name and theme else None
+        return _resolve(own_style(it), named, themed, isinstance(it, (Line, Polyline, Arc)))
 
     def components(self) -> list[Component]:
         """Every component placed, inner ones first, each once."""
@@ -503,3 +556,133 @@ def shape_bounds(it, t: Transform, font: float) -> tuple[float, float, float, fl
         return None
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     return min(xs), min(ys), max(xs), max(ys)
+
+
+# --- hatches -------------------------------------------------------------------------------------
+
+MAX_HATCH_STROKES = 200_000  # in one shape: past it the scale is surely wrong for the drawing
+# The AutoCAD Color Index's standard colors, for a hatch that names one; others take the line's.
+ACI = {1: "#ff0000", 2: "#ffff00", 3: "#00ff00", 4: "#00ffff", 5: "#0000ff", 6: "#ff00ff",
+       7: INK, 8: "#808080", 9: "#c0c0c0"}  # fmt: skip
+
+
+@functools.cache
+def _hatches() -> dict[str, tuple]:
+    from ..data import rows
+
+    return {r["name"]: tuple((float(f["angle"]), tuple(f["base"]), tuple(f["offset"]),
+                              tuple(float(v) for v in f["dashes"])) for f in r["lines"])
+            for r in rows("hatches", "hatch")}  # fmt: skip
+
+
+def hatches() -> tuple[str, ...]:
+    """The names of the hatch patterns every output draws (``SOLID`` and those in
+    ``data/hatches.toml``); DXF also takes any other name a CAD program knows.
+
+    >>> hatches()[:3]
+    ('SOLID', 'ANSI31', 'ANSI32')
+    """
+    return ("SOLID", *_hatches())
+
+
+def hatch_outline(it) -> list[tuple[float, float]]:
+    """The closed outline a hatch fills, for the shapes that take one."""
+    if isinstance(it, Rect):
+        return rect_points(it)
+    if isinstance(it, Circle):
+        return [(it.cx + it.r * math.cos(2 * math.pi * i / 72),
+                 it.cy + it.r * math.sin(2 * math.pi * i / 72)) for i in range(72)]  # fmt: skip
+    if isinstance(it, Polygon):
+        return list(it.points)
+    return []
+
+
+def hatch_segments(points, h: Hatch, units: str = "mm",
+                   dot: float = 0.1) -> list[tuple[float, float, float, float]]:  # fmt: skip
+    """The strokes of hatch ``h`` across the closed outline ``points`` (drawing coordinates,
+    y down), cut to it: each (x1, y1, x2, y2). Inside is by the even-odd rule. A pattern's dots
+    are strokes ``dot`` long. ``SOLID``, and a name not in ``hatches()``, give none: the fill
+    draws a solid hatch, and only DXF knows other patterns.
+
+    The pattern is AutoCAD's metric definition at ``h.scale`` (millimeters, so a drawing in
+    inches takes it at 1/25.4) turned by ``h.angle``, counter-clockwise as seen on the page,
+    with its origin at the drawing's: as in DXF, so the outputs line up.
+
+    >>> square = [(0, 0), (10, 0), (10, 10), (0, 10)]
+    >>> len(hatch_segments(square, Hatch("ANSI31")))  # 45° lines 3.175 mm apart
+    5
+
+    Raises
+    ------
+    ValueError
+        The pattern would take more than ``MAX_HATCH_STROKES`` strokes in this outline.
+    """
+    families = _hatches().get(h.pattern.upper())
+    if not families or len(points) < 3 or h.scale <= 0:
+        return []
+    k = h.scale / (25.4 if units == "in" else 1.0)
+    turn = math.radians(h.angle)
+    cos_t, sin_t = math.cos(turn), math.sin(turn)
+
+    def rotated(x: float, y: float) -> tuple[float, float]:  # y up, then down for the page
+        return k * (x * cos_t - y * sin_t), -k * (x * sin_t + y * cos_t)
+
+    edges = list(zip(points, [*points[1:], points[0]], strict=True))
+    out: list[tuple[float, float, float, float]] = []
+    for angle, base, offset, dashes in families:
+        a = math.radians(angle + h.angle)
+        ux, uy = math.cos(a), -math.sin(a)  # along the lines, on the page
+        nx, ny = -uy, ux
+        bx, by = rotated(*base)
+        ox, oy = rotated(*offset)
+        gap = ox * nx + oy * ny  # between lines, across them
+        if abs(gap) < 1e-12:
+            continue
+        across = [(x - bx) * nx + (y - by) * ny for x, y in points]
+        first, last = sorted((min(across) / gap, max(across) / gap))
+        lengths = [abs(v) * k for v in dashes]
+        period = sum(lengths)
+        for i in range(math.ceil(first), math.floor(last) + 1):
+            qx, qy = bx + i * ox, by + i * oy
+            hits = []
+            for (x1, y1), (x2, y2) in edges:
+                d1 = (x1 - qx) * nx + (y1 - qy) * ny
+                d2 = (x2 - qx) * nx + (y2 - qy) * ny
+                if (d1 > 0) != (d2 > 0):
+                    t1 = (x1 - qx) * ux + (y1 - qy) * uy
+                    t2 = (x2 - qx) * ux + (y2 - qy) * uy
+                    hits.append(t1 + (t2 - t1) * d1 / (d1 - d2))
+            hits.sort()
+            for t0, t1 in zip(hits[::2], hits[1::2], strict=False):
+                for p, q in _dashed(t0, t1, dashes, lengths, period, dot):
+                    out.append((qx + p * ux, qy + p * uy, qx + q * ux, qy + q * uy))
+            if len(out) > MAX_HATCH_STROKES:
+                raise ValueError(f"Hatch {h.pattern} at scale {h.scale:g} takes over "
+                                 f"{MAX_HATCH_STROKES:,} strokes in one shape; raise its "
+                                 "scale.")  # fmt: skip
+    return out
+
+
+def _dashed(t0: float, t1: float, dashes, lengths, period: float, dot: float):
+    """The drawn parts of [t0, t1] along a line whose dash pattern starts at 0."""
+    if not dashes or period <= 0:
+        yield t0, t1
+        return
+    pos = math.floor(t0 / period) * period
+    while pos < t1:
+        for raw, length in zip(dashes, lengths, strict=True):
+            if raw > 0 and pos + length > t0 and pos < t1:
+                yield max(pos, t0), min(pos + length, t1)
+            elif raw == 0 and t0 <= pos <= t1:
+                yield pos, min(pos + dot, t1)
+            pos += length
+            if pos >= t1:
+                return
+
+
+def hatch_look(drawing: Drawing, s: Style) -> tuple[str, float]:
+    """The color and line width of a hatch's strokes: the hatch's AutoCAD color if it is one of
+    the standard nine, else the outline's color, else ink; half the drawing's line width."""
+    h = s.hatch
+    color = ACI.get(h.color) if h is not None and h.color is not None else None
+    return color or s.stroke or INK, drawing.stroke * 0.5

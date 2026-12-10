@@ -53,6 +53,7 @@ nav = [
   { "Standards" = [
     "standards/index.md",
     { "TRACE 1.0 (draft)" = "standards/trace.md" },
+    { "TRACE records" = "standards/trace-format.md" },
   ] },
   # reference: start
   { "Reference" = [
@@ -78,6 +79,7 @@ nav = [
       { "cabling.crossconnect" = "reference/cabling/crossconnect.md" },
       { "cabling.polarity" = "reference/cabling/polarity.md" },
       { "cabling.splices" = "reference/cabling/splices.md" },
+      { "cabling.trace" = "reference/cabling/trace.md" },
     ] },
     { "Optical links" = [
       "reference/optical/index.md",
@@ -89,8 +91,6 @@ nav = [
       { "optical.interfaces" = "reference/optical/interfaces.md" },
       { "optical.media" = "reference/optical/media.md" },
       { "optical.osnr" = "reference/optical/osnr.md" },
-      { "optical.otdr" = "reference/optical/otdr.md" },
-      { "optical.otdr.draw" = "reference/optical/otdr/draw.md" },
       { "optical.testing" = "reference/optical/testing.md" },
     ] },
     { "Copper links" = [
@@ -197,9 +197,11 @@ nav = [
       { "duraline.toml" = "reference/data/duraline.md" },
       { "fiber_colors.toml" = "reference/data/fiber_colors.md" },
       { "fibers.toml" = "reference/data/fibers.md" },
+      { "hatches.toml" = "reference/data/hatches.md" },
       { "inspection.toml" = "reference/data/inspection.md" },
       { "interfaces.toml" = "reference/data/interfaces.md" },
       { "joins.toml" = "reference/data/joins.md" },
+      { "linetypes.toml" = "reference/data/linetypes.md" },
       { "micro_cables.toml" = "reference/data/micro_cables.md" },
       { "microtrench_cover.toml" = "reference/data/microtrench_cover.md" },
       { "nema_ve1.toml" = "reference/data/nema_ve1.md" },
@@ -209,7 +211,6 @@ nav = [
       { "plugs.toml" = "reference/data/plugs.md" },
       { "poe.toml" = "reference/data/poe.md" },
       { "racks.toml" = "reference/data/racks.md" },
-      { "sor.toml" = "reference/data/sor.md" },
       { "superpods.toml" = "reference/data/superpods.md" },
     ] },
   ] },
