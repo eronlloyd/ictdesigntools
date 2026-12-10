@@ -303,6 +303,14 @@ between, including new data and functions that keep the API compatible.
   each event's loss over both directions; a trace at a second wavelength (`other`) tells a
   bend from a splice. `ictutils otdr` runs it from the command line, and the new
   [OTDR acceptance guide](docs/howto/otdr-acceptance.md) walks through it.
+- `optical.otdr.analyze()` finds a trace's events in its samples, the same way whoever made
+  the file: steps and reflections from least-squares windows either side of a gap as wide as
+  the instrument smears a step, each event's loss fitted by least squares (LSA) over the
+  whole sections either side, each section's attenuation, reflectance from the peak's
+  height over the backscatter, and the end of the fiber. Thresholds come from the file, or
+  are given. `Analysis.apply()` puts the events in a trace for `compare()` and `draw`, and
+  `ictutils otdr --analyze` uses them. On the public samples it reads the lowDR splice as
+  0.558 dB (the instrument: 0.557) and its end as 22.79 dB (22.82).
 - `optical.otdr.draw`: OTDR traces as drawings (#158). `trace_drawing()` draws the curve
   (thinned to keep reflections), event markers, the event table, a second trace over it (the
   other direction, mirrored to the A end, or before and after), the designed events from

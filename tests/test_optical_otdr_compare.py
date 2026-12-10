@@ -173,3 +173,13 @@ def test_traces_that_do_not_suit_are_refused():
     no_fiber = Channel((Equipment("A", "lc"), Equipment("B", "lc")))
     with pytest.raises(otdr.OtdrError, match="no optical fiber"):
         otdr.compare(t, no_fiber)
+
+
+def test_an_event_seen_without_its_own_loss_is_not_missing():
+    case = _case("", 1310)
+    t = case.trace()
+    events = list(t.events)
+    events[-2] = dataclasses.replace(events[-2], loss_db=None)  # grouped with the end
+    result = otdr.compare(dataclasses.replace(t, events=tuple(events)), case.channel)
+    assert result.passes and result.problems == ()
+    assert "(LC adapter): seen, loss not measured" in result.lines()[-1]
