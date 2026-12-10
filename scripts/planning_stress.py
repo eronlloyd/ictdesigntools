@@ -8,7 +8,7 @@ plan the way a design team would read it (the *design* grade):
     uv run python scripts/planning_stress.py [output folder]
 
 writes ``results.json``, ``report.md`` and, per iteration, its review set and a PNG of its
-test fit and single line.
+test fit and single line, and its review set as one PDF (``review.pdf``).
 """
 
 import json
@@ -460,6 +460,12 @@ def run(c: Case, out: Path) -> dict:
         )
     except Exception as exc:
         m["png_error"] = repr(exc)
+    try:
+        from ictdesigntools.planning import review_pdf
+
+        (folder / "review.pdf").write_bytes(review_pdf(plan, fit))
+    except Exception as exc:  # noqa: BLE001 (PDF needs reportlab; record why it failed)
+        m["pdf_error"] = repr(exc)
     (folder / "plan.toml").write_text(plan.dumps(), encoding="utf-8")
     (folder / "power-graph.json").write_text(g.to_json(), encoding="utf-8")
 
