@@ -10,25 +10,27 @@
   ],
   "device_types": {
     "leaf-8": {
-      "model": "Leaf switch, 8 x LC",
+      "model": "Leaf switch, 8 x duplex LC",
       "role": "network",
       "front_ports": [
         {
           "type": "lc",
           "count": 8,
-          "name": "Eth{n}"
+          "name": "Eth{n}",
+          "positions": 2
         }
       ]
     },
     "server-2": {
-      "model": "Storage server, 2 x LC",
+      "model": "Storage server, 2 x duplex LC",
       "u_height": 2,
       "role": "server",
       "front_ports": [
         {
           "type": "lc",
           "count": 2,
-          "name": "P{n}"
+          "name": "P{n}",
+          "positions": 2
         }
       ]
     }
@@ -81,8 +83,7 @@
     },
     {
       "a": [
-        "LEAF-1 front Eth1",
-        "LEAF-1 front Eth2"
+        "LEAF-1 front Eth1"
       ],
       "b": [
         "PP-A front 1",
@@ -93,8 +94,7 @@
     },
     {
       "a": [
-        "SRV-1 front P1",
-        "SRV-1 front P2"
+        "SRV-1 front P1"
       ],
       "b": [
         "PP-B front 11",

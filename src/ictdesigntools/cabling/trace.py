@@ -255,20 +255,30 @@ class Trace:
         out, seen = [], set()
         for c in self.connections:
             for end in (c.a, c.b):
-                tx, rx = (port(t) for t in end) if len(end) == 2 else (None, None)
-                if tx is None or _is_panel(plant.devices[tx.device]):
+                pair = _duplex_pair(plant, end)
+                if pair is None or _is_panel(plant.devices[pair[0][0].device]):
                     continue
-                a, b, crossed = plant.duplex(tx, rx)
+                (tx, tp), (rx, rp) = pair
+                a, b, crossed = plant.duplex(tx, rx, tp, rp)
                 if _is_panel(plant.devices[a.port.device]) or a.port.device == tx.device:
                     continue  # the channel ends on a panel: not yet a whole channel
-                channel = frozenset((tx, rx, a.port, b.port))
+                channel = frozenset(((tx, tp), (rx, rp), (a.port, a.position),
+                                     (b.port, b.position)))  # fmt: skip
                 if not crossed and channel not in seen:
                     seen.add(channel)
-                    out.append(Problem("P-2", f"{self.identifier(tx)} and {self.identifier(rx)} "
-                                       f"land on {self.identifier(a.port)} and "
-                                       f"{self.identifier(b.port)}: transmit does not meet "
+                    lanes = [self._lane(plant, *x) for x in ((tx, tp), (rx, rp),
+                                                             (a.port, a.position),
+                                                             (b.port, b.position))]  # fmt: skip
+                    out.append(Problem("P-2", f"{lanes[0]} and {lanes[1]} land on "
+                                       f"{lanes[2]} and {lanes[3]}: transmit does not meet "
                                        "receive."))  # fmt: skip
         return out
+
+    def _lane(self, plant: Plant, t: Termination, position: int) -> str:
+        """A port's identifier, with the position when the port has two or more (rule E-7)."""
+        tpl = plant.template(t)
+        multi = tpl is not None and tpl.positions > 1
+        return f"{self.identifier(t)}.{position}" if multi else self.identifier(t)
 
     def _rack_problems(self) -> list[Problem]:
         out, seen = [], set()
@@ -584,6 +594,19 @@ def schema() -> dict:
 
 
 # --- helpers ------------------------------------------------------------------------------------
+
+
+def _duplex_pair(plant: Plant, end: tuple[str, ...]):
+    """The transmit and receive lanes of a duplex end, as ((port, position), (port,
+    position)): two single-position ports, or one port with two positions (rule E-7)."""
+    if len(end) == 2:
+        tx, rx = (port(t) for t in end)
+        return (tx, 1), (rx, 1)
+    if len(end) == 1:
+        t = port(end[0])
+        if plant.positions(t) == 2:
+            return (t, 1), (t, 2)
+    return None
 
 
 def _is_panel(dt: DeviceType) -> bool:

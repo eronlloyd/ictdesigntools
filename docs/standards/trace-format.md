@@ -92,8 +92,8 @@ a cord, labeled near `\` far.
 >>> print(doc.schedule_csv())
 id,kind,a,b,assembly,media,plane,polarity,length_m,status
 AD02-42:MPO1 / AD03-42:MPO1,cable,1DC.AD02-42:MPO1,1DC.AD03-42:MPO1,mpo12-trunk-om4-15m,multimode,storage,Method B,15,connected
-LEAF-1 Eth1 \ AD02-42:01,cord,"LEAF-1 Eth1, LEAF-1 Eth2","1DC.AD02-42:01, 1DC.AD02-42:02",lc-lc-duplex-om4-2m,multimode,storage,Type-B,2,connected
-SRV-1 P1 \ AD03-42:11,cord,"SRV-1 P1, SRV-1 P2","1DC.AD03-42:11, 1DC.AD03-42:12",lc-lc-duplex-om4-2m,multimode,storage,Type-B,2,connected
+LEAF-1 Eth1 \ AD02-42:01,cord,LEAF-1 Eth1,"1DC.AD02-42:01, 1DC.AD02-42:02",lc-lc-duplex-om4-2m,multimode,storage,Type-B,2,connected
+SRV-1 P1 \ AD03-42:11,cord,SRV-1 P1,"1DC.AD03-42:11, 1DC.AD03-42:12",lc-lc-duplex-om4-2m,multimode,storage,Type-B,2,connected
 <BLANKLINE>
 
 ```
@@ -112,17 +112,17 @@ connection count so far (rule P-5), counted where a connection lands on a panel:
 >>> doc = trace.load("row-a.trace.json")
 >>> for hop in doc.path("LEAF-1 front Eth1"):
 ...     print(hop)
-LEAF-1 Eth1
+LEAF-1 Eth1.1
 1DC.AD02-42:02 (1C)
 1DC.AD02-42:MPO1.2
 1DC.AD03-42:MPO1.11 (2C)
 1DC.AD03-42:11
-SRV-1 P2 (2C)
+SRV-1 P1.2 (2C)
 
 ```
 
-The leaf's first port reaches the server's second, so the pair crosses, as a duplex channel
-must, through two mated pairs.
+The leaf's transmit lane (`Eth1.1`) reaches the server's receive lane (`P1.2`), so the pair
+crosses, as a duplex channel must, through two mated pairs.
 
 `path_drawing` draws the same channel as a path trace sheet, not to scale: each hop in a port
 box, grouped by device, and each connection colored by its plane, dashed unless it is
@@ -133,7 +133,7 @@ single-mode, with a badge giving its identifier, assembly, media, polarity and l
 >>> doc = trace.load("row-a.trace.json")
 >>> drawing = doc.path_drawing("LEAF-1 front Eth1")
 >>> drawing.title, drawing.desc
-('Path trace: LEAF-1 Eth1 to SRV-1 P2 (NTS)', '6 hops, 2 mated pairs.')
+('Path trace: LEAF-1 Eth1 to SRV-1 P1 (NTS)', '6 hops, 2 mated pairs.')
 
 ```
 

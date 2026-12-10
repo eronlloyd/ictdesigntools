@@ -210,6 +210,12 @@ the cabling (section 3).
 drawn mirrored: equipment-side panels above, the far side below, matching banks aligned, so an
 out-of-pattern cord stands out.
 
+**E-7. One port per interface.** A duplex or parallel interface on equipment shall be one port
+with a position for each lane, not a port per fiber: a duplex LC interface is one port whose
+position 1 transmits and position 2 receives. Its label names the interface once, and a path
+trace names the lane (`Eth1.1`). A panel's simplex adapters stay a port each, and a duplex
+cord's two plugs land on an interface's two positions in order.
+
 ## 8. Corridors
 
 Corridors are the space on a sheet reserved for routing. They mirror the vertical managers and
@@ -345,7 +351,7 @@ which are planned. A rule a reviewer must judge is marked *review*.
 
 | Rules | How they're met | Status |
 | --- | --- | --- |
-| R-2 to R-7, ID-2 to ID-5, C-5, P-2, P-4 | `cabling.trace`: `Trace.problems` checks the record, then its cabling with `Plant.problems` and every duplex channel | Checked |
+| R-2 to R-7, ID-2 to ID-5, C-5, E-7, P-2, P-4 | `cabling.trace`: `Trace.problems` checks the record, then its cabling with `Plant.problems` and every duplex channel, by port pair or by an interface's two positions | Checked |
 | ID-1, S-4, V-4, P-5 | `cabling.trace`: identifiers, `schedule` and `schedule_csv`, `path` with the connection count and `path_drawing` | Generated |
 | P-1, P-3 | `cabling.polarity`: descriptor, gender and polish | Checked |
 | S-1, S-2, S-3 | `draw.sheets`: standard scales, `SheetSet.check` for text size and numbering | Checked |
