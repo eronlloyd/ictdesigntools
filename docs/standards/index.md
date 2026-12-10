@@ -9,6 +9,8 @@ together.
 - [TRACE 1.0](trace.md) (draft): how to document rack connections so that people can read
   them on a sheet and programs can read them as data. Rack sheets, row bedsheets, detail
   sheets, path traces and the patching schedule, all made from one record.
+- [TRACE records](trace-format.md): the record itself, in TOML or JSON, and how
+  [`cabling.trace`](../reference/cabling/trace.md) reads, checks and writes it.
 
 These are the library's own standards, not ANSI/TIA documents, and nothing here claims
 compliance with a standard it isn't. Each credits the work it builds on.
