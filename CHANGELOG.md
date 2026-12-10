@@ -8,6 +8,10 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- A stress-test harness for the planning tool, `scripts/planning_stress.py`: eleven synthetic
+  cases from one B200 SU to a GB200 build past the reference fabric, each composed, test fit,
+  drawn and run through N−1, with tool checks (invariants that must hold for any case), a
+  design grade from A to F, and `results.json` and `report.md`.
 - Construction-document sheets (#55). `draw.sheets` puts drawings on sheets as a set:
   ISO A, ANSI and ARCH paper with a bordered frame and zone references; standard metric and
   imperial scales only (`scale`, `fit_scale`) and a graphic scale; `View`s that fold a drawing

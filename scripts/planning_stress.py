@@ -506,10 +506,42 @@ def run(c: Case, out: Path) -> dict:
     return m
 
 
-def main(out: Path) -> list[dict]:
+def markdown(results: list[dict]) -> str:
+    """A short report: one row per iteration, then each iteration's grade and failed checks."""
+    lines = [
+        "# Planning stress test",
+        "",
+        "| Case | Title | Racks | IT kW | Grade | Seconds | Tool checks |",
+        "| --- | --- | ---: | ---: | --- | ---: | --- |",
+    ]
+    for m in results:
+        g = m.get("grade", {})
+        bad = [x["name"] for x in m.get("tool_checks", []) if not x["ok"]]
+        state = "crash" if "crash" in m else ("fail: " + ", ".join(bad) if bad else "pass")
+        kw = f"{m['it_kw']:,.0f}" if "it_kw" in m else "-"
+        grade_ = f"{g['letter']} ({g['score']})" if g else "-"
+        lines.append(
+            f"| {m['key']} | {m['title']} | {m.get('racks', '-')} | {kw} | {grade_} "
+            f"| {m['total_s']} | {state} |"
+        )
+    for m in results:
+        lines += ["", f"## {m['key']}: {m['title']}", "", m["why"]]
+        if "refused" in m:
+            lines += ["", f"Refused: {m['refused']}"]
+        if "crash" in m:
+            lines += ["", "```", m["crash"].rstrip(), "```"]
+        for name, c in m.get("grade", {}).get("criteria", {}).items():
+            lines.append(f"- {name}: {c['score']}/4, {c['why']}")
+    return "\n".join(lines) + "\n"
+
+
+def main(out: Path, keys: set[str] | None = None) -> list[dict]:
+    """Run the cases (or those whose key is in ``keys``) and write the results into ``out``."""
     out.mkdir(parents=True, exist_ok=True)
     results = []
     for c in CASES:
+        if keys is not None and c.key not in keys:
+            continue
         t0 = time.perf_counter()
         try:
             m = run(c, out)
@@ -525,6 +557,7 @@ def main(out: Path) -> list[dict]:
             f"{'CRASH' if 'crash' in m else ''}{' tool: ' + ', '.join(bad) if bad else ''}"
         )
     (out / "results.json").write_text(json.dumps(results, indent=1, default=str), encoding="utf-8")
+    (out / "report.md").write_text(markdown(results), encoding="utf-8")
     return results
 
 
