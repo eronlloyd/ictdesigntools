@@ -328,6 +328,10 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- PDF output draws the primitives of `draw.lower` (#240) instead of each kind of shape. An
+  `Arc` is now a true curve (Bézier curves, a quarter turn each) instead of a 72-step
+  polyline, and rectangles, circles and lines stay reportlab's own, so files draw as before
+  and take as long to write.
 - PDF drawings build about 20% faster (#240): the writer makes reportlab's shapes through
   subclasses that skip its check of every attribute as it is set, so 30,000 shapes take 1.55 s
   instead of 1.95 s. reportlab's own classes still check for any other code.

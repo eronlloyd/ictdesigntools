@@ -40,6 +40,10 @@ from ictdesigntools.draw.lower import (
     GroupOp,
     PathOp,
     TextOp,
+    arc_curves,
+    as_circle,
+    as_line,
+    as_rect,
     circle,
     flatten,
     leaves,
@@ -283,3 +287,30 @@ def test_clips_pass_their_items_through_to_the_leaves():
 def test_shapes_that_cannot_be_drawn_are_refused():
     with pytest.raises(TypeError, match="Cannot draw str"):
         lower(Drawing().add("not a shape"))
+
+
+def test_paths_that_are_rectangles_circles_or_lines_say_so():
+    assert as_rect(rect(1, 2, 30, 20, 4)) == (1, 2, 30, 20, 4)
+    assert as_rect(rect(1, 2, 30, 20)) == (1, 2, 30, 20, 0)
+    assert as_circle(circle(5, 6, 2)) == (5, 6, 2)
+    assert as_line(polyline([(0, 0), (3, 4)])) == (0, 0, 3, 4)
+    turned = polyline([(0, 0), (4, 1), (3, 5), (-1, 4)], closed=True)
+    assert as_rect(turned) is None and as_circle(turned) is None and as_line(turned) is None
+    quarter = (("M", 1, 0), ("A", 0, 0, 1, 0, 90))
+    assert as_circle(quarter) is None and as_line(polyline([(0, 0), (1, 0), (2, 0)])) is None
+
+
+@pytest.mark.parametrize(("start", "sweep"), [(0, 90), (30, 270), (200, -135), (0, -360)])
+def test_arcs_as_bezier_curves_stay_on_the_circle(start, sweep):
+    curves = arc_curves(3, 4, 2, start, sweep)
+    assert len(curves) == max(1, math.ceil(abs(sweep) / 90))
+    first, last = curves[0][0], curves[-1][3]
+    a, b = math.radians(start), math.radians(start + sweep)
+    assert first == pytest.approx((3 + 2 * math.cos(a), 4 - 2 * math.sin(a)))
+    assert last == pytest.approx((3 + 2 * math.cos(b), 4 - 2 * math.sin(b)))
+    for p0, c1, c2, p1 in curves:
+        for t in (0.25, 0.5, 0.75):
+            u = 1 - t
+            x, y = (u**3 * p0[i] + 3 * u * u * t * c1[i] + 3 * u * t * t * c2[i] + t**3 * p1[i]
+                    for i in (0, 1))  # fmt: skip
+            assert math.hypot(x - 3, y - 4) == pytest.approx(2, rel=3e-4)

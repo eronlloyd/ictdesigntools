@@ -15,39 +15,10 @@ drawing, so a ``to_reportlab`` drawing placed in a document of your own keeps it
 
 import functools
 
-from .drawing import (
-    MUTED,
-    SEP,
-    SOIL,
-    Drawing,
-    Layer,
-    LayerNode,
-    arc_points,
-    arrowheads,
-    dash_pattern,
-    dim_geometry,
-    earth_strokes,
-    hatch_look,
-    hatch_outline,
-    hatch_segments,
-    hex6,
-)
-from .shapes import (
-    Arc,
-    Circle,
-    Dim,
-    Earth,
-    Group,
-    Line,
-    Polygon,
-    Polyline,
-    Rect,
-    Ring,
-    Style,
-    Text,
-    Use,
-)
-from .text import FONT_FILE, LINE_SPACING, baselines
+from .drawing import SEP, Drawing, Layer, hex6
+from .lower import GroupOp, PathOp, TextOp, arc_curves, as_circle, as_line, as_rect, lower
+from .shapes import Style
+from .text import FONT_FILE
 from .transform import Transform
 
 
@@ -108,132 +79,89 @@ def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
     root = RGroup()
     root.transform = (k, 0, 0, -k, -vx * k, (vh + vy) * k)  # y down, in drawing units
     out.add(root)
-    sw = drawing.stroke
 
     def col(c):
         return colors.HexColor(hex6(c)) if c else None
 
-    def fill(s: Style):
+    def fill(op: PathOp):
         """The fill color, with its opacity as alpha."""
-        c = col(s.fill)
-        if c is not None and s.opacity is not None:
-            c = colors.Color(c.red, c.green, c.blue, alpha=s.opacity)
+        c = col(op.fill)
+        if c is not None and op.opacity is not None:
+            c = colors.Color(c.red, c.green, c.blue, alpha=op.opacity)
         return c
-
-    def stroked(shape, s: Style):
-        shape.strokeColor = col(s.stroke)
-        width = s.width if s.width is not None else sw
-        shape.strokeWidth = width if s.stroke else 0
-        pattern = dash_pattern(s, width, sw) if s.stroke else ()
-        if pattern:
-            shape.strokeDashArray = list(pattern)
-        return shape
 
     face = _font()
 
-    def text(group, x, y, s, size, color, anchor, rotate, valign="middle",
-             line_spacing=LINE_SPACING):  # fmt: skip
-        place = Transform.translate(x, y) @ Transform.rotate(rotate) @ Transform.scale(1, -1)
-        g = RGroup(*(String(0, -below, row, fontName=face, fontSize=size, fillColor=col(color),
-                            textAnchor=anchor)
-                     for row, below in baselines(s, size, valign, line_spacing)))  # fmt: skip
-        g.transform = _t(place)
-        group.add(g)
-
-    def path(points, closed, fill_color, s: Style | None, stroke=None, width=0.0):
-        p = Path(fillColor=fill(s) if s is not None and fill_color else col(fill_color))
-        (x0, y0), *rest = points
-        p.moveTo(x0, y0)
-        for x, y in rest:
-            p.lineTo(x, y)
-        if closed:
-            p.closePath()
-        if s is not None:
-            stroked(p, s)
+    def path(op: PathOp):
+        """reportlab's own rectangle, circle or line where the path is one, which it draws
+        faster than a general path, else a path, its arcs as Bézier curves."""
+        segs = op.segments
+        if (box := as_rect(segs)) is not None:
+            x, y, w, h, r = box
+            p = RRect(x, y, w, h, rx=r, ry=r)
+        elif (c := as_circle(segs)) is not None:
+            p = RCircle(*c)
+        elif (ln := as_line(segs)) is not None:
+            p = RLine(*ln)
         else:
-            p.strokeColor, p.strokeWidth = col(stroke), width if stroke else 0
+            p = curves(segs)
+        p.fillColor = fill(op) if op.closed else None
+        p.strokeColor, p.strokeWidth = col(op.stroke), op.width if op.stroke else 0
+        if op.stroke and op.dash:
+            p.strokeDashArray = list(op.dash)
         return p
 
-    def segments(group, segs, color, width):
-        p = Path(strokeColor=col(color), strokeWidth=width, fillColor=None)
-        for a, b, c, e in segs:
-            p.moveTo(a, b)
-            p.lineTo(c, e)
-        group.add(p)
-
-    def hatch(group, it, s: Style):
-        if s.hatch is not None:
-            segs = hatch_segments(hatch_outline(it), s.hatch, drawing.units, sw * 0.5)
-            if segs:
-                segments(group, segs, *hatch_look(drawing, s))
-
-    def build(items, group):
-        for it in items:
-            if isinstance(it, (Group, Use)):
-                child = RGroup()
-                child.transform = _t(it.transform)
-                build(it.items if isinstance(it, Group) else it.component.items, child)
-                group.add(child)
-            elif isinstance(it, Earth):
-                segments(group, earth_strokes(it), SOIL, sw * 0.5)
-            elif isinstance(it, Rect):
-                s = drawing.style(it, theme)
-                group.add(stroked(RRect(it.x, it.y, it.w, it.h, rx=it.rx, ry=it.rx,
-                                        fillColor=fill(s)), s))  # fmt: skip
-                hatch(group, it, s)
-            elif isinstance(it, Circle):
-                s = drawing.style(it, theme)
-                group.add(stroked(RCircle(it.cx, it.cy, it.r, fillColor=fill(s)), s))
-                hatch(group, it, s)
-            elif isinstance(it, Ring):
-                mid, width = (it.r_outer + it.r_inner) / 2, it.r_outer - it.r_inner
-                group.add(RCircle(it.cx, it.cy, it.r_inner, fillColor=col(it.bore),
-                                  strokeColor=None, strokeWidth=0))  # fmt: skip
-                group.add(RCircle(it.cx, it.cy, mid, fillColor=None, strokeColor=col(it.color),
-                                  strokeWidth=width))  # fmt: skip
-                if it.edge:
-                    for r in (it.r_outer, it.r_inner):
-                        edge = RCircle(it.cx, it.cy, r, fillColor=None)
-                        edge.strokeColor, edge.strokeWidth = col(it.edge), sw * 0.6
-                        group.add(edge)
-            elif isinstance(it, Polygon):
-                s = drawing.style(it, theme)
-                group.add(path(it.points, True, s.fill, s))
-                hatch(group, it, s)
-            elif isinstance(it, Polyline):
-                group.add(path(it.points, False, None, drawing.style(it, theme)))
-            elif isinstance(it, Arc):
-                group.add(path(arc_points(it), False, None, drawing.style(it, theme)))
-            elif isinstance(it, Line):
-                s = drawing.style(it, theme)
-                group.add(stroked(RLine(it.x1, it.y1, it.x2, it.y2), s))
-                width = s.width if s.width is not None else sw
-                for head in arrowheads(it, max(width * 6, drawing.font * 0.6)):
-                    group.add(path(head, True, s.stroke, None))
-            elif isinstance(it, Text):
-                s = drawing.style(it, theme)
-                text(group, it.x, it.y, it.text, it.size, s.color, it.anchor, it.rotate,
-                     it.valign, it.line_spacing)  # fmt: skip
-            elif isinstance(it, Dim):
-                line, ext, ticks, (tx, ty, rot) = dim_geometry(it, drawing.font)
-                segments(group, [line, *ext, *ticks], MUTED, sw)
-                text(group, tx, ty, it.text, drawing.font, MUTED, "middle", rot)
+    def curves(segments):
+        p = Path()
+        pen = None
+        for seg in segments:
+            kind = seg[0]
+            if kind == "M":
+                p.moveTo(seg[1], seg[2])
+                pen = (seg[1], seg[2])
+            elif kind == "L":
+                p.lineTo(seg[1], seg[2])
+                pen = (seg[1], seg[2])
+            elif kind == "A":
+                bez = arc_curves(*seg[1:])
+                start = bez[0][0]
+                if pen is None:
+                    p.moveTo(*start)
+                elif pen != start:
+                    p.lineTo(*start)
+                for _p0, c1, c2, p1 in bez:
+                    p.curveTo(*c1, *c2, *p1)
+                pen = bez[-1][3]
             else:
-                raise TypeError(f"Cannot draw {type(it).__name__}.")
+                p.closePath()
+        return p
 
-    def layer(node: LayerNode, group):
-        child = RGroup()
-        build(node.items, child)
-        for sub in node.sublayers:
-            layer(sub, child)
-        group.add(_marked(node.name, node.label, node.layer, child))
+    def text(op: TextOp):
+        place = Transform.translate(op.x, op.y) @ Transform.rotate(op.rotate)
+        g = RGroup(*(String(0, -below, row, fontName=face, fontSize=op.size,
+                            fillColor=col(op.color), textAnchor=op.anchor)
+                     for row, below in op.rows))  # fmt: skip
+        g.transform = _t(place @ Transform.scale(1, -1))
+        return g
 
-    tree = drawing.layer_tree() if layers else ()
-    if tree:
-        for node in tree:
-            layer(node, root)
-    else:
-        build(drawing.items, root)
+    def build(ops, group):
+        for op in ops:
+            if isinstance(op, PathOp):
+                group.add(path(op))
+            elif isinstance(op, TextOp):
+                group.add(text(op))
+            elif isinstance(op, GroupOp):
+                child = RGroup()
+                if not op.transform.is_identity:
+                    child.transform = _t(op.transform)
+                build(op.items, child)
+                if op.kind == "layer":
+                    child = _marked(op.node.name, op.node.label, op.node.layer, child)
+                group.add(child)
+            else:  # a ClipOp: not lowered yet
+                build(op.items, group)
+
+    build(lower(drawing, theme, layers), root)
     return out
 
 
