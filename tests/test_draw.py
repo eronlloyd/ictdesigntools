@@ -683,3 +683,13 @@ class TestLinetypes:
         d.styles["s"] = Style(linetype="ZIGZAG")
         with pytest.raises(ValueError, match="ZIGZAG"):
             to_svg(d)
+
+
+def test_the_pdf_writer_skips_reportlabs_attribute_checks_but_not_everyone_elses():
+    shapes = pytest.importorskip("reportlab.graphics.shapes")
+    from ictdesigntools.draw.pdf import _shapes
+
+    circle, *_ = _shapes()
+    assert issubclass(circle, shapes.Circle) and circle("a", 0, 1).cx == "a"  # not checked
+    with pytest.raises(AttributeError):
+        shapes.Circle("a", 0, 1)  # reportlab's own class still checks

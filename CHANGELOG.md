@@ -328,6 +328,9 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- PDF drawings build about 20% faster (#240): the writer makes reportlab's shapes through
+  subclasses that skip its check of every attribute as it is set, so 30,000 shapes take 1.55 s
+  instead of 1.95 s. reportlab's own classes still check for any other code.
 - Text is fitted to DejaVu Sans instead of Helvetica (#239). DejaVu is about 7% wider, so
   `fit_size`, `truncate` and `wrap` give smaller or shorter labels and boxes sized to their text
   are a little wider. Text is centered on the height of its capitals in every output; the SVG

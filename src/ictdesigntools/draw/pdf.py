@@ -13,6 +13,8 @@ shows or hides it on every page. The groups are made by whichever reportlab canv
 drawing, so a ``to_reportlab`` drawing placed in a document of your own keeps its layers too.
 """
 
+import functools
+
 from .drawing import (
     MUTED,
     SEP,
@@ -70,6 +72,21 @@ def _font() -> str:
     return PDF_FONT
 
 
+@functools.cache
+def _shapes() -> tuple[type, ...]:
+    """reportlab's Circle, Group, Line, Path, String and Rect, without the check of every
+    attribute as it is set (reportlab's ``shapeChecking``): the writer sets only valid values,
+    and the checks took a fifth of the time. They are subclasses, so reportlab draws them as
+    its own, and reportlab's own classes keep checking for everyone else."""
+    from reportlab.graphics import shapes
+
+    def unchecked(cls):
+        return type(cls.__name__, (cls,), {"__setattr__": object.__setattr__})
+
+    names = ("Circle", "Group", "Line", "Path", "String", "Rect")
+    return tuple(unchecked(getattr(shapes, n)) for n in names)
+
+
 def _t(t: Transform) -> tuple[float, ...]:
     return (t.a, t.b, t.c, t.d, t.e, t.f)
 
@@ -80,13 +97,10 @@ def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
     points. ``layers`` writes the drawing's layers as optional content when it is drawn on a
     PDF canvas; ``False`` draws everything, in drawing order, without them."""
     _reportlab()
-    from reportlab.graphics.shapes import Circle as RCircle
     from reportlab.graphics.shapes import Drawing as RDrawing
-    from reportlab.graphics.shapes import Group as RGroup
-    from reportlab.graphics.shapes import Line as RLine
-    from reportlab.graphics.shapes import Path, String
-    from reportlab.graphics.shapes import Rect as RRect
     from reportlab.lib import colors
+
+    RCircle, RGroup, RLine, Path, String, RRect = _shapes()  # noqa: N806 (classes, named as such)
 
     vx, vy, vw, vh = drawing.view
     k = min(max_width / vw, max_height / vh)
