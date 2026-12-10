@@ -23,6 +23,7 @@ optics (vendor datasheets); check each against the module actually used.
 import math
 from dataclasses import dataclass
 
+from .components import PLANNING_CONNECTION_DB, PLANNING_SPLICE_DB
 from .media import FiberError, fiber
 
 
@@ -51,8 +52,10 @@ WAVELENGTHS = {
     1550: ("1550 nm (C-band)", 0.28),
     1625: ("1625 nm (L-band)", 0.30),
 }
-CONNECTOR_LOSS = 0.50  # dB per mated connector pair
-SPLICE_LOSS = 0.10  # dB per fusion splice
+# Deprecated aliases of optical.components.PLANNING_CONNECTION_DB and PLANNING_SPLICE_DB, kept
+# for one release.
+CONNECTOR_LOSS = PLANNING_CONNECTION_DB
+SPLICE_LOSS = PLANNING_SPLICE_DB
 DEFAULT_MARGIN = 3.0  # dB cable margin M_c
 # Typical maximum insertion loss of planar (PLC) splitters, dB.
 SPLITTERS = {
@@ -167,8 +170,8 @@ class LossResult:
     @property
     def formula(self) -> str:
         i = self.inp
-        connector = i.connector_loss_db if i.connector_loss_db is not None else CONNECTOR_LOSS
-        splice = i.splice_loss_db if i.splice_loss_db is not None else SPLICE_LOSS
+        connector = PLANNING_CONNECTION_DB if i.connector_loss_db is None else i.connector_loss_db
+        splice = i.splice_loss_db if i.splice_loss_db is not None else PLANNING_SPLICE_DB
         return (
             f"A = α·L + n_s·a_s + n_c·a_c + A_other + M_c = "
             f"{g(self.attenuation_db_per_km)}×{g(i.length_km)} + "
@@ -197,8 +200,8 @@ def calculate_loss(inp: LossInput) -> LossResult:
         alpha = fiber(inp.fiber).attenuation_db_per_km(inp.wavelength_nm)
     else:
         alpha = WAVELENGTHS[inp.wavelength_nm][1]
-    conn = inp.connector_loss_db if inp.connector_loss_db is not None else CONNECTOR_LOSS
-    splice = inp.splice_loss_db if inp.splice_loss_db is not None else SPLICE_LOSS
+    conn = inp.connector_loss_db if inp.connector_loss_db is not None else PLANNING_CONNECTION_DB
+    splice = inp.splice_loss_db if inp.splice_loss_db is not None else PLANNING_SPLICE_DB
     items = [
         LossItem(
             "fiber", "Fiber", f"{g(inp.length_km)} km", f"{g(alpha)} dB/km", alpha * inp.length_km
@@ -249,6 +252,7 @@ class PowerPreset:
     margin_db: float = 0.0  # system margin
     attenuation_range_db: tuple[float, float] | None = None  # range the class specifies
     family: str = ""
+    wavelength_nm: int | None = None  # the transmitter's nominal wavelength
 
 
 ITU = "ITU-T G.984.2 GPON"
@@ -266,6 +270,7 @@ POWER_PRESETS = {
         -8,
         attenuation_range_db=(13, 28),
         family=ITU,
+        wavelength_nm=1490,
     ),
     "gpon-b-plus-up": PowerPreset(
         "GPON Class B+ upstream, 1310 nm (check launch power)",
@@ -275,6 +280,7 @@ POWER_PRESETS = {
         -8,
         attenuation_range_db=(13, 28),
         family=ITU,
+        wavelength_nm=1310,
     ),  # fmt: skip
     "gpon-c-plus": PowerPreset(
         "GPON Class C+ downstream, 1490 nm",
@@ -284,6 +290,7 @@ POWER_PRESETS = {
         -12,
         attenuation_range_db=(17, 32),
         family=ITU,
+        wavelength_nm=1490,
     ),
     "gpon-c-plus-up": PowerPreset(
         "GPON Class C+ upstream, 1310 nm (check launch power)",
@@ -293,18 +300,41 @@ POWER_PRESETS = {
         -12,
         attenuation_range_db=(17, 32),
         family=ITU,
+        wavelength_nm=1310,
     ),  # fmt: skip
-    "1000base-lx": PowerPreset("1000BASE-LX, 1310 nm, 10 km", -9.5, -3, -19, -3, family=ETHERNET),
+    "1000base-lx": PowerPreset(
+        "1000BASE-LX, 1310 nm, 10 km", -9.5, -3, -19, -3, family=ETHERNET, wavelength_nm=1310
+    ),
     "1000base-bx10-d": PowerPreset(
-        "1000BASE-BX10-D, 1490 nm (downstream), 10 km", -9, -3, -19.5, -3, family=ETHERNET
+        "1000BASE-BX10-D, 1490 nm (downstream), 10 km",
+        -9,
+        -3,
+        -19.5,
+        -3,
+        family=ETHERNET,
+        wavelength_nm=1490,
     ),
     "1000base-bx10-u": PowerPreset(
-        "1000BASE-BX10-U, 1310 nm (upstream), 10 km", -9, -3, -19.5, -3, family=ETHERNET
+        "1000BASE-BX10-U, 1310 nm (upstream), 10 km",
+        -9,
+        -3,
+        -19.5,
+        -3,
+        family=ETHERNET,
+        wavelength_nm=1310,
     ),
-    "1000base-zx": PowerPreset("1000BASE-ZX, 1550 nm, 70 km", 0, 5, -22.5, -3, family=ETHERNET),
-    "10gbase-lr": PowerPreset("10GBASE-LR, 1310 nm, 10 km", -8.2, 0.5, -14.4, 0.5, family=ETHERNET),
-    "10gbase-er": PowerPreset("10GBASE-ER, 1550 nm, 40 km", -4.7, 4, -15.8, -1, family=ETHERNET),
-    "10gbase-zr": PowerPreset("10GBASE-ZR, 1550 nm, 80 km", 0, 4, -24, -7, family=ETHERNET),
+    "1000base-zx": PowerPreset(
+        "1000BASE-ZX, 1550 nm, 70 km", 0, 5, -22.5, -3, family=ETHERNET, wavelength_nm=1550
+    ),
+    "10gbase-lr": PowerPreset(
+        "10GBASE-LR, 1310 nm, 10 km", -8.2, 0.5, -14.4, 0.5, family=ETHERNET, wavelength_nm=1310
+    ),
+    "10gbase-er": PowerPreset(
+        "10GBASE-ER, 1550 nm, 40 km", -4.7, 4, -15.8, -1, family=ETHERNET, wavelength_nm=1550
+    ),
+    "10gbase-zr": PowerPreset(
+        "10GBASE-ZR, 1550 nm, 80 km", 0, 4, -24, -7, family=ETHERNET, wavelength_nm=1550
+    ),
     "custom": PowerPreset("Custom equipment", 0, 3, -20, -3, family=OTHER),
 }
 

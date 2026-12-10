@@ -75,7 +75,8 @@ make one, and the part number is worked out for you:
 
 ## Catch impossible SKUs
 
-A row that can't be built is reported with its row number and left out, never guessed. An APC
+A row that can't be built is reported with its table (`sku` or `kit`) and row number and left
+out, never guessed. An APC
 end on multimode fiber, or an MPO without pins:
 
 ```pycon
@@ -86,9 +87,9 @@ end on multimode fiber, or an MPO without pins:
 ... part_number = "MPO12P-MPO12PF-OM4-15M-B"
 ... """)
 >>> for p in bad.problems:
-...     print(p.row, p.sku, p.message)
-1 2LCA-2LCU-OM4-2M-B End A: APC is for single-mode fiber, not mmf-om4.
-2 MPO12P-MPO12PF-OM4-15M-B End A: an MPO-12 plug is pinned or unpinned.
+...     print(p.table, p.row, p.sku, p.message)
+sku 1 2LCA-2LCU-OM4-2M-B End A: APC is for single-mode fiber, not mmf-om4.
+sku 2 MPO12P-MPO12PF-OM4-15M-B End A: an MPO-12 plug is pinned or unpinned.
 >>> bad.assemblies
 []
 ```

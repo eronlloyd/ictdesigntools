@@ -138,7 +138,7 @@ DATA = ROOT / "src" / PACKAGE / "data"
 # Data files whose values are still being checked against the standard, and the issues that
 # track them (label needs-validation).
 VALIDATION = {
-    "assemblies": (77, 82), "joins": (77,), "fibers": (78,), "components": (79,),
+    "assemblies": (77, 82), "joins": (77,), "fibers": (78,), "components": (77, 79),
     "plugs": (79,), "fiber_colors": (81,), "interfaces": (82, 85), "depth": (83,),
     "nema_ve1": (84,), "copper_cables": (136,),
     "copper_links": (136,), "poe": (82,), "copper_interfaces": (82, 136),

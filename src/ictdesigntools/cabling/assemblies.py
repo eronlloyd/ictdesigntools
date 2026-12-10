@@ -180,24 +180,26 @@ class Assembly:
     problems: tuple[str, ...] = field(default=(), compare=False)
 
     def __post_init__(self):
+        # the name is filled in after this runs when built from a part number
+        who = self.name or self.part_number or "Assembly"
         if self.type not in NETBOX_CABLE_TYPES:
-            raise ValueError(f"{self.name}: “{self.type}” is not a NetBox cable type.")
+            raise ValueError(f"{who}: “{self.type}” is not a NetBox cable type.")
         if self.length <= 0 or self.length_unit not in LENGTH_UNITS:
-            raise ValueError(f"{self.name}: length must be positive, in "
+            raise ValueError(f"{who}: length must be positive, in "
                              f"{', '.join(LENGTH_UNITS)}.")  # fmt: skip
         if self.polarity not in POLARITIES:
-            raise ValueError(f"{self.name}: polarity is type A, B or C (TIA-568).")
+            raise ValueError(f"{who}: polarity is type A, B or C (TIA-568).")
         if self.polarity == "C" and self.profile.lanes % 2:
-            raise ValueError(f"{self.name}: type C flips pairs, so it needs an even lane count.")
+            raise ValueError(f"{who}: type C flips pairs, so it needs an even lane count.")
         if (self.legs is not None) != (self.profile.kind == "breakout"):
-            raise ValueError(f"{self.name}: legs go with a breakout profile, and only there.")
+            raise ValueError(f"{who}: legs go with a breakout profile, and only there.")
         for side, end, positions in (("A", self.a, self.profile.a_positions),
                                      ("B", self.b, self.profile.b_positions)):  # fmt: skip
             c = connector(end.connector)
             # Fixed connectors carry their own positions (an LC is one fiber, an SN two);
             # multi-fiber ones (MPO, MMC) come in several counts.
             if c.positions <= 2 and c.positions != positions:
-                raise ValueError(f"{self.name}: an {c.name} on end {side} has {c.positions} "
+                raise ValueError(f"{who}: an {c.name} on end {side} has {c.positions} "
                                  f"position(s), not the profile's {positions}.")  # fmt: skip
 
     def end_label(self, side: str) -> str:

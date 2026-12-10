@@ -91,7 +91,7 @@ def test_catalog_problems_fail_and_csv_reads_from_stdin():
     )
     data = json.loads(out)
     assert code == FAIL and len(data["assemblies"]) == 1 and len(data["problems"]) == 2
-    assert "row 2 (2LCA-2LCA-OM4-2M-B): End A: APC" in err
+    assert "sku row 2 (2LCA-2LCA-OM4-2M-B): End A: APC" in err
     assert run("catalog", "-", stdin="[[sku]\n")[0] == USAGE
 
 
@@ -113,3 +113,40 @@ def test_a_multimode_channel_defaults_to_850_and_1300_nm():
     code, out, _ = run("channel", "-", "--json", stdin=toml)
     assert code == PASS
     assert [r["wavelength_nm"] for r in json.loads(out)["loss"]] == [850, 1300]
+
+
+def test_channel_budgets_at_the_presets_wavelength():
+    stdin = LINK.read_text().replace('"10gbase-lr"', '"1000base-bx10-d"')
+    code, out, _ = run("channel", "-", "--json", stdin=stdin)
+    data = json.loads(out)
+    assert code == PASS and [x["wavelength_nm"] for x in data["loss"]] == [1310, 1550]
+    assert data["budget"]["wavelength_nm"] == 1490  # its own, not the worst listed
+    assert "Path attenuation       2.71 dB at 1490 nm" in run("channel", "-", stdin=stdin)[1]
+
+
+def test_channel_budgets_a_preset_without_a_wavelength_at_the_worst_listed():
+    stdin = 'items = ["2LCU-2LCU-OM4-300M-B"]\nwavelengths_nm = [1300, 850]\npreset = "custom"'
+    data = json.loads(run("channel", "-", "--json", stdin=stdin)[1])
+    worst = max(data["loss"], key=lambda x: x["total_db"])
+    assert worst["wavelength_nm"] == 850 and data["budget"]["wavelength_nm"] == 850
+    assert data["budget"]["attenuation_db"] == round(worst["total_db"], 2)
+
+
+def test_catalog_build_removes_stale_sheets(tmp_path):
+    out = tmp_path / "cat"
+    (out / "sheets").mkdir(parents=True)
+    stale = out / "sheets" / "GONE-1M-A.svg"
+    stale.write_text("<svg/>")
+    keep = out / "notes.txt"  # not a sheet: left alone
+    keep.write_text("mine")
+    assert run("catalog", str(SKUS), "-o", str(out), "--no-pdf")[0] == PASS
+    assert not stale.exists() and keep.exists()
+    assert len(list((out / "sheets").glob("*.svg"))) == 6  # 5 assemblies and 1 kit
+
+
+def test_catalog_problems_name_their_table():
+    skus = '[[sku]]\npart_number = "2LCU-2LCU-OS2-3M-B"\n[[kit]]\nname = "K"\npart_number = "K1"\n'
+    code, out, err = run("catalog", "-", "--json", stdin=skus + 'items = ["NOPE-1"]\n')
+    (p,) = json.loads(out)["problems"]
+    assert code == FAIL and (p["table"], p["row"]) == ("kit", 1)
+    assert "-, kit row 1 (K1)" in err

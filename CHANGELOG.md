@@ -316,8 +316,33 @@ between, including new data and functions that keep the API compatible.
   - `draw.layout.centred()` is `centered()`.
 - A spelling test (`tests/test_spelling.py`) fails on British spellings in code, data and
   docs; the coding standard explains the policy.
+- Loss constants come from one place (#127). `data/components.toml` has a cited
+  `[[loss_allowance]]` table, and `optical.components` reads it under distinct names:
+  `TIA_568_3_MAX_CONNECTION_DB` and `TIA_568_3_MAX_SPLICE_DB` (0.75 and 0.3 dB, the
+  ANSI/TIA-568.3 maxima channels budget with) and `PLANNING_CONNECTION_DB` and
+  `PLANNING_SPLICE_DB` (0.5 and 0.1 dB, the library's own planning values link budgets use),
+  with `loss_allowance()`. The old names, `cabling.channels.CONNECTION_LOSS_DB` and
+  `SPLICE_LOSS_DB`, `optical.interfaces.CONNECTION_LOSS_DB` and `SPLICE_LOSS_DB`, and
+  `optical.budget.CONNECTOR_LOSS` and `SPLICE_LOSS`, are deprecated aliases, removed in the
+  next release.
 
 ### Fixed
+- `spaces.floor`: rows facing east and west get aisles (#124). `Layout.aisles()` finds the
+  hot and cold aisles between them (the west row first), so `perforate()` places tiles in
+  their cold aisles, a perforated tile there is no longer reported as outside one,
+  `spaces.hall.Containment` finds its aisle, and the check that rows across an aisle start
+  and end together runs along y.
+- `ictutils channel --preset` checks the power budget at the preset's own wavelength (the
+  new `PowerPreset.wavelength_nm`), not the worst loss of the listed wavelengths, and says
+  which (`Path attenuation 2.71 dB at 1310 nm`, and `wavelength_nm` in the JSON); a preset
+  without one (`custom`) still takes the worst listed (#125).
+- `ictutils catalog -o` removes sheets an earlier run left for SKUs no longer in the list,
+  and its docs no longer claim the files move into place all at once (#125).
+- `cabling.catalog.from_part_number` names the part number in an assembly's errors, which
+  began with an empty name (#125).
+- `cabling.catalog.Problem` has a `table` (`sku` or `kit`), so a kit's row 1 is no longer
+  mistaken for the first SKU; `ictutils catalog` reports `sku row 2` or `kit row 1` and puts
+  `table` in the JSON (#125).
 - Every code example in the docs runs as a reader would run it. The visual diff post shows a
   relocation with a self-contained example, not by importing an example script from
   `examples/blog`; the storing drawings post reads its downloads by their bare names; the

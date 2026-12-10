@@ -73,7 +73,7 @@ def loss_limit(ch: chn.Channel, wavelength_nm: int, method: str = "one-cord",
         raise AcceptanceError(f"“{method}” is not a reference method (use "
                            f"{', '.join(REFERENCE_METHODS)}).")  # fmt: skip
     n = REFERENCE_METHODS[method]
-    each = components.grade(grade).max_db if grade else chn.CONNECTION_LOSS_DB
+    each = components.grade(grade).max_db if grade else components.TIA_568_3_MAX_CONNECTION_DB
     link = ch.total_loss(wavelength_nm, grade)
     return LossLimit(wavelength_nm, method, link, n, each, link + n * each)
 
@@ -96,14 +96,15 @@ def otdr_events(ch: chn.Channel, wavelength_nm: int, grade: str = "",
     """The events an OTDR trace of ``ch`` should show, A end to B end: each part's position,
     the loss it may add, and, given a return loss ``rl_grade``, the reflectance it may show at
     its connections. Parts at one place (a cassette's rear and front) are one event."""
-    conn_db = components.grade(grade).max_db if grade else chn.CONNECTION_LOSS_DB
+    conn_db = components.grade(grade).max_db if grade else components.TIA_568_3_MAX_CONNECTION_DB
     reflect = components.return_loss_grade(rl_grade).reflectance_db if rl_grade else None
     out = []
     pos = 0.0
     for i, it in enumerate(ch.items):
         if isinstance(it, chn.Part):
             j = it.join
-            loss = j.connections * conn_db + j.splices * chn.SPLICE_LOSS_DB + j.loss_db
+            splice_db = components.TIA_568_3_MAX_SPLICE_DB
+            loss = j.connections * conn_db + j.splices * splice_db + j.loss_db
             if loss or j.connections:
                 kind = ("splitter" if j.kind == "splitter"
                         else "connection" if j.connections else "splice")  # fmt: skip

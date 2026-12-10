@@ -12,7 +12,7 @@ Every data file the library reads, generated from the TOML each time the documen
 | [`cables.toml`](cables.md) | cable | 8 |  |
 | [`capacity.toml`](capacity.md) | fluid, rule | 3 |  |
 | [`clearances.toml`](clearances.md) | clearance, working_space, overhead | 9 |  |
-| [`components.toml`](components.md) | attenuation_grade, return_loss_grade, splitter | 28 | provisional |
+| [`components.toml`](components.md) | attenuation_grade, return_loss_grade, splitter, loss_allowance | 30 | provisional |
 | [`connectors.toml`](connectors.md) | connector | 7 |  |
 | [`copper_cables.toml`](copper_cables.md) | twisted_pair, temperature, cord, coax | 18 | provisional |
 | [`copper_components.toml`](copper_components.md) | connector, splitter | 13 | provisional |

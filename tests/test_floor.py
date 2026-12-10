@@ -219,6 +219,32 @@ class TestCheck:
         lay.row([cab() for _ in range(3)], (1200, 3600), "north", RackGroup("b", "B"))
         assert self.kinds(lay) == ["alignment"]
 
+    def test_rows_facing_east_and_west(self):
+        lay = Layout(Floor("F", rect(0, 0, 12000, 12000), grids=(Grid(),)))
+        lay.row([cab() for _ in range(4)], (1330, 1200), "east", RackGroup("a", "A"),
+                clearance=COLD)  # fmt: skip
+        lay.row([cab() for _ in range(4)], (3600, 1200), "west", RackGroup("b", "B"),
+                clearance=COLD)  # fmt: skip
+        lay.row([cab() for _ in range(4)], (6130, 1200), "east", RackGroup("c", "C"))
+        assert lay.aisles() == [("a", "b", "cold", 1200, (2400, 1200, 3600, 3600)),
+                                ("b", "c", "hot", 1460, (4670, 1200, 6130, 3600))]  # fmt: skip
+        tiles = lay.perforate()
+        assert len(tiles) == 8  # one column of tiles in front of each row of four
+        assert all(2400 < x < 3600 and 1200 < y < 3600 for x, y in tiles)
+        assert lay.check() == []
+        lay.perforated.append((5100, 2100))  # in the hot aisle
+        (p,) = lay.check()
+        assert p.kind == "airflow" and "is not in a cold aisle" in p.message
+
+    def test_containment_and_row_ends_facing_east_and_west(self):
+        from ictdesigntools.spaces.hall import Containment
+
+        lay = Layout(Floor("F", rect(0, 0, 12000, 12000), grids=(Grid(),)))
+        lay.row([cab() for _ in range(4)], (1330, 1200), "east", RackGroup("a", "A"))
+        lay.row([cab() for _ in range(3)], (3600, 1200), "west", RackGroup("b", "B"))
+        assert Containment("a", "b").box(lay) == (2400, 1200, 3600, 3000)
+        assert any("Rows a and b across the cold aisle" in p.message for p in lay.check())
+
     def test_identifiers(self):
         lay = Layout(room(code="1DC"))
         p = lay.place(cab(), 1200, 1330)

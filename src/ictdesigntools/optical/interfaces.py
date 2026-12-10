@@ -29,11 +29,14 @@ from dataclasses import dataclass, field
 from functools import cache
 
 from ..data import rows
+from .components import PLANNING_CONNECTION_DB, PLANNING_SPLICE_DB
 from .dispersion import DispersionError, Span, chromatic_dispersion, pmd_ps
 from .media import FiberError
 
-CONNECTION_LOSS_DB = 0.5  # planning value per mated pair, as optical.budget.CONNECTOR_LOSS
-SPLICE_LOSS_DB = 0.1  # planning value per fusion splice, as optical.budget.SPLICE_LOSS
+# Deprecated aliases of optical.components.PLANNING_CONNECTION_DB and PLANNING_SPLICE_DB, kept
+# for one release. cabling.channels.CONNECTION_LOSS_DB is the TIA-568.3 maximum instead.
+CONNECTION_LOSS_DB = PLANNING_CONNECTION_DB
+SPLICE_LOSS_DB = PLANNING_SPLICE_DB
 # Chance that the instantaneous DGD exceeds the receiver's tolerance: about 4e-5 is where
 # that tolerance is three times the link's mean DGD, the usual design rule.
 OUTAGE_PROBABILITY = 4.2e-5
@@ -155,8 +158,8 @@ def _fiber_db(spans, nm: float) -> float:
 
 def assess(iface: str | Interface, spans, connections: int = 0, splices: int = 0,
            other_loss_db: float = 0.0, margin_db: float = 0.0,
-           connection_loss_db: float = CONNECTION_LOSS_DB,
-           splice_loss_db: float = SPLICE_LOSS_DB,
+           connection_loss_db: float = PLANNING_CONNECTION_DB,
+           splice_loss_db: float = PLANNING_SPLICE_DB,
            outage_probability: float = OUTAGE_PROBABILITY) -> Assessment:  # fmt: skip
     """Whether ``iface`` works over a link of ``spans`` with ``connections`` mated pairs,
     ``splices``, ``other_loss_db`` (splitters, filters) and ``margin_db``."""

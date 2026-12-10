@@ -252,3 +252,10 @@ wavelengths_nm = [850]
     assert cat.problems == []
     assert [k.wavelengths_nm for k in cat.kits] == [(850, 1300), (1310, 1550), (850,)]
     assert wavelengths_for(cat.kits[0].channel) == (850, 1300)
+
+
+def test_an_assemblys_error_names_its_part_number():
+    with pytest.raises(ValueError, match=r"^MPO24UF-2MPO12UF-OM4-1M-A: legs go with a breakout"):
+        from_part_number("mpo24uf-2mpo12uf-om4-1m-a")
+    with pytest.raises(ValueError, match=r"^Trunk: legs go with a breakout"):
+        from_part_number("MPO24UF-2MPO12UF-OM4-1M-A", name="Trunk")

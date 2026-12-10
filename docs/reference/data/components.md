@@ -4,7 +4,7 @@
 
 !!! warning "Provisional"
 
-    Some values in this file are still being checked against the published standard ([#79](https://github.com/eronlloyd/ictdesigntools/issues/79)). Use them for planning and check them against the standard before relying on them.
+    Some values in this file are still being checked against the published standard ([#77](https://github.com/eronlloyd/ictdesigntools/issues/77), [#79](https://github.com/eronlloyd/ictdesigntools/issues/79)). Use them for planning and check them against the standard before relying on them.
 
 ```text
 Optical component performance grades and limits. Read by ictdesigntools.optical.components.
@@ -21,6 +21,11 @@ mated, unmated_min_db when the plug is open (grade 1 only).
 with power shared equally: min_il_db and max_il_db per path. Every row shares the limits in
 the header of that clause: reflectance at most -40 dB, directivity at least 50 dB and
 uniformity at most 1.0 x log2(outputs) dB, which optical.components applies.
+
+[[loss_allowance]]: the loss a budget allows for each mated pair (connection_db) and each
+splice (splice_db). "tia-568-3-max" is the standard's maximum, which structured-cabling
+channels budget with; "planning" is the library's own planning value, which link and
+transceiver budgets use. optical.components reads both under distinct names.
 ```
 
 ## `[[attenuation_grade]]`
@@ -85,3 +90,17 @@ uniformity at most 1.0 x log2(outputs) dB, which optical.components applies.
 **Sources**
 
 1. Recommendation ITU-T G.671 (11/2025), clause 6.5 (optical branching components)
+
+## `[[loss_allowance]]`
+
+2 rows.
+
+| `slug` | `connection_db` | `splice_db` | Source |
+|---|---|---|---|
+| tia-568-3-max | 0.75 | 0.3 | [1] |
+| planning | 0.5 | 0.1 | [2] |
+
+**Sources**
+
+1. ANSI/TIA-568.3-D, optical fiber connecting hardware and splice performance: at most 0.75 dB per mated pair and 0.3 dB per fusion or mechanical splice
+2. The library's own planning values, not from a standard: a typical mated pair and fusion splice in a link budget, below the ANSI/TIA-568.3-D maxima
