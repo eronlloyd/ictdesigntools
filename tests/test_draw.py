@@ -582,3 +582,59 @@ class TestHatches:
             return img.convert("L").point(lambda v: 255 if v < 100 else 0).histogram()[255]
 
         assert dark(hatched) > dark(plain) + 200
+
+
+class TestLinetypes:
+    def drawing(self) -> Drawing:
+        d = Drawing(stroke=0.25, styles={"axis": Style(stroke="#000", width=0.5,
+                                                       linetype="CENTER")})  # fmt: skip
+        return d.add(Line(0, 0, 100, 0, style="axis"), Line(0, 10, 100, 10, dash=True))
+
+    def test_names_and_iso_proportions(self):
+        from ictdesigntools.draw import linetype_pattern, linetypes
+
+        assert {"CONTINUOUS", "DASHED", "HIDDEN", "CENTER", "PHANTOM", "DOT"} <= set(linetypes())
+        assert linetype_pattern("dashed") == (12, -3)  # ISO 128-2 No. 02: 12 d, gap 3 d
+        assert linetype_pattern("CONTINUOUS") == ()
+        with pytest.raises(ValueError, match="No line type 'WAVY'"):
+            linetype_pattern("WAVY")
+
+    def test_a_pattern_scales_with_the_lines_width_and_wins_over_dash(self):
+        from ictdesigntools.draw.drawing import dash_pattern
+
+        assert dash_pattern(Style(linetype="CENTER"), 0.5, 0.25) == (12, 1.5, 0.25, 1.5)
+        assert dash_pattern(Style(linetype="DASHED", dash=True), 1, 0.25) == (12, 3)
+        assert dash_pattern(Style(dash=True), 1, 0.25) == (1.5, 1.0)  # the library's own dash
+        assert dash_pattern(Style(linetype="CONTINUOUS", dash=True), 1, 0.25) == ()
+        assert dash_pattern(Style(), 1, 0.25) == ()
+
+    def test_svg_and_pdf_dash_arrays(self):
+        svg = to_svg(self.drawing())
+        assert 'stroke-dasharray="12 1.5 0.25 1.5"' in svg and 'stroke-dasharray="1.5 1"' in svg
+        pytest.importorskip("reportlab")
+        from ictdesigntools.draw.pdf import to_reportlab
+
+        lines = to_reportlab(self.drawing(), 100, 100).contents[0].contents
+        assert [ln.strokeDashArray for ln in lines] == [[12, 1.5, 0.25, 1.5], [1.5, 1.0]]
+
+    def test_dxf_defines_iso_linetypes_and_scales_each_line(self):
+        doc = TestDxf().doc(self.drawing())
+        center = doc.linetypes.get("CENTER")
+        assert "ISO 128-2" in center.dxf.description
+        lines = sorted(doc.modelspace().query("LINE"), key=lambda e: e.dxf.start.y)
+        dashed, axis = lines
+        assert (axis.dxf.linetype, axis.dxf.ltscale) == ("CENTER", 0.5)
+        assert (dashed.dxf.linetype, dashed.dxf.ltscale) == ("DASHED", 0.125)
+
+    def test_png_draws_the_pattern(self):
+        pytest.importorskip("PIL")
+        from ictdesigntools.draw.png import _pattern
+
+        runs = _pattern([(0.0, 0.0), (60.0, 0.0)], [24, 3, 1, 3])
+        assert [round(r[-1][0] - r[0][0], 6) for r in runs] == [24, 1, 24, 1]
+
+    def test_an_unknown_linetype_is_named_in_the_error(self):
+        d = Drawing().add(Line(0, 0, 1, 1, style="s"))
+        d.styles["s"] = Style(linetype="ZIGZAG")
+        with pytest.raises(ValueError, match="ZIGZAG"):
+            to_svg(d)

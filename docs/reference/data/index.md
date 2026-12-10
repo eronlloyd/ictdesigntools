@@ -29,6 +29,7 @@ Every data file the library reads, generated from the TOML each time the documen
 | [`inspection.toml`](inspection.md) | criteria | 3 |  |
 | [`interfaces.toml`](interfaces.md) | interface | 6 | provisional |
 | [`joins.toml`](joins.md) | join | 21 | provisional |
+| [`linetypes.toml`](linetypes.md) | linetype | 10 |  |
 | [`micro_cables.toml`](micro_cables.md) | micro_cable | 11 |  |
 | [`microtrench_cover.toml`](microtrench_cover.md) | cover | 2 |  |
 | [`nema_ve1.toml`](nema_ve1.md) | spans_ft | 4 | provisional |

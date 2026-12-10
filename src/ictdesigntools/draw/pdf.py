@@ -22,6 +22,7 @@ from .drawing import (
     LayerNode,
     arc_points,
     arrowheads,
+    dash_pattern,
     dim_geometry,
     earth_strokes,
     hatch_look,
@@ -79,7 +80,6 @@ def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
     root.transform = (k, 0, 0, -k, -vx * k, (vh + vy) * k)  # y down, in drawing units
     out.add(root)
     sw = drawing.stroke
-    dash = [sw * 6, sw * 4]
 
     def col(c):
         return colors.HexColor(hex6(c)) if c else None
@@ -93,9 +93,11 @@ def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
 
     def stroked(shape, s: Style):
         shape.strokeColor = col(s.stroke)
-        shape.strokeWidth = (s.width if s.width is not None else sw) if s.stroke else 0
-        if s.dash and s.stroke:
-            shape.strokeDashArray = dash
+        width = s.width if s.width is not None else sw
+        shape.strokeWidth = width if s.stroke else 0
+        pattern = dash_pattern(s, width, sw) if s.stroke else ()
+        if pattern:
+            shape.strokeDashArray = list(pattern)
         return shape
 
     def text(group, x, y, s, size, color, anchor, rotate):

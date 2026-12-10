@@ -202,6 +202,7 @@ nav = [
       { "inspection.toml" = "reference/data/inspection.md" },
       { "interfaces.toml" = "reference/data/interfaces.md" },
       { "joins.toml" = "reference/data/joins.md" },
+      { "linetypes.toml" = "reference/data/linetypes.md" },
       { "micro_cables.toml" = "reference/data/micro_cables.md" },
       { "microtrench_cover.toml" = "reference/data/microtrench_cover.md" },
       { "nema_ve1.toml" = "reference/data/nema_ve1.md" },

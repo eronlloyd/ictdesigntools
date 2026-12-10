@@ -13,6 +13,14 @@ between, including new data and functions that keep the API compatible.
   HATCH that DXF writes: ANSI31 to ANSI38, AR-CONC, AR-SAND, DOTS, EARTH, GRAVEL and NET, from
   the new `data/hatches.toml` (AutoCAD's metric definitions, as ezdxf publishes them), at the
   hatch's scale and angle and in its AutoCAD color. `draw.hatches()` lists them.
+- Line types (#238). `Style(linetype="CENTER")` draws a line in a named line type in every
+  output: CONTINUOUS, DASHED, HIDDEN, DASHEDSPACED, CENTER, PHANTOM, DOT, DASHDOT, BORDER and
+  DIVIDE, by their AutoCAD names and to ISO 128-2 proportions (dashes 12 and long dashes 24 times
+  the line's width, gaps 3 times), from the new `data/linetypes.toml`. SVG and PDF get dash
+  arrays, PNG cuts the line, and DXF defines the line types to ISO proportions and scales each
+  line by its width (`ltscale`). `draw.linetypes()` lists them and `linetype_pattern()` gives
+  one. `dash=True` keeps the library's own short dash in SVG, PDF and PNG; in DXF it is now the
+  ISO DASHED scaled to the drawing's line width.
 - Visual regression tests for the drawing engine (#236): ten reference drawings drawn as PNG and
   compared with golden images under a pixel tolerance, with an overlay of what changed when one
   fails. `ICTDESIGNTOOLS_UPDATE_GOLDEN=1` regenerates them ([contributing](docs/contributing.md#visual-tests)).
