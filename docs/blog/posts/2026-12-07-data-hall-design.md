@@ -197,7 +197,7 @@ Every image in this post is a `Drawing` from the [drawing engine](2026-12-07-dra
 ## What's next
 
 On the [roadmap](../../roadmap.md): rack and interconnect drawings to a construction-document
-standard (#49, #52), REIR detail sheets and row bedsheets (#53, #54), and sheets with scales,
+standard (#49, #52), TRACE detail sheets and row bedsheets (#53, #54), and sheets with scales,
 title blocks and numbering (#55). Cross-connects between racks are already drawn: the
 [drawing engine post](2026-12-07-drawing-engine.md) shows one.
 

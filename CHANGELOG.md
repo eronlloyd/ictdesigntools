@@ -16,6 +16,10 @@ between, including new data and functions that keep the API compatible.
   line by its width (`ltscale`). `draw.linetypes()` lists them and `linetype_pattern()` gives
   one. `dash=True` keeps the library's own short dash in SVG, PDF and PNG; in DXF it is now the
   ISO DASHED scaled to the drawing's line width.
+- A stress-test harness for the planning tool, `scripts/planning_stress.py`: eleven synthetic
+  cases from one B200 SU to a GB200 build past the reference fabric, each composed, test fit,
+  drawn and run through N−1, with tool checks (invariants that must hold for any case), a
+  design grade from A to F, and `results.json` and `report.md`.
 - Construction-document sheets (#55). `draw.sheets` puts drawings on sheets as a set:
   ISO A, ANSI and ARCH paper with a bordered frame and zone references; standard metric and
   imperial scales only (`scale`, `fit_scale`) and a graphic scale; `View`s that fold a drawing
@@ -307,6 +311,11 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- The contributing guide and `AGENTS.md` ask that every pull request tick the boxes it
+  completes in the issues it touches, and say what is still open
+  ([issues and pull requests](docs/contributing.md#issues-and-pull-requests)).
+- The draft rack and interconnect drawing standard is renamed from REIR to TRACE (#49):
+  every connection in a TRACE drawing can be traced end to end.
 - PNG output leaves out hidden layers (`Layer(visible=False)`), as SVG and PDF show them.
 - American spelling throughout, so key terms stay consistent (*fiber*, *meter*, *color*,
   *center*, *catalog*). This renames public API; the next release is a minor version:

@@ -53,7 +53,7 @@ It isn't released yet, but most of it is already on `main`, so here is where it 
 Some of this has a post of its own: [cable assemblies](2026-12-07-cable-assemblies.md),
 [splice diagrams](2026-12-07-splice-diagrams.md) and [`ictutils`](2026-12-07-ictutils.md).
 
-Still open for 0.4: serialization and NetBox payloads (#41), REIR rack and interconnect
+Still open for 0.4: serialization and NetBox payloads (#41), TRACE rack and interconnect
 sheets (#49, #52), the polarity descriptor (#51), TIA-606 identifiers for every object (#50),
 fiber category and passive component data (#65, #66), and channel drawings with joins and
 scaled lengths (#62).
