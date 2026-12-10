@@ -193,6 +193,15 @@ it. Name it `<date>-<feature>.md`, with the category `New features`, and:
   must print what the block shows (`...` stands for lines left out), and `$ echo $?` shows
   the exit code.
 
+### Research posts
+
+Experiments with the library, such as stress tests of a tool on synthetic cases, go in the
+category `Research`. Name a series `<date>-<topic>-part-<n>.md` and link the parts both ways.
+A research post follows the feature post's rules (a purpose, `pycon` sessions that run, images
+and PDFs from an example script listed in `scripts/docs_images.py`, and **Learn more**), and
+says what its results rest on: label any number that rests on unverified data or uncalibrated
+defaults as provisional, on the chart and in the text, so it isn't quoted as a finding.
+
 ### Package tags
 
 Tag every post, milestone posts included, with the packages it's about, by their names under

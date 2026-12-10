@@ -114,6 +114,7 @@ def test_docs_images_are_up_to_date():
         "charts/charts.py",
         "blog/visual_diff.py",
         "blog/storing_drawings.py",
+        "blog/test_fit_experiments.py",
     ],
 )
 def test_examples_run(script, tmp_path, monkeypatch):
@@ -204,7 +205,7 @@ def _milestone(post: Path) -> bool:
 @pytest.mark.parametrize("post", POSTS, ids=lambda p: p.name)
 def test_posts_have_an_author_an_excerpt_code_and_a_category(post):
     """Every post names its authors, marks its excerpt, shows code that runs (checked above)
-    and is a milestone post or a new feature post (see the contributing guide)."""
+    and is a milestone, new feature or research post (see the contributing guide)."""
     text, front = post.read_text(), _front(post)
     authors = (ROOT / "docs/blog/.authors.yml").read_text()
     names = re.findall(r"^\s+- (\S+)$", front.split("authors:")[1].split("categories:")[0], re.M)
@@ -212,7 +213,9 @@ def test_posts_have_an_author_an_excerpt_code_and_a_category(post):
     assert all(f"\n  {n}:" in authors for n in names), "Add the author to docs/blog/.authors.yml"
     assert "<!-- more -->" in text, "Mark the end of the excerpt with <!-- more -->"
     assert "```pycon" in text or "```console\n$ ictutils" in text, "Show sample code that runs"
-    assert re.search(r"^  - (Milestones|New features)$", front, re.M), "Categorize the post"
+    assert re.search(r"^  - (Milestones|New features|Research)$", front, re.M), (
+        "Categorize the post"
+    )
 
 
 @pytest.mark.parametrize("post", [p for p in POSTS if _milestone(p)], ids=lambda p: p.name)

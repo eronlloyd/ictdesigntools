@@ -295,7 +295,7 @@ heading_level = 2
 [project.plugins.blog]
 blog_dir = "blog"
 post_url_format = "{date}/{slug}"
-categories_allowed = ["Milestones", "Progress", "New features"]
+categories_allowed = ["Milestones", "Progress", "New features", "Research"]
 
 # Each post is tagged with the packages it's about; docs/blog/tags.md lists them by package.
 # Keep tags_allowed in step with the packages in src/ictdesigntools (tests/test_docs.py checks).
