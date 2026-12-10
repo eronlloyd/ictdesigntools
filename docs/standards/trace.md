@@ -376,7 +376,7 @@ diagrams](../blog/posts/2026-12-07-splice-diagrams.md) follow the proposal direc
 | Vertical columns with a free center corridor | No grid of right-angle crossings | Gutters and buses, nothing over equipment (section 8) |
 | At most two bends, horizontal at each face | Every path stays traceable | Stubs and the turn budget (C-4, G-1) |
 | Uniform heights and spacing | Visual rhythm, fewer bends | Unit grid, bank cells, fixed track pitch (E-2, G-2) |
-| No cable colors on lines | Contrast on paper | Color by plane, physical colors as text (K-1, K-2) |
+| Black-and-white cable faces; splices may be colored, never by the fiber color code | Contrast on paper, and color that means something | Lines colored by plane, physical colors only as text (K-1, K-2) |
 | Read left to right from the top left | No spiderwebs from a central core | Aggregation racks at the left of a row bedsheet |
 | Equally usable on screen and on paper | Field printouts | Print equality (K-6) |
 
