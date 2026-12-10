@@ -8,6 +8,10 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- TRACE 1.0 (draft), the library's standard for documenting rack connections (#49), in a new
+  *Standards* section of the docs: the record, TIA-606 identifiers, five views (row bedsheet,
+  rack sheet, detail sheets, path trace, patching schedule), equipment, corridors, routing,
+  encoding, bundles and net flags, polarity, sheets, and which rules the library checks.
 - Construction-document sheets (#55). `draw.sheets` puts drawings on sheets as a set:
   ISO A, ANSI and ARCH paper with a bordered frame and zone references; standard metric and
   imperial scales only (`scale`, `fit_scale`) and a graphic scale; `View`s that fold a drawing
