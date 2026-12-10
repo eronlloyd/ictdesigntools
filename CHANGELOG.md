@@ -21,6 +21,10 @@ between, including new data and functions that keep the API compatible.
   labels; `schedule` and `schedule_csv` the patching schedule; `path` a channel's hops with
   the connection count, and `path_drawing` its path trace sheet; `plane_colors` assigns plane
   colors from Okabe and Ito's palette; `rack_list` and `plant` the library's own models.
+- A stress-test harness for the planning tool, `scripts/planning_stress.py`: eleven synthetic
+  cases from one B200 SU to a GB200 build past the reference fabric, each composed, test fit,
+  drawn and run through N−1, with tool checks (invariants that must hold for any case), a
+  design grade from A to F, and `results.json` and `report.md`.
 - Construction-document sheets (#55). `draw.sheets` puts drawings on sheets as a set:
   ISO A, ANSI and ARCH paper with a bordered frame and zone references; standard metric and
   imperial scales only (`scale`, `fit_scale`) and a graphic scale; `View`s that fold a drawing
@@ -312,6 +316,9 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- The contributing guide and `AGENTS.md` ask that every pull request tick the boxes it
+  completes in the issues it touches, and say what is still open
+  ([issues and pull requests](docs/contributing.md#issues-and-pull-requests)).
 - The draft rack and interconnect drawing standard is renamed from REIR to TRACE (#49):
   every connection in a TRACE drawing can be traced end to end.
 - PNG output leaves out hidden layers (`Layer(visible=False)`), as SVG and PDF show them.
