@@ -11,10 +11,12 @@ The SU follows NVIDIA's DGX SuperPOD reference architecture and data center desi
 DGX H100: 32 DGX H100 less one for the UFM (31), four to a rack in eight 800 × 1200 mm, 48U
 racks with three rack PDUs on an N+1 scheme, eight compute leaves and four spines (Quantum
 QM9700, NDR 400 Gb/s), storage, in-band and out-of-band management, InfiniBand runs of 50 m at
-most and trays at 50 % fill. The structured cabling follows the structured (not
-point-to-point) approach of Corning's AI cabling guide for DGX H100: MPO trunks from a fiber
-enclosure at the top of each compute rack to enclosures in the SU's two network racks, MPO
-jumpers to the twin-port OSFP transceivers. Everything else (the building, the colocation
+most and trays at 50 % fill. The fiber cabling follows Corning's H100 Cabling Guide (AEN185,
+February 2026), with its part numbers: OM4 with 800G-2xSR4 twin-port OSFP optics, MTP APC
+connectors and Type-B polarity; Level A (DGX to leaf) point-to-point, one 32-leg bundled
+jumper from each compute rack to each network rack (Scenario 1); Level B (leaf to spine)
+structured where it crosses between the network racks, 144-fiber trunks between EDGE8
+housings (Scenario 2), and jumpers within a rack. Everything else (the building, the colocation
 provider, the tenant, products named only by type, the support spaces and the MEP sizing
 rules) is invented for the example and marked as such: it is not a design to build from.
 """
@@ -130,6 +132,9 @@ REVISIONS = [
 # sheets as commonly published and must be checked against the product bought.
 NV = "NVIDIA DGX SuperPOD data center design guide, DGX H100"
 RA = "NVIDIA DGX SuperPOD reference architecture, DGX H100"
+# Corning Optical Communications, H100 Cabling Guide: NVIDIA 800G InfiniBand and Ethernet
+# connectivity solutions utilizing structured cabling, AEN185, February 2026 (Corning below).
+CORNING = "Corning AEN185"
 
 R = roles()
 COMPUTE = R["server"]
@@ -182,12 +187,17 @@ STORAGE = DeviceType(
     maximum_draw=1600, role=COMPUTE, slug="storage-2u",
     source="Assumed: the RA leaves storage to the design",
 )  # fmt: skip
-FIBER_HOUSING = DeviceType(
-    "Fiber enclosure, 4U, 288 f MPO", 4, is_full_depth=False, weight_kg=14,
-    role=PATCHING, slug="fiber-enclosure-mpo-4u",
-    source="Generic high-density MPO enclosure: 24 MPO-12 adapter panels, 6 per panel; "
-    "basis of design after Corning's AI cabling guide (structured cabling)",
-    front_ports=(PortTemplate("mpo", 48, "MPO {n}", positions=12),),
+EDGE8_04U = DeviceType(
+    "EDGE8 HD housing, 4U, 72 panels", 4, is_full_depth=False, role=PATCHING,
+    manufacturer="Corning", part_number="EDGE8-04U", slug="edge8-04u",
+    source=f"{CORNING}, Annex 1, Table 11: 4U, 72 modules or panels, 2,304 MTP fibers",
+    front_ports=(PortTemplate("mpo", 160, "MTP {n}", positions=8),),
+)  # fmt: skip
+EDGE8_01U = DeviceType(
+    "EDGE8 HD housing, 1U, 18 panels", 1, is_full_depth=False, role=PATCHING,
+    manufacturer="Corning", part_number="EDGE8-01U-SP", slug="edge8-01u-sp",
+    source=f"{CORNING}, Annex 1, Table 11: 1U, 18 modules or panels, 144 LC fibers",
+    front_ports=(PortTemplate("lc", 12, "LC {n}"),),
 )  # fmt: skip
 COPPER_PANEL = device_type("patch-panel-24-1u")
 CABLE_MANAGER = device_type("cable-manager-1u")
@@ -207,7 +217,6 @@ def compute_rack(n: int, dgx: int = 4) -> Rack:
     devs = [Device(DGX_H100, u, name=f"DGX-{(n - 1) * 4 + i + 1:02d}")
             for i, u in enumerate(DGX_POSITIONS[:dgx])]  # fmt: skip
     devs += [
-        Device(FIBER_HOUSING, 45, face="rear", name=f"FE-CR{n:02d}"),
         Device(COPPER_PANEL, 44, face="rear", name=f"CP-CR{n:02d}"),
         Device(RPDU_H, 42, face="rear", name=f"rPDU-CR{n:02d}-C"),
         Device(RPDU_V, None, face="rear", name=f"rPDU-CR{n:02d}-A"),
@@ -217,13 +226,14 @@ def compute_rack(n: int, dgx: int = 4) -> Rack:
 
 
 def network_rack(n: int) -> Rack:
-    """NR-01 holds rails 1 to 4 and spines 1 and 2; NR-02 rails 5 to 8 and spines 3 and 4."""
+    """NR-01 holds rails 1 to 4 and spines 1 and 2; NR-02 rails 5 to 8 and spines 3 and 4.
+    FE-1 takes the leaf-spine trunks that cross to the other network rack (EDGE8-CP32-V3
+    panels), FE-2 the OS2 backbone from the colocation MDA (LC modules)."""
     first = 1 if n == 1 else 5
     s = 1 if n == 1 else 3
     devs = [
-        Device(FIBER_HOUSING, 45, name=f"FE-NR{n:02d}-1"),
-        Device(FIBER_HOUSING, 41, name=f"FE-NR{n:02d}-2"),
-        Device(FIBER_HOUSING, 37, name=f"FE-NR{n:02d}-3"),
+        Device(EDGE8_04U, 45, name=f"FE-NR{n:02d}-1"),
+        Device(EDGE8_01U, 44, name=f"FE-NR{n:02d}-2"),
         Device(CABLE_MANAGER, 36),
         *(Device(QM9700, 35 - i, face="rear", name=f"LEAF-{first + i}") for i in range(4)),
         Device(CABLE_MANAGER, 31),
@@ -242,7 +252,6 @@ def network_rack(n: int) -> Rack:
 
 def management_rack() -> Rack:
     devs = [
-        Device(FIBER_HOUSING, 45, name="FE-MR01"),
         Device(COPPER_PANEL, 44, name="CP-MR01"),
         Device(SN2201, 42, face="rear", name="OOB-3"),
         Device(UFM, 38, name="UFM-1"), Device(UFM, 37, name="UFM-2"),
@@ -255,7 +264,6 @@ def management_rack() -> Rack:
 
 def storage_rack() -> Rack:
     devs = [
-        Device(FIBER_HOUSING, 45, name="FE-SR01"),
         Device(COPPER_PANEL, 44, name="CP-SR01"),
         *(Device(STORAGE, 4 + 2 * i, name=f"STOR-{i + 1:02d}") for i in range(8)),
         Device(RPDU_V, None, face="rear", name="rPDU-SR01-A"),
@@ -416,35 +424,84 @@ def device_type_rack(slug: str = "") -> RackType:
 
 TOPOLOGY = superpod("dgx-h100", nodes=31)
 COUNTS = fabric_counts(TOPOLOGY)
-MPO_PER_TRUNK = 8  # 96 fibers: eight MPO-12, 8 fibers lit in each
+FT_PER_M = 3.28084
+LEGS_PER_TRUNK = 16  # links a 144 f trunk carries: 18 legs of 8 f, 2 spare (Corning, 2.6)
+
+
+def _feet(length_m: float) -> int:
+    return math.ceil(length_m * FT_PER_M)
+
+
+def order_m(length_m: float, kind: str) -> int:
+    """The length to order: bundles come 10 to 300 m in 5 m steps (furcation to
+    furcation), trunks and jumpers to the meter (Corning, Tables 2 and 3, note a)."""
+    if kind.startswith("Bundle"):
+        return max(10, 5 * math.ceil(length_m / 5))
+    return math.ceil(length_m)
+
+
+def part(kind: str, length_m: int) -> str:
+    """Corning's Americas part number for an OM4 (or OS2) cable, ``xxx`` the length in feet
+    (Corning, Tables 2, 3 and 7)."""
+    ft = f"{_feet(length_m):03d}"
+    return {
+        "Bundle 32 × 8 f": f"G-BND32-E9E9Q-PN000-{ft}F",
+        "Bundle 16 × 8 f": f"G-BND16-E9E9Q-PN000-{ft}F",
+        "Trunk 144 f": f"GE2E2E4QPNDDU{ft}F",
+        "Jumper 8 f": f"JE9E908QE8-NB{ft}F",
+    }.get(kind, "By Corning, to order")
 
 
 def trunks(lay: Layout) -> list[dict]:
-    """Every MPO trunk of the SU, with its route length from ``spaces.routes``: from each
-    compute rack, three to each network rack (16 compute, 4 storage and 4 in-band MPO-12 to
-    each, 24 in all = three 96 f trunks), and between the network racks the leaf-spine links
-    that cross (128 MPO-12, eleven 144 f trunks), and from MR-01 and SR-01."""
+    """Every fiber cable of the SU between racks, after Corning's H100 Cabling Guide, with its
+    route length from ``spaces.routes``:
+
+    - Level A, DGX to leaf, point-to-point (Scenario 1): from each compute rack one 32-leg
+      bundled jumper to each network rack, legs 1 to 16 the four DGX H100's rails (1 to 4 to
+      NR-01, 5 to 8 to NR-02), 17 to 24 storage and in-band, 25 to 32 spare. From MR-01 and
+      SR-01 a 16-leg bundle to each network rack (UFM, head nodes, storage).
+    - Level B, leaf to spine: links within a network rack on jumpers; the 128 that cross
+      between the network racks structured (Scenario 2), on 144 f trunks of 16 links each
+      between EDGE8 housings.
+    - The OS2 backbone from the colocation MDA to each network rack."""
     index = {p.rack.name: i for i, p in enumerate(lay.racks)}
     out = []
 
-    def add(a: str, b: str, n: int, fibers: int, mpo: int, use: str):
+    def add(a, b, n, kind, level, fibers, legs, use):
         r = route(lay, index[a], index[b], slack_m=3.0)
-        length = math.ceil(r.length_m)
+        length = order_m(r.length_m, kind)
         for k in range(n):
-            out.append({"id": f"T-{a[-5:]}-{b[-5:]}-{k + 1}", "from": a, "to": b,
-                        "fibers": fibers, "mpo": mpo, "use": use, "length_m": length,
+            tag = f"{'B' if kind.startswith('Bundle') else 'T'}-{a.replace('-', '')}-" + (
+                b.replace("-", "") + (f"-{k + 1}" if n > 1 else "")
+            )
+            out.append({"id": tag,
+                        "level": level, "kind": kind, "from": a, "to": b, "fibers": fibers,
+                        "legs": legs, "use": use, "route_m": math.ceil(r.length_m),
+                        "length_m": length, "part": part(kind, length),
                         "route": " > ".join(r.pathways)})  # fmt: skip
 
     for n in range(1, 9):
         for nr in ("NR-01", "NR-02"):
-            add(f"CR-{n:02d}", nr, 3, 96, 8, "Compute, storage, in-band")
-    add("NR-01", "NR-02", 11, 144, 12, "Leaf to spine (crossing)")
-    for nr in ("NR-01", "NR-02"):
-        add("MR-01", nr, 1, 96, 8, "UFM, head nodes")
-        add("SR-01", nr, 1, 96, 8, "Storage fabric")
-    add("MDA-01", "NR-01", 1, 24, 2, "Backbone, OS2")
-    add("MDA-02", "NR-02", 1, 24, 2, "Backbone, OS2")
+            add(f"CR-{n:02d}", nr, 1, "Bundle 32 × 8 f", "A", 256, 32,
+                "Rails, storage, in-band")  # fmt: skip
+    for r_ in ("MR-01", "SR-01"):
+        for nr in ("NR-01", "NR-02"):
+            add(r_, nr, 1, "Bundle 16 × 8 f", "A", 128, 16,
+                "UFM, head nodes" if r_ == "MR-01" else "Storage fabric")  # fmt: skip
+    crossing = COUNTS.spine_links // 2
+    add("NR-01", "NR-02", crossing // LEGS_PER_TRUNK, "Trunk 144 f", "B", 144, 18,
+        "Leaf to spine, crossing")  # fmt: skip
+    add("MDA-01", "NR-01", 1, "Trunk OS2 24 f", "—", 24, 3, "Backbone, OS2")
+    add("MDA-02", "NR-02", 1, "Trunk OS2 24 f", "—", 24, 3, "Backbone, OS2")
     return out
+
+
+def jumpers() -> dict[str, int]:
+    """The 8 f MTP APC jumpers within a rack, 3 m: the leaf-spine links within each network
+    rack, and both ends of every crossing link, transceiver to EDGE8 panel."""
+    local = COUNTS.spine_links // 2
+    crossing = COUNTS.spine_links - local
+    return {"local": local, "crossing": 2 * crossing}
 
 
 # --- drawings ----------------------------------------------------------------------------------
@@ -528,12 +585,12 @@ def backbone_single_line() -> Schematic:
     d += Link("smf-os2").right().at(mmr.east).length(30).label("OS2 24f, 32 m")
     d += (mda := PatchPanel("MDA-01 FP-01", ports=48, media="fiber"))
     d += Link("smf-os2").length(30).label("OS2 24f, 18 m")
-    d += (nr1 := PatchPanel("NR-01 FE-1", ports=24, media="fiber"))
+    d += (nr1 := PatchPanel("NR-01 FE-2", ports=24, media="fiber"))
     d += Link("smf-os2").length(16).label("LC cord")
     d += Switch("INBAND-1  uplink", ports=64, uplinks=4)
     d += Link("smf-os2").down().at(mda.south).length(22)
     d += Link("smf-os2").right().length(30).label("OS2 24f, 21 m")
-    d += (nr2 := PatchPanel("NR-02 FE-1", ports=24, media="fiber"))
+    d += (nr2 := PatchPanel("NR-02 FE-2", ports=24, media="fiber"))
     d += Link("smf-os2").length(16).label("LC cord")
     d += Switch("INBAND-2  uplink", ports=64, uplinks=4)
     d += (
@@ -607,45 +664,66 @@ def equipment_rows(rk: dict[str, Rack]) -> list[tuple[str, ...]]:
         racks_ = sorted(set(where))
         loc = ", ".join(racks_) if len(racks_) <= 3 else f"{racks_[0]} … {racks_[-1]}"
         out.append((f"E{i:02d}", model, dt.manufacturer, dt.part_number or "—", str(n), loc,
-                    f"{dt.maximum_draw or 0:g}", f"{dt.weight_kg or 0:g}"))  # fmt: skip
+                    f"{dt.maximum_draw or 0:g}",
+                    f"{dt.weight_kg:g}" if dt.weight_kg else "—"))  # fmt: skip
     return out
 
 
 def materials_rows(tr: list[dict], rk: dict[str, Rack]) -> list[tuple[str, ...]]:
+    """The cabling materials, with Corning's part numbers as the basis of design."""
+    rows = []
     by: dict[tuple, int] = {}
     for t in tr:
-        k = (t["fibers"], t["mpo"], t["use"].startswith("Backbone"))
+        k = (t["kind"], t["length_m"], t["part"])
         by[k] = by.get(k, 0) + 1
-    rows = []
-    for (fibers, mpo, osp), n in sorted(by.items()):
-        if osp:
-            rows.append(("27 13 23", f"Trunk, OS2 {fibers} f, MPO-12 APC both ends, plenum",
-                         str(n), "ea"))  # fmt: skip
-        else:
-            rows.append(("27 13 23", f"Trunk, OM4 {fibers} f ({mpo} × MPO-12 APC), pinned to "
-                         "unpinned, Method B, plenum", str(n), "ea"))  # fmt: skip
-    nodes, links = COUNTS.nodes, COUNTS.node_links + COUNTS.spine_links
-    mpo_ports = links * 2  # a jumper at each end of every link
+    what = {
+        "Bundle 32 × 8 f": ("27 16 19", "Bundled jumper, 32 legs of 8 f, OM4, MTP APC unpinned "
+                            "both ends, 2 m legs, Type-B, plenum (Level A)"),
+        "Bundle 16 × 8 f": ("27 16 19", "Bundled jumper, 16 legs of 8 f, OM4, MTP APC unpinned "
+                            "both ends, 2 m legs, Type-B, plenum (Level A)"),
+        "Trunk 144 f": ("27 13 23", "EDGE8 MTP trunk, 144 f, OM4, MTP APC pinned, 840 mm "
+                        "legs, Type-B, pulling grip one end, plenum (Level B)"),
+        "Trunk OS2 24 f": ("27 13 23", "EDGE8 MTP trunk, 24 f, OS2, MTP APC pinned, Type-B, "
+                           "plenum (backbone)"),
+    }  # fmt: skip
+    for (kind, length, pn), n in sorted(by.items()):
+        sec, desc = what[kind]
+        rows.append((sec, f"{desc}, {length} m", pn, str(n), "ea"))
+    j = jumpers()
     devices = [d.device_type.slug for r in rk.values() for d in r.devices]
-    enclosures, panels = devices.count(FIBER_HOUSING.slug), devices.count(COPPER_PANEL.slug)
+    h4, h1 = devices.count(EDGE8_04U.slug), devices.count(EDGE8_01U.slug)
+    crossing = COUNTS.spine_links // 2
+    trunks_b = crossing // LEGS_PER_TRUNK
+    panels = 2 * trunks_b * math.ceil(18 / 4)  # 18 legs a trunk end, 4 ports a panel
+    copper = devices.count(COPPER_PANEL.slug)
+    nodes = COUNTS.nodes
     rows += [
-        ("27 11 19", "Fiber enclosure, 4U, 288 f, MPO-12 adapter panels", str(enclosures), "ea"),
-        ("27 11 19", "Patch panel, Cat 6A, 24-port, 1U", str(panels), "ea"),
-        ("27 16 19", "MPO-12 APC jumper, OM4, 3 m, transceiver to enclosure (two a link)",
-         f"{mpo_ports}",
+        ("27 16 19", "EDGE8 jumper, 8 f, OM4, MTP APC unpinned both ends, Type-B, plenum, 3 m",
+         part("Jumper 8 f", 3), str(j["local"] + j["crossing"]), "ea"),
+        ("27 11 19", "EDGE8 HD housing, 4U, 72 panels (Level B)", "EDGE8-04U", str(h4), "ea"),
+        ("27 11 19", "EDGE8 HD housing, 1U, 18 panels (backbone)", "EDGE8-01U-SP", str(h1),
          "ea"),
-        ("27 16 19", "Cat 6A patch cord, 3 m, OOB and PDU", f"{nodes + 3 * 8 + 16}", "ea"),
-        ("27 15 13", "Cat 6A cable, plenum, rack to rack (OOB)", "44", "ea"),
-        ("27 05 28", "Fiber runway, 600 mm, with drop-outs and waterfalls", "34", "m"),
-        ("27 05 28", "Ladder rack, 300 mm (copper tier)", "14", "m"),
-        ("27 05 28", "Cable tray, 300 mm wire basket (backbone)", "30", "m"),
-        ("27 05 26", "Rack bonding conductor, 6 AWG, and SBB, per TIA-607", "14", "ea"),
-        ("27 05 53", "Labels, TIA-606 class 3: racks, enclosures, ports, trunks", "1", "lot"),
-        ("27 08 00", "Tier 1 testing of every MPO channel, loss and polarity", f"{len(tr)}",
-         "trunks"),
-        ("By owner", f"OSFP 2 × 400G NDR SR4 transceivers, switch side ({COUNTS.modules - 124})",
-         f"{COUNTS.modules - 124}", "ea"),
-        ("By owner", "OSFP 2 × 400G NDR SR4 transceivers, DGX side (flat top)", "124", "ea"),
+        ("27 11 19", "EDGE8 32 f MTP adapter panel, 4 ports, OM4", "EDGE8-CP32-V3", str(panels),
+         "ea"),
+        ("27 11 19", "EDGE8 ULL module, LC duplex to MTP, 8 f, OS2, universal polarity",
+         "ECM8-UM08-04-E8G-ULL", "6", "ea"),
+        ("27 11 19", "Patch panel, Cat 6A, 24-port, 1U", "—", str(copper), "ea"),
+        ("27 16 19", "LC UPC uniboot duplex jumper, OS2, 3 m (backbone)", "787802GD120010F",
+         "8", "ea"),
+        ("27 16 19", "Cat 6A patch cord, 3 m, OOB and PDU", "—", f"{nodes + 3 * 8 + 16}", "ea"),
+        ("27 15 13", "Cat 6A cable, plenum, rack to rack (OOB)", "—", "44", "ea"),
+        ("27 05 28", "Fiber runway, 600 mm, with drop-outs and waterfalls", "—", "34", "m"),
+        ("27 05 28", "Ladder rack, 300 mm (copper tier)", "—", "14", "m"),
+        ("27 05 28", "Cable tray, 300 mm wire basket (backbone)", "—", "30", "m"),
+        ("27 05 26", "Rack bonding conductor, 6 AWG, and SBB, per TIA-607", "—", "14", "ea"),
+        ("27 05 53", "Labels, TIA-606 class 3: racks, housings, ports, legs, trunks", "—", "1",
+         "lot"),
+        ("27 08 00", "Tier 1 test of every MTP link, loss and polarity (Type-B)", "—",
+         str(COUNTS.node_links + COUNTS.spine_links), "links"),
+        ("By owner", "800G-2xSR4 twin-port OSFP, flat top, DGX side", "MMA4Z00-NS-FLT",
+         str(COUNTS.node_modules), "ea"),
+        ("By owner", "800G-2xSR4 twin-port OSFP, finned, switch and UFM side", "MMA4Z00-NS",
+         str(COUNTS.modules - COUNTS.node_modules), "ea"),
     ]  # fmt: skip
     return rows
 
@@ -667,9 +745,13 @@ GENERAL_NOTES = [
     "The SU follows NVIDIA's DGX SuperPOD reference architecture and data center design guide "
     "for DGX H100: 31 DGX H100 (one position given to the UFM), 8 compute leaves and 4 spines, "
     "four systems to an 800 × 1200 mm, 48U rack.",
-    "Structured cabling: MPO trunks from each rack's enclosure to the network racks, as "
-    "Corning's AI cabling guide for DGX H100 describes, in place of point-to-point cables.",
-    "InfiniBand channels are 50 m at most end to end; every route on T-121 is shorter.",
+    "Fiber cabling follows Corning's H100 Cabling Guide (AEN185): Level A, DGX to leaf, "
+    "point-to-point on bundled jumpers (Scenario 1); Level B, leaf to spine, structured on "
+    "144 f trunks between EDGE8 housings where it crosses between network racks (Scenario 2). "
+    "See T-502. Corning part numbers are the basis of design.",
+    "Multimode OM4 with 800G-2xSR4 optics: 50 m reach (Corning, Table 8); every route on "
+    "T-111 is shorter. MTP APC connectors (green shells) and Type-B polarity throughout: do "
+    "not mate APC with UPC.",
     "Fill fiber runways and trays to 50 % at most and support them at 1.5 m (5 ft) and within "
     "300 mm of every joint, per the design guide.",
     "Keep telecommunications pathways 300 mm from busways and power pathways.",
@@ -686,6 +768,8 @@ ABBREVIATIONS = [
     ("FE", "Fiber enclosure"), ("FWU", "Fan wall unit"), ("HAC", "Hot aisle containment"),
     ("MDA", "Main distribution area"), ("MMR", "Meet-me room (entrance room)"),
     ("MPO", "Multi-fiber push-on connector"), ("MR", "Management rack"), ("NR", "Network rack"),
+    ("APC", "Angled physical contact (polish)"), ("MTP", "MPO connector, US Conec's MTP brand"),
+    ("OM4", "Laser-optimized multimode fiber"), ("ULL", "Ultra-low loss"),
     ("NDR", "InfiniBand 400 Gb/s"), ("OOB", "Out-of-band management"),
     ("OSFP", "Octal small form-factor pluggable"), ("PBB", "Primary bonding busbar"),
     ("rPDU", "Rack power distribution unit"), ("RPP", "Remote power panel"),
@@ -724,6 +808,79 @@ def table(title: str, cols: list[tuple[str, float, str]], rows, notes=()) -> Tab
     return Table(title, [Column(h, w * 1.2, a) for h, w, a in cols], list(rows), 2.4, list(notes))
 
 
+def leg_map(cr: int = 1, nr: int = 1) -> list[tuple[str, ...]]:
+    """The legs of the Level A bundle from compute rack ``cr`` to network rack ``nr``: rail r
+    of the rack's p-th DGX to leaf r, port 4(cr - 1) + p (Corning, 2.4.1 and Figure 13), so a
+    rail's 32 node links fill its leaf's ports 1 to 32."""
+    rails = range(1, 5) if nr == 1 else range(5, 9)
+    rows = []
+    for i, rail in enumerate(rails):
+        for p in range(1, 5):
+            dgx = f"DGX-{(cr - 1) * 4 + p:02d}"
+            rows.append((str(i * 4 + p), dgx, f"Rail {rail} (OSFP port {rail})", f"LEAF-{rail}",
+                         str(4 * (cr - 1) + p)))  # fmt: skip
+    for k, use in enumerate(("STOR-LEAF", "INBAND")):
+        for p in range(1, 5):
+            dgx = f"DGX-{(cr - 1) * 4 + p:02d}"
+            rows.append((str(17 + k * 4 + p - 1), dgx, "Storage" if k == 0 else "In-band",
+                         f"{use}-{nr}", str(4 * (cr - 1) + p)))  # fmt: skip
+    rows.append(("25 to 32", "—", "Spare, coiled and capped at the network rack", "—", "—"))
+    return rows
+
+
+def connectivity_sheet(tr: list[dict], x: float, y: float) -> Sheet:
+    """T-502: how the fiber is built, after Corning's H100 Cabling Guide."""
+    bundles = [t for t in tr if t["kind"].startswith("Bundle 32")]
+    trunks_b = [t for t in tr if t["kind"] == "Trunk 144 f"]
+    j = jumpers()
+    levels = table("Cabling levels (Corning AEN185, 2.4)", [("Level", 12, "start"),
+                   ("Link", 34, "start"), ("Scenario", 40, "start"), ("Cabling", 96, "start"),
+                   ("Qty", 14, "end")], [
+        ("A", "DGX to leaf", "1: point-to-point", "32-leg OM4 bundled jumper, one from each "
+         "compute rack to each network rack", str(len(bundles))),
+        ("A", "UFM, head nodes, storage", "1: point-to-point", "16-leg OM4 bundled jumper, "
+         "MR-01 and SR-01 to each network rack", "4"),
+        ("B", "Leaf to spine, same rack", "1: point-to-point", "EDGE8 8 f jumper, 3 m",
+         str(j["local"])),
+        ("B", "Leaf to spine, crossing", "2: structured", "Jumper, EDGE8-CP32-V3 panel in "
+         "EDGE8-04U, 144 f trunk, panel, jumper", f"{len(trunks_b)} trunks"),
+        ("C", "Spine to core", "—", "None: one SU has no core", "—"),
+    ])  # fmt: skip
+    optics = table("Transceivers (Corning AEN185, Table 8, use case A)", [
+        ("Position", 40, "start"), ("Optic", 28, "start"), ("NVIDIA part", 34, "start"),
+        ("Footprint", 30, "start"), ("Reach", 12, "end"), ("Qty", 12, "end")], [
+        ("DGX H100 (Cedar-7)", "800G-2xSR4", "MMA4Z00-NS-FLT", "OSFP, 2 × MTP 8 f", "50 m",
+         str(COUNTS.node_modules)),
+        ("Leaf, spine, UFM", "800G-2xSR4", "MMA4Z00-NS", "OSFP, 2 × MTP 8 f", "50 m",
+         str(COUNTS.modules - COUNTS.node_modules)),
+    ], ["Multimode optics have tan pull tabs and aqua fiber; the green MTP shell marks APC. "
+        "-FLT is the flat-top version for the DGX's internal cages."])  # fmt: skip
+    legs = table("Level A leg map, typical: B-CR01-NR01", [("Leg", 14, "start"),
+                 ("From", 18, "start"), ("Port", 46, "start"), ("To", 22, "start"),
+                 ("Port", 10, "end")], leg_map(1, 1),
+                 ["Other racks: DGX p of CR-n to port 4(n − 1) + p; to NR-02 rails 5 to 8 to "
+                  "LEAF-5 to LEAF-8."])  # fmt: skip
+    sheet = Sheet("T-502", "Fiber connectivity details (Corning AEN185)", notes=[
+        "Leaf ports 1 to 32 face the nodes, 33 to 64 the spines (Corning, Figure 9): leaf k's "
+        "ports 33 + 8(s − 1) to 40 + 8(s − 1) go to spine s, port 8(k − 1) + 1 to 8k.",
+        f"Each 144 f trunk carries {LEGS_PER_TRUNK} leaf-spine links on 18 legs of 8 f; the "
+        "two spare legs land on the panels for moves, adds and changes (Corning, 2.4.2).",
+        "Twin-port OSFP in a switch's lower row sit upside down, so their connections read Y "
+        "then X: label and map them so (Corning, Figure 10).",
+        "Polarity Type-B end to end, pinned trunks to unpinned jumpers and bundles (Corning, "
+        "Annex 2). Never mate an APC connector with a UPC one.",
+        "Level A is point-to-point because the leaves are in the same rows as the DGX; Level B "
+        "is structured where it crosses between the network racks, so SU-2 can join the "
+        "spines by adding trunks (Corning, 2.4.2).",
+    ], notes_title="Connectivity notes")  # fmt: skip
+    sheet.tables = [
+        (levels, x, y),
+        (optics, x, y + levels.height() + 12),
+        (legs, x + levels.width + 16, y),
+    ]
+    return sheet
+
+
 def build() -> tuple[SheetSet, Layout, list[dict]]:
     lay = layout()
     rk = {p.rack.name: p.rack for p in lay.racks}
@@ -747,7 +904,9 @@ def build() -> tuple[SheetSet, Layout, list[dict]]:
                 f"{COUNTS.leaves} compute leaves "
                 f"and {COUNTS.spines} spines: {COUNTS.node_links} node and {COUNTS.spine_links} "
                 "leaf-spine NDR links (design guide, Table 18).",
-                f"{len(tr)} MPO trunks; {COUNTS.modules} twin-port OSFP transceivers; "
+                f"{sum(t['kind'].startswith('Bundle') for t in tr)} bundled jumpers and "
+                f"{sum(t['kind'].startswith('Trunk') for t in tr)} trunks (Corning AEN185); "
+                f"{COUNTS.modules} twin-port OSFP transceivers; "
                 f"{COUNTS.lit_fibers:,} fibers lit in the compute fabric.",
             ],
             notes_title="Project summary",
@@ -805,6 +964,9 @@ def build() -> tuple[SheetSet, Layout, list[dict]]:
         ("Airflow", f"{it_kw * 4.445:,.0f} m³/min (157 cfm/kW)", f"{NV}, planning"),
         ("Supply air", "18 to 27 °C (ASHRAE recommended)", f"{NV}, planning"),
         ("Maximum InfiniBand channel", "50 m", f"{NV}, white space"),
+        ("Fiber and optics", "OM4, 800G-2xSR4, MTP APC, Type-B", f"{CORNING}, Table 8"),
+        ("Level A, DGX to leaf", "Point-to-point, bundled jumpers", f"{CORNING}, 2.4.1"),
+        ("Level B, leaf to spine", "Structured, 144 f trunks", f"{CORNING}, 2.4.2"),
         ("Tray fill", "50 % at most", f"{NV}, networking"),
     ])  # fmt: skip
     t001.tables.append((basis, x + abbrev.width + 12, y + codes.height() + 12))
@@ -898,6 +1060,8 @@ def build() -> tuple[SheetSet, Layout, list[dict]]:
         "Compute-fabric switches mount at the rear, ports to the hot aisle; power-to-connector "
         "(P2C) airflow.",
         "Two 0U rPDUs at the rear, the third 1U near the top.",
+        "No fiber housing in a compute rack: Level A bundles run straight to the leaves.",
+        "FE-1 (EDGE8-04U) terminates the Level B trunks; FE-2 (EDGE8-01U-SP) the backbone.",
         "Blank every unused RU.",
     ]))  # fmt: skip
     sheets.append(Sheet("T-402", "Enlarged rack plan and side views", [
@@ -914,6 +1078,7 @@ def build() -> tuple[SheetSet, Layout, list[dict]]:
         "ladder at every section to the SBB.",
         "Conductor sizes are from TIA-607 as the library models them; verify.",
     ]))  # fmt: skip
+    sheets.append(connectivity_sheet(tr, x, y))
     t = group(TOPOLOGY)
     fab = from_topology(t)
     sheets.append(Sheet("T-601", "Compute fabric single line", [
@@ -926,7 +1091,7 @@ def build() -> tuple[SheetSet, Layout, list[dict]]:
     runs = from_fiber_runs(fiber_runs(TOPOLOGY), "SU-1 compute fabric fiber, rack to rack")
     sheets.append(Sheet("T-602", "Fiber runs single line", [
         V(runs.drawing(), area, "NTS", "Compute fabric fiber, rack to rack", "1")], notes=[
-        "Lit fibers: 8 per NDR port (SR4); strands: 12 per MPO-12.",
+        "Lit fibers: 8 per NDR port (SR4) on an MTP APC 8/12; see T-502 for the cables.",
     ]))  # fmt: skip
     sheets.append(Sheet("T-603", "Telecommunications backbone single line", [
         V(backbone_single_line().drawing(), area, "NTS", "Backbone single line", "1")],
@@ -961,21 +1126,27 @@ def build() -> tuple[SheetSet, Layout, list[dict]]:
             tables=[(racks_t, x, y), (equip_t, x + racks_t.width + 12, y)],
         )
     )
-    trunk_t = table("Fiber trunk schedule", [("Trunk", 34, "start"), ("From", 16, "start"),
-                    ("To", 16, "start"), ("Fibers", 14, "end"), ("MPO", 10, "end"),
-                    ("Length m", 16, "end"), ("Use", 44, "start")],
-                    [(t["id"], t["from"], t["to"], str(t["fibers"]), str(t["mpo"]),
-                      str(t["length_m"]), t["use"]) for t in tr],
-                    ["Lengths from the routes of T-111 with 3 m of slack, rounded up to the "
-                     "meter; order to the next stock length."])  # fmt: skip
+    trunk_t = table("Fiber cable schedule", [("Cable", 30, "start"), ("Level", 10, "start"),
+                    ("Type", 28, "start"), ("From", 14, "start"), ("To", 14, "start"),
+                    ("Route m", 14, "end"), ("Order m", 14, "end"),
+                    ("Part no. (Corning)", 50, "start"), ("Use", 40, "start")],
+                    [(t["id"], t["level"], t["kind"], t["from"], t["to"], str(t["route_m"]),
+                      str(t["length_m"]), t["part"], t["use"]) for t in tr],
+                    ["Route lengths from T-111 with 3 m of slack. Bundles are ordered in 5 m "
+                     "steps from 10 m, furcation to furcation, with 2 m legs; trunks to the "
+                     "meter (Corning AEN185, Tables 2 and 3).",
+                     "Part numbers are Corning's Americas (plenum) patterns with xxx the length "
+                     "in feet: confirm with Corning before ordering."])  # fmt: skip
     parts = trunk_t.split(full[3])
-    sheets.append(Sheet("T-612", "Fiber trunk schedule",
+    sheets.append(Sheet("T-612", "Fiber cable schedule",
                         tables=[(p_, x + i * (trunk_t.width + 10), y)
                                 for i, p_ in enumerate(parts)]))  # fmt: skip
-    mat_t = table("Materials schedule", [("Section", 20, "start"), ("Description", 120,
-                  "start"), ("Qty", 16, "end"), ("Unit", 14, "start")], materials_rows(tr, rk),
-                  ["Quantities for SU-1. Transceivers are furnished by the owner with the "
-                   "switches and systems and installed by the contractor."])  # fmt: skip
+    mat_t = table("Materials schedule", [("Section", 20, "start"), ("Description", 150,
+                  "start"), ("Part no.", 46, "start"), ("Qty", 14, "end"), ("Unit", 12,
+                  "start")], materials_rows(tr, rk),
+                  ["Quantities for SU-1. Part numbers: Corning AEN185 and NVIDIA, the basis of "
+                   "design; an equal may be submitted. Transceivers are furnished by the owner "
+                   "with the switches and systems and installed by the contractor."])  # fmt: skip
     sheets.append(Sheet("T-613", "Cabling materials schedule", tables=[(mat_t, x, y)]))
 
     # MEP coordination
@@ -1009,7 +1180,7 @@ def build() -> tuple[SheetSet, Layout, list[dict]]:
     return ss, lay, tr
 
 
-POST_SHEETS = ("T-000", "T-102", "T-111", "T-401", "T-604", "T-612")
+POST_SHEETS = ("T-000", "T-102", "T-401", "T-502", "T-604", "T-613")
 
 
 def drawings() -> dict[str, Drawing]:

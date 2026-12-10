@@ -20,7 +20,7 @@ plans, enlarged plans, elevations, sections, single lines and schedules, every s
 standard scale inside a border with a title block, numbered and paginated, the way a
 Division 27 package is issued. To find out, we drew one for the smallest useful AI cluster
 there is: one NVIDIA DGX H100 scalable unit (SU) in a fictional colocation hall. The
-[22-sheet PDF](../files/h100-su-division-27.pdf) is generated in about five seconds by one
+[23-sheet PDF](../files/h100-su-division-27.pdf) is generated in about five seconds by one
 script, and every number on it comes from the same model.
 
 <!-- more -->
@@ -29,9 +29,12 @@ The project is invented: the building, the colocation provider, the tenant and t
 are made up for the example and marked so on every sheet. The SU is not. It follows NVIDIA's
 [DGX SuperPOD data center design guide for DGX H100](https://docs.nvidia.com/dgx-superpod/design-guides/dgx-superpod-data-center-design-h100/latest/planning.html)
 and [reference architecture](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-h100/latest/components.html),
-and its structured cabling follows the approach of Corning's
-[AI architecture cabling guide for H100](https://www.corning.com/data-center/worldwide/en/home/knowledge-center/ai-architecture-cabling-guide.html):
-MPO trunks between fiber enclosures rather than point-to-point cables from every port.
+and its fiber cabling follows Corning's
+[H100 Cabling Guide](https://www.corning.com/data-center/worldwide/en/home/knowledge-center/ai-architecture-cabling-guide.html)
+(AEN185, February 2026) down to the part numbers: OM4 fiber with 800G-2xSR4 twin-port OSFP
+optics, MTP APC connectors and Type-B polarity, point-to-point bundled jumpers from the DGX
+systems to the leaves, and structured trunks between EDGE8 housings for the leaf-spine links
+that cross between racks.
 
 ## What the set needed that the library didn't have
 
@@ -86,14 +89,38 @@ published counts:
 ```
 
 Those 252 node links and 256 leaf-spine links are Table 18 of the design guide. They drive
-the fabric single line (T-601), the fiber runs (T-602), the trunk schedule (T-612) and the
-transceiver count on the materials schedule (T-613). Every DGX H100's eight NDR ports go one
-to each rail's leaf, so every compute rack sends trunks to both network racks: 24 MPO-12 to
-each (16 compute, 4 storage and 4 in-band), which is three 96-fiber trunks. The leaf-spine
-links that cross between the network racks take eleven 144-fiber trunks. The trunk lengths
-are not estimated. Each one is a route through the modeled pathways from
-[`spaces.routes`](../../reference/spaces/routes.md), plus 3 m of slack, and the longest is
-27 m, well inside the design guide's 50 m limit for InfiniBand.
+the fabric single line (T-601), the fiber runs (T-602), the fiber cable schedule (T-612) and
+the transceiver count on the materials schedule (T-613).
+
+## Following the Corning guide
+
+Corning's guide splits a SuperPOD's compute fabric into three levels, and for each it says
+which of its six cabling scenarios fits and which parts to use. The set follows it level by
+level, and sheet T-502 records how:
+
+- **Level A, DGX to leaf.** The fabric is rail optimized: each DGX H100's eight NDR ports go
+  one to each rail's leaf. The leaves sit in the same rows as the DGX systems, so the guide's
+  advice is point-to-point (Scenario 1). Each compute rack sends one 32-leg OM4 bundled jumper
+  (`G-BND32-E9E9Q-PN000-xxxF`) to each network rack. Legs 1 to 16 carry its four systems'
+  rails, legs 17 to 24 their storage and in-band ports, and 25 to 32 are spares. Rail r of a
+  rack's p-th system lands on leaf r, port 4(n − 1) + p, as in the guide's Figure 13, so a
+  rail's 32 node links fill its leaf's ports 1 to 32.
+- **Level B, leaf to spine.** The guide recommends structured cabling here (Scenario 2). The
+  64 links within each network rack are short jumpers. The 128 that cross between the
+  racks run on eight 144-fiber trunks (`GE2E2E4QPNDDUxxxF`), 16 links each with two spare
+  legs, between `EDGE8-CP32-V3` panels in an `EDGE8-04U` housing at each end. That is the
+  guide's arithmetic of two trunks per leaf, and it lets a second SU join the spines by adding
+  trunks rather than recabling.
+- **Level C, spine to core**, doesn't arise: one SU has no core.
+
+The optics are the guide's Table 8, use case A: `MMA4Z00-NS-FLT` (flat top) in the DGX and
+`MMA4Z00-NS` in the switches, 50 m reach on OM4. The lengths are not estimated. Each cable is
+a route through the modeled pathways from
+[`spaces.routes`](../../reference/spaces/routes.md), plus 3 m of slack. The longest
+InfiniBand route is 17 m, well inside the 50 m reach. Bundles are then ordered as Corning sells
+them, in 5 m steps from 10 m, and the length in feet goes into the part number:
+
+![Sheet T-502: the fiber connectivity details after Corning's guide, with the cabling levels and their scenarios, the transceivers, the leg map of a typical Level A bundle and notes on port mapping and polarity](../images/h100-su-t-502.svg)
 
 ## The sheets
 
@@ -103,8 +130,9 @@ are not estimated. Each one is a route through the modeled pathways from
 | T-101 to T-131 | Overall plan with the BICSI 002 support spaces; the SU cage enlarged at 1:25; pathways with cable routes; setting out; the meet-me room, building TR and colocation MDA enlarged |
 | T-201, T-202, T-301 | Row elevations front and rear, with runway, ladder, busway and containment at their levels; a section across the contained hot aisle |
 | T-401, T-402 | Compute, network and management rack elevations at 1:10; the compute rack in plan, side, front and rear with its clearances |
-| T-501 to T-604 | TIA-607 bonding riser; compute fabric and fiber single lines; telecom backbone and power single lines |
-| T-611 to T-613 | Rack and equipment schedules, the fiber trunk schedule, and the cabling materials schedule by specification section |
+| T-501, T-502 | TIA-607 bonding riser; fiber connectivity details after Corning's guide |
+| T-601 to T-604 | Compute fabric and fiber single lines; telecom backbone and power single lines |
+| T-611 to T-613 | Rack and equipment schedules, the fiber cable schedule with Corning part numbers, and the cabling materials schedule by specification section |
 | E-101, M-101 | Electrical and mechanical coordination plans with their basis of design |
 
 The enlarged plan of the cage is the floor plan of the
@@ -127,10 +155,10 @@ carries 21.8 kW, so any two of the three carry the rack's 40.8 kW:
 
 ![Sheet T-604: power single line from the utility and generator through three UPS and remote power panels to the rack PDUs](../images/h100-su-t-604.svg)
 
-The trunk schedule runs to two columns. `Table.split` breaks it at the sheet's height and
-titles the second part "(continued)":
+The materials schedule lists every part by its specification section, with Corning's and
+NVIDIA's part numbers as the basis of design:
 
-![Sheet T-612: the fiber trunk schedule, 65 trunks with their ends, fiber count, MPO count, length and use](../images/h100-su-t-612.svg)
+![Sheet T-613: the cabling materials schedule, bundled jumpers, trunks, jumpers, EDGE8 housings, panels and modules, copper, pathways, bonding, labels, testing and the owner's transceivers, each with its part number and quantity](../images/h100-su-t-613.svg)
 
 ## What the checks caught
 
@@ -147,7 +175,9 @@ model.
 It's an example, not a design. The colocation building, its MEP sizing (fan walls by
 `spaces.capacity.modules` at N+1, UPS ratings) and the support space sizes are invented. The
 switch weights and draws marked "verify" in the data come from data sheets as commonly
-published. The title block and border follow the NCS and ISO layouts as #55 describes them
+published. The Corning part numbers follow the patterns in the guide's tables, with the
+length filled in, and the OS2 backbone trunk is not in the guide, so it's left to Corning to
+configure: confirm them all with Corning before ordering. The title block and border follow the NCS and ISO layouts as #55 describes them
 and still need checking against the published texts. Some labels still crowd each other at
 the end of a row, and the PNG renderer's font is not the PDF's. The PDF is the sheet of record.
 
@@ -160,5 +190,5 @@ the end of a row, and the PNG renderer's font is not the PDF's. The PDF is the s
   the whole set, ready to copy.
 - [Plan the fiber for a GPU cluster fabric](../../howto/ai-fabric.md): every DGX SuperPOD
   generation's fabric, checked against NVIDIA's tables.
-- [The 22-sheet PDF](../files/h100-su-division-27.pdf), with every layer switchable in the
+- [The 23-sheet PDF](../files/h100-su-division-27.pdf), with every layer switchable in the
   viewer.
