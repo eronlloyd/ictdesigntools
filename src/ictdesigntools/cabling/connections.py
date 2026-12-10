@@ -5,7 +5,10 @@ A ``Cable`` joins its A terminations to its B terminations (NetBox's ``a_termina
 NetBox's cable fields (``type``, ``status``, ``label``, ``color``, ``length``,
 ``length_unit``) and, optionally, the ``Assembly`` it is built from, whose profile and
 polarity say which lane on end A meets which lane on end B. A cable without an assembly joins
-its terminations in order, position to position, as a plain cable does in NetBox.
+its terminations in order, position to position, as a plain cable does in NetBox. A port
+with several positions can meet as many single-position ports: a duplex LC interface (one port,
+positions 1 transmit and 2 receive) takes both plugs of a duplex cord, whose other end lands on
+two simplex ports of a panel.
 
 A ``Plant`` holds the devices (by name, each with its ``DeviceType`` and so its port templates
 and front-to-rear port mappings) and the cables. ``check`` finds what NetBox would refuse or a
@@ -163,6 +166,15 @@ class Plant:
         tpl = self.template(t)
         return tpl.positions if tpl else 1
 
+    def slots(self, terms: tuple[Termination, ...]) -> list[tuple[Termination, int]]:
+        """Every (port, position) of some terminations, in order: their lanes."""
+        return [(t, k) for t in terms for k in range(1, self.positions(t) + 1)]
+
+    def _flat(self, terms: tuple[Termination, ...], connectors: int, positions: int) -> bool:
+        """Do these terminations take a plug end of ``connectors`` × ``positions`` lanes by
+        their positions rather than one port a plug (a duplex interface on a duplex cord)?"""
+        return len(terms) != connectors and len(self.slots(terms)) == connectors * positions
+
     # --- checks --------------------------------------------------------------------------------
 
     def problems(self) -> list[Problem]:
@@ -182,7 +194,12 @@ class Plant:
                     out.append(Problem("unknown", f"Cable {i + 1}: {t.device} has no {t.side} "
                                        f"port “{t.port}”.", (i,)))  # fmt: skip
             out += self._fit(i, cable)
-            if not cable.assembly and len(cable.a_terminations) != len(cable.b_terminations):
+            ta, tb = cable.a_terminations, cable.b_terminations
+            if (
+                not cable.assembly
+                and len(ta) != len(tb)
+                and len(self.slots(ta)) != len(self.slots(tb))
+            ):
                 out.append(Problem("count", f"Cable {i + 1} has {len(cable.a_terminations)} A and "
                                    f"{len(cable.b_terminations)} B terminations: give it an "
                                    "assembly whose profile says how they meet.", (i,)))  # fmt: skip
@@ -193,6 +210,8 @@ class Plant:
         asm = cable.assembly
         out = []
         if asm is None:
+            if len(cable.a_terminations) != len(cable.b_terminations):
+                return out  # lanes in order across the ports; ``problems`` counts them
             for ta, tb in zip(cable.a_terminations, cable.b_terminations, strict=False):
                 pa, pb = self.template(ta), self.template(tb)
                 if pa and pb and pa.positions != pb.positions:
@@ -204,7 +223,8 @@ class Plant:
             ("A", cable.a_terminations, asm.a, p.a_connectors, p.a_positions),
             ("B", cable.b_terminations, asm.b, p.b_connectors, p.b_positions),
         ):
-            if len(terms) != n:
+            flat = self._flat(terms, n, positions)
+            if len(terms) != n and not flat:
                 msg = f"{asm.name} has {n} connector(s) on end {side}, cabled to {len(terms)}"
                 out.append(Problem("count", f"Cable {i + 1}: {msg} port(s).", (i,)))
             c = connector(end.connector)
@@ -215,7 +235,7 @@ class Plant:
                 if not _fits(tpl, c.netbox_type, c.slug, end.polish):
                     out.append(Problem("connector", f"Cable {i + 1}: a {end.label(positions)} "
                                        f"plug does not fit {t} ({tpl.type}).", (i,)))  # fmt: skip
-                elif tpl.positions != positions:
+                elif tpl.positions != positions and not flat:
                     out.append(Problem("positions", f"Cable {i + 1}: {t} has {tpl.positions} "
                                        f"position(s), the plug {positions}.", (i,)))  # fmt: skip
         return out
@@ -225,16 +245,31 @@ class Plant:
     def lanes(self, i: int) -> dict[tuple[Termination, int], tuple[Termination, int]]:
         """Cable ``i``'s lanes both ways: (port, position) on one end to the same on the other.
         An assembly maps them by its profile and polarity; a plain cable joins its
-        terminations in order, position to position."""
+        terminations in order, position to position. A port with several positions on an end
+        of single-position plugs takes them in order: a duplex interface's positions 1 and 2
+        meet a duplex cord's two plugs."""
         cable = self.cables[i]
         out = {}
+        ta, tb = cable.a_terminations, cable.b_terminations
         if cable.assembly:
-            ta, tb = cable.a_terminations, cable.b_terminations
+            p = cable.assembly.profile
+
+            def end(terms, n, positions):
+                if not self._flat(terms, n, positions):
+                    return lambda c, k: (terms[c - 1], k) if c <= len(terms) else None
+                slots = self.slots(terms)
+                return lambda c, k: slots[(c - 1) * positions + k - 1]
+
+            at = end(ta, p.a_connectors, p.a_positions)
+            bt = end(tb, p.b_connectors, p.b_positions)
             for lane in cable.assembly.lanes():
-                (ca, pa), (cb, pb) = lane.a, lane.b
-                if ca <= len(ta) and cb <= len(tb):
-                    a, b = (ta[ca - 1], pa), (tb[cb - 1], pb)
+                a, b = at(*lane.a), bt(*lane.b)
+                if a and b:
                     out[a], out[b] = b, a
+            return out
+        if len(ta) != len(tb):
+            for a, b in zip(self.slots(ta), self.slots(tb), strict=False):
+                out[a], out[b] = b, a
             return out
         for ta, tb in zip(cable.a_terminations, cable.b_terminations, strict=False):
             for k in range(1, min(self.positions(ta), self.positions(tb)) + 1):

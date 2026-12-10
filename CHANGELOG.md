@@ -328,6 +328,29 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- One port per interface on equipment (#256). A duplex interface is one port with two
+  positions (1 transmit, 2 receive), as TRACE's new rule E-7 asks, so a label names it once and
+  a path trace names the lane: `LEAF-1 Eth1.1` reaches `SRV-1 P1.2`, the server's receive,
+  instead of looking like a mispatch onto a second port. `cabling.connections.Plant` lets a
+  port with several positions take as many single-position plugs, in order (a duplex cord's
+  two LC plugs on one interface), and `Trace.problems` checks such an interface's two lanes
+  for P-2. The sample record's switch and server use duplex ports.
+- TRACE records are JSON only (#257). `.trace.json` is the one canonical form, so there is no
+  second copy to drift: `cabling.trace` drops its TOML reader and writer, `dumps` and `save`
+  take no format, and the sample record is now `row-a.trace.json`. The standard's rule R-7 asks
+  for one canonical format.
+- PDF drawings build about 20% faster (#240): the writer makes reportlab's shapes through
+  subclasses that skip its check of every attribute as it is set, so 30,000 shapes take 1.55 s
+  instead of 1.95 s. reportlab's own classes still check for any other code.
+- The TRACE post and the standard's Annex A now describe Splice.me's color rule (4.7) correctly:
+  cable faces in black and white, and splices that may be colored, but never by the fiber
+  color code.
+- PNG pages draw about twice as fast (#233): the supersampled canvas is a whole number of
+  pixels to each one and is averaged down (`Image.reduce`) instead of resampled with Lanczos,
+  the same picture at full size (under 0.01% of pixels differ on the H100 set) in about a third
+  of the time. The H100 set's 23 pages take 5.4 s instead of 12.6 s, or 2.6 s with `png_files`.
+  Turned labels are drawn once each into their own box and turned, a quarter turn exactly,
+  instead of on a square tile: 6,000 of them take 0.8 s instead of 1.7 s.
 - Text is fitted to DejaVu Sans instead of Helvetica (#239). DejaVu is about 7% wider, so
   `fit_size`, `truncate` and `wrap` give smaller or shorter labels and boxes sized to their text
   are a little wider. Text is centered on the height of its capitals in every output; the SVG
