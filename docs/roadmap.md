@@ -36,8 +36,8 @@ they run through, and copper beside them. Most of it is already merged; see the
 [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/1):
 
 - Serialization: `to_dict`/`from_dict`, JSON schemas and NetBox payloads (#41)
-- TRACE, the rack and interconnect drawing standard (formerly REIR): rack sheets to a
-  construction-document standard (#49, #52)
+- [TRACE](standards/trace.md), the rack and interconnect drawing standard (formerly REIR):
+  rack sheets to a construction-document standard (#49, #52)
 - TIA-606 identifiers for spaces, racks, ports, cables and cords (#50)
 - A polarity descriptor, adapters and mating checks (#51)
 - Channel drawings with joins, scaled lengths and coils (#62)
