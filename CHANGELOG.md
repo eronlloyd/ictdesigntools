@@ -8,6 +8,10 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- `draw.lower` (#240), the first step of the lowering pass: `lower()` turns a drawing into
+  four primitives (`PathOp`, `TextOp`, `ClipOp` and `GroupOp`) with styles, dash patterns,
+  hatch strokes and text baselines worked out once, and paths that keep arcs as arcs. No
+  output uses it yet; the next steps move PNG, PDF and SVG onto it.
 - One drawing font (#239). Every output sets text in DejaVu Sans 2.37, which now comes with
   the package (`draw.text.FONT_FILE`, about 740 kB): the SVG names it first, PDFs embed it (so
   `⌀` and other symbols print instead of a box) and PNGs draw with it. `draw.text` reads its
