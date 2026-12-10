@@ -294,7 +294,11 @@ SPACE_KINDS = {
     "telecommunications-room": ("TR", "Telecommunications room", "#dbe9f8"),
     "telecommunications-enclosure": ("TE", "Telecommunications enclosure", "#e6e1f6"),
     "work-area": ("WA", "Work area", "#eeeeea"),
-}  # TIA-942 data center areas, then TIA-568/569 premises spaces
+    "computer-room": ("CR", "Computer room", "#f4f4f0"),
+    "electrical-room": ("ELEC", "Electrical room", "#f8e3d4"),
+    "mechanical-room": ("MECH", "Mechanical room", "#d9eef0"),
+    "other": ("SUP", "Support space", "#ececec"),
+}  # TIA-942 data center areas, TIA-568/569 premises spaces, then the building's other rooms
 
 
 @dataclass
@@ -352,6 +356,10 @@ SERVED_BY = {
     "telecommunications-room": ("equipment-room", "entrance-room"),
     "telecommunications-enclosure": ("telecommunications-room", "equipment-room"),
     "work-area": ("telecommunications-room", "telecommunications-enclosure"),
+    "computer-room": (),
+    "electrical-room": (),
+    "mechanical-room": (),
+    "other": (),
 }
 
 
