@@ -8,6 +8,14 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Line types (#238). `Style(linetype="CENTER")` draws a line in a named line type in every
+  output: CONTINUOUS, DASHED, HIDDEN, DASHEDSPACED, CENTER, PHANTOM, DOT, DASHDOT, BORDER and
+  DIVIDE, by their AutoCAD names and to ISO 128-2 proportions (dashes 12 and long dashes 24 times
+  the line's width, gaps 3 times), from the new `data/linetypes.toml`. SVG and PDF get dash
+  arrays, PNG cuts the line, and DXF defines the line types to ISO proportions and scales each
+  line by its width (`ltscale`). `draw.linetypes()` lists them and `linetype_pattern()` gives
+  one. `dash=True` keeps the library's own short dash in SVG, PDF and PNG; in DXF it is now the
+  ISO DASHED scaled to the drawing's line width.
 - Construction-document sheets (#55). `draw.sheets` puts drawings on sheets as a set:
   ISO A, ANSI and ARCH paper with a bordered frame and zone references; standard metric and
   imperial scales only (`scale`, `fit_scale`) and a graphic scale; `View`s that fold a drawing

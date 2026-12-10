@@ -1,5 +1,6 @@
 """A drawing: its frame, shapes, layers and named styles, and the walk every output shares."""
 
+import functools
 import math
 from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
@@ -150,6 +151,50 @@ class LayerNode:
         yield self
         for sub in self.sublayers:
             yield from sub.walk()
+
+
+@functools.cache
+def _linetypes() -> dict[str, tuple[float, ...]]:
+    from ..data import rows
+
+    return {r["name"]: tuple(float(v) for v in r["pattern"])
+            for r in rows("linetypes", "linetype")}  # fmt: skip
+
+
+def linetypes() -> tuple[str, ...]:
+    """The names of the line types a ``Style`` can take, as in ``data/linetypes.toml``.
+
+    >>> linetypes()[:4]
+    ('CONTINUOUS', 'DASHED', 'HIDDEN', 'DASHEDSPACED')
+    """
+    return tuple(_linetypes())
+
+
+def linetype_pattern(name: str) -> tuple[float, ...]:
+    """The repeat of line type ``name`` in multiples of the line's width: positive lengths
+    drawn, negative ones gaps; empty for a continuous line.
+
+    >>> linetype_pattern("center")
+    (24.0, -3.0, 0.5, -3.0)
+    """
+    try:
+        return _linetypes()[name.upper()]
+    except KeyError:
+        raise ValueError(f"No line type {name!r}; use one of {', '.join(_linetypes())}.") from None
+
+
+def dash_pattern(s: Style, width: float, stroke: float) -> tuple[float, ...]:
+    """The lengths, in drawing units, that a line of look ``s`` and ``width`` is drawn in:
+    a dash, a gap, a dash, … repeated; empty for a continuous line. A ``linetype`` is scaled by
+    the line's width; ``dash`` alone is the library's short dash, 6 and 4 times ``stroke`` (the
+    drawing's line width)."""
+    if s.linetype:
+        if width <= 0:
+            return ()
+        return tuple(abs(v) * width for v in linetype_pattern(s.linetype))
+    if s.dash:
+        return (stroke * 6, stroke * 4)
+    return ()
 
 
 DEFAULT_STYLE = Style(dash=False, color=INK, cad_color=False)  # closed shapes: no stroke unless set

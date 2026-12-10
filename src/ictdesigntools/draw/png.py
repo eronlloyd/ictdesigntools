@@ -23,6 +23,7 @@ from .drawing import (
     Drawing,
     arc_points,
     arrowheads,
+    dash_pattern,
     dim_geometry,
     earth_strokes,
     hex6,
@@ -111,13 +112,14 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
     def line_px(t: Transform, width: float) -> int:
         return max(1, round(width * t.scale_factor))
 
-    def stroke_path(pts, color, width_px: int, dashed: bool, closed: bool, unit: float):
+    def stroke_path(pts, color, width_px: int, pattern: tuple, closed: bool, unit: float):
+        """``pattern``: dash and gap lengths in drawing units, ``unit`` pixels each."""
         if not color or len(pts) < 2:
             return
         if closed:
             pts = [*pts, pts[0]]
         rgba = _rgba(color)
-        runs = _dashes(pts, sw * 6 * unit, sw * 4 * unit) if dashed else [pts]
+        runs = _pattern(pts, [v * unit for v in pattern]) if pattern else [pts]
         for run in runs:
             if len(run) > 1:
                 canvas.line(run, fill=rgba, width=width_px, joint="curve")
@@ -147,7 +149,8 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
         if closed:
             fill_poly(pts, s)
         width = s.width if s.width is not None else sw
-        stroke_path(pts, s.stroke, line_px(t, width), bool(s.dash), closed, t.scale_factor)
+        pattern = dash_pattern(s, width, sw)
+        stroke_path(pts, s.stroke, line_px(t, width), pattern, closed, t.scale_factor)
 
     def text(t: Transform, x, y, value, size, color, anchor, rotate):
         if not value:
@@ -186,7 +189,7 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
         t = page @ t0
         if isinstance(it, Earth):
             for a, b, c, e in earth_strokes(it):
-                stroke_path(px(t, [(a, b), (c, e)]), SOIL, line_px(t, sw * 0.5), False, False, 1)
+                stroke_path(px(t, [(a, b), (c, e)]), SOIL, line_px(t, sw * 0.5), (), False, 1)
         elif isinstance(it, Rect):
             styled(px(t, rect_points(it)), t, drawing.style(it, theme), True)
         elif isinstance(it, Circle):
@@ -195,12 +198,12 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
         elif isinstance(it, Ring):
             mid, width = (it.r_outer + it.r_inner) / 2, it.r_outer - it.r_inner
             fill_poly(px(t, _circle(it.cx, it.cy, it.r_inner)), Style(fill=it.bore))
-            stroke_path(px(t, _circle(it.cx, it.cy, mid)), it.color, line_px(t, width), False,
+            stroke_path(px(t, _circle(it.cx, it.cy, mid)), it.color, line_px(t, width), (),
                         True, 1)  # fmt: skip
             if it.edge:
                 for r in (it.r_outer, it.r_inner):
                     stroke_path(px(t, _circle(it.cx, it.cy, r)), it.edge, line_px(t, sw * 0.6),
-                                False, True, 1)  # fmt: skip
+                                (), True, 1)  # fmt: skip
         elif isinstance(it, Polygon):
             styled(px(t, it.points), t, drawing.style(it, theme), True)
         elif isinstance(it, Polyline):
@@ -219,7 +222,7 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
         elif isinstance(it, Dim):
             line, ext, ticks, (tx, ty, rot) = dim_geometry(it, drawing.font)
             for a, b, c, e in (line, *ext, *ticks):
-                stroke_path(px(t, [(a, b), (c, e)]), MUTED, line_px(t, sw), False, False, 1)
+                stroke_path(px(t, [(a, b), (c, e)]), MUTED, line_px(t, sw), (), False, 1)
             text(t, tx, ty, it.text, drawing.font, MUTED, "middle", rot)
         else:
             raise TypeError(f"Cannot draw {type(it).__name__}.")
@@ -265,8 +268,19 @@ def _circle(cx: float, cy: float, r: float, steps: int = 72) -> list[tuple[float
 
 def _dashes(pts, on: float, off: float) -> list[list[tuple[float, float]]]:
     """A polyline cut into dashes ``on`` long with gaps ``off`` long, in pixels."""
+    return _pattern(pts, [on, off])
+
+
+def _pattern(pts, lengths) -> list[list[tuple[float, float]]]:
+    """A polyline cut into runs by ``lengths`` in pixels, repeated: a dash, a gap, a dash, ….
+    A repeat under half a pixel can't be drawn, and the line is drawn whole."""
+    if len(lengths) % 2:
+        lengths = [*lengths, *lengths]  # an odd count alternates on the repeat, as in SVG
+    if sum(lengths) < 0.5:
+        return [list(pts)]
+    steps = itertools.cycle(lengths)
     runs: list[list[tuple[float, float]]] = []
-    drawing, left = True, on
+    drawing, left = True, next(steps)
     current = [pts[0]]
     for (x0, y0), (x1, y1) in itertools.pairwise(pts):
         seg = math.hypot(x1 - x0, y1 - y0)
@@ -280,7 +294,7 @@ def _dashes(pts, on: float, off: float) -> list[list[tuple[float, float]]]:
             else:
                 current = [p]
             drawing = not drawing
-            left = on if drawing else off
+            left = next(steps)
         left -= seg - pos
         if drawing:
             current.append((x1, y1))
