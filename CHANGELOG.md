@@ -317,24 +317,6 @@ between, including new data and functions that keep the API compatible.
   and hide with their racks, spaces and trays; the top-level labels, dimensions and notes
   layers keep what annotates the sheet as a whole. A blog post,
   *Layers in every drawing*, shows them with a layered PDF of the data hall.
-- `optical.otdr`: a reader for OTDR trace files, built as a library for scripts and pipelines
-  (#153). `read()` takes a path, bytes or a binary file and gives a frozen `Trace` with its
-  events, instrument and samples (an `array('H')`, in dB and meters on demand);
-  `read_many()` reads a batch in one process or several and can return failures as values;
-  `to_dict()` and `to_json()` give versioned, deterministic JSON. Damaged input only ever
-  raises `OtdrError`, naming the block and byte. The reader knows no byte layout itself: it
-  walks the clean-room field table `data/sor.toml` (or a table of your own, through
-  `Layout.from_toml()`), and reads all 11 public samples the table lists, with each event's
-  comment and every kind its code matches. `scripts/fetch_otdr_samples.py` downloads those
-  samples for the tests, and `scripts/bench_otdr.py` measures the reader against the issue's
-  performance targets.
-- `optical.otdr.draw`: OTDR traces as drawings (#158). `trace_drawing()` draws the curve
-  (thinned to keep reflections), event markers, the event table, a second trace over it (the
-  other direction, mirrored to the A end, or before and after), the designed events from
-  `testing.otdr_events()`, a distance window to zoom to, and pass or fail against `Limits`,
-  as one `Drawing` for SVG, PDF and DXF. `check()` gives the same pass or fail as values.
-  `plot()` draws on a matplotlib `Axes` for notebooks and PNG, with the new `plot` extra
-  (`pip install ictdesigntools[plot]`).
 - `draw.png`: drawings as PNG images through Pillow, the new `png` extra
   (`pip install ictdesigntools[png]`). `png_file()` and `to_image()` draw every shape the
   engine has at a resolution in dpi, or scaled to `width_px` for a floor plan drawn at full
@@ -351,6 +333,9 @@ between, including new data and functions that keep the API compatible.
   `draw.png.FONTS` is gone, and `font=` still takes another file. PNG text no longer kerns, so it
   is as wide as the PDF's and as `draw.text` says. DXF text heights are the font's capitals and
   its `Standard` style names `DejaVuSans.ttf`.
+- PNG output draws a drawing too big to supersample at once in bands instead of refusing it, so
+  the 258-rack GB200 test fit writes 3,000 px wide (3,000 × 8,616) in 3.5 s; only the finished
+  image is limited to 40 million pixels (#233).
 - PNG files write about 2.5 times faster: `png_file` compresses at zlib level 6 instead of
   searching for the smallest file (`optimize=True`, still there), for files 1% larger.
   `compress_level` sets the level, and `palette=True` reduces a page to 256 colors, about a third
@@ -434,11 +419,6 @@ between, including new data and functions that keep the API compatible.
   pathway may run through several ICT pathway zones that meet.
 
 ### Added
-- Data: `sor.toml`, the byte layout of OTDR trace files (SR-4731 versions 1 and 2) for the
-  coming `optical.otdr` reader (#153). Each row gives its source, the sample files that back
-  it and a status (confirmed, provisional or disputed); vendor quirks, the checksum and the
-  sample-to-distance formulas are rows too. Written clean room; the contributing guide now
-  states the rules.
 - Docs: a blog with a post for each milestone (0.1, 0.2, 0.3 and 0.4 so far), each with its
   objectives, what it added, sample code run as tests, and drawings made with the library
   (`examples/blog/milestones.py`); a *New features* post on splice diagrams, with a PDF

@@ -19,6 +19,9 @@ REF = ROOT / "docs" / "reference"
 CONFIG = ROOT / "zensical.toml"
 START, END = "# reference: start", "# reference: end"
 SKIP = {"ictdesigntools.data"}  # data files have their own reference pages
+# Merged but not published yet: their pages come back with the otdr branch, once it is tested.
+UNPUBLISHED = ("ictdesigntools.optical.otdr",)
+UNPUBLISHED_DATA = {"sor.toml"}
 
 # The order the areas appear in, as the package docstring introduces them.
 AREAS = ["pathways", "cabling", "optical", "copper", "spaces", "planning", "parts", "network",
@@ -39,6 +42,8 @@ def modules() -> list[str]:
     for info in pkgutil.walk_packages(pkg.__path__, PACKAGE + "."):
         name = info.name
         if any(part.startswith("_") for part in name.split(".")) or name in SKIP:
+            continue
+        if any(name == u or name.startswith(u + ".") for u in UNPUBLISHED):
             continue
         found.append(name)
     return sorted(found)
@@ -225,7 +230,7 @@ def data_page(path: Path) -> str:
 
 
 def data_files() -> list[Path]:
-    return sorted(DATA.glob("*.toml"))
+    return sorted(p for p in DATA.glob("*.toml") if p.name not in UNPUBLISHED_DATA)
 
 
 def data_index() -> str:
