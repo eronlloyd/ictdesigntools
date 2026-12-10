@@ -57,8 +57,10 @@ $ ictutils catalog skus.toml --check
 $ ictutils catalog skus.toml -o catalog/ --page A4
 ```
 
-The output folder is written all at once: if anything fails, no half-written catalog is
-left behind.
+The whole catalog is built in a temporary folder beside the output folder first, so if
+anything fails while building, the output folder is left as it was. The files are then moved
+into place one at a time, and sheets an earlier run wrote for SKUs no longer in the list are
+removed, so the folder holds only what the index lists.
 
 ## Run it in CI
 

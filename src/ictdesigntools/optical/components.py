@@ -5,6 +5,10 @@
 * Connector **return loss grades**: the least return loss a mated connection may have.
 * **Splitter** limits (ITU-T G.671 branching components): insertion loss per path by split,
   with reflectance, directivity and uniformity.
+* **Loss allowances** per mated pair and per splice: the ANSI/TIA-568.3 maxima
+  (``TIA_568_3_MAX_CONNECTION_DB``, ``TIA_568_3_MAX_SPLICE_DB``), which structured-cabling
+  channels budget with, and the library's own planning values (``PLANNING_CONNECTION_DB``,
+  ``PLANNING_SPLICE_DB``), which link and transceiver budgets use.
 
 >>> grade("C").max_db, grade("C").mean_db
 (0.5, 0.25)
@@ -15,6 +19,8 @@
 (18.6, 5.0)
 >>> round(combined_return_loss_db([45, 45]), 2)
 41.99
+>>> TIA_568_3_MAX_CONNECTION_DB, PLANNING_CONNECTION_DB
+(0.75, 0.5)
 """
 
 import math
@@ -142,6 +148,24 @@ def splitter(outputs: int, inputs: int = 1) -> Splitter:
 
 def splitters() -> tuple[Splitter, ...]:
     return tuple(_splitters().values())
+
+
+@cache
+def _allowances() -> dict[str, dict]:
+    return {r["slug"]: r for r in rows("components", "loss_allowance")}
+
+
+def loss_allowance(slug: str) -> tuple[float, float]:
+    """The loss allowed per mated pair and per splice, dB: ``tia-568-3-max`` or ``planning``."""
+    found = _allowances().get(slug)
+    if found is None:
+        raise ComponentError(f"“{slug}” is not a loss allowance (use "
+                             f"{', '.join(_allowances())}).")  # fmt: skip
+    return found["connection_db"], found["splice_db"]
+
+
+TIA_568_3_MAX_CONNECTION_DB, TIA_568_3_MAX_SPLICE_DB = loss_allowance("tia-568-3-max")
+PLANNING_CONNECTION_DB, PLANNING_SPLICE_DB = loss_allowance("planning")
 
 
 def combined_return_loss_db(return_losses_db) -> float:

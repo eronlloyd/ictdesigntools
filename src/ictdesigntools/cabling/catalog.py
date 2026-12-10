@@ -194,7 +194,8 @@ def from_part_number(pn: str, **extra) -> Assembly:
             raise ValueError(f"{pn}: “{tokens[5]}” is not legs (L0.5, L0.5S0.1).")
         legs = Legs(float(lm.group(1)), float(lm.group(2) or 0))
     asm = Assembly(
-        name="", type=_MEDIA[tokens[2]], profile=Profile(na, pa, nb, pb), a=a, b=b,
+        name=extra.get("name", ""), part_number=pn.strip().upper(),  # for any error's subject
+        type=_MEDIA[tokens[2]], profile=Profile(na, pa, nb, pb), a=a, b=b,
         length=_number(m.group(1)), length_unit=m.group(2).lower(), polarity=tokens[4],
         legs=legs, label=extra.get("label", ""), color=extra.get("color", ""),
         cable=extra.get("cable", ""),
@@ -243,6 +244,7 @@ class Problem:
     row: int  # from 1, in its table
     sku: str  # its part number or what identifies it
     message: str
+    table: str = "sku"  # the table the row is in: ``sku`` or ``kit``
 
 
 @dataclass(frozen=True, slots=True)
@@ -363,10 +365,10 @@ def read(text: str, format: str = "toml", catalog: Catalog | None = None) -> Cat
             kit = _kit(r, cat)
         except (ValueError, KeyError) as e:
             msg = f"Missing field {e}." if isinstance(e, KeyError) else str(e)
-            cat.problems.append(Problem(i, r.get("part_number", f"kit {i}"), msg))
+            cat.problems.append(Problem(i, r.get("part_number", f"kit {i}"), msg, "kit"))
             continue
         found = [p.message for p in kit.channel.problems()]
-        cat.problems += [Problem(i, kit.part_number, m) for m in found]
+        cat.problems += [Problem(i, kit.part_number, m, "kit") for m in found]
         if not found:
             cat.kits.append(kit)
     return cat

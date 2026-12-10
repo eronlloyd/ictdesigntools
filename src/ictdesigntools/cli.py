@@ -75,8 +75,9 @@ def _table(rows: list[tuple], header: tuple) -> str:
 
 
 def _write_atomic(cat, out: Path, page: str, pdf: bool | None) -> list[Path]:
-    """Write the catalog to a temporary folder beside ``out``, then move each file into
-    place, so a failure never leaves half a catalog."""
+    """Build the whole catalog in a temporary folder beside ``out``, then move each file into
+    place and remove the sheets an earlier run left for SKUs no longer in the list. A failure
+    while building leaves ``out`` as it was; the moves themselves go one file at a time."""
     from .cabling import catalog
 
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -88,6 +89,8 @@ def _write_atomic(cat, out: Path, page: str, pdf: bool | None) -> list[Path]:
             dest.parent.mkdir(parents=True, exist_ok=True)
             os.replace(f, dest)
             final.append(dest)
+    for stale in sorted(set((out / "sheets").glob("*.svg")) - set(final)):
+        stale.unlink()
     return final
 
 
@@ -100,7 +103,7 @@ def cmd_catalog(args, out, err, stdin) -> int:
     except tomllib.TOMLDecodeError as e:
         raise InputError(f"{args.skus} is not valid TOML: {e}") from None
     for p in cat.problems:
-        err.write(f"{args.skus}, row {p.row} ({p.sku}): {p.message}\n")
+        err.write(f"{args.skus}, {p.table} row {p.row} ({p.sku}): {p.message}\n")
     files = []
     if args.out and not args.check:
         pdf = False if args.no_pdf else None
@@ -112,7 +115,8 @@ def cmd_catalog(args, out, err, stdin) -> int:
                         "polarity": a.polarity} for a in cat.assemblies],
         "kits": [{"part_number": k.part_number, "name": k.name,
                   "length_m": round(k.channel.length_m, 3)} for k in cat.kits],
-        "problems": [{"row": p.row, "sku": p.sku, "message": p.message} for p in cat.problems],
+        "problems": [{"table": p.table, "row": p.row, "sku": p.sku, "message": p.message}
+                     for p in cat.problems],
         "files": files,
     }  # fmt: skip
     rows = [r[:3] + r[6:7] for r in catalog.index(cat)]
@@ -157,10 +161,11 @@ def _r(v, n: int = 3):
     return None if v is None else round(v, n)
 
 
-def _power_text(r) -> str:
+def _power_text(r, wavelength_nm: int | None = None) -> str:
+    at = f" at {wavelength_nm} nm" if wavelength_nm else ""
     rows = [
         ("Equipment", r.preset.label),
-        ("Path attenuation", f"{r.inp.attenuation_max_db:.2f} dB"),
+        ("Path attenuation", f"{r.inp.attenuation_max_db:.2f} dB{at}"),
         ("Supported attenuation", f"{r.min_attenuation_db:.2f} to {r.max_attenuation_db:.2f} dB"),
         ("Received power", f"{r.rx_power_min_dbm:.2f} to {r.rx_power_max_dbm:.2f} dBm"),
         ("Sensitivity margin", f"{r.sensitivity_margin_db:.2f} dB"),
@@ -189,6 +194,18 @@ def cmd_budget(args, out, err, stdin) -> int:
 
 
 # --- channel -----------------------------------------------------------------------------------
+
+
+def _budget_loss(ch, preset: str, waves) -> tuple[int, float]:
+    """The wavelength the power budget is checked at and the channel's loss there: the
+    preset's own wavelength, or for a preset without one the listed wavelength with the most
+    loss."""
+    from .optical.budget import POWER_PRESETS
+
+    p = POWER_PRESETS.get(preset)
+    if p is not None and p.wavelength_nm:
+        return p.wavelength_nm, ch.total_loss(p.wavelength_nm)
+    return max(((int(nm), ch.total_loss(int(nm))) for nm in waves), key=lambda w: w[1])
 
 
 def cmd_channel(args, out, err, stdin) -> int:
@@ -221,10 +238,10 @@ def cmd_channel(args, out, err, stdin) -> int:
     ok = not problems
     preset = args.preset or spec.get("preset")
     if preset and not problems:
-        worst = max(ch.total_loss(int(nm)) for nm in waves)
-        r = _power(preset, round(worst, 2), args)
-        data["budget"] = _power_data(r)
-        lines += ["", _power_text(r)]
+        nm, loss_db = _budget_loss(ch, preset, waves)
+        r = _power(preset, round(loss_db, 2), args)
+        data["budget"] = {**_power_data(r), "wavelength_nm": nm}
+        lines += ["", _power_text(r, nm)]
         if not r.passes:
             err.write(f"{args.file}: {r.problem}\n")
         ok = r.passes
@@ -353,7 +370,9 @@ def parser() -> argparse.ArgumentParser:
         help="wavelength in nm, repeatable (default: the file's, else 850 and 1300 for "
         "multimode, 1310 and 1550 for single-mode)",
     )
-    p.add_argument("--preset", help="also check the power budget for this equipment preset")
+    p.add_argument(
+        "--preset", help="also check the power budget for this equipment preset, at its wavelength"
+    )
     _budget_options(p)
     p.set_defaults(run=cmd_channel)
 

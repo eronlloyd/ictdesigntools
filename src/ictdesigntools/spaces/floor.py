@@ -602,29 +602,14 @@ class Layout:
 
     def perforate(self, per_rack: int = 1) -> list[Point]:
         """Perforated tiles in every cold aisle: the tiles in front of each rack, ``per_rack``
-        rows deep, added to ``perforated`` and returned."""
-        g = self.floor.tiles
-        if not g:
+        rows deep, added to ``perforated`` and returned. Rows facing east or west get theirs
+        too."""
+        if not self.floor.tiles:
             raise ValueError("Perforated tiles need a tile grid.")
-        found = []
-        for _, _, kind, _, box in self.aisles():
-            if kind != "cold":
-                continue
-            for p in self.racks:
-                if p.box[2] <= box[0] or p.box[0] >= box[2]:
-                    continue
-                front_y = p.box[3] if p.facing == "south" else p.box[1]
-                if not (box[1] - 1 <= front_y <= box[3] + 1):
-                    continue
-                step = g.py if p.facing == "south" else -g.py
-                x = p.box[0] + 1
-                while x < p.box[2] - 1:
-                    for k in range(per_rack):
-                        pt = (g.snap(x - g.pitch / 2, 0) + g.pitch / 2,
-                              front_y + step * (k + 0.5))  # fmt: skip
-                        if box[1] <= pt[1] <= box[3] and pt not in found:
-                            found.append(pt)
-                    x += g.pitch
+        found = _perforations(self, per_rack)
+        if any(p.facing in ("east", "west") for p in self.racks):
+            found += [pt for pt in _swap(_perforations(_transposed(self), per_rack))
+                      if pt not in found]  # fmt: skip
         self.perforated += [pt for pt in found if pt not in self.perforated]
         return found
 
@@ -761,8 +746,9 @@ class Layout:
         for a, b, kind, _, _ in self.aisles():
             ra = [p for p in self.racks if p.group and p.group.slug == a]
             rb = [p for p in self.racks if p.group and p.group.slug == b]
-            ends_a = (min(p.box[0] for p in ra), max(p.box[2] for p in ra))
-            ends_b = (min(p.box[0] for p in rb), max(p.box[2] for p in rb))
+            k = 0 if ra[0].facing in ("north", "south") else 1  # the axis the rows run along
+            ends_a = (min(p.box[k] for p in ra), max(p.box[k + 2] for p in ra))
+            ends_b = (min(p.box[k] for p in rb), max(p.box[k + 2] for p in rb))
             if any(abs(u - v) > 1 for u, v in zip(ends_a, ends_b, strict=True)):
                 out.append(Problem("alignment", f"Rows {a} and {b} across the {kind} aisle do "
                                    "not start and end together.",
@@ -770,29 +756,64 @@ class Layout:
         return out
 
     def aisles(self) -> list[tuple[str, str, str, float, Box]]:
-        """Aisles between neighboring rows that face north and south: the two groups (north
-        one first), ``cold`` where their fronts face each other and ``hot`` where their rears
-        do, the aisle's width and its extent."""
-        out = []
-        rows: dict[str, list[PlacedRack]] = {}
-        for p in self.racks:
-            if p.group and p.facing in ("north", "south"):
-                rows.setdefault(p.group.slug, []).append(p)
-        kinds = {("south", "north"): "cold", ("north", "south"): "hot"}
-        for a, ra in rows.items():
-            for b, rb in rows.items():
-                kind = kinds.get((ra[0].facing, rb[0].facing))
-                if not kind:
-                    continue
-                ya = max(p.box[3] for p in ra)
-                yb = min(p.box[1] for p in rb)
-                x0 = max(min(p.box[0] for p in ra), min(p.box[0] for p in rb))
-                x1 = min(max(p.box[2] for p in ra), max(p.box[2] for p in rb))
-                if yb <= ya or x1 <= x0:
-                    continue
-                if not any(_overlap(p.box, (x0, ya, x1, yb)) for p in self.racks):
-                    out.append((a, b, kind, yb - ya, (x0, ya, x1, yb)))
+        """Aisles between neighboring rows: the two groups (the north one first, or the west
+        one for rows facing east and west), ``cold`` where their fronts face each other and
+        ``hot`` where their rears do, the aisle's width and its extent."""
+        out = _aisles(self)
+        if any(p.facing in ("east", "west") for p in self.racks):
+            out += [(a, b, kind, w, (box[1], box[0], box[3], box[2]))
+                    for a, b, kind, w, box in _aisles(_transposed(self))]  # fmt: skip
         return out
+
+
+def _aisles(layout: Layout) -> list[tuple[str, str, str, float, Box]]:
+    """The aisles between rows facing north and south, as ``Layout.aisles`` gives them."""
+    out = []
+    rows: dict[str, list[PlacedRack]] = {}
+    for p in layout.racks:
+        if p.group and p.facing in ("north", "south"):
+            rows.setdefault(p.group.slug, []).append(p)
+    kinds = {("south", "north"): "cold", ("north", "south"): "hot"}
+    for a, ra in rows.items():
+        for b, rb in rows.items():
+            kind = kinds.get((ra[0].facing, rb[0].facing))
+            if not kind:
+                continue
+            ya = max(p.box[3] for p in ra)
+            yb = min(p.box[1] for p in rb)
+            x0 = max(min(p.box[0] for p in ra), min(p.box[0] for p in rb))
+            x1 = min(max(p.box[2] for p in ra), max(p.box[2] for p in rb))
+            if yb <= ya or x1 <= x0:
+                continue
+            if not any(_overlap(p.box, (x0, ya, x1, yb)) for p in layout.racks):
+                out.append((a, b, kind, yb - ya, (x0, ya, x1, yb)))
+    return out
+
+
+def _perforations(layout: Layout, per_rack: int) -> list[Point]:
+    """The tiles in front of each rack in the cold aisles between rows facing north and
+    south, ``per_rack`` rows deep."""
+    g = layout.floor.tiles
+    found = []
+    for _, _, kind, _, box in _aisles(layout):
+        if kind != "cold":
+            continue
+        for p in layout.racks:
+            if p.facing not in ("north", "south") or p.box[2] <= box[0] or p.box[0] >= box[2]:
+                continue
+            front_y = p.box[3] if p.facing == "south" else p.box[1]
+            if not (box[1] - 1 <= front_y <= box[3] + 1):
+                continue
+            step = g.py if p.facing == "south" else -g.py
+            x = p.box[0] + 1
+            while x < p.box[2] - 1:
+                for k in range(per_rack):
+                    pt = (g.snap(x - g.pitch / 2, 0) + g.pitch / 2,
+                          front_y + step * (k + 0.5))  # fmt: skip
+                    if box[1] <= pt[1] <= box[3] and pt not in found:
+                        found.append(pt)
+                x += g.pitch
+    return found
 
 
 def _grow(b: Box, d: float) -> Box:

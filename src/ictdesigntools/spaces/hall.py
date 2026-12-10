@@ -131,7 +131,7 @@ class CoordinationZone:
 @dataclass(frozen=True, slots=True)
 class Containment:
     """Hot or cold aisle containment over the aisle between rack groups ``a`` and ``b`` (as
-    ``Layout.aisles()`` names them, north one first): doors at its ends and a roof at
+    ``Layout.aisles()`` names them, north or west one first): doors at its ends and a roof at
     ``height_mm`` above the floor (the tallest rack's top when None)."""
 
     a: str

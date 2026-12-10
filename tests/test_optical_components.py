@@ -39,3 +39,20 @@ def test_combined_return_loss_adds_powers():
     assert components.combined_return_loss_db([40, 40]) == pytest.approx(40 - 3.0103, abs=1e-3)
     with pytest.raises(ComponentError):
         components.combined_return_loss_db([])
+
+
+def test_loss_allowances_have_distinct_names_and_one_source():
+    from ictdesigntools.cabling import channels
+    from ictdesigntools.optical import budget, interfaces
+
+    assert components.loss_allowance("tia-568-3-max") == (0.75, 0.3)
+    assert components.loss_allowance("planning") == (0.5, 0.1)
+    assert (components.TIA_568_3_MAX_CONNECTION_DB, components.TIA_568_3_MAX_SPLICE_DB) == (
+        0.75, 0.3)  # fmt: skip
+    assert (components.PLANNING_CONNECTION_DB, components.PLANNING_SPLICE_DB) == (0.5, 0.1)
+    # the old names stay, for one release, as aliases of the new ones
+    assert (channels.CONNECTION_LOSS_DB, channels.SPLICE_LOSS_DB) == (0.75, 0.3)
+    assert (interfaces.CONNECTION_LOSS_DB, interfaces.SPLICE_LOSS_DB) == (0.5, 0.1)
+    assert (budget.CONNECTOR_LOSS, budget.SPLICE_LOSS) == (0.5, 0.1)
+    with pytest.raises(ComponentError, match="not a loss allowance"):
+        components.loss_allowance("typical")

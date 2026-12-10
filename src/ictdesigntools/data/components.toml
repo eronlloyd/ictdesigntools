@@ -12,6 +12,11 @@
 # with power shared equally: min_il_db and max_il_db per path. Every row shares the limits in
 # the header of that clause: reflectance at most -40 dB, directivity at least 50 dB and
 # uniformity at most 1.0 x log2(outputs) dB, which optical.components applies.
+#
+# [[loss_allowance]]: the loss a budget allows for each mated pair (connection_db) and each
+# splice (splice_db). "tia-568-3-max" is the standard's maximum, which structured-cabling
+# channels budget with; "planning" is the library's own planning value, which link and
+# transceiver budgets use. optical.components reads both under distinct names.
 
 [[attenuation_grade]]
 slug = "B"
@@ -222,3 +227,15 @@ outputs = 32
 min_il_db = 13.1
 max_il_db = 18.9
 source = "Recommendation ITU-T G.671 (11/2025), clause 6.5 (optical branching components)"
+
+[[loss_allowance]]
+slug = "tia-568-3-max"
+connection_db = 0.75
+splice_db = 0.3
+source = "ANSI/TIA-568.3-D, optical fiber connecting hardware and splice performance: at most 0.75 dB per mated pair and 0.3 dB per fusion or mechanical splice"
+
+[[loss_allowance]]
+slug = "planning"
+connection_db = 0.5
+splice_db = 0.1
+source = "The library's own planning values, not from a standard: a typical mated pair and fusion splice in a link budget, below the ANSI/TIA-568.3-D maxima"

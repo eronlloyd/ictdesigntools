@@ -82,8 +82,10 @@ from . import polarity as pol
 from .assemblies import Assembly, End
 from .splices import _jackets
 
-CONNECTION_LOSS_DB = 0.75  # a mated pair, ANSI/TIA-568.3 maximum
-SPLICE_LOSS_DB = 0.3  # a fusion or mechanical splice, ANSI/TIA-568.3 maximum
+# Deprecated aliases of optical.components.TIA_568_3_MAX_CONNECTION_DB and
+# TIA_568_3_MAX_SPLICE_DB, kept for one release.
+CONNECTION_LOSS_DB = components.TIA_568_3_MAX_CONNECTION_DB
+SPLICE_LOSS_DB = components.TIA_568_3_MAX_SPLICE_DB
 # ANSI/TIA-568.3 maximum cable attenuation, dB/km, by (family, nm): from data/fibers.toml
 # through optical.media, kept here by name for code that read it.
 ATTENUATION_DB_PER_KM = {
@@ -425,7 +427,8 @@ class Channel:
         each category's limits (``copper.transmission``)."""
         if mhz is not None:
             return self._copper_loss(mhz)
-        mated_db = components.grade(grade).max_db if grade else CONNECTION_LOSS_DB
+        mated_db = (components.grade(grade).max_db if grade
+                    else components.TIA_568_3_MAX_CONNECTION_DB)  # fmt: skip
         rows: dict[str, list] = {}
         fiber_km = 0.0
         fiber_db = 0.0
@@ -462,7 +465,8 @@ class Channel:
                                items))  # fmt: skip
         if n := len(rows.get("splices", [])):
             items = tuple(sorted(set(rows["splices"])))
-            out.append(LossRow(f"Splices, {n} × {SPLICE_LOSS_DB:g} dB", n * SPLICE_LOSS_DB,
+            splice_db = components.TIA_568_3_MAX_SPLICE_DB
+            out.append(LossRow(f"Splices, {n} × {splice_db:g} dB", n * splice_db,
                                items))  # fmt: skip
         # Put the fiber first, then parts in the order they add up.
         return out[:1] + sorted(out[1:], key=lambda r: r.what.startswith("PLC"))
