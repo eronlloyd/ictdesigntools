@@ -21,6 +21,7 @@ between, including new data and functions that keep the API compatible.
   labels; `schedule` and `schedule_csv` the patching schedule; `path` a channel's hops with
   the connection count, and `path_drawing` its path trace sheet; `plane_colors` assigns plane
   colors from Okabe and Ito's palette; `rack_list` and `plant` the library's own models.
+  A blog post introduces TRACE, drawn by `examples/blog/trace.py`.
 - Construction-document sheets (#55). `draw.sheets` puts drawings on sheets as a set:
   ISO A, ANSI and ARCH paper with a bordered frame and zone references; standard metric and
   imperial scales only (`scale`, `fit_scale`) and a graphic scale; `View`s that fold a drawing

@@ -184,6 +184,8 @@ from the same plans as the sessions above.
 - [Cable assemblies](2026-12-07-cable-assemblies.md): the patch cords, trunks and breakouts
   at the other end of the fibers, and the [0.4 progress update](2026-12-07-0-4-progress-connections.md)
   they're part of.
+- [Introducing TRACE](2026-12-10-trace.md): the same discipline taken to racks and
+  interconnects, with a record behind the drawings that programs can check.
 - The proposal itself:
   [*You were making fiber splice diagrams wrong*](https://splice.me/blog/you-were-making-fiber-splice-diagrams-wrong/)
   on the Splice.me blog.
