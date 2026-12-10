@@ -37,5 +37,4 @@ Every data file the library reads, generated from the TOML each time the documen
 | [`plugs.toml`](plugs.md) | plug | 7 | provisional |
 | [`poe.toml`](poe.md) | pse_type, power_class, gauge, nec_ampacity, bundle_capacity, installation | 50 | provisional |
 | [`racks.toml`](racks.md) | role, rack_type, device_type | 27 |  |
-| [`sor.toml`](sor.md) | source, sample, check, format_version, block, field, group, event_kind, formula, quirk | 131 |  |
 | [`superpods.toml`](superpods.md) | superpod | 10 |  |

@@ -88,8 +88,6 @@ nav = [
       { "optical.interfaces" = "reference/optical/interfaces.md" },
       { "optical.media" = "reference/optical/media.md" },
       { "optical.osnr" = "reference/optical/osnr.md" },
-      { "optical.otdr" = "reference/optical/otdr.md" },
-      { "optical.otdr.draw" = "reference/optical/otdr/draw.md" },
       { "optical.testing" = "reference/optical/testing.md" },
     ] },
     { "Copper links" = [
@@ -208,7 +206,6 @@ nav = [
       { "plugs.toml" = "reference/data/plugs.md" },
       { "poe.toml" = "reference/data/poe.md" },
       { "racks.toml" = "reference/data/racks.md" },
-      { "sor.toml" = "reference/data/sor.md" },
       { "superpods.toml" = "reference/data/superpods.md" },
     ] },
   ] },
