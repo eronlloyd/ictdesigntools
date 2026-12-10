@@ -332,6 +332,10 @@ between, including new data and functions that keep the API compatible.
   `Arc` is now a true curve (Bézier curves, a quarter turn each) instead of a 72-step
   polyline, and rectangles, circles and lines stay reportlab's own, so files draw as before
   and take as long to write.
+- PNG output draws the primitives of `draw.lower` (#240) instead of each kind of shape, so
+  `draw/png.py` no longer knows about rectangles, rings or dimensions, and a component placed
+  many times is worked out once. Rounded corners are drawn smoother (18 steps a corner, from 8);
+  everything else draws as before, and a drawing of 30,000 shapes draws about 5% faster.
 - One port per interface on equipment (#256). A duplex interface is one port with two
   positions (1 transmit, 2 receive), as TRACE's new rule E-7 asks, so a label names it once and
   a path trace names the lane: `LEAF-1 Eth1.1` reaches `SRV-1 P1.2`, the server's receive,
