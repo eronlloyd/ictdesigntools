@@ -49,6 +49,10 @@ nav = [
     { "Chart a design's numbers" = "howto/charts.md" },
     { "Put drawings on sheets as a construction set" = "howto/drawing-sets.md" },
   ] },
+  { "Standards" = [
+    "standards/index.md",
+    { "TRACE 1.0 (draft)" = "standards/trace.md" },
+  ] },
   # reference: start
   { "Reference" = [
     "reference/index.md",
