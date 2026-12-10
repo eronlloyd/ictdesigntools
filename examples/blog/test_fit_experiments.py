@@ -1,24 +1,30 @@
-"""Stress test the planning tool on synthetic cases that grow in size and complexity.
+"""Algorithmic data hall test fitting, Part 1: the planning tool stress tested on synthetic
+cases that grow in size and complexity, for the research post of that name.
 
 Each iteration composes a synthetic requirement (or a hand-written plan), reports it, test
 fits it, draws the review set, builds the graphs and runs N−1, timing every step. It then
 checks invariants the package must hold whatever the case (the *tool* checks), and grades the
 plan the way a design team would read it (the *design* grade):
 
-    uv run python scripts/planning_stress.py [output folder]
+    uv run python examples/blog/test_fit_experiments.py [output folder]
 
-writes ``results.json``, ``report.md`` and, per iteration, its review set and a PNG of its
-test fit and single line, and its review set as one PDF (``review.pdf``).
+writes ``results.json`` and, per iteration, its review set as SVG and as one PDF
+(``review.pdf``), PNGs of its test fit and single line, its plan file and its power graph.
+``drawings()`` and ``pdfs()`` give the charts, floor plans and review PDFs the post shows;
+``scripts/docs_images.py`` writes them into the docs. Timings vary from run to run; nothing
+the post draws depends on them.
 """
 
+import functools
 import json
 import sys
 import time
 import traceback
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from ictdesigntools.draw import svg_file
+from ictdesigntools.draw import Drawing, svg_file
+from ictdesigntools.draw.chart import Axis, BarChart, Series
 from ictdesigntools.planning import (
     Hall,
     Requirement,
@@ -33,6 +39,7 @@ from ictdesigntools.planning import (
 )
 from ictdesigntools.planning.graphs import cooling_graph, disjoint_paths, network_graph
 from ictdesigntools.planning.reference import availability_class
+from ictdesigntools.planning.review import plan_view, power_single_line
 from ictdesigntools.spaces.capacity import (
     CapacityPlan,
     Floor,
@@ -390,21 +397,32 @@ def stranded(plan, r) -> tuple[float, float]:
     return pct(p_prov, p_load), pct(c_prov, c_load)
 
 
-def run(c: Case, out: Path) -> dict:
+def resolve(c: Case) -> tuple[Case, str]:
+    """The case with its search done: the requirement at the value found, and what was found
+    (the case itself, and "", when it has no search; None for the case when nothing fits)."""
+    if not c.search:
+        return c, ""
+    key, values, largest = c.search
+    best = search(c.requirement, key, values, c.modules, largest=largest, fit=True)
+    if best is None:
+        return None, "no feasible value"
+    return replace(c, requirement=replace(c.requirement, **best.settings)), (
+        f"{key} = {best.settings[key]}"
+    )
+
+
+def run(c: Case, out: Path | None = None) -> dict:
+    """Measure one iteration (and with ``out``, write its files to ``out / c.key``)."""
     t = {}
     m: dict = {"key": c.key, "title": c.title, "why": c.why}
     t0 = time.perf_counter()
     if c.search:
-        key, values, largest = c.search
-        best = search(c.requirement, key, values, c.modules, largest=largest, fit=True)
+        c, found = resolve(c)
         t["search"] = time.perf_counter() - t0
-        if best is None:
-            m["error"] = "no feasible value"
+        if c is None:
+            m["error"] = found
             return m
-        m["search"] = f"{key} = {best.settings[key]}"
-        from dataclasses import replace
-
-        c.requirement = replace(c.requirement, **best.settings)
+        m["search"] = found
     t0 = time.perf_counter()
     if c.limit:
         from ictdesigntools.planning import PlanningError
@@ -437,7 +455,7 @@ def run(c: Case, out: Path) -> dict:
     t["draw"] = time.perf_counter() - t0
     t0 = time.perf_counter()
     g = power_graph(plan, r)
-    sg = space_graph(fit)
+    space_graph(fit)
     cooling_graph(plan, r)
     network_graph(plan, r)
     gens = [n for n, a in g.nodes.items() if a["kind"] == "generator"]
@@ -447,7 +465,19 @@ def run(c: Case, out: Path) -> dict:
     n1 = n_minus_1(plan)
     t["graphs"] = time.perf_counter() - t0
 
-    folder = out / c.key
+    if out is not None:
+        write(out / c.key, m, plan, fit, g, drawings, files)
+    m.update(measures(c, plan, r, fit, spofs, paths, n1, files))
+    m["seconds"] = {k: round(v, 3) for k, v in t.items()}
+    checks = tool_checks(c, plan, r, fit, g, m)
+    m["tool_checks"] = [{"name": n, "ok": ok, "detail": d} for n, ok, d in checks]
+    m["grade"] = grade(m)
+    return m
+
+
+def write(folder: Path, m: dict, plan, fit, g, drawings, files) -> None:
+    """An iteration's files: the review set as SVG and PDF, PNGs of the plan and single
+    line, the plan file and the power graph."""
     folder.mkdir(parents=True, exist_ok=True)
     for name, data in files.items():
         (folder / name).write_bytes(data)
@@ -464,18 +494,23 @@ def run(c: Case, out: Path) -> dict:
         from ictdesigntools.planning import review_pdf
 
         (folder / "review.pdf").write_bytes(review_pdf(plan, fit))
-    except Exception as exc:  # noqa: BLE001 (PDF needs reportlab; record why it failed)
+    except Exception as exc:
         m["pdf_error"] = repr(exc)
     (folder / "plan.toml").write_text(plan.dumps(), encoding="utf-8")
     (folder / "power-graph.json").write_text(g.to_json(), encoding="utf-8")
 
+
+def measures(c: Case, plan, r, fit, spofs, paths, n1, files) -> dict:
+    """What an iteration measures, for its grade and the report."""
+    g = power_graph(plan, r)
+    sg = space_graph(fit)
     probs = list(r.problems) + list(fit.problems)
     params = list(plan.parameters())
     confirmed = sum(p.status == "confirmed" for _, p in params)
     sp, sc = stranded(plan, r)
     klass = c.requirement.availability.upper() if c.requirement else "F3"
     fit_floor = fit.floor_m2
-    m.update({
+    return {
         "class": klass,
         "class_verified": availability_class(klass).verified if c.requirement else False,
         "racks": r.racks, "it_kw": r.it_kw, "facility_kw": r.facility_kw,
@@ -504,12 +539,98 @@ def run(c: Case, out: Path) -> dict:
         "drawings": len(files), "svg_kb": round(sum(len(v) for v in files.values()) / 1024),
         "space_graph": (len(sg.nodes), len(sg.edges)),
         "power_graph": (len(g.nodes), len(g.edges)),
-        "seconds": {k: round(v, 3) for k, v in t.items()},
-    })  # fmt: skip
-    checks = tool_checks(c, plan, r, fit, g, m)
-    m["tool_checks"] = [{"name": n, "ok": ok, "detail": d} for n, ok, d in checks]
-    m["grade"] = grade(m)
-    return m
+    }  # fmt: skip
+
+
+# --- the post's charts, floor plans and PDFs ------------------------------------------------
+
+SHORT = {"I1": "I1 B200, 1 SU, F1", "I2": "I2 H100, 2 SUs, F2", "I3": "I3 B200, 4 SUs, F3",
+         "I4": "I4 GB200, 16 racks, F3", "I5": "I5 GB200, 64 racks, F3",
+         "I6": "I6 GB200, 64 racks, F4", "I7": "I7 GB200, 128 racks, F3",
+         "I8": "I8 GB200, 128 racks, F4", "I9": "I9 fixed site, F3",
+         "I10": "I10 hand-written hall"}  # fmt: skip
+PROVISIONAL = "Provisional: BICSI 002 classes unverified, planning defaults uncalibrated."
+KINDS = {"Computer rooms": ("computer-room",), "MDA": ("mda",),
+         "Electrical": ("electrical-room",), "Mechanical": ("mechanical-room",),
+         "Entrance, telecom and support": ("entrance-room", "telecommunications-room",
+                                           "other")}  # fmt: skip
+
+
+@functools.cache
+def built() -> tuple:
+    """Each graded iteration's case (its search done), plan and test fit, in order."""
+    out = []
+    for c in CASES:
+        if c.limit:
+            continue
+        c, _ = resolve(c)
+        plan = c.plan or compose(c.requirement, c.modules)
+        out.append((c, plan, fit_layout(plan)))
+    return tuple(out)
+
+
+@functools.cache
+def results() -> tuple[dict, ...]:
+    """Each graded iteration measured and graded (its timings vary; nothing drawn uses them)."""
+    return tuple(run(c) for c, _, _ in built())
+
+
+def floor_chart() -> BarChart:
+    """Fitted floor per MW of IT, by iteration."""
+    rs = results()
+    return BarChart([SHORT[m["key"]] for m in rs],
+                    [Series("Fitted floor per MW of IT", [round(m["fit_m2_per_mw"]) for m in rs])],
+                    title="Test-fit floor per MW of IT load", across=True, value_labels=True,
+                    value_axis=Axis("m² per MW"), notes=(PROVISIONAL,), height_mm=110)  # fmt: skip
+
+
+def area_chart() -> BarChart:
+    """The plan's net area by kind of space, as shares, by iteration."""
+    rows = []
+    for _, plan, _ in built():
+        total = sum(s.area_m2.value for s in plan.spaces if s.area_m2)
+        rows.append([100 * sum(s.area_m2.value for s in plan.spaces
+                               if s.area_m2 and s.kind in kinds) / total
+                     for kinds in KINDS.values()])  # fmt: skip
+    series = [Series(name, [round(r[i], 1) for r in rows]) for i, name in enumerate(KINDS)]
+    return BarChart([SHORT[c.key] for c, _, _ in built()], series,
+                    title="Where the floor goes: net area by space, %", stacked=True, across=True,
+                    value_axis=Axis("% of net area", lo=0, hi=100), notes=(PROVISIONAL,),
+                    height_mm=120)  # fmt: skip
+
+
+def grade_chart() -> BarChart:
+    """Each iteration's design score, 0 to 4, labeled with its letter."""
+    rs = results()
+    return BarChart([SHORT[m["key"]] for m in rs],
+                    [Series("Design score", [m["grade"]["score"] for m in rs],
+                            labels=[f"{m['grade']['letter']} ({m['grade']['score']:.2f})"
+                                    for m in rs])],
+                    title="Design grade by iteration (0 to 4)", across=True, value_labels=True,
+                    value_axis=Axis("Score", lo=0, hi=4),
+                    notes=(PROVISIONAL, "Confidence scores 0 or 1 everywhere: nothing is "
+                           "confirmed yet."), height_mm=110)  # fmt: skip
+
+
+def drawings() -> dict[str, Drawing]:
+    """The post's images: three charts, three test fits and a single line."""
+    fits = {c.key: (plan, fit) for c, plan, fit in built()}
+    out = {"test-fit-floor-per-mw.svg": floor_chart().drawing(),
+           "test-fit-area-split.svg": area_chart().drawing(),
+           "test-fit-grades.svg": grade_chart().drawing()}  # fmt: skip
+    for key in ("I1", "I5", "I8", "I10"):
+        out[f"test-fit-{key.lower()}-plan.svg"] = plan_view(fits[key][1])
+    out["test-fit-i8-single-line.svg"] = power_single_line(fits["I8"][0]).drawing()
+    return out
+
+
+def pdfs() -> dict[str, bytes]:
+    """The review set of I1, I5, I8 and I10, each as one PDF (needs ictdesigntools[pdf])."""
+    from ictdesigntools.planning import review_pdf
+
+    fits = {c.key: (plan, fit) for c, plan, fit in built()}
+    return {f"test-fit-{k.lower()}-review.pdf": review_pdf(*fits[k])
+            for k in ("I1", "I5", "I8", "I10")}  # fmt: skip
 
 
 def main(out: Path) -> list[dict]:
