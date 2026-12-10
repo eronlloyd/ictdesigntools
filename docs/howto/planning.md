@@ -239,8 +239,122 @@ every option. The layout's problems then count toward each option's feasibility,
 
 ```
 
+## Draw the review set
+
+[`planning.review`](../reference/planning/review.md) draws everything a design team reviews
+from one plan and its test fit: the floor plan (with section and elevation marks), a section
+through the hall, a row elevation, the power single line, the cooling and network schematics,
+and the capacity stack. `review_set` returns them by file name, and `review_pdf` puts them on
+the pages of one PDF:
+
+```pycon
+>>> from ictdesigntools.planning import review_set
+>>> sorted(review_set(plan, fit))
+['capacity-stack.svg', 'cooling.svg', 'elevation.svg', 'network.svg', 'plan.svg', 'power-single-line.svg', 'section.svg']
+
+```
+
+The single line reads its paths, UPS modules and redundancy from the plan, so a change of
+class redraws it:
+
+![The GB200 plan's power single line: utility, transformer and switchgear, then for each of
+paths A and B a transfer switch with its generator, the UPS modules and a distribution board
+feeding the hall and the MDA](images/planning-single-line.svg)
+
+## Check the plan as graphs
+
+Drawings show whether an option fits; [`planning.graphs`](../reference/planning/graphs.md)
+shows whether it works. `power_graph` turns the plan into utility, transformer, switchgear,
+each path's transfer switch and generator, its UPS modules and distribution board, and the
+spaces they feed. `single_points_of_failure` finds the nodes whose loss alone cuts a space
+off, and `n_minus_1` fails each node in turn and checks the UPS capacity still connected
+against the load:
+
+```pycon
+>>> from ictdesigntools.planning import n_minus_1, power_graph, single_points_of_failure
+>>> g = power_graph(plan)
+>>> single_points_of_failure(g, ["utility", "gen:A", "gen:B"], ["space:DH-1"])
+[]
+>>> for f in n_minus_1(plan):
+...     for p in f.problems:
+...         print(p.message)
+ats:A out: 5,000 kW of UPS left for 8,720 kW of IT load.
+dist:A out: 5,000 kW of UPS left for 8,720 kW of IT load.
+ats:B out: 5,000 kW of UPS left for 8,720 kW of IT load.
+dist:B out: 5,000 kW of UPS left for 8,720 kW of IT load.
+
+```
+
+Every space has two paths, but the report counts one N+1 set of UPS modules for the whole
+load, and the graph splits that set over the paths, so a whole path out leaves too little UPS.
+The F3 row reads "two distribution paths, each N+1": if that means each path carries the
+load alone, the plan needs an N+1 set on each path, or 2N as F4 has. Which reading holds waits
+on the standard itself ([#198](https://github.com/eronlloyd/ictdesigntools/issues/198)), and
+the graph is how the question shows up.
+
+`cooling_graph`, `network_graph` and `space_graph` (the rooms, rows and racks of the test fit,
+with the rooms that share a wall) work the same way. Every graph exports as JSON
+(`to_json`), to NetworkX (`to_networkx`) or as cells for Topologic (`topologic_cells`, and
+`to_topologic` where TopologicPy is installed; it is not a dependency).
+
+## Run a study from a case file
+
+A study is easier to review, repeat and hand on as a file than as code.
+[`planning.case`](../reference/planning/case.md) reads a TOML case file: the requirement,
+the modules' settings, the ranges to sweep and how to choose. The example case,
+`examples/planning/dc2.case.toml`, sweeps the GB200 study over two classes, two power blocks
+and three row lengths, test fitting every option:
+
+```toml
+[requirement]
+name = "DC-2 study"
+system = "dgx-gb200"
+gpus = 4608
+availability = "F3"
+utility_kw = 20000
+phases = 2
+
+[modules.Hall]
+racks_per_row = 16
+
+[sweep]
+availability = ["F3", "F4"]
+"Power.block_kw" = [1250, 2500]
+"Hall.racks_per_row" = [12, 16, 18]
+
+[study]
+objectives = ["fit_floor_m2", "ups_modules", "stranded_power_kw"]
+weights = { fit_floor_m2 = 2, ups_modules = 1, stranded_power_kw = 1 }
+fit = true
+```
+
+`run` sweeps it, keeps the Pareto front on the objectives, ranks the front by the weights and
+checks the chosen option for N−1:
+
+```pycon
+>>> from ictdesigntools.planning import case
+>>> study = case.run(case.load("examples/planning/dc2.case.toml"))
+>>> len(study.options), [o.label() for o in study.front]
+(12, ['availability=F3, Power.block_kw=1250, Hall.racks_per_row=16'])
+>>> len(study.failures)
+4
+
+```
+
+`case.write(study, folder)` writes what the team reviews: the option table (`options.csv`),
+the chosen plan as a capacity plan file (`plan.toml`, which `CapacityPlan.load` reads back),
+`summary.md`, the review set's drawings, `review.pdf` with `pdf=True`, and the power graph
+(`power-graph.json`). The [command line](command-line.md) does it all in one step:
+
+```sh
+ictutils plan examples/planning/dc2.case.toml -o build/dc2 --pdf
+```
+
+It prints the option table, reports each N−1 failure on standard error, and exits 1 when no
+option is feasible, so a case can run in CI each time its file changes.
+
 ## What's next
 
-Review drawings from the chosen option
-([#202](https://github.com/eronlloyd/ictdesigntools/issues/202)) and graphs for analysis
-([#203](https://github.com/eronlloyd/ictdesigntools/issues/203)).
+The availability classes wait to be checked against ANSI/BICSI 002 itself
+([#198](https://github.com/eronlloyd/ictdesigntools/issues/198)), and with them the
+redundancy each path carries.

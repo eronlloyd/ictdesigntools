@@ -1,0 +1,27 @@
+# A planning case (#204): a GB200 NVL72 cluster of 4,608 GPUs on a 20 MW site, built in two
+# phases. Run it with
+#
+#     ictutils plan examples/planning/dc2.case.toml -o build/dc2 --pdf
+#
+# for the option table, the chosen plan file, a summary and the review set.
+
+[requirement]
+name = "DC-2 study"
+system = "dgx-gb200"
+gpus = 4608
+availability = "F3"
+utility_kw = 20000
+phases = 2
+
+[modules.Hall]
+racks_per_row = 16
+
+[sweep]
+availability = ["F3", "F4"]
+"Power.block_kw" = [1250, 2500]
+"Hall.racks_per_row" = [12, 16, 18]
+
+[study]
+objectives = ["fit_floor_m2", "ups_modules", "stranded_power_kw"]
+weights = { fit_floor_m2 = 2, ups_modules = 1, stranded_power_kw = 1 }
+fit = true

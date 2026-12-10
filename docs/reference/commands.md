@@ -63,3 +63,15 @@ List WDM channels: a DWDM fixed grid or the CWDM wavelengths.
 | `kind` | which grid (one of `dwdm`, `cwdm`) |
 | `--spacing` *SPACING* | DWDM spacing, GHz (default `100`) |
 | `--band` *BAND* | DWDM band (O, E, S, C, L, U) (default `C`) |
+
+## `ictutils plan`
+
+Run a planning case: sweep, choose, check N-1, draw the review.
+
+| Argument | Description |
+|---|---|
+| `--json` | print JSON instead of text |
+| `case` | the case file, TOML (- for standard input) |
+| `-o`, `--out` *OUT* | folder for the options, plan, summary and drawings |
+| `--pdf` | also write the review set as one PDF |
+| `--no-fit` | skip the test fit of each option |

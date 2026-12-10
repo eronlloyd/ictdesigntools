@@ -4,11 +4,11 @@ A GB200 NVL72 cluster of 4,608 GPUs, composed at availability classes F2, F3 and
 capacity plan, then reported, checked and listed by discipline, with the open assumptions
 each discipline has to confirm (#199); swept over class and power block, and searched for
 the most scalable units a site holds (#200); and test fit on a floor, checked and drawn
-(#201).
+(#201); drawn as a review set (#202) and checked for N-1 on its power graph (#203).
 
     uv run python examples/planning/size_hall.py [output folder]
 
-prints the study and writes the test fit as planning-test-fit.svg.
+prints the study and writes the test fit and single line as SVG.
 """
 
 import sys
@@ -25,6 +25,8 @@ from ictdesigntools.planning import (
     search,
     sweep,
 )
+from ictdesigntools.planning.graphs import n_minus_1
+from ictdesigntools.planning.review import power_single_line
 from ictdesigntools.planning.sweep import csv
 from ictdesigntools.spaces.capacity import register, report, view
 from ictdesigntools.spaces.floor import floor_plan
@@ -34,10 +36,12 @@ GB200 = Requirement("GB200 4,608 GPUs, F3", system="dgx-gb200", gpus=4608, avail
 
 
 def drawings() -> dict[str, Drawing]:
-    """The GB200 plan's test fit, drawn."""
-    fit = fit_layout(compose(GB200))
+    """The GB200 plan's test fit and its power single line, drawn."""
+    plan = compose(GB200)
+    fit = fit_layout(plan)
     title = f"{GB200.name}: test fit, {fit.floor_m2:,.0f} m²"
-    return {"planning-test-fit.svg": floor_plan(fit.layout, title=title)}
+    return {"planning-test-fit.svg": floor_plan(fit.layout, title=title),
+            "planning-single-line.svg": power_single_line(plan).drawing()}  # fmt: skip
 
 
 def main(out: Path) -> None:
@@ -78,6 +82,11 @@ def main(out: Path) -> None:
           f"{'passes' if fit.passes else 'fails'}")  # fmt: skip
     for p in fit.problems:
         print(f"  {p.severity}: {p.message}")
+    print()
+    print("N-1 on the power graph, the failures the plan can't carry:")
+    for f in n_minus_1(compose(GB200)):
+        for p in f.problems:
+            print(f"  {p.message}")
     out.mkdir(parents=True, exist_ok=True)
     for name, d in drawings().items():
         (out / name).write_bytes(svg_file(d))

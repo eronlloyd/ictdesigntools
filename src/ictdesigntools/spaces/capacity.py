@@ -45,6 +45,7 @@ ISO/IEC 30134-2 defines it for energy, used here as a design figure for sizing.
 """
 
 import itertools
+import json
 import math
 import tomllib
 from dataclasses import dataclass, field, fields
@@ -306,6 +307,39 @@ class CapacityPlan:
         """A plan from a TOML file."""
         return cls.loads(Path(path).read_text(encoding="utf-8"))
 
+    def to_dict(self) -> dict:
+        """The plan as data for TOML, the inverse of ``from_dict``: a parameter is a table of
+        its value, owner, status and the source and note it has, and a field not set is left
+        out."""
+
+        def params(obj, keep=()) -> dict:
+            out = {k: getattr(obj, k) for k in keep}
+            for name, p in obj.parameters():
+                out[name] = {k: v for k, v in (("value", p.value), ("owner", p.owner),
+                             ("status", p.status), ("source", p.source), ("note", p.note))
+                             if v != ""}  # fmt: skip
+            return out
+
+        data: dict = {"schema": SCHEMA, "name": self.name}
+        if self.revision:
+            data["revision"] = self.revision
+        data["basis"] = params(self.basis)
+        data["profiles"] = [params(p, ("slug",)) for p in self.profiles]
+        data["floors"] = [params(f, ("level", "name") if f.name else ("level",))
+                          for f in self.floors]  # fmt: skip
+        data["spaces"] = []
+        for s in self.spaces:
+            keep = ("name", "kind") + (("floor",) if s.floor is not None else ())
+            d = params(s, keep)
+            if s.rows:
+                d["rows"] = [params(r, ("name", "profile", "phase")) for r in s.rows]
+            data["spaces"].append(d)
+        return data
+
+    def dumps(self) -> str:
+        """The plan as TOML text that ``loads`` reads back to an equal plan."""
+        return _toml_dumps(self.to_dict())
+
     def profile(self, slug: str) -> RackProfile | None:
         return next((p for p in self.profiles if p.slug == slug), None)
 
@@ -329,6 +363,35 @@ class CapacityPlan:
             for r in s.rows:
                 for name, p in r.parameters():
                     yield f"spaces.{s.name}.rows.{r.name}.{name}", p
+
+
+def _toml_value(v) -> str:
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, int | float):
+        return repr(v)
+    if isinstance(v, dict):
+        return "{ " + ", ".join(f"{k} = {_toml_value(x)}" for k, x in v.items()) + " }"
+    if isinstance(v, list):
+        return "[" + ", ".join(_toml_value(x) for x in v) + "]"
+    return json.dumps(str(v), ensure_ascii=False)  # a JSON string is a TOML basic string
+
+
+def _toml_dumps(data: dict, prefix: str = "") -> str:
+    """TOML for nested data of tables, arrays of tables and plain values; a table whose
+    values are all plain values is written inline."""
+    lines, tables = [], []
+    for k, v in data.items():
+        if isinstance(v, list) and v and all(isinstance(x, dict) for x in v):
+            tables += [(f"[[{prefix}{k}]]", x, f"{prefix}{k}.") for x in v]
+        elif isinstance(v, dict) and any(isinstance(x, dict | list) for x in v.values()):
+            tables.append((f"[{prefix}{k}]", v, f"{prefix}{k}."))
+        else:
+            lines.append(f"{k} = {_toml_value(v)}")
+    out = "\n".join(lines)
+    for head, body, sub in tables:
+        out += f"\n\n{head}\n" + _toml_dumps(body, sub)
+    return out.strip("\n") + "\n"
 
 
 # --- reference data and arithmetic -----------------------------------------------------------
