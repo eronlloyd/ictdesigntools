@@ -8,6 +8,15 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- One drawing font (#239). Every output sets text in DejaVu Sans 2.37, which now comes with
+  the package (`draw.text.FONT_FILE`, about 740 kB): the SVG names it first, PDFs embed it (so
+  `⌀` and other symbols print instead of a box) and PNGs draw with it. `draw.text` reads its
+  widths from the font itself, so labels fitted there fit in every output; `has_glyph` says
+  whether the font draws a character.
+- Multi-line `Text` (#239): a newline starts a new line, `line_spacing` (1.2 by default) times
+  the size below, and `valign` places the lines by the top of the capitals, the middle, the
+  last baseline or the first. Every output sets text on the same baselines
+  (`draw.text.baselines`); DXF writes several lines as MTEXT.
 - Hatches in every output (#237). A `Style(hatch=Hatch("ANSI31"))` on a `Rect`, `Circle` or
   `Polygon` is drawn in SVG, PDF and PNG as strokes over the fill, lined up with the native
   HATCH that DXF writes: ANSI31 to ANSI38, AR-CONC, AR-SAND, DOTS, EARTH, GRAVEL and NET, from
@@ -315,6 +324,15 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- Text is fitted to DejaVu Sans instead of Helvetica (#239). DejaVu is about 7% wider, so
+  `fit_size`, `truncate` and `wrap` give smaller or shorter labels and boxes sized to their text
+  are a little wider. Text is centered on the height of its capitals in every output; the SVG
+  sets it on its baseline rather than with `dominant-baseline`. The splice diagram's fiber
+  column is 25 mm wide (from 24 mm), so every spare label still fits.
+- `draw.png` draws text in the bundled font by default and no longer looks for a system font:
+  `draw.png.FONTS` is gone, and `font=` still takes another file. PNG text no longer kerns, so it
+  is as wide as the PDF's and as `draw.text` says. DXF text heights are the font's capitals and
+  its `Standard` style names `DejaVuSans.ttf`.
 - PNG output draws a drawing too big to supersample at once in bands instead of refusing it, so
   the 258-rack GB200 test fit writes 3,000 px wide (3,000 × 8,616) in 3.5 s; only the finished
   image is limited to 40 million pixels (#233).

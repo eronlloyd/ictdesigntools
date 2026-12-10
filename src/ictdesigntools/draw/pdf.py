@@ -45,6 +45,7 @@ from .shapes import (
     Text,
     Use,
 )
+from .text import FONT_FILE, LINE_SPACING, baselines
 from .transform import Transform
 
 
@@ -53,6 +54,20 @@ def _reportlab():
         import reportlab  # noqa: F401
     except ImportError as e:  # pragma: no cover - depends on the environment
         raise ImportError("PDF output needs reportlab: pip install ictdesigntools[pdf]") from e
+
+
+# The name the bundled font is registered under in reportlab; PDFs embed the glyphs they use.
+PDF_FONT = "DejaVuSans"
+
+
+def _font() -> str:
+    """Register the bundled font with reportlab, once, and give its name."""
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+
+    if PDF_FONT not in pdfmetrics.getRegisteredFontNames():
+        pdfmetrics.registerFont(TTFont(PDF_FONT, FONT_FILE))
+    return PDF_FONT
 
 
 def _t(t: Transform) -> tuple[float, ...]:
@@ -100,10 +115,14 @@ def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
             shape.strokeDashArray = list(pattern)
         return shape
 
-    def text(group, x, y, s, size, color, anchor, rotate):
+    face = _font()
+
+    def text(group, x, y, s, size, color, anchor, rotate, valign="middle",
+             line_spacing=LINE_SPACING):  # fmt: skip
         place = Transform.translate(x, y) @ Transform.rotate(rotate) @ Transform.scale(1, -1)
-        g = RGroup(String(0, -size * 0.35, s, fontName="Helvetica", fontSize=size,
-                          fillColor=col(color), textAnchor=anchor))  # fmt: skip
+        g = RGroup(*(String(0, -below, row, fontName=face, fontSize=size, fillColor=col(color),
+                            textAnchor=anchor)
+                     for row, below in baselines(s, size, valign, line_spacing)))  # fmt: skip
         g.transform = _t(place)
         group.add(g)
 
@@ -179,7 +198,8 @@ def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
                     group.add(path(head, True, s.stroke, None))
             elif isinstance(it, Text):
                 s = drawing.style(it, theme)
-                text(group, it.x, it.y, it.text, it.size, s.color, it.anchor, it.rotate)
+                text(group, it.x, it.y, it.text, it.size, s.color, it.anchor, it.rotate,
+                     it.valign, it.line_spacing)  # fmt: skip
             elif isinstance(it, Dim):
                 line, ext, ticks, (tx, ty, rot) = dim_geometry(it, drawing.font)
                 segments(group, [line, *ext, *ticks], MUTED, sw)

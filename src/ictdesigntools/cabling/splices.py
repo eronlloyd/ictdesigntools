@@ -317,7 +317,7 @@ def schedule_csv(plan: SplicePlan) -> str:
 # they go, never by the fiber color code (4.7).
 
 PITCH = 4.0  # mm: title block, header, fiber rows and the gaps between cables, all the same
-TUBE_W, FIBER_W, TRAY_COL_W = 16.0, 24.0, 12.0
+TUBE_W, FIBER_W, TRAY_COL_W = 16.0, 25.0, 12.0
 LEAD = 6.0  # level run where a splice leaves or meets a face
 SPAN = 80.0  # room between the columns
 # Cable faces hold their data in black and white (4.7): neutral grays only, no tints.

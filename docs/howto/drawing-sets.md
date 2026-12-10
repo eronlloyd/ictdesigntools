@@ -99,6 +99,25 @@ styles), with lines no thinner than the set's `min_line_mm`. `crop` shows part o
 for an enlarged plan, cutting lines and outlines at the crop's edges; `min_text_mm` makes the
 view's text annotative, set at that size when it would print smaller.
 
+## Text on the sheets
+
+Every output sets text in DejaVu Sans, an open font that comes with the library: the SVG names
+it first, the PDF embeds it and the PNG draws with it, so a label fitted with
+[`draw.text`](../reference/draw/text.md) fits in each of them. A newline starts a new line,
+`line_spacing` times the size below, and `valign` places the lines from the point given: by the
+top of the capitals (`top`), the middle (`middle`, the default), the last baseline (`bottom`)
+or the first (`baseline`):
+
+```pycon
+>>> from ictdesigntools.draw import Text
+>>> from ictdesigntools.draw.text import has_glyph, text_height, text_width
+>>> note = Text(150, 20, "Fill trays to 50 %\nat most", 2.5, anchor="start", valign="top")
+>>> round(text_width(note.text, note.size), 2), round(text_height(note.text, note.size), 2)
+(21.09, 4.82)
+>>> has_glyph("⌀")
+True
+```
+
 ## Checking the set
 
 `check` finds what would be wrong on paper: a sheet number that isn't a UDS number, repeated

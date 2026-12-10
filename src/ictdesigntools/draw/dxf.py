@@ -10,6 +10,7 @@ DXF has y up, so the drawing is flipped on the way out. Circles must not be scal
 """
 
 import io
+from pathlib import Path
 
 from ..data import rows
 from .drawing import (
@@ -38,10 +39,12 @@ from .shapes import (
     Text,
     Use,
 )
+from .text import CAP_HEIGHT, FONT_FILE, baselines
 from .transform import Transform
 
 FLIP = Transform.scale(1, -1)
-_ALIGN = {"start": "LEFT", "middle": "MIDDLE_CENTER", "end": "RIGHT"}
+_ALIGN = {"start": "LEFT", "middle": "CENTER", "end": "RIGHT"}  # on the baseline
+_ATTACH = {"start": 1, "middle": 2, "end": 3}  # MTEXT top left, center and right
 
 
 def _ezdxf():
@@ -78,6 +81,7 @@ def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None, *,
 
     doc = ezdxf.new("R2018", setup=True)
     doc.units = units.MM if drawing.units == "mm" else units.IN
+    doc.styles.get("Standard").dxf.font = Path(FONT_FILE).name  # the outputs' face, if installed
     doc.header["$MEASUREMENT"] = 1 if drawing.units == "mm" else 0
 
     def rename(name: str) -> str | None:
@@ -218,11 +222,25 @@ def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None, *,
                     e = space.add_hatch(dxfattribs=attrs(it))
                     e.paths.add_polyline_path([P(x, y) for x, y in head], is_closed=True)
             elif isinstance(it, Text):
-                x, y = world.apply(it.x, it.y)
-                rotation = (t @ Transform.rotate(it.rotate)).rotation
-                e = space.add_text(it.text, height=it.size * 0.7 * k,
-                                   dxfattribs=attrs(it) | {"rotation": rotation})  # fmt: skip
-                e.set_placement((x, y), align=TextEntityAlignment[_ALIGN[it.anchor]])
+                spin = Transform.rotate(it.rotate)
+                rotation = (t @ spin).rotation
+                rows = baselines(it.text, it.size, it.valign, it.line_spacing)
+                # DXF text heights are of the capitals; placed by the first baseline (TEXT)
+                # or the top of the capitals (MTEXT, for more than one line).
+                below = rows[0][1] - (it.size * CAP_HEIGHT if len(rows) > 1 else 0.0)
+                ox, oy = spin.vector(0.0, below)
+                at = P(it.x + ox, it.y + oy)
+                if len(rows) == 1:
+                    e = space.add_text(it.text, height=it.size * CAP_HEIGHT * k,
+                                       dxfattribs=attrs(it) | {"rotation": rotation})  # fmt: skip
+                    e.set_placement(at, align=TextEntityAlignment[_ALIGN[it.anchor]])
+                else:
+                    e = space.add_mtext(it.text, dxfattribs=attrs(it) | {
+                        "char_height": it.size * CAP_HEIGHT * k, "rotation": rotation,
+                        "insert": at, "attachment_point": _ATTACH[it.anchor],
+                        # MTEXT's single spacing is 5/3 of the capitals' height.
+                        "line_spacing_factor": it.line_spacing / (CAP_HEIGHT * 5 / 3),
+                    })  # fmt: skip
             elif isinstance(it, Dim):
                 if it.vertical:
                     base = (it.x1 + it.offset, (it.y1 + it.y2) / 2)

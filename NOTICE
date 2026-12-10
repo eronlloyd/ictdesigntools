@@ -13,3 +13,8 @@ The OTDR field table (src/ictdesigntools/data/sor.toml) draws on:
   (https://github.com/BaldrAI/OpenSOD)
 - OTDRFile, Copyright BaldrAI Ltd., Apache License 2.0 (https://github.com/BaldrAI/OTDRFile)
 - sor-format by otdrmaster, CC BY 4.0 (https://github.com/otdrmaster/sor-format)
+
+The drawing font (src/ictdesigntools/draw/fonts/DejaVuSans.ttf) is DejaVu Sans 2.37, unmodified:
+- DejaVu fonts, changes in the public domain; Bitstream Vera Fonts, Copyright 2003 Bitstream,
+  Inc.; Arev Fonts, Copyright 2006 Tavmjong Bah. Under the license in
+  src/ictdesigntools/draw/fonts/LICENSE-DejaVu.txt (https://dejavu-fonts.github.io/)

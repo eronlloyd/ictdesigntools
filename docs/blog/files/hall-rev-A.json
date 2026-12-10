@@ -8197,7 +8197,7 @@
     "type": "Polygon"
    },
    {
-    "size": 102.292101,
+    "size": 92.615359,
     "style": "keepout-label",
     "text": "Column B-2",
     "type": "Text",
@@ -8228,7 +8228,7 @@
     "type": "Polygon"
    },
    {
-    "size": 102.292101,
+    "size": 92.615359,
     "style": "keepout-label",
     "text": "Column B-3",
     "type": "Text",
@@ -8354,7 +8354,7 @@
     "type": "Polygon"
    },
    {
-    "size": 100.871731,
+    "size": 91.884347,
     "style": "keepout-label",
     "text": "PDU-1 working space (NEC 110.26)",
     "type": "Text",
@@ -10770,13 +10770,13 @@
     "y": 1300
    },
    {
-    "h": 1867.56,
+    "h": 2075.859375,
     "rx": 40,
     "style": "pathway-tag",
     "type": "Rect",
     "w": 220,
     "x": 4390,
-    "y": 8332.44
+    "y": 8124.140625
    },
    {
     "anchor": "start",
@@ -10802,8 +10802,8 @@
     "rx": 40,
     "style": "pathway-tag",
     "type": "Rect",
-    "w": 2040.96,
-    "x": 2459.04,
+    "w": 2277.949219,
+    "x": 2222.050781,
     "y": 1490
    },
    {
@@ -10812,7 +10812,7 @@
     "style": "pathway-label",
     "text": "Entrance tray · 450 wide · 2900 AFF",
     "type": "Text",
-    "x": 2519.04,
+    "x": 2282.050781,
     "y": 1600
    },
    {
@@ -10834,13 +10834,13 @@
     "y": 3375
    },
    {
-    "h": 1827.36,
+    "h": 2018.320312,
     "rx": 40,
     "style": "pathway-tag",
     "type": "Rect",
     "w": 220,
     "x": 1690,
-    "y": 6772.64
+    "y": 6581.679688
    },
    {
     "anchor": "start",
@@ -10866,8 +10866,8 @@
     "rx": 40,
     "style": "pathway-tag",
     "type": "Rect",
-    "w": 2047.56,
-    "x": 15352.44,
+    "w": 2256.914062,
+    "x": 15143.085938,
     "y": 2955
    },
    {
@@ -10876,7 +10876,7 @@
     "style": "pathway-label",
     "text": "Row A ladder · 450 wide · 2700 AFF",
     "type": "Text",
-    "x": 15412.44,
+    "x": 15203.085938,
     "y": 3065
    },
    {
@@ -10893,8 +10893,8 @@
     "rx": 40,
     "style": "pathway-tag",
     "type": "Rect",
-    "w": 2047.56,
-    "x": 15352.44,
+    "w": 2257.148438,
+    "x": 15142.851562,
     "y": 5225
    },
    {
@@ -10903,7 +10903,7 @@
     "style": "pathway-label",
     "text": "Row B ladder · 450 wide · 2700 AFF",
     "type": "Text",
-    "x": 15412.44,
+    "x": 15202.851562,
     "y": 5335
    },
    {
@@ -10920,8 +10920,8 @@
     "rx": 40,
     "style": "pathway-tag",
     "type": "Rect",
-    "w": 2054.16,
-    "x": 15345.84,
+    "w": 2258.613281,
+    "x": 15141.386719,
     "y": 7755
    },
    {
@@ -10930,7 +10930,7 @@
     "style": "pathway-label",
     "text": "Row C ladder · 450 wide · 2700 AFF",
     "type": "Text",
-    "x": 15405.84,
+    "x": 15201.386719,
     "y": 7865
    },
    {
@@ -10947,8 +10947,8 @@
     "rx": 40,
     "style": "pathway-tag",
     "type": "Rect",
-    "w": 2054.16,
-    "x": 15345.84,
+    "w": 2267.226562,
+    "x": 15132.773438,
     "y": 10025
    },
    {
@@ -10957,7 +10957,7 @@
     "style": "pathway-label",
     "text": "Row D ladder · 450 wide · 2700 AFF",
     "type": "Text",
-    "x": 15405.84,
+    "x": 15192.773438,
     "y": 10135
    },
    {
@@ -10965,8 +10965,8 @@
     "rx": 40,
     "style": "pathway-tag",
     "type": "Rect",
-    "w": 2694.6,
-    "x": 12905.4,
+    "w": 3007.441406,
+    "x": 12592.558594,
     "y": 6490
    },
    {
@@ -10975,7 +10975,7 @@
     "style": "pathway-label",
     "text": "Power, under the hot aisle · 300 wide · -300 AFF",
     "type": "Text",
-    "x": 12965.4,
+    "x": 12652.558594,
     "y": 6600
    },
    {
@@ -11834,13 +11834,13 @@
   "title": "Data hall 1 · layout",
   "view": [
    -1700,
-   -2360,
-   24788.75,
-   17930
+   -2316.640625,
+   24999.775391,
+   17900.688477
   ]
  },
  "format": "ictdesigntools.drawing",
- "hash": "sha256:6efa4b1c6e5f1daf763433a3e3397567cc5f11c619e971e55081e500ab6ecc6e",
+ "hash": "sha256:1b24b73bdbb87b22924e26fa36f4afd6852baff67134c7ac1591ae8901f65855",
  "library": "0.3.2",
  "revision": {
   "by": "EL",

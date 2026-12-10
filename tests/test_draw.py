@@ -36,12 +36,14 @@ from ictdesigntools.draw import (
     stack,
     standard_layers,
     svg_file,
+    text,
     text_width,
     to_svg,
     translate,
     truncate,
     wrap,
 )
+from ictdesigntools.draw.drawing import text_box
 
 
 def close(a, b, tol=1e-9):
@@ -184,11 +186,54 @@ class TestSvg:
 
 
 class TestText:
-    def test_widths_match_helvetica(self):
-        pdfmetrics = pytest.importorskip("reportlab.pdfbase.pdfmetrics")
-        for s in ("24-port patch panel", "WWW", "il1", "Cat 6A · 23 AWG", "4 × 1¼ in – 90°"):
-            assert math.isclose(text_width(s, 10), pdfmetrics.stringWidth(s, "Helvetica", 10),
-                                rel_tol=0.02)  # fmt: skip
+    def test_widths_are_the_bundled_fonts(self):
+        ttlib = pytest.importorskip("fontTools.ttLib")
+        font = ttlib.TTFont(text.FONT_FILE)
+        cmap, hmtx, em = font.getBestCmap(), font["hmtx"], font["head"].unitsPerEm
+        for s in (
+            "24-port patch panel",
+            "WWW",
+            "il1",
+            "Cat 6A · 23 AWG",
+            "4 × 1¼ in – 90°",
+            "⌀ 25",
+        ):
+            expected = sum(hmtx[cmap[ord(c)]][0] for c in s) * 10 / em
+            assert math.isclose(text_width(s, 10), expected)
+        assert math.isclose(text.CAP_HEIGHT, font["glyf"]["H"].yMax / em)
+        assert math.isclose(text.DESCENT, -font["hhea"].descent / em)
+
+    def test_widths_are_what_png_draws(self):
+        image_font = pytest.importorskip("PIL.ImageFont")
+        f = image_font.truetype(text.FONT_FILE, 1000, layout_engine=image_font.Layout.BASIC)
+        for s in ("Main distribution area", "AV To", "1,604 m³/min ±0.5"):
+            assert math.isclose(text_width(s, 1000), f.getlength(s), rel_tol=0.002)
+
+    def test_the_font_draws_the_symbols_drawings_use(self):
+        assert all(text.has_glyph(c) for c in "⌀±×−–—°²³µΩΦ≤≥→·½")
+        assert not text.has_glyph("中")
+
+    def test_lines_and_baselines(self):
+        assert text_width("short\nmuch longer", 10) == text_width("much longer", 10)
+        cap, step = 10 * text.CAP_HEIGHT, 12.0
+        assert text.text_height("A\nB\nC", 10) == pytest.approx(cap + 2 * step)
+        rows = {v: [b for _, b in text.baselines("A\nB", 10, v)] for v in text.VALIGNS}
+        assert rows["baseline"] == [0, step]
+        assert rows["top"] == pytest.approx([cap, cap + step])
+        assert rows["bottom"] == pytest.approx([-step, 0])
+        assert rows["middle"] == pytest.approx([(cap - step) / 2, (cap + step) / 2])
+        assert text.baselines("A", 10)[0][1] == pytest.approx(cap / 2)  # centered on capitals
+        with pytest.raises(ValueError, match="valign"):
+            text.baselines("A", 10, "center")
+
+    def test_a_text_box_covers_its_lines(self):
+        one, two = Text(0, 0, "Rack", 10), Text(0, 0, "Rack\nRow A", 10, valign="top")
+        ys = [y for _, y in text_box(one)]
+        assert min(ys) == pytest.approx(-10 * text.CAP_HEIGHT / 2)
+        ys = [y for _, y in text_box(two)]
+        assert min(ys) == 0 and max(ys) == pytest.approx(
+            10 * (text.CAP_HEIGHT + 1.2 + text.DESCENT)
+        )
 
     def test_fit_truncate_wrap(self):
         w = text_width("Patch panel", 10)

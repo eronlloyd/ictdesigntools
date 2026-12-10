@@ -1196,11 +1196,6 @@ def pdf() -> bytes:
     return ss.pdf()
 
 
-# A face with Helvetica's widths, which the sheets' text is fitted to, for the PNGs.
-_LIBERATION = Path("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf")
-FONT = str(_LIBERATION) if _LIBERATION.exists() else None
-
-
 def main(out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     ss, lay, tr = build()
@@ -1219,7 +1214,7 @@ def main(out: Path) -> None:
     try:
         from ictdesigntools.draw.png import png_files
 
-        for p, png in zip(pages, png_files(pages, width_px=3000, font=FONT), strict=True):
+        for p, png in zip(pages, png_files(pages, width_px=3000), strict=True):
             (out / f"{p.title.split(' ', 1)[0].lower()}.png").write_bytes(png)
     except ImportError:
         pass
