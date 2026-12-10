@@ -328,6 +328,10 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- PNG output draws the primitives of `draw.lower` (#240) instead of each kind of shape, so
+  `draw/png.py` no longer knows about rectangles, rings or dimensions, and a component placed
+  many times is worked out once. Rounded corners are drawn smoother (18 steps a corner, from 8);
+  everything else draws as before, and a drawing of 30,000 shapes draws about 5% faster.
 - PNG pages draw about twice as fast (#233): the supersampled canvas is a whole number of
   pixels to each one and is averaged down (`Image.reduce`) instead of resampled with Lanczos,
   the same picture at full size (under 0.01% of pixels differ on the H100 set) in about a third

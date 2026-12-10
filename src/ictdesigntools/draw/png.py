@@ -16,24 +16,10 @@ b'\\x89PNG\\r\\n\\x1a\\n'
 import itertools
 import math
 
-from .drawing import (
-    MUTED,
-    SEP,
-    SOIL,
-    Drawing,
-    arc_points,
-    arrowheads,
-    dash_pattern,
-    dim_geometry,
-    earth_strokes,
-    hatch_look,
-    hatch_outline,
-    hatch_segments,
-    hex6,
-    rect_points,
-)
-from .shapes import Arc, Circle, Dim, Earth, Line, Polygon, Polyline, Rect, Ring, Style, Text
-from .text import FONT_FILE, LINE_SPACING, baselines
+from .drawing import SEP, Drawing, hex6
+from .lower import PathOp, TextOp, flatten, leaves, lower
+from .shapes import Style
+from .text import FONT_FILE
 from .transform import Transform
 
 MAX_PIXELS = 40_000_000  # of the supersampled canvas, about 160 MB as RGBA
@@ -109,14 +95,36 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
             fonts[size] = ImageFont.truetype(face, size, layout_engine=ImageFont.Layout.BASIC)
         return fonts[size]
 
+    hidden: dict[str, bool] = {}
+
+    def shown(layer: str) -> bool:
+        """Whether a layer and every layer above it is visible, as SVG and PDF show them."""
+        if layer not in hidden:
+            parts = layer.split(SEP)
+            hidden[layer] = any(not drawing.layer(SEP.join(parts[:i])).visible
+                                for i in range(1, len(parts) + 1))  # fmt: skip
+        return not hidden[layer]
+
+    # The primitives drawn, each path flattened once (a component's once for all its places)
+    # and drawn into every band.
+    flat: dict[int, list] = {}
+    prims = []
+    for op, t0 in leaves(lower(drawing, theme, layers=False)):
+        if not shown(op.layer):
+            continue
+        if isinstance(op, PathOp):
+            if id(op) not in flat:
+                flat[id(op)] = flatten(op.segments)
+            prims.append((op, t0, flat[id(op)]))
+        else:
+            prims.append((op, t0, ()))
+
     def paint(top: int, rows: int):
         """Rows ``top`` to ``top + rows`` of the supersampled image, drawn."""
         h = rows  # the clipping of see-through fills keeps to this band
         img = Image.new("RGBA", (w, rows), paper)
         canvas = ImageDraw.Draw(img, "RGBA")
         page = Transform(k, 0, 0, k, -vx * k, -vy * k - top)
-
-        sw = drawing.stroke
 
         def px(t: Transform, pts) -> list[tuple[float, float]]:
             return [t.apply(x, y) for x, y in pts]
@@ -136,10 +144,10 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
                 if len(run) > 1:
                     canvas.line(run, fill=rgba, width=width_px, joint="curve")
 
-        def fill_poly(pts, s: Style):
-            if not s.fill or len(pts) < 3:
+        def fill_poly(pts, fill: str, opacity: float | None):
+            if len(pts) < 3:
                 return
-            rgba = _rgba(s.fill, s.opacity)
+            rgba = _rgba(fill, opacity)
             if rgba[3] == 255:
                 canvas.polygon(pts, fill=rgba)
                 return
@@ -157,34 +165,18 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
             ImageDraw.Draw(layer).polygon([(x - x0, y - y0) for x, y in pts], fill=rgba)
             img.alpha_composite(layer, (x0, y0))
 
-        def styled(pts, t: Transform, s: Style, closed: bool):
-            if closed:
-                fill_poly(pts, s)
-            width = s.width if s.width is not None else sw
-            pattern = dash_pattern(s, width, sw)
-            stroke_path(pts, s.stroke, line_px(t, width), pattern, closed, t.scale_factor)
-
-        def hatch(it, s: Style, t: Transform):
-            if s.hatch is None:
+        def text(t: Transform, op: TextOp):
+            if not op.text.strip():
                 return
-            color, width = hatch_look(drawing, s)
-            for a, b, c, e in hatch_segments(hatch_outline(it), s.hatch, drawing.units, sw * 0.5):
-                stroke_path(px(t, [(a, b), (c, e)]), color, line_px(t, width), (), False, 1)
-
-        def text(t: Transform, x, y, value, size, color, anchor, rotate, valign="middle",
-                 line_spacing=LINE_SPACING):  # fmt: skip
-            if not value.strip():
-                return
-            turn = Transform.rotate(rotate)
+            turn = Transform.rotate(op.rotate)
             dx, dy = t.vector(*turn.vector(1.0, 0.0))
             angle = math.degrees(math.atan2(-dy, dx))
-            f = get_font(size * t.scale_factor)
-            a = {"start": "ls", "middle": "ms", "end": "rs"}[anchor]
-            fill = _rgba(color or "#000000")
-            for row, below in baselines(value, size, valign, line_spacing):
-                ox, oy = t.apply(
-                    *(p + q for p, q in zip((x, y), turn.vector(0.0, below), strict=True))
-                )
+            f = get_font(op.size * t.scale_factor)
+            a = {"start": "ls", "middle": "ms", "end": "rs"}[op.anchor]
+            fill = _rgba(op.color)
+            for row, below in op.rows:
+                bx, by = turn.vector(0.0, below)
+                ox, oy = t.apply(op.x + bx, op.y + by)
                 if abs(angle) < 0.01:
                     canvas.text((ox, oy), row, font=f, fill=fill, anchor=a)
                     continue
@@ -196,65 +188,18 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
                 solid.putalpha(mask if fill[3] == 255 else mask.point(lambda v: v * fill[3] // 255))
                 img.alpha_composite(solid, (round(ox - px_), round(oy - py_)))
 
-        hidden: dict[str, bool] = {}
-
-        def shown(layer: str) -> bool:
-            """Whether a layer and every layer above it is visible, as SVG and PDF show them."""
-            if layer not in hidden:
-                parts = layer.split(SEP)
-                hidden[layer] = any(not drawing.layer(SEP.join(parts[:i])).visible
-                                    for i in range(1, len(parts) + 1))  # fmt: skip
-            return not hidden[layer]
-
-        for it, t0, layer in drawing.walk():
-            if not shown(layer):
-                continue
+        for op, t0, subpaths in prims:
             t = page @ t0
-            if isinstance(it, Earth):
-                for a, b, c, e in earth_strokes(it):
-                    stroke_path(px(t, [(a, b), (c, e)]), SOIL, line_px(t, sw * 0.5), (), False, 1)
-            elif isinstance(it, Rect):
-                s = drawing.style(it, theme)
-                styled(px(t, rect_points(it)), t, s, True)
-                hatch(it, s, t)
-            elif isinstance(it, Circle):
-                s = drawing.style(it, theme)
-                styled(px(t, _circle(it.cx, it.cy, it.r)), t, s, True)
-                hatch(it, s, t)
-            elif isinstance(it, Ring):
-                mid, width = (it.r_outer + it.r_inner) / 2, it.r_outer - it.r_inner
-                fill_poly(px(t, _circle(it.cx, it.cy, it.r_inner)), Style(fill=it.bore))
-                stroke_path(px(t, _circle(it.cx, it.cy, mid)), it.color, line_px(t, width), (),
-                            True, 1)  # fmt: skip
-                if it.edge:
-                    for r in (it.r_outer, it.r_inner):
-                        stroke_path(px(t, _circle(it.cx, it.cy, r)), it.edge, line_px(t, sw * 0.6),
-                                    (), True, 1)  # fmt: skip
-            elif isinstance(it, Polygon):
-                s = drawing.style(it, theme)
-                styled(px(t, it.points), t, s, True)
-                hatch(it, s, t)
-            elif isinstance(it, Polyline):
-                styled(px(t, it.points), t, drawing.style(it, theme), False)
-            elif isinstance(it, Arc):
-                styled(px(t, arc_points(it)), t, drawing.style(it, theme), False)
-            elif isinstance(it, Line):
-                s = drawing.style(it, theme)
-                styled(px(t, [(it.x1, it.y1), (it.x2, it.y2)]), t, s, False)
-                width = s.width if s.width is not None else sw
-                for head in arrowheads(it, max(width * 6, drawing.font * 0.6)):
-                    canvas.polygon(px(t, head), fill=_rgba(s.stroke or "#000000"))
-            elif isinstance(it, Text):
-                s = drawing.style(it, theme)
-                text(t, it.x, it.y, it.text, it.size, s.color, it.anchor, it.rotate, it.valign,
-                     it.line_spacing)  # fmt: skip
-            elif isinstance(it, Dim):
-                line, ext, ticks, (tx, ty, rot) = dim_geometry(it, drawing.font)
-                for a, b, c, e in (line, *ext, *ticks):
-                    stroke_path(px(t, [(a, b), (c, e)]), MUTED, line_px(t, sw), (), False, 1)
-                text(t, tx, ty, it.text, drawing.font, MUTED, "middle", rot)
-            else:
-                raise TypeError(f"Cannot draw {type(it).__name__}.")
+            if isinstance(op, TextOp):
+                text(t, op)
+                continue
+            for pts, closed in subpaths:
+                pts = px(t, pts)
+                if closed and op.fill:
+                    fill_poly(pts, op.fill, op.opacity)
+                if op.stroke:
+                    stroke_path(pts, op.stroke, line_px(t, op.width), op.dash, closed,
+                                t.scale_factor)  # fmt: skip
         return img
 
     if w * h <= MAX_PIXELS:  # at once
@@ -391,11 +336,6 @@ def _rgba(color: str, opacity: float | None = None) -> tuple[int, int, int, int]
     c = hex6(color)[1:]
     alpha = 255 if opacity is None else round(255 * max(0.0, min(1.0, opacity)))
     return int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16), alpha
-
-
-def _circle(cx: float, cy: float, r: float, steps: int = 72) -> list[tuple[float, float]]:
-    return [(cx + r * math.cos(2 * math.pi * i / steps), cy + r * math.sin(2 * math.pi * i / steps))
-            for i in range(steps)]  # fmt: skip
 
 
 def _dashes(pts, on: float, off: float) -> list[list[tuple[float, float]]]:

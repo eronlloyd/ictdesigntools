@@ -227,8 +227,9 @@ def polyline(points, closed: bool = False) -> tuple[Segment, ...]:
 
 
 def circle(cx: float, cy: float, r: float) -> tuple[Segment, ...]:
-    """A full circle, starting from its rightmost point."""
-    return (("M", cx + r, cy), ("A", cx, cy, r, 0.0, 360.0), ("Z",))
+    """A full circle from its rightmost point, clockwise as seen on the page (y down, as
+    ``hatch_outline`` goes round it)."""
+    return (("M", cx + r, cy), ("A", cx, cy, r, 0.0, -360.0), ("Z",))
 
 
 def rect(x: float, y: float, w: float, h: float, rx: float = 0.0) -> tuple[Segment, ...]:

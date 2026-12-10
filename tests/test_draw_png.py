@@ -220,3 +220,18 @@ def test_turned_labels_land_on_their_anchor_even_at_the_edge():
     )
     x0, y0, x1, y1 = middle.convert("L").point(lambda v: 255 - v).getbbox()
     assert abs((x0 + x1) / 2 - 100) <= 2 and abs((y0 + y1) / 2 - 100) <= 2  # centered, turned
+
+
+def test_the_png_writer_draws_primitives_and_knows_no_kind_of_shape():
+    import ictdesigntools.draw.png as module
+    from ictdesigntools.draw import shapes
+
+    kinds = {c.__name__ for c in shapes.SHAPES}
+    assert not kinds & set(vars(module)), "draw.lower works out each kind of shape"
+
+
+def test_a_component_placed_many_times_is_drawn_in_every_place():
+    port = Component("port", (Rect(0, 0, 4, 4, fill="#000000"),))
+    d = Drawing(view=(0, 0, 40, 10)).add(*(Use(port, translate(i * 10, 3)) for i in range(4)))
+    img = to_image(d, width_px=40, supersample=1).convert("L")
+    assert [img.getpixel((i * 10 + 2, 5)) for i in range(4)] == [0, 0, 0, 0]
