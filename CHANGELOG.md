@@ -328,6 +328,12 @@ between, including new data and functions that keep the API compatible.
   second copy to drift: `cabling.trace` drops its TOML reader and writer, `dumps` and `save`
   take no format, and the sample record is now `row-a.trace.json`. The standard's rule R-7 asks
   for one canonical format.
+- PNG pages draw about twice as fast (#233): the supersampled canvas is a whole number of
+  pixels to each one and is averaged down (`Image.reduce`) instead of resampled with Lanczos,
+  the same picture at full size (under 0.01% of pixels differ on the H100 set) in about a third
+  of the time. The H100 set's 23 pages take 5.4 s instead of 12.6 s, or 2.6 s with `png_files`.
+  Turned labels are drawn once each into their own box and turned, a quarter turn exactly,
+  instead of on a square tile: 6,000 of them take 0.8 s instead of 1.7 s.
 - Text is fitted to DejaVu Sans instead of Helvetica (#239). DejaVu is about 7% wider, so
   `fit_size`, `truncate` and `wrap` give smaller or shorter labels and boxes sized to their text
   are a little wider. Text is centered on the height of its capitals in every output; the SVG
