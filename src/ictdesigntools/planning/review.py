@@ -264,8 +264,32 @@ def review_set(plan: CapacityPlan, fit: Fit | None = None) -> dict[str, Drawing]
     return out
 
 
-def review_pdf(plan: CapacityPlan, fit: Fit | None = None) -> bytes:
-    """The review set as one PDF, a page a drawing (needs ``ictdesigntools[pdf]``)."""
-    from ..draw.pdf import pdf_pages
+TABLOID_PT = (1224.0, 792.0)  # 17 × 11 in, landscape
 
-    return pdf_pages(list(review_set(plan, fit).values()), title=f"{plan.name}: review set")
+
+def review_pdf(plan: CapacityPlan, fit: Fit | None = None,
+               page: tuple[float, float] = TABLOID_PT, margin: float = 36.0) -> bytes:  # fmt: skip
+    """The review set as one PDF, each drawing fitted to a ``page`` (in points; tabloid by
+    default, turned to portrait for a drawing taller than it is wide) inside ``margin``, as
+    vector graphics with its layers (needs ``ictdesigntools[pdf]``). A floor plan is drawn in
+    millimeters at full size, so it is scaled down to the sheet, not printed 1:1."""
+    import io
+
+    from reportlab.graphics import renderPDF
+    from reportlab.pdfgen.canvas import Canvas
+
+    from ..draw.pdf import to_reportlab
+
+    buffer = io.BytesIO()
+    canvas = Canvas(buffer, pagesize=page)
+    canvas.setTitle(f"{plan.name}: review set")
+    canvas.setCreator("ictdesigntools")
+    long, short = max(page), min(page)
+    for d in review_set(plan, fit).values():
+        w, h = (short, long) if d.view[3] > d.view[2] else (long, short)
+        canvas.setPageSize((w, h))
+        rd = to_reportlab(d, w - 2 * margin, h - 2 * margin)
+        renderPDF.draw(rd, canvas, (w - rd.width) / 2, h - margin - rd.height)
+        canvas.showPage()
+    canvas.save()
+    return buffer.getvalue()

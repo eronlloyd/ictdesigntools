@@ -63,7 +63,7 @@ between, including new data and functions that keep the API compatible.
   elevation, the power single line (utility, switchgear, each path's transfer switch,
   generator, UPS modules and distribution), the cooling and network schematics, the capacity
   stack and an option comparison. `review_set` gives them by file name and `review_pdf` as one
-  PDF.
+  PDF, each drawing fitted to a tabloid sheet.
 - Planning graphs (#203). `planning.graphs` turns a plan into space, power, cooling and
   network graphs of plain data, with `single_points_of_failure`, `disjoint_paths` and
   `failure` and `n_minus_1` (the UPS capacity left against the IT load when power nodes
