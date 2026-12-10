@@ -58,6 +58,11 @@ between, including new data and functions that keep the API compatible.
   room's area and the floor's. Sweeps and searches take `fit=True` and score the fitted floor
   (`fit_floor_m2`). `spaces.floor.SPACE_KINDS` gains computer, electrical, mechanical and
   support rooms.
+- Research posts and *Algorithmic data hall test fitting, Part 1*. A new blog category,
+  `Research`, for experiments with the library, with a section on it in the contributing
+  guide. Its first post stress tests the planning tool on ten synthetic halls, from one rack
+  row to three halls, with a design grade and the tool's own checks on each, its charts,
+  floor plans and review PDFs drawn by `examples/blog/test_fit_experiments.py`.
 - Planning review sets (#202). `planning.review` draws a plan and its test fit for review:
   the floor plan with section and elevation marks, a section through the hall, a row
   elevation, the power single line (utility, switchgear, each path's transfer switch,
