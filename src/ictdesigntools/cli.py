@@ -258,6 +258,55 @@ def cmd_grid(args, out, err, stdin) -> int:
 # --- the parser --------------------------------------------------------------------------------
 
 
+# --- plan --------------------------------------------------------------------------------------
+
+
+def cmd_plan(args, out, err, stdin) -> int:
+    from .planning import case as cases
+    from .planning.reference import PlanningError
+
+    try:
+        c = cases.loads(_read(args.case, stdin))
+    except tomllib.TOMLDecodeError as e:
+        raise InputError(f"{args.case} is not valid TOML: {e}") from None
+    except (PlanningError, TypeError) as e:
+        raise InputError(f"{args.case}: {e}") from None
+    if args.no_fit:
+        from dataclasses import replace
+
+        c = replace(c, fit=False)
+    study = cases.run(c)
+    files = []
+    if args.out:
+        files = [str(f) for f in cases.write(study, Path(args.out), pdf=args.pdf)]
+    o = study.chosen
+    for f in study.failures:
+        for p in f.problems:
+            err.write(f"N-1: {p.message}\n")
+    data = {
+        "name": c.requirement.name,
+        "options": [{"settings": x.settings, "feasible": x.feasible, "scores": x.scores,
+                     "error": x.error} for x in study.options],
+        "front": [x.label() for x in study.front],
+        "chosen": o.settings if o else None,
+        "failures": [list(f.failed) for f in study.failures],
+        "files": files,
+    }  # fmt: skip
+    keys = list(c.objectives or ("floor_m2", "facility_kw", "ups_modules", "stranded_power_kw"))
+    rows = [(x.label() or "as stated", "yes" if x.feasible else "no",
+             *(f"{x.scores[k]:,.0f}" if k in x.scores else "-" for k in keys),
+             "*" if x is o else "") for x in study.options]  # fmt: skip
+    text = _table(rows, ("Option", "Feasible", *keys, "Chosen"))
+    text += (f"\n\n{_count(len(study.options), 'option')}, {len(study.front)} on the front; "
+             + (f"chosen: {o.label() or 'as stated'}" if o else "nothing feasible"))  # fmt: skip
+    if o:
+        text += f"; {_count(len(study.failures), 'N-1 failure')} not carried"
+    if files:
+        text += f"; {len(files)} files written to {args.out}"
+    _emit(out, data, args.json, text)
+    return PASS if o else FAIL
+
+
 def _budget_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--margin", type=float, help="system margin, dB (default: the preset's)")
     p.add_argument("--penalty", type=float, help="optical path penalty, dB (default: the preset's)")
@@ -313,6 +362,13 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--spacing", type=float, default=100.0, help="DWDM spacing, GHz")
     p.add_argument("--band", default="C", help="DWDM band (O, E, S, C, L, U)")
     p.set_defaults(run=cmd_grid)
+
+    p = command("plan", "Run a planning case: sweep, choose, check N-1, draw the review.")
+    p.add_argument("case", help="the case file, TOML (- for standard input)")
+    p.add_argument("-o", "--out", help="folder for the options, plan, summary and drawings")
+    p.add_argument("--pdf", action="store_true", help="also write the review set as one PDF")
+    p.add_argument("--no-fit", action="store_true", help="skip the test fit of each option")
+    p.set_defaults(run=cmd_plan)
     return top
 
 

@@ -114,6 +114,10 @@ def files() -> dict[Path, bytes]:
             out[ROOT / "docs/blog/files" / name] = data
         for name, data in example("blog/storing_drawings.py").files().items():
             out[ROOT / "docs/blog/files" / name] = data
+        # the planning how-to's case file, offered to download beside its PDFs
+        out[ROOT / "docs/blog/files/dc2.case.toml"] = (
+            EXAMPLES / "planning/dc2.case.toml"
+        ).read_bytes()
     finally:
         rl_config.invariant = 0
     return out

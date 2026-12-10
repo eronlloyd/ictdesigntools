@@ -113,9 +113,12 @@ nav = [
     ] },
     { "Planning" = [
       "reference/planning/index.md",
+      { "planning.case" = "reference/planning/case.md" },
       { "planning.fit" = "reference/planning/fit.md" },
+      { "planning.graphs" = "reference/planning/graphs.md" },
       { "planning.modules" = "reference/planning/modules.md" },
       { "planning.reference" = "reference/planning/reference.md" },
+      { "planning.review" = "reference/planning/review.md" },
       { "planning.sweep" = "reference/planning/sweep.md" },
     ] },
     { "Parts" = [
