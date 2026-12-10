@@ -317,6 +317,9 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- Drawings write faster: each distinct look (a shape's own values over its named style and the
+  theme) is worked out once and shared, so SVG output of a 30,000-shape plan takes about a third
+  less time and `draw.diff.compare` about a fifth less (#234).
 - The contributing guide and `AGENTS.md` ask that every pull request tick the boxes it
   completes in the issues it touches, and say what is still open
   ([issues and pull requests](docs/contributing.md#issues-and-pull-requests)).
