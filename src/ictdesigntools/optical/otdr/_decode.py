@@ -80,7 +80,7 @@ def decode(data: bytes, layout: Layout, *, samples: bool, strict: bool,
 
     blocks: list[Block] = [directory]
     values: dict[str, dict[str, Value]] = {layout.directory_block: directory_values}
-    records: dict[str, list[dict[str, Value]]] = {}
+    records: dict[str, list[dict[str, Value]]] = {layout.directory_block: entries}
     positions: dict[str, int] = {}
     for name, block_version, offset, size in placed:
         body = data[offset : offset + size]
@@ -101,9 +101,17 @@ def decode(data: bytes, layout: Layout, *, samples: bool, strict: bool,
             raise OtdrError(f"block {name} is required but the directory does not list it")
 
     checksum_ok = _checksum(data, layout, values, positions, strict, warnings)
+    # Trace.fields and Trace.records keep the values as written, which write() needs; quirks
+    # correct the copies that the trace's attributes and events come from.
+    written = (
+        FrozenMap({b: FrozenMap(v) for b, v in values.items()}),
+        FrozenMap({b: tuple(FrozenMap(r) for r in recs) for b, recs in records.items()}),
+    )
     if quirks:
+        values = {b: dict(v) for b, v in values.items()}
+        records = {b: [dict(r) for r in recs] for b, recs in records.items()}
         _quirks(data, layout, version, values, records, positions, warnings)
-    return _trace(layout, version, values, records, blocks, checksum_ok, warnings)
+    return _trace(layout, version, values, records, blocks, checksum_ok, warnings, written)
 
 
 def _version(data: bytes, layout: Layout) -> int:
@@ -494,7 +502,8 @@ def _single(value: Value, f: Field, attr: str) -> Value:
 
 
 def _trace(layout: Layout, version: int, values: dict, records: dict, blocks: list[Block],
-           checksum_ok: bool | None, warnings: list[str]) -> Trace:  # fmt: skip
+           checksum_ok: bool | None, warnings: list[str],
+           written: tuple[FrozenMap, FrozenMap]) -> Trace:  # fmt: skip
     attrs: dict[str, Value] = {}
     unconfirmed = []
     mapped = [f for f in layout.fields if version in f.versions and f.block in values]
@@ -524,6 +533,7 @@ def _trace(layout: Layout, version: int, values: dict, records: dict, blocks: li
         if not event_fields:
             continue
         units = {f.name: _unit(f, values, layout, warnings) for f in event_fields}
+        as_written = written[1].get(f_block, ())
         for i, rec in enumerate(recs, 1):
             kw: dict[str, Any] = {}
             for f in event_fields:
@@ -536,7 +546,7 @@ def _trace(layout: Layout, version: int, values: dict, records: dict, blocks: li
             kinds = _kinds(layout, code)
             kw["comment"] = str(kw.get("comment") or "")
             events.append(Event(index=i, code=code, kind=kinds[0] if kinds else "unknown",
-                                kinds=kinds, fields=FrozenMap(dict(rec)), **kw))  # fmt: skip
+                                kinds=kinds, fields=as_written[i - 1], **kw))  # fmt: skip
 
     samples = attrs.pop("samples", None)
     # sample-level, from the table's [[formula]]: level_db = -raw * scale_factor * 1e-6.
@@ -557,7 +567,8 @@ def _trace(layout: Layout, version: int, values: dict, records: dict, blocks: li
         instrument=instrument,
         events=tuple(events),
         samples=samples if isinstance(samples, array) else None,
-        fields=FrozenMap({b: FrozenMap(v) for b, v in values.items()}),
+        fields=written[0],
+        records=written[1],
         unconfirmed=tuple(dict.fromkeys(unconfirmed)),
         raw=tuple(blocks),
         checksum_ok=checksum_ok,

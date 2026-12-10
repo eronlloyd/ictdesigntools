@@ -285,6 +285,16 @@ between, including new data and functions that keep the API compatible.
   comment and every kind its code matches. `scripts/fetch_otdr_samples.py` downloads those
   samples for the tests, and `scripts/bench_otdr.py` measures the reader against the issue's
   performance targets.
+- `optical.otdr.write()` writes a trace back to a `.sor` file (#154): byte for byte when
+  nothing changed (all 11 public samples), and re-encoded from the field table, with the
+  directory and checksum worked out again, when something did. `synthesize()` makes a
+  license-clean trace from a list of `SyntheticEvent`s (backscatter, steps, Fresnel peaks,
+  the fiber end, noise), and `synthetic()` from a designed channel through
+  `testing.otdr_events()`, with `extra`, `omit` and `length_m` to plant faults; the same seed
+  gives the same bytes. 50 synthetic fixtures, clean and with planted faults, are in
+  `tests/data/otdr/synthetic/` (`scripts/make_otdr_fixtures.py`). `Trace.fields` and the new
+  `Trace.records` now hold the values as written; vendor quirks correct only the trace's
+  attributes and events.
 - `optical.otdr.draw`: OTDR traces as drawings (#158). `trace_drawing()` draws the curve
   (thinned to keep reflections), event markers, the event table, a second trace over it (the
   other direction, mirrored to the A end, or before and after), the designed events from

@@ -1,0 +1,502 @@
+[
+  {
+    "file": "01-500m-1310-clean.sor",
+    "feeder_m": 500,
+    "spans": 1,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 10,
+    "fault": null,
+    "fault_position_m": null,
+    "seed": 1
+  },
+  {
+    "file": "02-500m-1310-extra-splice.sor",
+    "feeder_m": 500,
+    "spans": 1,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 10,
+    "fault": "extra-splice",
+    "fault_position_m": 305.0,
+    "seed": 2
+  },
+  {
+    "file": "03-500m-1310-high-loss-connector.sor",
+    "feeder_m": 500,
+    "spans": 1,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 10,
+    "fault": "high-loss-connector",
+    "fault_position_m": 507.0,
+    "seed": 3
+  },
+  {
+    "file": "04-500m-1310-bend.sor",
+    "feeder_m": 500,
+    "spans": 1,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 10,
+    "fault": "bend",
+    "fault_position_m": 305.0,
+    "seed": 4
+  },
+  {
+    "file": "05-500m-1310-short-fiber.sor",
+    "feeder_m": 500,
+    "spans": 1,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 10,
+    "fault": "short-fiber",
+    "fault_position_m": 305.0,
+    "seed": 5
+  },
+  {
+    "file": "06-500m-1550-clean.sor",
+    "feeder_m": 500,
+    "spans": 1,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 10,
+    "fault": null,
+    "fault_position_m": null,
+    "seed": 6
+  },
+  {
+    "file": "07-500m-1550-extra-splice.sor",
+    "feeder_m": 500,
+    "spans": 1,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 10,
+    "fault": "extra-splice",
+    "fault_position_m": 305.0,
+    "seed": 7
+  },
+  {
+    "file": "08-500m-1550-high-loss-connector.sor",
+    "feeder_m": 500,
+    "spans": 1,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 10,
+    "fault": "high-loss-connector",
+    "fault_position_m": 507.0,
+    "seed": 8
+  },
+  {
+    "file": "09-500m-1550-bend.sor",
+    "feeder_m": 500,
+    "spans": 1,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 10,
+    "fault": "bend",
+    "fault_position_m": 305.0,
+    "seed": 9
+  },
+  {
+    "file": "10-500m-1550-short-fiber.sor",
+    "feeder_m": 500,
+    "spans": 1,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 10,
+    "fault": "short-fiber",
+    "fault_position_m": 305.0,
+    "seed": 10
+  },
+  {
+    "file": "11-1200m-1310-clean.sor",
+    "feeder_m": 1200,
+    "spans": 1,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 10,
+    "fault": null,
+    "fault_position_m": null,
+    "seed": 11
+  },
+  {
+    "file": "12-1200m-1310-extra-splice.sor",
+    "feeder_m": 1200,
+    "spans": 1,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 10,
+    "fault": "extra-splice",
+    "fault_position_m": 725.0,
+    "seed": 12
+  },
+  {
+    "file": "13-1200m-1310-high-loss-connector.sor",
+    "feeder_m": 1200,
+    "spans": 1,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 10,
+    "fault": "high-loss-connector",
+    "fault_position_m": 1207.0,
+    "seed": 13
+  },
+  {
+    "file": "14-1200m-1310-bend.sor",
+    "feeder_m": 1200,
+    "spans": 1,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 10,
+    "fault": "bend",
+    "fault_position_m": 725.0,
+    "seed": 14
+  },
+  {
+    "file": "15-1200m-1310-short-fiber.sor",
+    "feeder_m": 1200,
+    "spans": 1,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 10,
+    "fault": "short-fiber",
+    "fault_position_m": 725.0,
+    "seed": 15
+  },
+  {
+    "file": "16-1200m-1550-clean.sor",
+    "feeder_m": 1200,
+    "spans": 1,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 10,
+    "fault": null,
+    "fault_position_m": null,
+    "seed": 16
+  },
+  {
+    "file": "17-1200m-1550-extra-splice.sor",
+    "feeder_m": 1200,
+    "spans": 1,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 10,
+    "fault": "extra-splice",
+    "fault_position_m": 725.0,
+    "seed": 17
+  },
+  {
+    "file": "18-1200m-1550-high-loss-connector.sor",
+    "feeder_m": 1200,
+    "spans": 1,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 10,
+    "fault": "high-loss-connector",
+    "fault_position_m": 1207.0,
+    "seed": 18
+  },
+  {
+    "file": "19-1200m-1550-bend.sor",
+    "feeder_m": 1200,
+    "spans": 1,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 10,
+    "fault": "bend",
+    "fault_position_m": 725.0,
+    "seed": 19
+  },
+  {
+    "file": "20-1200m-1550-short-fiber.sor",
+    "feeder_m": 1200,
+    "spans": 1,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 10,
+    "fault": "short-fiber",
+    "fault_position_m": 725.0,
+    "seed": 20
+  },
+  {
+    "file": "21-2500m-1310-clean.sor",
+    "feeder_m": 2500,
+    "spans": 1,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 30,
+    "fault": null,
+    "fault_position_m": null,
+    "seed": 21
+  },
+  {
+    "file": "22-2500m-1310-extra-splice.sor",
+    "feeder_m": 2500,
+    "spans": 1,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 30,
+    "fault": "extra-splice",
+    "fault_position_m": 1505.0,
+    "seed": 22
+  },
+  {
+    "file": "23-2500m-1310-high-loss-connector.sor",
+    "feeder_m": 2500,
+    "spans": 1,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 30,
+    "fault": "high-loss-connector",
+    "fault_position_m": 2507.0,
+    "seed": 23
+  },
+  {
+    "file": "24-2500m-1310-bend.sor",
+    "feeder_m": 2500,
+    "spans": 1,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 30,
+    "fault": "bend",
+    "fault_position_m": 1505.0,
+    "seed": 24
+  },
+  {
+    "file": "25-2500m-1310-short-fiber.sor",
+    "feeder_m": 2500,
+    "spans": 1,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 30,
+    "fault": "short-fiber",
+    "fault_position_m": 1505.0,
+    "seed": 25
+  },
+  {
+    "file": "26-2500m-1550-clean.sor",
+    "feeder_m": 2500,
+    "spans": 1,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 30,
+    "fault": null,
+    "fault_position_m": null,
+    "seed": 26
+  },
+  {
+    "file": "27-2500m-1550-extra-splice.sor",
+    "feeder_m": 2500,
+    "spans": 1,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 30,
+    "fault": "extra-splice",
+    "fault_position_m": 1505.0,
+    "seed": 27
+  },
+  {
+    "file": "28-2500m-1550-high-loss-connector.sor",
+    "feeder_m": 2500,
+    "spans": 1,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 30,
+    "fault": "high-loss-connector",
+    "fault_position_m": 2507.0,
+    "seed": 28
+  },
+  {
+    "file": "29-2500m-1550-bend.sor",
+    "feeder_m": 2500,
+    "spans": 1,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 30,
+    "fault": "bend",
+    "fault_position_m": 1505.0,
+    "seed": 29
+  },
+  {
+    "file": "30-2500m-1550-short-fiber.sor",
+    "feeder_m": 2500,
+    "spans": 1,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 30,
+    "fault": "short-fiber",
+    "fault_position_m": 1505.0,
+    "seed": 30
+  },
+  {
+    "file": "31-5000m-1310-clean.sor",
+    "feeder_m": 5000,
+    "spans": 2,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 30,
+    "fault": null,
+    "fault_position_m": null,
+    "seed": 31
+  },
+  {
+    "file": "32-5000m-1310-extra-splice.sor",
+    "feeder_m": 5000,
+    "spans": 2,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 30,
+    "fault": "extra-splice",
+    "fault_position_m": 3005.0,
+    "seed": 32
+  },
+  {
+    "file": "33-5000m-1310-high-loss-connector.sor",
+    "feeder_m": 5000,
+    "spans": 2,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 30,
+    "fault": "high-loss-connector",
+    "fault_position_m": 5007.0,
+    "seed": 33
+  },
+  {
+    "file": "34-5000m-1310-bend.sor",
+    "feeder_m": 5000,
+    "spans": 2,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 30,
+    "fault": "bend",
+    "fault_position_m": 3005.0,
+    "seed": 34
+  },
+  {
+    "file": "35-5000m-1310-short-fiber.sor",
+    "feeder_m": 5000,
+    "spans": 2,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 30,
+    "fault": "short-fiber",
+    "fault_position_m": 3005.0,
+    "seed": 35
+  },
+  {
+    "file": "36-5000m-1550-clean.sor",
+    "feeder_m": 5000,
+    "spans": 2,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 30,
+    "fault": null,
+    "fault_position_m": null,
+    "seed": 36
+  },
+  {
+    "file": "37-5000m-1550-extra-splice.sor",
+    "feeder_m": 5000,
+    "spans": 2,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 30,
+    "fault": "extra-splice",
+    "fault_position_m": 3005.0,
+    "seed": 37
+  },
+  {
+    "file": "38-5000m-1550-high-loss-connector.sor",
+    "feeder_m": 5000,
+    "spans": 2,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 30,
+    "fault": "high-loss-connector",
+    "fault_position_m": 5007.0,
+    "seed": 38
+  },
+  {
+    "file": "39-5000m-1550-bend.sor",
+    "feeder_m": 5000,
+    "spans": 2,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 30,
+    "fault": "bend",
+    "fault_position_m": 3005.0,
+    "seed": 39
+  },
+  {
+    "file": "40-5000m-1550-short-fiber.sor",
+    "feeder_m": 5000,
+    "spans": 2,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 30,
+    "fault": "short-fiber",
+    "fault_position_m": 3005.0,
+    "seed": 40
+  },
+  {
+    "file": "41-12000m-1310-clean.sor",
+    "feeder_m": 12000,
+    "spans": 3,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 100,
+    "fault": null,
+    "fault_position_m": null,
+    "seed": 41
+  },
+  {
+    "file": "42-12000m-1310-extra-splice.sor",
+    "feeder_m": 12000,
+    "spans": 3,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 100,
+    "fault": "extra-splice",
+    "fault_position_m": 7205.0,
+    "seed": 42
+  },
+  {
+    "file": "43-12000m-1310-high-loss-connector.sor",
+    "feeder_m": 12000,
+    "spans": 3,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 100,
+    "fault": "high-loss-connector",
+    "fault_position_m": 12007.0,
+    "seed": 43
+  },
+  {
+    "file": "44-12000m-1310-bend.sor",
+    "feeder_m": 12000,
+    "spans": 3,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 100,
+    "fault": "bend",
+    "fault_position_m": 7205.0,
+    "seed": 44
+  },
+  {
+    "file": "45-12000m-1310-short-fiber.sor",
+    "feeder_m": 12000,
+    "spans": 3,
+    "wavelength_nm": 1310,
+    "pulse_width_ns": 100,
+    "fault": "short-fiber",
+    "fault_position_m": 7205.0,
+    "seed": 45
+  },
+  {
+    "file": "46-12000m-1550-clean.sor",
+    "feeder_m": 12000,
+    "spans": 3,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 100,
+    "fault": null,
+    "fault_position_m": null,
+    "seed": 46
+  },
+  {
+    "file": "47-12000m-1550-extra-splice.sor",
+    "feeder_m": 12000,
+    "spans": 3,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 100,
+    "fault": "extra-splice",
+    "fault_position_m": 7205.0,
+    "seed": 47
+  },
+  {
+    "file": "48-12000m-1550-high-loss-connector.sor",
+    "feeder_m": 12000,
+    "spans": 3,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 100,
+    "fault": "high-loss-connector",
+    "fault_position_m": 12007.0,
+    "seed": 48
+  },
+  {
+    "file": "49-12000m-1550-bend.sor",
+    "feeder_m": 12000,
+    "spans": 3,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 100,
+    "fault": "bend",
+    "fault_position_m": 7205.0,
+    "seed": 49
+  },
+  {
+    "file": "50-12000m-1550-short-fiber.sor",
+    "feeder_m": 12000,
+    "spans": 3,
+    "wavelength_nm": 1550,
+    "pulse_width_ns": 100,
+    "fault": "short-fiber",
+    "fault_position_m": 7205.0,
+    "seed": 50
+  }
+]
