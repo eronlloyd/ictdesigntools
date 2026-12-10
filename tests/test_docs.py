@@ -204,7 +204,7 @@ def _milestone(post: Path) -> bool:
 @pytest.mark.parametrize("post", POSTS, ids=lambda p: p.name)
 def test_posts_have_an_author_an_excerpt_code_and_a_category(post):
     """Every post names its authors, marks its excerpt, shows code that runs (checked above)
-    and is a milestone post or a new feature post (see the contributing guide)."""
+    and is a milestone, new feature or research post (see the contributing guide)."""
     text, front = post.read_text(), _front(post)
     authors = (ROOT / "docs/blog/.authors.yml").read_text()
     names = re.findall(r"^\s+- (\S+)$", front.split("authors:")[1].split("categories:")[0], re.M)
@@ -212,7 +212,24 @@ def test_posts_have_an_author_an_excerpt_code_and_a_category(post):
     assert all(f"\n  {n}:" in authors for n in names), "Add the author to docs/blog/.authors.yml"
     assert "<!-- more -->" in text, "Mark the end of the excerpt with <!-- more -->"
     assert "```pycon" in text or "```console\n$ ictutils" in text, "Show sample code that runs"
-    assert re.search(r"^  - (Milestones|New features)$", front, re.M), "Categorize the post"
+    assert re.search(r"^  - (Milestones|New features|Research)$", front, re.M), (
+        "Categorize the post"
+    )
+
+
+def test_post_categories_are_allowed():
+    """Every category a post uses is one zensical.toml allows, and every allowed one is used."""
+    allowed = re.search(r"categories_allowed = \[(.*?)\]", (ROOT / "zensical.toml").read_text())
+    allowed = set(re.findall(r'"([^"]+)"', allowed[1]))
+    used = set()
+    for post in POSTS:
+        block = _front(post).split("categories:")[1]
+        for line in block.splitlines()[1:]:
+            if not line.startswith("  - "):
+                break
+            used.add(line[4:].strip())
+    assert used <= allowed, f"Allow these categories in zensical.toml: {used - allowed}"
+    assert allowed <= used, f"No post uses these categories: {allowed - used}"
 
 
 @pytest.mark.parametrize("post", [p for p in POSTS if _milestone(p)], ids=lambda p: p.name)

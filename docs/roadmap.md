@@ -85,14 +85,17 @@ and NEC limits on top of the port and switch budgets (#74, #135).
 application codes and FEC thresholds (#69), and installed-link test limits and acceptance
 reports (#70).
 
-**Drawings and construction documents.** REIR detail sheets and row bedsheets (#53, #54), and
-sheets with scales, title blocks and numbering (#55). Single line diagrams and schematics in
+**Drawings and construction documents.** REIR detail sheets and row bedsheets (#53, #54).
+Sheets with scales, title blocks and numbering (#55) are in: [`draw.sheets`](reference/draw/sheets.md)
+puts any drawing on ISO, ANSI or ARCH sheets at standard scales, with a UDS title block,
+revisions, sheet numbers, a cover sheet and index, and print checks, shown in a
+[Division 27 set for a DGX H100 SU](blog/posts/2026-12-10-h100-su-drawing-set.md). Single line diagrams and schematics in
 code (#161): the `schematic` package, its generic elements, telecom and power symbols, and
 diagrams drawn from the models are in, with a how-to guide, a topic guide with a gallery of
 every element, and a page for readers coming from schemdraw. Standards conformance (M6) is in
 too: a legend and notes, ratings and IEEE C37.2 device numbers, TIA-606 identifiers and
 TIA-607 bonding, ISO 128 line weights, NCS layer names and an IEC 60617 look (from public
-sources, to be validated); title and revision blocks come with #55. A TIA-607 bonding riser drawn from a model that sizes and
+sources, to be validated); title and revision blocks come from `draw.sheets` (#55). A TIA-607 bonding riser drawn from a model that sizes and
 checks it (#178), a backbone riser (#179), a logical network diagram (#185), a cross-connect map (#186) and
 the fiber of GPU cluster fabrics (#189) are in too; every NVIDIA DGX SuperPOD compute fabric
 from DGX H100 to Vera Rubin NVL72 is modeled and checked against its published counts, with
@@ -125,7 +128,7 @@ proposed for each package:
 | `copper` | Power over Ethernet over the real cable: bundles, heating and NEC limits |
 | `cabling` | Polarity through a channel of MPO trunks and cassettes |
 | `pathways` | Sizing a duct bank and a microtrench, drawn |
-| `draw` | Construction-document sheets: scales, title blocks and numbering (#55) |
+| `draw` | REIR rack and interconnect sheets to a construction-document standard (#49) |
 | `spaces` | Rack elevations and cross-connects, from a NetBox site |
 | `data` | How a reference table is sourced, checked and extended |
 | `schematic` | Schematics drawn to the standards: symbols, a legend and identifiers (#161) |

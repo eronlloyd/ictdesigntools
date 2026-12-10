@@ -95,6 +95,8 @@ def images() -> dict[Path, Drawing]:
                    "visual_diff"):  # fmt: skip
         for name, d in example(f"blog/{script}.py").drawings().items():
             out[ROOT / "docs/blog/images" / name] = d
+    for name, d in example("sheets/h100_su.py").drawings().items():
+        out[ROOT / "docs/blog/images" / name] = d
     return out
 
 
@@ -112,6 +114,7 @@ def files() -> dict[Path, bytes]:
         out[ROOT / "docs/blog/files/class3-single-lines.pdf"] = example("schematic/class3.py").pdf()
         for name, data in example("blog/visual_diff.py").pdfs().items():
             out[ROOT / "docs/blog/files" / name] = data
+        out[ROOT / "docs/blog/files/h100-su-division-27.pdf"] = example("sheets/h100_su.py").pdf()
         for name, data in example("blog/storing_drawings.py").files().items():
             out[ROOT / "docs/blog/files" / name] = data
         # the planning how-to's case file, offered to download beside its PDFs
