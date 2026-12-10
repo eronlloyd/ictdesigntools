@@ -31,6 +31,7 @@ distances by media), ``network.toml`` (network tiers and their oversubscription 
 compute fabrics of NVIDIA DGX SuperPOD generations and AMD Helios) and ``capacity.toml``
 (cooling fluids and planning rules for a building's capacity plan) and ``planning.toml``
 (BICSI 002 availability classes, compute rack data and planning defaults) and
+``hatches.toml`` (hatch patterns by their AutoCAD names, as line families) and
 ``linetypes.toml`` (line types by their AutoCAD names, to ISO 128-2 proportions).
 """
 
