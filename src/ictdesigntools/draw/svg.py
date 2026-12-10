@@ -23,6 +23,7 @@ from .drawing import (
     LayerNode,
     arc_points,
     arrowheads,
+    dash_pattern,
     dim_geometry,
     earth_strokes,
 )
@@ -147,7 +148,8 @@ class _Renderer:
         if not s.stroke:
             return ""
         width = s.width if s.width is not None else self.sw
-        dash = f' stroke-dasharray="{_f(self.sw * 6)} {_f(self.sw * 4)}"' if s.dash else ""
+        pattern = dash_pattern(s, width, self.sw)
+        dash = f' stroke-dasharray="{" ".join(_f(v) for v in pattern)}"' if pattern else ""
         return f' stroke="{s.stroke}" stroke-width="{_f(width)}"{dash}'
 
     @staticmethod

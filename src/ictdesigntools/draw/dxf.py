@@ -12,7 +12,17 @@ DXF has y up, so the drawing is flipped on the way out. Circles must not be scal
 import io
 from pathlib import Path
 
-from .drawing import SEP, Drawing, arc_points, arrowheads, check_layer_name, earth_pieces, hex6
+from ..data import rows
+from .drawing import (
+    SEP,
+    Drawing,
+    _linetypes,
+    arc_points,
+    arrowheads,
+    check_layer_name,
+    earth_pieces,
+    hex6,
+)
 from .shapes import (
     Arc,
     Circle,
@@ -95,6 +105,15 @@ def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None, *,
                 entry.dxf.plot = 0
         return cad
 
+    for name, pattern in _linetypes().items():  # ISO 128-2 proportions, a width of one unit
+        if not pattern:
+            continue
+        if name in doc.linetypes:
+            doc.linetypes.remove(name)
+        description = next(r["description"] for r in rows("linetypes", "linetype")
+                           if r["name"] == name)  # fmt: skip
+        doc.linetypes.add(name, [sum(abs(v) for v in pattern), *pattern],
+                          description=f"{description} (ISO 128-2)")  # fmt: skip
     for name in drawing.layers:
         layer(name)
 
@@ -123,8 +142,12 @@ def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None, *,
 
         def attrs(it, s: Style | None = None, color: str | None = None):
             a = {"layer": layer(drawing.layer_of(it, inherited or "0"))}
-            if s is not None and s.dash:
+            if s is not None and s.linetype:  # the pattern is in widths: scale it by this one's
+                a["linetype"] = s.linetype.upper()
+                a["ltscale"] = (s.width if s.width is not None else drawing.stroke) * k
+            elif s is not None and s.dash:  # the library's dash: 6 of the drawing's widths
                 a["linetype"] = "DASHED"
+                a["ltscale"] = drawing.stroke * k / 2
             if color:
                 a["true_color"] = int(hex6(color)[1:], 16)
             return a
