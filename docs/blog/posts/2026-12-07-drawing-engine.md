@@ -169,7 +169,7 @@ cabinets placed in rows, routes through the cable trays and elevations of every 
 
 On the [roadmap](../../roadmap.md):
 
-- Sheets for construction documents: scales, title blocks and sheet numbering (#55), with REIR
+- Sheets for construction documents: scales, title blocks and sheet numbering (#55), with TRACE
   detail sheets and row bedsheets on top (#53, #54).
 - Channel drawings with their joins, scaled lengths and coils (#62).
 - Rack and interconnect drawings to a construction-document standard (#49, #52).

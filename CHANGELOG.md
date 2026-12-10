@@ -305,6 +305,8 @@ between, including new data and functions that keep the API compatible.
   of the bytes for a line drawing. `png_files` draws many drawings, such as a sheet set's pages,
   in worker processes. The H100 example set now builds in 6 s instead of 25 s on four cores
   (#232, #235).
+- The draft rack and interconnect drawing standard is renamed from REIR to TRACE (#49):
+  every connection in a TRACE drawing can be traced end to end.
 - PNG output leaves out hidden layers (`Layer(visible=False)`), as SVG and PDF show them.
 - American spelling throughout, so key terms stay consistent (*fiber*, *meter*, *color*,
   *center*, *catalog*). This renames public API; the next release is a minor version:
