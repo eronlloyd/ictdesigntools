@@ -1,0 +1,107 @@
+{
+  "trace": "1.0",
+  "title": "Row A, storage",
+  "admin_class": 1,
+  "planes": [
+    {
+      "name": "storage",
+      "color": "#009E73"
+    }
+  ],
+  "device_types": {
+    "leaf-8": {
+      "model": "Leaf switch, 8 x LC",
+      "role": "network",
+      "front_ports": [
+        {
+          "type": "lc",
+          "count": 8,
+          "name": "Eth{n}"
+        }
+      ]
+    },
+    "server-2": {
+      "model": "Storage server, 2 x LC",
+      "u_height": 2,
+      "role": "server",
+      "front_ports": [
+        {
+          "type": "lc",
+          "count": 2,
+          "name": "P{n}"
+        }
+      ]
+    }
+  },
+  "racks": [
+    {
+      "id": "1DC.AD02",
+      "rack_type": "generic-cabinet-42u-600x1070",
+      "devices": [
+        {
+          "name": "PP-A",
+          "device_type": "fiber-enclosure-1u",
+          "position": 42
+        },
+        {
+          "name": "LEAF-1",
+          "device_type": "leaf-8",
+          "position": 40
+        }
+      ]
+    },
+    {
+      "id": "1DC.AD03",
+      "rack_type": "generic-cabinet-42u-600x1070",
+      "devices": [
+        {
+          "name": "PP-B",
+          "device_type": "fiber-enclosure-1u",
+          "position": 42
+        },
+        {
+          "name": "SRV-1",
+          "device_type": "server-2",
+          "position": 20
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "a": [
+        "PP-A rear MPO 1"
+      ],
+      "b": [
+        "PP-B rear MPO 1"
+      ],
+      "assembly": "mpo12-trunk-om4-15m",
+      "plane": "storage",
+      "polarity": "B"
+    },
+    {
+      "a": [
+        "LEAF-1 front Eth1",
+        "LEAF-1 front Eth2"
+      ],
+      "b": [
+        "PP-A front 1",
+        "PP-A front 2"
+      ],
+      "assembly": "lc-lc-duplex-om4-2m",
+      "plane": "storage"
+    },
+    {
+      "a": [
+        "SRV-1 front P1",
+        "SRV-1 front P2"
+      ],
+      "b": [
+        "PP-B front 11",
+        "PP-B front 12"
+      ],
+      "assembly": "lc-lc-duplex-om4-2m",
+      "plane": "storage"
+    }
+  ]
+}

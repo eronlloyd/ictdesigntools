@@ -122,10 +122,11 @@ in ink.
 them, never unitless.
 
 **R-7. Readable by people and programs.** The record shall be plain text that a person can
-read and edit, with a version key, and shall load and save without loss.
+read and edit, with a version key, in one canonical format, and shall load and save without
+loss.
 
-[TRACE records](trace-format.md) specifies the record's format: TOML for people, JSON for
-programs, and a [JSON Schema](trace-1.0.schema.json) for the JSON form.
+[TRACE records](trace-format.md) specifies the record's format: one canonical JSON file (`*.trace.json`), checked by a
+[JSON Schema](trace-1.0.schema.json).
 
 ## 5. Identifiers
 
