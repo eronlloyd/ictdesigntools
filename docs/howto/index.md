@@ -36,6 +36,9 @@ the [tutorial](../intro/tutorial01.md).
   modules into a capacity plan, with every number traced to its source.
 - [Chart a design's numbers](charts.md): bar charts (grouped, stacked or across the page)
   and line charts, layered like every other drawing and placed on a sheet beside it.
+- [Put drawings on sheets as a construction set](drawing-sets.md): paper sizes, standard
+  scales, views, a title block with revisions, UDS sheet numbers, a cover sheet and index, and
+  checks for what would print wrong.
 
 More recipes are on the way:
 

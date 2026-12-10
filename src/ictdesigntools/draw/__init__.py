@@ -37,6 +37,10 @@ unchanged in gray, the old in blue, the new in red, each change clouded, numbere
 layer of its own to switch on and off. ``draw.store`` saves a drawing's model as canonical JSON
 (or inside its SVG) with a revision and a content hash, and loads it back to compare later.
 
+``draw.sheets`` puts drawings on sheets as a construction set: ISO, ANSI and ARCH paper,
+standard scales, views at scale, a title block with revisions, UDS sheet numbers, a cover sheet
+and sheet index, and checks for what would print wrong.
+
 ``draw.text`` estimates text widths to fit labels, and ``draw.layout`` places things in
 grids, stacks and rack units and wraps outlines around circles.
 

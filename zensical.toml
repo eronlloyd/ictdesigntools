@@ -47,6 +47,7 @@ nav = [
     { "Keep a building's capacity plan in one file" = "howto/capacity-plan.md" },
     { "Size a data hall from a compute requirement" = "howto/planning.md" },
     { "Chart a design's numbers" = "howto/charts.md" },
+    { "Put drawings on sheets as a construction set" = "howto/drawing-sets.md" },
   ] },
   # reference: start
   { "Reference" = [
@@ -145,6 +146,7 @@ nav = [
       { "draw.png" = "reference/draw/png.md" },
       { "draw.route" = "reference/draw/route.md" },
       { "draw.shapes" = "reference/draw/shapes.md" },
+      { "draw.sheets" = "reference/draw/sheets.md" },
       { "draw.store" = "reference/draw/store.md" },
       { "draw.svg" = "reference/draw/svg.md" },
       { "draw.text" = "reference/draw/text.md" },

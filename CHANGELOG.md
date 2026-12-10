@@ -8,6 +8,18 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Construction-document sheets (#55). `draw.sheets` puts drawings on sheets as a set:
+  ISO A, ANSI and ARCH paper with a bordered frame and zone references; standard metric and
+  imperial scales only (`scale`, `fit_scale`) and a graphic scale; `View`s that fold a drawing
+  onto the sheet at its scale, keeping its look in sheet millimeters, cropped (lines and
+  outlines cut at the edge) and with annotative text; a title block in the NCS Uniform
+  Drawing System's order with RCDD and PE stamp zones and a revision block from
+  `draw.store.Revision`; UDS sheet numbers (`sheet_number`, `parse_number`) and set order; a
+  cover sheet with the sheet index, "sheet n of N", notes, legends and `Table`s that split
+  across columns; `SheetSet.check` for malformed, repeated or out-of-order numbers, views that
+  don't fit their scale, and text and lines too small to print; and `SheetSet.pdf` for the
+  whole set. `examples/sheets/h100_su.py` draws a 22-sheet Division 27 set for one NVIDIA
+  DGX H100 scalable unit in a fictional colocation hall, with a how-to guide and a blog post.
 - Storing drawings. `draw.store` saves a drawing's model (shapes, groups, components, styles,
   layers and `Meta`) as canonical JSON (`save`, `dumps`) and loads it back exactly (`load`,
   `loads`): keys sorted, numbers rounded to a millionth, defaults left out, components written
