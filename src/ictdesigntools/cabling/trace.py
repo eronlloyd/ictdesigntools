@@ -2,9 +2,9 @@
 
 A ``Trace`` is the record a `TRACE <https://docs.ictdesign.tools/standards/trace/>`_ drawing
 set is made from: its planes, its device types, its racks with the devices in them, and every
-connection between their ports. It is written as TOML for people (``dumps(fmt="toml")``) and
-as JSON for programs (``dumps()``); both load back to the same record, and ``schema()`` gives
-the JSON Schema the JSON form follows.
+connection between their ports. It is written as JSON (``dumps()``, ``save()``), one
+canonical form that people review in diffs and programs read, and ``schema()`` gives the JSON
+Schema it follows.
 
 From the record come the library's other models and the TRACE views that are text:
 
@@ -20,30 +20,20 @@ From the record come the library's other models and the TRACE views that are tex
 A port is written as its device, side and port, as ``Termination`` prints it:
 ``"PP-A front 1"``, ``"PP-A rear MPO 1"``.
 
->>> doc = loads('''
-... trace = "1.0"
-... title = "Row A"
-... admin_class = 1
-...
-... [[planes]]
-... name = "storage"
-...
-... [[racks]]
-... id = "AD02"
-... rack_type = "generic-cabinet-42u-600x1070"
-... devices = [{ name = "PP-A", device_type = "fiber-enclosure-1u", position = 42 }]
-...
-... [[racks]]
-... id = "AD03"
-... rack_type = "generic-cabinet-42u-600x1070"
-... devices = [{ name = "PP-B", device_type = "fiber-enclosure-1u", position = 42 }]
-...
-... [[connections]]
-... a = ["PP-A rear MPO 1"]
-... b = ["PP-B rear MPO 1"]
-... assembly = "mpo12-trunk-om4-15m"
-... plane = "storage"
-... ''')
+>>> doc = loads('''{
+...   "trace": "1.0", "title": "Row A", "admin_class": 1,
+...   "planes": [{"name": "storage"}],
+...   "racks": [
+...     {"id": "AD02", "rack_type": "generic-cabinet-42u-600x1070",
+...      "devices": [{"name": "PP-A", "device_type": "fiber-enclosure-1u", "position": 42}]},
+...     {"id": "AD03", "rack_type": "generic-cabinet-42u-600x1070",
+...      "devices": [{"name": "PP-B", "device_type": "fiber-enclosure-1u", "position": 42}]}
+...   ],
+...   "connections": [
+...     {"a": ["PP-A rear MPO 1"], "b": ["PP-B rear MPO 1"],
+...      "assembly": "mpo12-trunk-om4-15m", "plane": "storage"}
+...   ]
+... }''')
 >>> doc.problems()
 []
 >>> doc.schedule()[0]["id"]
@@ -56,7 +46,6 @@ import csv
 import io
 import json
 import re
-import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -266,20 +255,30 @@ class Trace:
         out, seen = [], set()
         for c in self.connections:
             for end in (c.a, c.b):
-                tx, rx = (port(t) for t in end) if len(end) == 2 else (None, None)
-                if tx is None or _is_panel(plant.devices[tx.device]):
+                pair = _duplex_pair(plant, end)
+                if pair is None or _is_panel(plant.devices[pair[0][0].device]):
                     continue
-                a, b, crossed = plant.duplex(tx, rx)
+                (tx, tp), (rx, rp) = pair
+                a, b, crossed = plant.duplex(tx, rx, tp, rp)
                 if _is_panel(plant.devices[a.port.device]) or a.port.device == tx.device:
                     continue  # the channel ends on a panel: not yet a whole channel
-                channel = frozenset((tx, rx, a.port, b.port))
+                channel = frozenset(((tx, tp), (rx, rp), (a.port, a.position),
+                                     (b.port, b.position)))  # fmt: skip
                 if not crossed and channel not in seen:
                     seen.add(channel)
-                    out.append(Problem("P-2", f"{self.identifier(tx)} and {self.identifier(rx)} "
-                                       f"land on {self.identifier(a.port)} and "
-                                       f"{self.identifier(b.port)}: transmit does not meet "
+                    lanes = [self._lane(plant, *x) for x in ((tx, tp), (rx, rp),
+                                                             (a.port, a.position),
+                                                             (b.port, b.position))]  # fmt: skip
+                    out.append(Problem("P-2", f"{lanes[0]} and {lanes[1]} land on "
+                                       f"{lanes[2]} and {lanes[3]}: transmit does not meet "
                                        "receive."))  # fmt: skip
         return out
+
+    def _lane(self, plant: Plant, t: Termination, position: int) -> str:
+        """A port's identifier, with the position when the port has two or more (rule E-7)."""
+        tpl = plant.template(t)
+        multi = tpl is not None and tpl.positions > 1
+        return f"{self.identifier(t)}.{position}" if multi else self.identifier(t)
 
     def _rack_problems(self) -> list[Problem]:
         out, seen = [], set()
@@ -521,30 +520,23 @@ def port(text: str) -> Termination:
 
 
 def loads(text: str) -> Trace:
-    """A record from TOML or JSON text (JSON when it starts with ``{``)."""
-    s = text.lstrip()
-    return Trace.from_dict(json.loads(s) if s.startswith("{") else tomllib.loads(text))
+    """A record from its JSON text."""
+    return Trace.from_dict(json.loads(text))
 
 
-def dumps(doc: Trace, fmt: str = "json") -> str:
-    """The record as ``json`` (keys in order, two-space indent) or ``toml``."""
-    if fmt == "json":
-        return json.dumps(doc.to_dict(), indent=2, ensure_ascii=False) + "\n"
-    if fmt == "toml":
-        return _toml(doc.to_dict())
-    raise ValueError(f"Format is json or toml, not “{fmt}”.")
+def dumps(doc: Trace) -> str:
+    """The record as JSON: keys in order, two-space indent, a newline at the end."""
+    return json.dumps(doc.to_dict(), indent=2, ensure_ascii=False) + "\n"
 
 
 def load(path: str | Path) -> Trace:
-    """A record from a ``.toml`` or ``.json`` file."""
+    """A record from a ``.trace.json`` file."""
     return loads(Path(path).read_text(encoding="utf-8"))
 
 
 def save(doc: Trace, path: str | Path) -> None:
-    """Write the record to a ``.toml`` or ``.json`` file, by its extension."""
-    path = Path(path)
-    fmt = path.suffix.lstrip(".").lower()
-    path.write_text(dumps(doc, fmt), encoding="utf-8")
+    """Write the record to a file, as ``dumps`` gives it (name it ``*.trace.json``)."""
+    Path(path).write_text(dumps(doc), encoding="utf-8")
 
 
 def schema() -> dict:
@@ -602,6 +594,19 @@ def schema() -> dict:
 
 
 # --- helpers ------------------------------------------------------------------------------------
+
+
+def _duplex_pair(plant: Plant, end: tuple[str, ...]):
+    """The transmit and receive lanes of a duplex end, as ((port, position), (port,
+    position)): two single-position ports, or one port with two positions (rule E-7)."""
+    if len(end) == 2:
+        tx, rx = (port(t) for t in end)
+        return (tx, 1), (rx, 1)
+    if len(end) == 1:
+        t = port(end[0])
+        if plant.positions(t) == 2:
+            return (t, 1), (t, 2)
+    return None
 
 
 def _is_panel(dt: DeviceType) -> bool:
@@ -663,50 +668,6 @@ def _device_type_dict(dt: DeviceType) -> dict:
         if getattr(dt, side):
             d[side] = [_drop(t, PortTemplate) for t in getattr(dt, side)]
     return d
-
-
-def _toml_value(v) -> str:
-    if isinstance(v, bool):
-        return "true" if v else "false"
-    if isinstance(v, (int, float)):
-        return repr(v)
-    if isinstance(v, str):
-        return json.dumps(v, ensure_ascii=False)
-    if isinstance(v, list):
-        return "[" + ", ".join(_toml_value(x) for x in v) + "]"
-    if isinstance(v, dict):
-        return "{ " + ", ".join(f"{_key(k)} = {_toml_value(x)}" for k, x in v.items()) + " }"
-    raise TypeError(f"Can't write {v!r} as TOML.")
-
-
-def _key(k: str) -> str:
-    return k if re.fullmatch(r"[A-Za-z0-9_-]+", k) else json.dumps(k)
-
-
-def _toml(d: dict) -> str:
-    """A TRACE record's data as TOML: top-level values, then device types as tables, then
-    planes, racks and connections as arrays of tables, one device or port group a line."""
-    lines = [f"{k} = {_toml_value(v)}" for k, v in d.items() if not isinstance(v, (list, dict))]
-    for slug, dt in d.get("device_types", {}).items():
-        lines += ["", f"[device_types.{_key(slug)}]"]
-        for k, v in dt.items():
-            if isinstance(v, list):
-                lines.append(f"{k} = [")
-                lines += [f"  {_toml_value(x)}," for x in v]
-                lines.append("]")
-            else:
-                lines.append(f"{k} = {_toml_value(v)}")
-    for table in ("planes", "racks", "connections"):
-        for row in d.get(table, []):
-            lines += ["", f"[[{table}]]"]
-            for k, v in row.items():
-                if table == "racks" and k == "devices":
-                    lines.append("devices = [")
-                    lines += [f"  {_toml_value(x)}," for x in v]
-                    lines.append("]")
-                else:
-                    lines.append(f"{k} = {_toml_value(v)}")
-    return "\n".join(lines) + "\n"
 
 
 __all__ = [

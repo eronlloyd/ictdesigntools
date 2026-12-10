@@ -122,10 +122,11 @@ in ink.
 them, never unitless.
 
 **R-7. Readable by people and programs.** The record shall be plain text that a person can
-read and edit, with a version key, and shall load and save without loss.
+read and edit, with a version key, in one canonical format, and shall load and save without
+loss.
 
-[TRACE records](trace-format.md) specifies the record's format: TOML for people, JSON for
-programs, and a [JSON Schema](trace-1.0.schema.json) for the JSON form.
+[TRACE records](trace-format.md) specifies the record's format: one canonical JSON file (`*.trace.json`), checked by a
+[JSON Schema](trace-1.0.schema.json).
 
 ## 5. Identifiers
 
@@ -208,6 +209,12 @@ the cabling (section 3).
 **E-6. Mirrored fields.** A patching field that mirrors its equipment port for port should be
 drawn mirrored: equipment-side panels above, the far side below, matching banks aligned, so an
 out-of-pattern cord stands out.
+
+**E-7. One port per interface.** A duplex or parallel interface on equipment shall be one port
+with a position for each lane, not a port per fiber: a duplex LC interface is one port whose
+position 1 transmits and position 2 receives. Its label names the interface once, and a path
+trace names the lane (`Eth1.1`). A panel's simplex adapters stay a port each, and a duplex
+cord's two plugs land on an interface's two positions in order.
 
 ## 8. Corridors
 
@@ -344,7 +351,7 @@ which are planned. A rule a reviewer must judge is marked *review*.
 
 | Rules | How they're met | Status |
 | --- | --- | --- |
-| R-2 to R-7, ID-2 to ID-5, C-5, P-2, P-4 | `cabling.trace`: `Trace.problems` checks the record, then its cabling with `Plant.problems` and every duplex channel | Checked |
+| R-2 to R-7, ID-2 to ID-5, C-5, E-7, P-2, P-4 | `cabling.trace`: `Trace.problems` checks the record, then its cabling with `Plant.problems` and every duplex channel, by port pair or by an interface's two positions | Checked |
 | ID-1, S-4, V-4, P-5 | `cabling.trace`: identifiers, `schedule` and `schedule_csv`, `path` with the connection count and `path_drawing` | Generated |
 | P-1, P-3 | `cabling.polarity`: descriptor, gender and polish | Checked |
 | S-1, S-2, S-3 | `draw.sheets`: standard scales, `SheetSet.check` for text size and numbering | Checked |
