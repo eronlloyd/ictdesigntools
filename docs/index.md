@@ -48,6 +48,7 @@ The documentation has four kinds of page, each with its own job:
   [identifiers](reference/identifiers.md)
 - **Networks:** [subnets](reference/network/subnet.md) · [PON](reference/network/pon.md) ·
   [leaf-spine](reference/network/clos.md) · [ROADM](reference/network/roadm.md)
+- **Standards:** [TRACE 1.0](standards/trace.md), for documenting rack connections
 - **Drawings:** [the drawing engine](reference/draw/index.md) ·
   [network topologies](reference/draw/graph.md)
 
