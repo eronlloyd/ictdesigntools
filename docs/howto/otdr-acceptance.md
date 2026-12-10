@@ -101,6 +101,32 @@ are mirrored to the A end, and each event's loss is the mean of the two directio
 [(3.0, 0.375), (1203.0, 0.375)]
 ```
 
+## Find the events yourself
+
+The events in a `.sor` file are the instrument's reading of its own samples, made with its
+own thresholds. `analyze()` reads the samples again, the same way for every instrument: it
+finds each step and reflection, fits each event's loss by least squares over the whole
+sections either side of it, and takes each section's slope as its attenuation:
+
+```pycon
+>>> found = otdr.analyze(bent)
+>>> [(round(e.position_m, 1), e.kind, e.loss_db) for e in found.events]
+[(599.8, 'non-reflective', 0.8), (1203.0, 'reflective', None), (1206.0, 'reflective', 25.357)]
+>>> [round(s.db_per_km, 2) for s in found.sections[:2]], found.noise_db
+([0.4, 0.4], 0.0194)
+```
+
+The far panel's connection is only 3 m from the end of the fiber, closer than a section
+can be fitted, so its loss is part of the end's and reads None. An event closer to the start
+than three pulses can't be found at all, which is what a launch cord is for: this design's
+3 m one is too short. `apply()` puts the events found in place of the instrument's, so
+`compare()` (and [`optical.otdr.draw`](../reference/optical/otdr/draw.md)) can use them:
+
+```pycon
+>>> [(p.kind, round(p.position_m)) for p in otdr.compare(found.apply(bent), link).problems]
+[('missing', 3), ('extra-event', 600)]
+```
+
 ## Hand the result on
 
 `to_dict()` gives JSON-safe values for a pipeline or a test report:
@@ -119,5 +145,5 @@ $ ictutils otdr a-1310.sor a-1550.sor --channel link.toml --b-to-a b-1310.sor b-
 ```
 
 It exits 0 when every trace passes, 1 when one fails, and 2 when a file can't be read; add
-`--json` for the values above. To see a trace, its events and the designed ones together,
+`--json` for the values above, and `--analyze` to find the events in the samples. To see a trace, its events and the designed ones together,
 draw it with [`optical.otdr.draw`](../reference/optical/otdr/draw.md).

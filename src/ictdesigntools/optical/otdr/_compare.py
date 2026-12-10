@@ -68,7 +68,9 @@ class Comparison:
                f"(fiber {length}, design {self.design_length_m:,.1f} m)"]  # fmt: skip
         for m in self.matches:
             e = m.expected
-            got = "not seen" if m.loss_db is None else f"{m.loss_db:.2f} dB"
+            got = f"{m.loss_db:.2f} dB" if m.loss_db is not None else (
+                "not seen" if m.measured is None and m.measured_b_to_a is None
+                else "seen, loss not measured")  # fmt: skip
             out.append(f"  {e.kind} at {e.position_m:g} m ({e.name}): {got}, "
                        f"limit {e.loss_db:.2f} dB")  # fmt: skip
         out += [f"  {p.severity}: {p.message}" for p in self.problems]
@@ -190,6 +192,8 @@ def compare(
             loss = None
         matches.append(Match(e, a, b, loss))
         where = f"{e.kind} at {e.position_m:g} m ({e.name})"
+        if loss is None and (a is not None or b is not None):
+            continue  # seen, but too close to another event for its own loss
         if loss is None:
             if e.position_m < seen_to - tol:
                 # A splice can be too good to show; a connection always reflects.

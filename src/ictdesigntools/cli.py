@@ -253,7 +253,7 @@ def cmd_channel(args, out, err, stdin) -> int:
 # --- otdr --------------------------------------------------------------------------------------
 
 
-def _traces(paths, what: str) -> dict:
+def _traces(paths, what: str, analyze: bool = False) -> dict:
     from .optical import otdr
 
     out = {}
@@ -268,6 +268,8 @@ def _traces(paths, what: str) -> dict:
             raise InputError(f"{path} gives no wavelength")
         if t.wavelength_nm in out:
             raise InputError(f"two {what} traces at {t.wavelength_nm:g} nm")
+        if analyze:
+            t = otdr.analyze(t).apply(t)
         out[t.wavelength_nm] = (path, t)
     return out
 
@@ -280,8 +282,8 @@ def cmd_otdr(args, out, err, stdin) -> int:
     if "items" not in spec:
         raise InputError(f"{args.channel} needs items = [...] (part numbers or join slugs).")
     ch = channel(spec["items"], spec.get("name", ""))
-    a_to_b = _traces(args.traces, "A-to-B")
-    b_to_a = _traces(args.b_to_a, "B-to-A")
+    a_to_b = _traces(args.traces, "A-to-B", args.analyze)
+    b_to_a = _traces(args.b_to_a, "B-to-A", args.analyze)
     unpaired = sorted(b_to_a.keys() - a_to_b.keys())
     if unpaired:
         raise InputError(f"the B-to-A trace at {unpaired[0]:g} nm has no A-to-B trace to pair with")
@@ -446,6 +448,11 @@ def parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--grade", default="", help="connection attenuation grade (default: TIA)")
     p.add_argument("--rl-grade", default="", help="return loss grade, for reflectance limits")
+    p.add_argument(
+        "--analyze",
+        action="store_true",
+        help="find the events in the samples instead of using the instrument's",
+    )
     p.set_defaults(run=cmd_otdr)
 
     p = command("grid", "List WDM channels: a DWDM fixed grid or the CWDM wavelengths.")

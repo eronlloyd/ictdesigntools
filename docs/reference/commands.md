@@ -65,6 +65,7 @@ Accept a link from its OTDR traces: events against the design.
 | `--b-to-a` *B_TO_A* | the traces from the B end, for bidirectional losses |
 | `--grade` *GRADE* | connection attenuation grade (default: TIA) (default ``) |
 | `--rl-grade` *RL_GRADE* | return loss grade, for reflectance limits (default ``) |
+| `--analyze` | find the events in the samples instead of using the instrument's |
 
 ## `ictutils grid`
 

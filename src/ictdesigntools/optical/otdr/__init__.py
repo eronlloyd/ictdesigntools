@@ -45,6 +45,7 @@ from functools import partial
 from typing import BinaryIO, Literal
 
 from . import _decode, _encode
+from ._analyze import Analysis, Section, analyze
 from ._compare import Comparison, Match, Problem, compare
 from ._layout import Layout, library_layout
 from ._model import SCHEMA, Block, Event, Instrument, OtdrError, Trace
@@ -54,6 +55,7 @@ __all__ = [
     "read", "read_many", "write", "Trace", "Event", "Instrument", "Block", "OtdrError", "Layout",
     "SCHEMA", "MAX_FILE_BYTES",
     "synthetic", "synthesize", "SyntheticEvent", "compare", "Comparison", "Match", "Problem",
+    "analyze", "Analysis", "Section",
 ]  # fmt: skip
 
 MAX_FILE_BYTES = _decode.MAX_FILE_BYTES

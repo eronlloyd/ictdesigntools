@@ -205,3 +205,13 @@ def test_otdr_input_errors_exit_2(shots, tmp_path):
         code, _, err = run("otdr", *argv)
         assert code == USAGE, argv
         assert err.startswith("ictutils otdr: error:"), err
+
+
+def test_otdr_can_find_the_events_itself(shots):
+    code, out, _ = run("otdr", str(shots / "bent1310.sor"), str(shots / "bent1550.sor"),
+                       "-c", str(shots / "link.toml"), "--analyze", "--json")  # fmt: skip
+    assert code == FAIL
+    problems = json.loads(out)["traces"][1]["problems"]
+    errors = [(p["kind"], round(p["position_m"])) for p in problems if p["severity"] == "error"]
+    # The 3 m launch cord's connection is in the dead zone: analysis can't see it.
+    assert errors == [("missing", 3), ("bend", 600)]
