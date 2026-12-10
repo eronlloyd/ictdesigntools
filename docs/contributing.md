@@ -249,6 +249,18 @@ in its front matter, say near the top that it's kept up to date, and end it with
 **Updates** list, newest first, noting what was added and when. Bump `updated` with each
 change.
 
+## Issues and pull requests
+
+Issues track many small details, and they get lost unless the checklists stay current:
+
+- A pull request names the issues it works on (`for #41`, or `closes #51` when it finishes one).
+- When it merges, tick the boxes it completes in each of those issues. Tick an item only when
+  it is on `main`, not when it is planned.
+- Where a pull request finishes most of an issue, say in the issue what is still open, as a
+  short checklist, rather than leaving the reader to work it out.
+- Close an issue once every box is ticked, or move what is left to a new issue or a later
+  milestone.
+
 ## Releases
 
 See [RELEASING.md](https://github.com/eronlloyd/ictdesigntools/blob/main/RELEASING.md).

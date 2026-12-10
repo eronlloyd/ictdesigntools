@@ -11,6 +11,10 @@ between, including new data and functions that keep the API compatible.
 - Visual regression tests for the drawing engine (#236): ten reference drawings drawn as PNG and
   compared with golden images under a pixel tolerance, with an overlay of what changed when one
   fails. `ICTDESIGNTOOLS_UPDATE_GOLDEN=1` regenerates them ([contributing](docs/contributing.md#visual-tests)).
+- A stress-test harness for the planning tool, `scripts/planning_stress.py`: eleven synthetic
+  cases from one B200 SU to a GB200 build past the reference fabric, each composed, test fit,
+  drawn and run through N−1, with tool checks (invariants that must hold for any case), a
+  design grade from A to F, and `results.json` and `report.md`.
 - Construction-document sheets (#55). `draw.sheets` puts drawings on sheets as a set:
   ISO A, ANSI and ARCH paper with a bordered frame and zone references; standard metric and
   imperial scales only (`scale`, `fit_scale`) and a graphic scale; `View`s that fold a drawing
@@ -305,6 +309,11 @@ between, including new data and functions that keep the API compatible.
 - PNG output draws a drawing too big to supersample at once in bands instead of refusing it, so
   the 258-rack GB200 test fit writes 3,000 px wide (3,000 × 8,616) in 3.5 s; only the finished
   image is limited to 40 million pixels (#233).
+- The contributing guide and `AGENTS.md` ask that every pull request tick the boxes it
+  completes in the issues it touches, and say what is still open
+  ([issues and pull requests](docs/contributing.md#issues-and-pull-requests)).
+- The draft rack and interconnect drawing standard is renamed from REIR to TRACE (#49):
+  every connection in a TRACE drawing can be traced end to end.
 - PNG output leaves out hidden layers (`Layer(visible=False)`), as SVG and PDF show them.
 - American spelling throughout, so key terms stay consistent (*fiber*, *meter*, *color*,
   *center*, *catalog*). This renames public API; the next release is a minor version:
