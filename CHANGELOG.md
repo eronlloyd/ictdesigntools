@@ -8,6 +8,9 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Visual regression tests for the drawing engine (#236): ten reference drawings drawn as PNG and
+  compared with golden images under a pixel tolerance, with an overlay of what changed when one
+  fails. `ICTDESIGNTOOLS_UPDATE_GOLDEN=1` regenerates them ([contributing](docs/contributing.md#visual-tests)).
 - TRACE 1.0 (draft), the library's standard for documenting rack connections (#49), in a new
   *Standards* section of the docs: the record, TIA-606 identifiers, five views (row bedsheet,
   rack sheet, detail sheets, path trace, patching schedule), equipment, corridors, routing,
