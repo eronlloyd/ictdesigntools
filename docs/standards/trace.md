@@ -1,6 +1,6 @@
 # TRACE 1.0: documenting rack connections
 
-**Telecom Rack And Cabling Elevations** · Draft 1.0 · December 2026 ·
+**Telecom Rack And Cabling Exchange** · Draft 1.0 · December 2026 ·
 [Discuss on GitHub](https://github.com/eronlloyd/ictdesigntools/issues/49)
 
 TRACE is a way to document the connections in and between racks that people can read on a
@@ -174,9 +174,10 @@ A TRACE set has five views. Each answers one question.
 viewports, and every NTS view shall be marked NTS.
 
 **V-2. Detail sheets for dense equipment.** A device shall get a port-patch detail sheet when
-its ports are closer together on the rack sheet than their labels need (3 mm at print size), or
-when it has more than 48 ports per rack unit. The rack sheet then shows its port banks and
-refers to the detail sheet.
+its ports, drawn at the rack sheet's scale, are closer together than the track pitch (G-2), so
+that each port's stub can't have a track of its own. At 1:10 with the default 1.5 mm pitch, that
+is a row of more than about 32 ports across a 19-inch panel. The rack sheet then shows the
+device's port banks and refers to the detail sheet.
 
 **V-3. Breakouts and cassettes in detail.** A breakout shall be drawn on a detail sheet that
 shows which positions are lit and which are dark (an MPO-12 carrying DR4 uses 8 of its 12). A
@@ -405,7 +406,8 @@ version changes it as follows.
 - **Casing in DXF** is a broken under-line, since DXF has no stroke casing (G-4).
 - **Bundles preserve loss.** REIR bundled by racks, media and plane only. TRACE also requires
   the same connector, polish, polarity method and connection count (B-1).
-- **A density threshold** for detail sheets, defined (V-2).
+- **A density threshold** for detail sheets, defined by the track pitch, so each port's stub
+  has a track of its own (V-2).
 - **Polarity** as a full descriptor with mating checks (section 12).
 - **Scaled and schematic** views kept apart, with standard scales and minimum text (V-1, S-1,
   S-2).
