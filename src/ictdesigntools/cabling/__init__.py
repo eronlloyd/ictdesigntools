@@ -8,5 +8,6 @@
   budgets and drawings
 * ``polarity``: array polarity methods A, B, C, U1 and U2
 * ``crossconnect``: cross-connect drawings between racks
+* ``trace``: TRACE records of rack connections, their checks, schedule and path traces
 * ``splices``: fiber color code, splice plans, schedules and splice diagrams
 """

@@ -12,6 +12,16 @@ between, including new data and functions that keep the API compatible.
   *Standards* section of the docs: the record, TIA-606 identifiers, five views (row bedsheet,
   rack sheet, detail sheets, path trace, patching schedule), equipment, corridors, routing,
   encoding, bundles and net flags, polarity, sheets, and which rules the library checks.
+- TRACE records (#49, #41). `cabling.trace` reads and writes the record a TRACE set is drawn
+  from, as TOML for people or JSON for programs (`load`, `loads`, `dumps`, `save`), with a JSON
+  Schema (`schema()`, published as `docs/standards/trace-1.0.schema.json`). A record holds
+  planes, its own device types, racks by TIA-606 identifier and every connection by port.
+  `Trace.problems` checks it against the TRACE rules, each problem naming its rule, including
+  duplex channels where transmit doesn't meet receive; `identifier` and `label` give TIA-606
+  labels; `schedule` and `schedule_csv` the patching schedule; `path` a channel's hops with
+  the connection count, and `path_drawing` its path trace sheet; `plane_colors` assigns plane
+  colors from Okabe and Ito's palette; `rack_list` and `plant` the library's own models.
+  A blog post introduces TRACE, drawn by `examples/blog/trace.py`.
 - A stress-test harness for the planning tool, `scripts/planning_stress.py`: eleven synthetic
   cases from one B200 SU to a GB200 build past the reference fabric, each composed, test fit,
   drawn and run through N−1, with tool checks (invariants that must hold for any case), a
@@ -313,6 +323,9 @@ between, including new data and functions that keep the API compatible.
   of the bytes for a line drawing. `png_files` draws many drawings, such as a sheet set's pages,
   in worker processes. The H100 example set now builds in 6 s instead of 25 s on four cores
   (#232, #235).
+- Drawings write faster: each distinct look (a shape's own values over its named style and the
+  theme) is worked out once and shared, so SVG output of a 30,000-shape plan takes about a third
+  less time and `draw.diff.compare` about a fifth less (#234).
 - The contributing guide and `AGENTS.md` ask that every pull request tick the boxes it
   completes in the issues it touches, and say what is still open
   ([issues and pull requests](docs/contributing.md#issues-and-pull-requests)).
