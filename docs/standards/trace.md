@@ -124,6 +124,9 @@ them, never unitless.
 **R-7. Readable by people and programs.** The record shall be plain text that a person can
 read and edit, with a version key, and shall load and save without loss.
 
+[TRACE records](trace-format.md) specifies the record's format: TOML for people, JSON for
+programs, and a [JSON Schema](trace-1.0.schema.json) for the JSON form.
+
 ## 5. Identifiers
 
 TRACE labels use the ANSI/TIA-606 identifier forms, as
@@ -341,11 +344,11 @@ which are planned. A rule a reviewer must judge is marked *review*.
 
 | Rules | How they're met | Status |
 | --- | --- | --- |
-| R-2, R-3, P-4 | `Plant.problems`: unknown devices and ports, a port cabled twice, plugs that don't fit | Checked |
-| P-1, P-2, P-3 | `cabling.polarity`: descriptor, lane trace, gender and polish | Checked |
-| ID-2, ID-3 | `identifiers`: forms parsed and built, `check_class` | Checked |
+| R-2 to R-7, ID-2 to ID-5, C-5, P-2, P-4 | `cabling.trace`: `Trace.problems` checks the record, then its cabling with `Plant.problems` and every duplex channel | Checked |
+| ID-1, S-4, V-4, P-5 | `cabling.trace`: identifiers, `schedule` and `schedule_csv`, `path` with the connection count and `path_drawing` | Generated |
+| P-1, P-3 | `cabling.polarity`: descriptor, gender and polish | Checked |
 | S-1, S-2, S-3 | `draw.sheets`: standard scales, `SheetSet.check` for text size and numbering | Checked |
-| R-1, R-4 to R-7, ID-1, S-4, P-5, V-4 | The machine-readable record and its schedule and path trace | Planned (#41, #52) |
+| R-1 | Every view drawn from the record | Review, until the views are drawn from it (#52) |
 | C-1 to C-5, G-1 to G-4, E-1 to E-5, K-1 to K-6, F-1 to F-3 | The rack sheet | Planned (#52) |
 | V-2, V-3, B-3 | Detail sheets | Planned (#53) |
 | B-1, B-2, E-6 | The row bedsheet | Planned (#54) |
