@@ -171,6 +171,8 @@ def test_only_the_finished_image_is_limited(monkeypatch):
     assert to_image(tall(), width_px=120, supersample=3).width == 120  # drawn in bands
     with pytest.raises(ValueError, match="lower dpi"):
         to_image(tall(), width_px=1200)
+
+
 def test_compression_settings_change_the_bytes_not_the_picture():
     from PIL import Image
 
