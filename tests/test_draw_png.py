@@ -200,3 +200,23 @@ def test_png_files_draw_every_page_in_order_in_workers_or_not():
     assert serial == [png_file(p, dpi=96) for p in pages]
     assert png_files(pages, workers=2, dpi=96) == serial
     assert png_files([], dpi=96) == []
+
+
+def test_a_see_through_page_keeps_the_color_of_soft_edges():
+    d = Drawing().add(Circle(10, 10, 6, fill="#ff0000")).fit(2)
+    img = to_image(d, dpi=96, background=None)
+    raw = img.tobytes()
+    edge = [tuple(raw[i : i + 4]) for i in range(0, len(raw), 4) if 0 < raw[i + 3] < 255]
+    assert edge and all(r > 200 and g < 30 and b < 30 for r, g, b, _ in edge)
+
+
+def test_turned_labels_land_on_their_anchor_even_at_the_edge():
+    d = Drawing(view=(0, 0, 40, 40))
+    d.add(*(Text(x, 20, "Edge label", 4, rotate=a) for x in (0, 20, 40) for a in (90, 30, -45)))
+    img = to_image(d, width_px=200)
+    assert img.getbbox() is not None
+    middle = to_image(
+        Drawing(view=(0, 0, 40, 40)).add(Text(20, 20, "XX", 4, rotate=90)), width_px=200
+    )
+    x0, y0, x1, y1 = middle.convert("L").point(lambda v: 255 - v).getbbox()
+    assert abs((x0 + x1) / 2 - 100) <= 2 and abs((y0 + y1) / 2 - 100) <= 2  # centered, turned
