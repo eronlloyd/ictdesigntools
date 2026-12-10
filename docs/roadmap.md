@@ -36,7 +36,8 @@ they run through, and copper beside them. Most of it is already merged; see the
 [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/1):
 
 - Serialization: `to_dict`/`from_dict`, JSON schemas and NetBox payloads (#41)
-- REIR rack and interconnect drawings to a construction-document standard (#49, #52)
+- TRACE, the rack and interconnect drawing standard (formerly REIR): rack sheets to a
+  construction-document standard (#49, #52)
 - TIA-606 identifiers for spaces, racks, ports, cables and cords (#50)
 - A polarity descriptor, adapters and mating checks (#51)
 - Channel drawings with joins, scaled lengths and coils (#62)
@@ -85,7 +86,7 @@ and NEC limits on top of the port and switch budgets (#74, #135).
 application codes and FEC thresholds (#69), and installed-link test limits and acceptance
 reports (#70).
 
-**Drawings and construction documents.** REIR detail sheets and row bedsheets (#53, #54).
+**Drawings and construction documents.** TRACE detail sheets and row bedsheets (#53, #54).
 Sheets with scales, title blocks and numbering (#55) are in: [`draw.sheets`](reference/draw/sheets.md)
 puts any drawing on ISO, ANSI or ARCH sheets at standard scales, with a UDS title block,
 revisions, sheet numbers, a cover sheet and index, and print checks, shown in a
@@ -128,7 +129,7 @@ proposed for each package:
 | `copper` | Power over Ethernet over the real cable: bundles, heating and NEC limits |
 | `cabling` | Polarity through a channel of MPO trunks and cassettes |
 | `pathways` | Sizing a duct bank and a microtrench, drawn |
-| `draw` | REIR rack and interconnect sheets to a construction-document standard (#49) |
+| `draw` | TRACE rack and interconnect sheets to a construction-document standard (#49) |
 | `spaces` | Rack elevations and cross-connects, from a NetBox site |
 | `data` | How a reference table is sourced, checked and extended |
 | `schematic` | Schematics drawn to the standards: symbols, a legend and identifiers (#161) |
