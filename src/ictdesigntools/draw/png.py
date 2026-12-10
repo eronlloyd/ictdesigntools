@@ -203,9 +203,7 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
             t = page @ t0
             if isinstance(it, Earth):
                 for a, b, c, e in earth_strokes(it):
-                    stroke_path(
-                        px(t, [(a, b), (c, e)]), SOIL, line_px(t, sw * 0.5), (), False, 1
-                    )
+                    stroke_path(px(t, [(a, b), (c, e)]), SOIL, line_px(t, sw * 0.5), (), False, 1)
             elif isinstance(it, Rect):
                 styled(px(t, rect_points(it)), t, drawing.style(it, theme), True)
             elif isinstance(it, Circle):
