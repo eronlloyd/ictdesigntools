@@ -299,6 +299,9 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- Drawings write faster: each distinct look (a shape's own values over its named style and the
+  theme) is worked out once and shared, so SVG output of a 30,000-shape plan takes about a third
+  less time and `draw.diff.compare` about a fifth less (#234).
 - PNG output leaves out hidden layers (`Layer(visible=False)`), as SVG and PDF show them.
 - American spelling throughout, so key terms stay consistent (*fiber*, *meter*, *color*,
   *center*, *catalog*). This renames public API; the next release is a minor version:
