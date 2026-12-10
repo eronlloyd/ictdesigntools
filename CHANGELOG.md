@@ -324,6 +324,9 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- The TRACE post and the standard's Annex A now describe Splice.me's color rule (4.7) correctly:
+  cable faces in black and white, and splices that may be colored, but never by the fiber
+  color code.
 - Text is fitted to DejaVu Sans instead of Helvetica (#239). DejaVu is about 7% wider, so
   `fit_size`, `truncate` and `wrap` give smaller or shorter labels and boxes sized to their text
   are a little wider. Text is centered on the height of its capitals in every output; the SVG
