@@ -122,6 +122,19 @@ SRV-1 P2 (2C)
 The leaf's first port reaches the server's second, so the pair crosses, as a duplex channel
 must, through two mated pairs.
 
+`path_drawing` draws the same channel as a path trace sheet, not to scale: each hop in a port
+box, grouped by device, and each connection colored by its plane, dashed unless it is
+single-mode, with a badge giving its identifier, assembly, media, polarity and length:
+
+```pycon
+>>> from ictdesigntools.cabling import trace
+>>> doc = trace.load("row-a.trace.toml")
+>>> drawing = doc.path_drawing("LEAF-1 front Eth1")
+>>> drawing.title, drawing.desc
+('Path trace: LEAF-1 Eth1 to SRV-1 P2 (NTS)', '6 hops, 2 mated pairs.')
+
+```
+
 ## Writing
 
 `dumps` writes the record as JSON (the default) or TOML, and `save` writes a file by its

@@ -344,7 +344,7 @@ which are planned. A rule a reviewer must judge is marked *review*.
 | Rules | How they're met | Status |
 | --- | --- | --- |
 | R-2 to R-7, ID-2 to ID-5, C-5, P-2, P-4 | `cabling.trace`: `Trace.problems` checks the record, then its cabling with `Plant.problems` and every duplex channel | Checked |
-| ID-1, S-4, V-4, P-5 | `cabling.trace`: identifiers, `schedule` and `schedule_csv`, `path` with the connection count | Generated |
+| ID-1, S-4, V-4, P-5 | `cabling.trace`: identifiers, `schedule` and `schedule_csv`, `path` with the connection count and `path_drawing` | Generated |
 | P-1, P-3 | `cabling.polarity`: descriptor, gender and polish | Checked |
 | S-1, S-2, S-3 | `draw.sheets`: standard scales, `SheetSet.check` for text size and numbering | Checked |
 | R-1 | Every view drawn from the record | Review, until the views are drawn from it (#52) |

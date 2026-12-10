@@ -13,7 +13,8 @@ From the record come the library's other models and the TRACE views that are tex
 * ``identifier()``: each port's TIA-606 identifier (``identifiers``), or for equipment its
   name and port (rule ID-5);
 * ``schedule()`` and ``schedule_csv()``: the patching schedule (rule S-4);
-* ``path()``: one channel's hops, with the connection count so far (rules V-4 and P-5);
+* ``path()``: one channel's hops, with the connection count so far (rules V-4 and P-5), and
+  ``path_drawing()`` the path trace sheet of it, not to scale;
 * ``problems()``: what the record breaks, each problem naming its TRACE rule.
 
 A port is written as its device, side and port, as ``Termination`` prints it:
@@ -60,6 +61,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import identifiers as ids
+from ..draw import INK, MUTED, Drawing, Line, Meta, Rect, Text, standard_layers
 from ..spaces.racks import (
     FACES,
     Device,
@@ -81,6 +83,8 @@ MEDIA = {"smf": "single-mode", "mmf": "multimode", "cat": "copper", "dac": "twin
          "aoc": "active optical"}  # fmt: skip
 SCHEDULE_COLUMNS = ("id", "kind", "a", "b", "assembly", "media", "plane", "polarity",
                     "length_m", "status")  # fmt: skip
+# Okabe and Ito's color-blind-safe palette, without its yellow, which doesn't show on paper.
+PLANE_COLORS = ("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9")
 _PORT = re.compile(r"^(.+?) (front|rear) (.+)$")
 
 
@@ -382,6 +386,83 @@ class Trace:
                             mated))  # fmt: skip
         return hops
 
+    def plane_colors(self) -> dict[str, str]:
+        """Each plane's color (rule K-1): its own, else the next of ``PLANE_COLORS`` not
+        already taken, in the order the planes are declared."""
+        out = {p.name: p.color for p in self.planes if p.color}
+        free = [c for c in PLANE_COLORS if c.lower() not in {v.lower() for v in out.values()}]
+        for p in self.planes:
+            if p.name not in out:
+                out[p.name] = free.pop(0) if free else INK
+        return out
+
+    def path_drawing(self, start: Termination | str, position: int = 1) -> Drawing:
+        """The path trace of one channel (rule V-4), not to scale: its hops top to bottom in
+        port boxes, grouped by device; each connection between them colored by plane
+        (K-1), dashed unless single-mode (K-3), with a badge giving its identifier, assembly,
+        media, polarity and length (K-5); and the connection count where it grows (P-5)."""
+        hops = self.path(start, position)
+        plant = self.plant()
+        steps = plant.trace(port(start) if isinstance(start, str) else start, position)
+        rows = dict(enumerate(self.schedule()))
+        colors = self.plane_colors()
+        pitch, box_w, box_h = 16.0, 48.0, 7.0
+        items: list = []
+        # Devices: a gray outline around each run of hops on one device.
+        i = 0
+        while i < len(steps):
+            j = i
+            while j + 1 < len(steps) and steps[j + 1].port.device == steps[i].port.device:
+                j += 1
+            y0, y1 = i * pitch - box_h / 2 - 3, j * pitch + box_h / 2 + 3
+            items.append(Rect(-4, y0, box_w + 8, y1 - y0, fill="#f2f4f7", stroke=MUTED,
+                              width=0.25, layer="equipment"))  # fmt: skip
+            items.append(Text(-7, (y0 + y1) / 2 + 1.2, steps[i].port.device, 3.2, MUTED,
+                              anchor="end", layer="equipment/labels"))  # fmt: skip
+            for k in range(i, j):
+                items.append(Line(box_w / 2, k * pitch + box_h / 2, box_w / 2,
+                                  (k + 1) * pitch - box_h / 2, MUTED, 0.25,
+                                  layer="equipment"))  # fmt: skip
+            i = j + 1
+        for k, hop in enumerate(hops):
+            y = k * pitch
+            label = f"{hop.identifier}.{hop.position}" if hop.positions > 1 else hop.identifier
+            items.append(Rect(0, y - box_h / 2, box_w, box_h, fill="#ffffff", stroke=INK,
+                              width=0.35, layer="equipment",
+                              meta=Meta.of(id=f"hop-{k}", kind="port",
+                                           identifier=hop.identifier)))  # fmt: skip
+            items.append(Text(box_w / 2, y + 1.1, label, 3.0, INK, layer="equipment/labels"))
+            if hop.connection is None:
+                continue
+            row, c = rows[hop.connection], self.connections[hop.connection]
+            color = colors.get(c.plane, INK)
+            y_from = (k - 1) * pitch + box_h / 2
+            items.append(Line(box_w / 2, y_from, box_w / 2, y - box_h / 2, color, 0.7,
+                              dash=row["media"] != "single-mode", layer="cabling",
+                              meta=Meta.of(id=f"connection-{hop.connection}",
+                                           kind="cable")))  # fmt: skip
+            length = f"{row['length_m']:g} m" if row["length_m"] else ""
+            spec = " · ".join(b for b in (row["assembly"] or c.type, row["media"],
+                                          row["polarity"], length) if b)  # fmt: skip
+            mid = (y_from + y - box_h / 2) / 2
+            items.append(Text(box_w + 8, mid, row["id"], 2.8, INK, anchor="start",
+                              layer="cabling/labels"))  # fmt: skip
+            items.append(Text(box_w + 8, mid + 3.6, spec, 2.5, MUTED, anchor="start",
+                              layer="cabling/labels"))  # fmt: skip
+            if hop.mated and hop.mated != (hops[k - 1].mated if k else 0):
+                pairs = f"{hop.mated} mated pair" + ("s" if hop.mated > 1 else "")
+                items.append(Text(-7, y + 1.1, pairs, 2.6, color, anchor="end",
+                                  layer="cabling/labels"))  # fmt: skip
+        first, last = hops[0], hops[-1]
+        title = f"Path trace: {first.identifier} to {last.identifier} (NTS)"
+        items.insert(0, Text(-44, -14, title, 4.0, INK, anchor="start", layer="annotation"))
+        height = (len(hops) - 1) * pitch
+        d = Drawing(view=(-48, -22, 196, height + 34), units="mm", title=title,
+                    desc=f"{len(hops)} hops, {last.mated} mated pairs.",
+                    layers=standard_layers())  # fmt: skip
+        d.add(*items)
+        return d
+
     # --- files --------------------------------------------------------------------------------
 
     def to_dict(self) -> dict:
@@ -629,7 +710,7 @@ def _toml(d: dict) -> str:
 
 
 __all__ = [
-    "GUTTER_RULES", "MEDIA", "METHODS", "SCHEDULE_COLUMNS", "VERSION", "Connection", "Hop",
-    "Placement", "Plane", "Problem", "RackEntry", "Trace", "dumps", "load", "loads", "port",
-    "save", "schema",
+    "GUTTER_RULES", "MEDIA", "METHODS", "PLANE_COLORS", "SCHEDULE_COLUMNS", "VERSION",
+    "Connection", "Hop", "Placement", "Plane", "Problem", "RackEntry", "Trace", "dumps", "load",
+    "loads", "port", "save", "schema",
 ]  # fmt: skip

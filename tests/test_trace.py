@@ -136,7 +136,7 @@ def test_loading_refuses_what_is_not_a_record():
     with pytest.raises(ValueError, match="version"):
         trace.loads('title = "x"')
     with pytest.raises(ValueError, match="Unknown keys"):
-        trace.loads('trace = "1.0"\ncolour = "red"')
+        trace.loads('trace = "1.0"\nshade = "red"')
     with pytest.raises(ValueError, match="json or toml"):
         trace.dumps(Trace(), "yaml")
     with pytest.raises(ValueError, match="not a port"):
@@ -163,3 +163,21 @@ def test_the_published_schema_is_up_to_date():
         "Run: uv run python -c 'from ictdesigntools.cabling import trace; import json; "
         "print(json.dumps(trace.schema(), indent=2))' > docs/standards/trace-1.0.schema.json"
     )
+
+
+def test_plane_colors_keep_their_own_and_fill_in_the_rest(doc):
+    doc.planes.append(trace.Plane("front-end"))
+    assert doc.plane_colors() == {"storage": "#009E73", "front-end": "#0072B2"}
+
+
+def test_path_drawing(doc):
+    d = doc.path_drawing("LEAF-1 front Eth1")
+    assert d.title == "Path trace: LEAF-1 Eth1 to SRV-1 P2 (NTS)"
+    assert d.desc == "6 hops, 2 mated pairs."
+    texts = [it.text for it in d.items if hasattr(it, "text")]
+    assert "AD02-42:MPO1 / AD03-42:MPO1" in texts
+    assert "mpo12-trunk-om4-15m · multimode · Method B · 15 m" in texts
+    assert "2 mated pairs" in texts
+    lines = [it for it in d.items if getattr(it, "layer", "") == "cabling" and hasattr(it, "x1")]
+    assert len(lines) == 3
+    assert {it.color for it in lines} == {"#009E73"} and all(it.dash for it in lines)
