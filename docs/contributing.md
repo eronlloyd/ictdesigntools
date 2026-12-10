@@ -112,6 +112,23 @@ implementer codes `optical/otdr/` against the merged table, never the researcher
 - Every commit that touches `data/sor.toml` or `optical/otdr/` ends with a
   `Clean-room-inputs:` trailer listing what was read.
 
+## Visual tests
+
+`tests/test_draw_visual.py` draws a set of reference drawings (every shape, text, components,
+layers, a theme, charts, a network, a sheet and a revision diff) as small PNGs and compares
+them with the golden images in `tests/visual/`. A case fails when more than 0.2% of its pixels
+change; the failure names the image it drew and an overlay of the two (gray in both, blue only
+in the golden image, red only in the new one).
+
+When a change is meant to alter how drawings look, regenerate the golden images, look at them,
+and commit them with the change so the review shows the difference:
+
+```sh
+ICTDESIGNTOOLS_UPDATE_GOLDEN=1 uv run pytest tests/test_draw_visual.py
+```
+
+Add a case there for a new shape, output feature or look.
+
 ## Documentation
 
 The documentation is built with [Zensical](https://zensical.org/) from `docs/` and the

@@ -8,6 +8,9 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Visual regression tests for the drawing engine (#236): ten reference drawings drawn as PNG and
+  compared with golden images under a pixel tolerance, with an overlay of what changed when one
+  fails. `ICTDESIGNTOOLS_UPDATE_GOLDEN=1` regenerates them ([contributing](docs/contributing.md#visual-tests)).
 - Construction-document sheets (#55). `draw.sheets` puts drawings on sheets as a set:
   ISO A, ANSI and ARCH paper with a bordered frame and zone references; standard metric and
   imperial scales only (`scale`, `fit_scale`) and a graphic scale; `View`s that fold a drawing
