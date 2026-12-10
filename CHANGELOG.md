@@ -324,6 +324,13 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- One port per interface on equipment (#256). A duplex interface is one port with two
+  positions (1 transmit, 2 receive), as TRACE's new rule E-7 asks, so a label names it once and
+  a path trace names the lane: `LEAF-1 Eth1.1` reaches `SRV-1 P1.2`, the server's receive,
+  instead of looking like a mispatch onto a second port. `cabling.connections.Plant` lets a
+  port with several positions take as many single-position plugs, in order (a duplex cord's
+  two LC plugs on one interface), and `Trace.problems` checks such an interface's two lanes
+  for P-2. The sample record's switch and server use duplex ports.
 - TRACE records are JSON only (#257). `.trace.json` is the one canonical form, so there is no
   second copy to drift: `cabling.trace` drops its TOML reader and writer, `dumps` and `save`
   take no format, and the sample record is now `row-a.trace.json`. The standard's rule R-7 asks
