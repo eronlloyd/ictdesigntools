@@ -332,6 +332,9 @@ between, including new data and functions that keep the API compatible.
   `draw/png.py` no longer knows about rectangles, rings or dimensions, and a component placed
   many times is worked out once. Rounded corners are drawn smoother (18 steps a corner, from 8);
   everything else draws as before, and a drawing of 30,000 shapes draws about 5% faster.
+- The TRACE post and the standard's Annex A now describe Splice.me's color rule (4.7) correctly:
+  cable faces in black and white, and splices that may be colored, but never by the fiber
+  color code.
 - PNG pages draw about twice as fast (#233): the supersampled canvas is a whole number of
   pixels to each one and is averaged down (`Image.reduce`) instead of resampled with Lanczos,
   the same picture at full size (under 0.01% of pixels differ on the H100 set) in about a third
