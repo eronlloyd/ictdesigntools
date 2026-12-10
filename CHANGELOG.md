@@ -302,6 +302,8 @@ between, including new data and functions that keep the API compatible.
 - Drawings write faster: each distinct look (a shape's own values over its named style and the
   theme) is worked out once and shared, so SVG output of a 30,000-shape plan takes about a third
   less time and `draw.diff.compare` about a fifth less (#234).
+- The draft rack and interconnect drawing standard is renamed from REIR to TRACE (#49):
+  every connection in a TRACE drawing can be traced end to end.
 - PNG output leaves out hidden layers (`Layer(visible=False)`), as SVG and PDF show them.
 - American spelling throughout, so key terms stay consistent (*fiber*, *meter*, *color*,
   *center*, *catalog*). This renames public API; the next release is a minor version:
