@@ -302,7 +302,8 @@ with the rooms that share a wall) work the same way. Every graph exports as JSON
 A study is easier to review, repeat and hand on as a file than as code.
 [`planning.case`](../reference/planning/case.md) reads a TOML case file: the requirement,
 the modules' settings, the ranges to sweep and how to choose. The example case,
-`examples/planning/dc2.case.toml`, sweeps the GB200 study over two classes, two power blocks
+[`dc2.case.toml`](../blog/files/dc2.case.toml) (also `examples/planning/dc2.case.toml` in the
+repository), sweeps the GB200 study over two classes, two power blocks
 and three row lengths, test fitting every option:
 
 ```toml
@@ -333,7 +334,7 @@ checks the chosen option for N−1:
 
 ```pycon
 >>> from ictdesigntools.planning import case
->>> study = case.run(case.load("examples/planning/dc2.case.toml"))
+>>> study = case.run(case.load("dc2.case.toml"))
 >>> len(study.options), [o.label() for o in study.front]
 (12, ['availability=F3, Power.block_kw=1250, Hall.racks_per_row=16'])
 >>> len(study.failures)
@@ -347,7 +348,7 @@ the chosen plan as a capacity plan file (`plan.toml`, which `CapacityPlan.load` 
 (`power-graph.json`). The [command line](command-line.md) does it all in one step:
 
 ```sh
-ictutils plan examples/planning/dc2.case.toml -o build/dc2 --pdf
+ictutils plan dc2.case.toml -o build/dc2 --pdf
 ```
 
 It prints the option table, reports each N−1 failure on standard error, and exits 1 when no
