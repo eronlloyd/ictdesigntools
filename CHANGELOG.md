@@ -21,6 +21,7 @@ between, including new data and functions that keep the API compatible.
   labels; `schedule` and `schedule_csv` the patching schedule; `path` a channel's hops with
   the connection count, and `path_drawing` its path trace sheet; `plane_colors` assigns plane
   colors from Okabe and Ito's palette; `rack_list` and `plant` the library's own models.
+  A blog post introduces TRACE, drawn by `examples/blog/trace.py`.
 - A stress-test harness for the planning tool, `scripts/planning_stress.py`: eleven synthetic
   cases from one B200 SU to a GB200 build past the reference fabric, each composed, test fit,
   drawn and run through N−1, with tool checks (invariants that must hold for any case), a
