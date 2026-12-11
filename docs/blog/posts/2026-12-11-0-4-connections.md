@@ -7,6 +7,7 @@ categories:
 slug: 0-4-connections
 tags:
   - cabling
+  - spaces
 ---
 
 # 0.4: connections, from port to port
@@ -48,6 +49,7 @@ the finished release.
 | Polarity | [`cabling.polarity`](../../reference/cabling/polarity.md): TIA-568.3 methods A, B and universal, keyed adapters, pins and polish, checked end to end |
 | Identifiers | [`identifiers`](../../reference/identifiers.md): ANSI/TIA-606 names that parse back to what they name |
 | TRACE | [`cabling.trace`](../../reference/cabling/trace.md): the record as TOML or JSON with a JSON Schema, its checks, the patching schedule and path traces |
+| Records and NetBox | `to_dict()` and `from_dict()` on every model, saved by [`serialize`](../../reference/serialize.md) with a JSON Schema each ([model records](../../standards/records.md)), and `to_netbox()` payloads for device types, port templates and cables |
 | Optical data | Fiber categories by ITU-T and IEC name in [`optical.media`](../../reference/optical/media.md), connector grades and splitter limits in [`optical.components`](../../reference/optical/components.md), and return loss for every fiber part |
 | Spaces | [`spaces.racks`](../../reference/spaces/racks.md), [`spaces.floor`](../../reference/spaces/floor.md) and [`spaces.hall`](../../reference/spaces/hall.md), with clearances and NetBox exports |
 | Copper | [`copper.media`](../../reference/copper/media.md), [`copper.transmission`](../../reference/copper/transmission.md) and [`copper.poe`](../../reference/copper/poe.md) |
@@ -111,6 +113,35 @@ by its IEC name, `B-652.D`), and its return loss from the two UPC mated pairs:
 [('LC adapter, mated pair (UPC)', 40), ('LC adapter, mated pair (UPC)', 40)]
 >>> round(channel.return_loss_db(), 2)
 36.99
+```
+
+### Saved, shared and sent to NetBox
+
+Racks, device types, assemblies, cables, splice plans and topologies save as JSON
+[model records](../../standards/records.md) and read back unchanged, each with a JSON Schema
+shipped in the package. A cable gives the payload NetBox's API takes:
+
+```pycon
+>>> from ictdesigntools.cabling.assemblies import assembly
+>>> from ictdesigntools.cabling.connections import Cable, Termination
+>>> from ictdesigntools.spaces.racks import Device, Rack, device_type, rack_type
+>>> rack = Rack(
+...     rack_type("generic-cabinet-42u-600x1070"),
+...     [Device(device_type("patch-panel-24-1u"), 42, name="PP-A")],
+...     name="AD02",
+... )
+>>> data = rack.to_dict()
+>>> data["format"], data["schema"], Rack.from_dict(data) == rack
+('ictdesigntools.rack', 1, True)
+>>> trunk = Cable(
+...     (Termination("PP-A", "rear", "MPO 1"),),
+...     (Termination("PP-B", "rear", "MPO 1"),),
+...     assembly("mpo12-trunk-om4-15m"),
+...     status="planned",
+... )
+>>> payload = trunk.to_netbox()
+>>> payload["type"], payload["profile"], payload["length"], payload["length_unit"]
+('mmf-om4', 'single-1c12p', 15, 'm')
 ```
 
 ### Labels from the record
