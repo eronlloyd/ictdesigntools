@@ -1,4 +1,4 @@
-# Design ICT as Code
+# Design ICT Infrastructure as Code
 
 Everything you need to know about `ictdesigntools`: a Python library of calculations,
 reference data and drawings for information and communications technology (ICT) design. It
