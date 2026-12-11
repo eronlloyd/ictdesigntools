@@ -328,6 +328,13 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- SVG output draws the primitives of `draw.lower` (#240) instead of each kind of shape, so
+  `draw/svg.py` no longer knows about rectangles, rings or dimensions. The SVG is the same
+  byte for byte on every drawing in the docs. With it, all three of SVG, PDF and PNG draw
+  from one pass over the shapes.
+- Drawings resolve a shape's look faster (#240): `Drawing.style` finds a shape's resolved
+  style by its own values instead of building a `Style` to look it up, 5 times faster on
+  30,000 shapes. SVG output of the H100 set is about 10% faster.
 - PDF output draws the primitives of `draw.lower` (#240) instead of each kind of shape. An
   `Arc` is now a true curve (Bézier curves, a quarter turn each) instead of a 72-step
   polyline, and rectangles, circles and lines stay reportlab's own, so files draw as before

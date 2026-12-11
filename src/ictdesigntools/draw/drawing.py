@@ -4,6 +4,7 @@ import functools
 import math
 from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
+from operator import attrgetter
 
 from .shapes import (
     Arc,
@@ -215,6 +216,23 @@ def _resolve(own: Style, named: Style | None, themed: Style | None, line: bool) 
     return s
 
 
+_LINES = (Line, Polyline, Arc)
+_FILLED = (attrgetter("fill", "stroke", "width", "dash"), lambda v: Style(*v))
+_OWN: dict[type, tuple] = {
+    Rect: _FILLED, Circle: _FILLED, Polygon: _FILLED,
+    Polyline: (attrgetter("stroke", "width", "dash"),
+               lambda v: Style(stroke=v[0], width=v[1], dash=v[2])),
+    Arc: (attrgetter("stroke", "width", "dash"),
+          lambda v: Style(stroke=v[0], width=v[1], dash=v[2])),
+    Line: (attrgetter("color", "width", "dash"),
+           lambda v: Style(stroke=v[0], width=v[1], dash=v[2])),
+    Text: (attrgetter("color"), lambda v: Style(color=v)),
+}  # fmt: skip
+# The looks resolved so far, by shape kind, own values and the identity of the named styles
+# (kept alive with the answer, so an id can't be reused while it is a key).
+_LOOKS: dict[tuple, tuple] = {}
+
+
 @dataclass
 class Drawing:
     """A drawing in ``units`` (``"mm"``, the default, or ``"in"``), framed by ``view``
@@ -244,7 +262,18 @@ class Drawing:
         name = getattr(it, "style", "")
         named = self.styles.get(name) if name else None
         themed = theme.get(name) if name and theme else None
-        return _resolve(own_style(it), named, themed, isinstance(it, (Line, Polyline, Arc)))
+        kind = type(it)
+        spec = _OWN.get(kind)
+        if spec is None:  # a shape of some other kind: the general way
+            return _resolve(own_style(it), named, themed, isinstance(it, (Line, Polyline, Arc)))
+        key = (kind, spec[0](it), id(named), id(themed))
+        found = _LOOKS.get(key)
+        if found is None:
+            if len(_LOOKS) > 8192:
+                _LOOKS.clear()
+            style = _resolve(spec[1](spec[0](it)), named, themed, kind in _LINES)
+            found = _LOOKS[key] = (style, named, themed)  # the styles kept alive, so ids hold
+        return found[0]
 
     def components(self) -> list[Component]:
         """Every component placed, inner ones first, each once."""
