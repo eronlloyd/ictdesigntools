@@ -92,3 +92,10 @@ def test_interface_templates():
     assert InterfaceTemplate("1000base-t").cage_of("1") == ""
     with pytest.raises(ValueError):
         InterfaceTemplate("400gbase-x-osfp", 3, per_cage=2)
+
+
+def test_device_type_payload_carries_interfaces():
+    data = device_type("nvidia-qm9700").to_netbox()
+    assert len(data["interface_templates"]) == 65  # 64 ports and management
+    assert data["module_bay_templates"][-1] == {"device_type": "nvidia-qm9700", "name": "osfp32"}
+    assert "interface_templates" not in device_type("fiber-enclosure-1u").to_netbox()

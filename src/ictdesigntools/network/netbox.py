@@ -246,16 +246,10 @@ def to_netbox(b: Build, site: str = "AI factory") -> dict[str, list[dict[str, An
     if optics and "Generic" not in makers:
         out["manufacturers"].append({"name": "Generic", "slug": "generic"})
     for slug, dt in types.items():
-        out["device_types"].append({
-            "manufacturer": slugify(dt.manufacturer), "model": dt.model, "slug": slug,
-            "u_height": dt.u_height, "part_number": dt.part_number, "is_full_depth": True,
-        })  # fmt: skip
-        for tpl in dt.interfaces:
-            out["interface_templates"] += [
-                {"device_type": slug, "name": n, "type": tpl.type, "mgmt_only": tpl.mgmt_only}
-                for n in tpl.names()]  # fmt: skip
-            out["module_bay_templates"] += [{"device_type": slug, "name": c}
-                                            for c in tpl.cages()]  # fmt: skip
+        rows = dt.to_netbox()
+        out["device_types"] += [{**r, "slug": slug} for r in rows["device_types"]]
+        out["interface_templates"] += rows.get("interface_templates", [])
+        out["module_bay_templates"] += rows.get("module_bay_templates", [])
     racks = sorted({r for r in b.racks.values() if r})
     out["racks"] = [{"name": r, "site": site_slug, "u_height": 48} for r in racks]
     for d, dt in b.devices.items():

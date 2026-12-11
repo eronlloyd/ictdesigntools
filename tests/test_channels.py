@@ -1,3 +1,4 @@
+import math
 from dataclasses import replace
 
 import pytest
@@ -285,3 +286,41 @@ def test_loss_by_fiber_category():
     assert ch.loss(1550)[0].what == "Fiber, 1204 m"
     with pytest.raises(FiberError, match="multi-mode fiber, but item 1 is single-mode"):
         ch.loss(1310, fiber="OM4")
+
+
+def test_reflections_and_return_loss():
+    ch = structured()
+    found = ch.reflections()
+    assert [(r.item, r.return_loss_db) for r in found] == [(2, 20), (2, 20), (4, 20), (4, 20)]
+    assert ch.return_loss_db() == pytest.approx(20 - 10 * math.log10(4))
+    pon = spliced().reflections()
+    assert [r.what for r in pon] == [
+        "Fusion splice, 40 mm sleeve", "Fusion splice, 40 mm sleeve",
+        "PLC splitter 1:8, mated pair (APC)", "PLC splitter 1:8, mated pair (APC)",
+        "PLC splitter 1:8",
+    ]  # fmt: skip
+    assert spliced().return_loss_db() == pytest.approx(39.91, abs=0.01)
+    upc = Channel((
+        Equipment("A", "lc", ports=2), assembly("lc-lc-duplex-os2-3m"), Part("lc-adapter"),
+        assembly("lc-lc-duplex-os2-3m"), Equipment("B", "lc", ports=2),
+    ))  # fmt: skip
+    assert [(r.what, r.return_loss_db) for r in upc.reflections()] == [
+        ("LC adapter, mated pair (UPC)", 40)
+    ]
+    with pytest.raises(ValueError, match="no fiber parts"):
+        Channel((Equipment("A", "lc"), assembly("lc-lc-duplex-os2-3m"),
+                 Equipment("B", "lc"))).return_loss_db()  # fmt: skip
+
+
+def test_every_fiber_join_has_a_return_loss_but_mechanical_splices():
+    for j in joins().values():
+        fiber = j.kind in ("adapter", "cassette", "splitter") and j.slug != "rj45-coupler"
+        assert bool(j.mated_return_loss_db) == fiber, j.slug
+        if fiber or j.return_loss_db is not None:
+            assert j.return_loss_source, j.slug
+    assert join("fusion-splice-60").return_loss_db == 90
+    # Unknown is None, never 0 dB (which would be total reflection).
+    assert join("mechanical-splice").return_loss_db is None
+    assert join("cat6a-jack").mated_return_loss(False) is None
+    assert join("lc-adapter").return_loss_db is None
+    assert join("sc-adapter").mated_return_loss(False, "pc") == 40

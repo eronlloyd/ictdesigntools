@@ -20,37 +20,45 @@ splices the part adds to a channel's loss; a splitter adds its own loss_db. cate
 copper part's, a copper_cables slug. keying is an array adapter's (KU-KD or KU-KU), or a
 cassette's rear MPO adapter's, and transition a cassette's (A, U1 or U2), as cabling.polarity
 uses them: a Type-A cassette with a key-up to key-up rear adapter is method B's, a U1
-cassette with key-up to key-down U1's. Values named in schematic are drawing proportions, not
-taken from a standard, and the drawings say so.
+cassette with key-up to key-down U1's.
+
+mated_return_loss_db is the least return loss of each mated pair in a fiber part, by what
+meets there: mm for multimode, upc and apc for single-mode by polish (a single-mode PC plug
+takes upc). return_loss_db is the part's own reflection, for a splitter body or a fusion
+splice. return_loss_source cites both. A mechanical splice has none yet: its reflection
+depends on the product and its index-matching gel, so take it from a datasheet.
+
+Values named in schematic are drawing proportions, not taken from a standard, and the
+drawings say so.
 ```
 
 ## `[[join]]`
 
 21 rows.
 
-| `slug` | `name` | `kind` | `a` | `b` | `length_mm` | `height_mm` | `depth_mm` | `connections` | `schematic` | `keying` | `category` | `a_ports` | `b_ports` | `a_positions` | `transition` | `loss_db` | `splices` | Source |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| lc-adapter | LC adapter | adapter | lc | lc | 22 | 7 | 11 | 1 | [length_mm, height_mm] |  |  |  |  |  |  |  |  | [1] |
-| sc-adapter | SC adapter | adapter | sc | sc | 26 | 10 | 13 | 1 | [length_mm, height_mm] |  |  |  |  |  |  |  |  | [2] |
-| sn-adapter | SN adapter | adapter | sn | sn | 20 | 9 | 10 | 1 | [length_mm, height_mm] |  |  |  |  |  |  |  |  | [2] |
-| mpo-adapter-ku-kd | MPO adapter, key-up to key-down | adapter | mpo | mpo | 26 | 10 | 13 | 1 | [length_mm, height_mm] | KU-KD |  |  |  |  |  |  |  | [3] |
-| mpo-adapter-ku-ku | MPO adapter, key-up to key-up | adapter | mpo | mpo | 26 | 10 | 13 | 1 | [length_mm, height_mm] | KU-KU |  |  |  |  |  |  |  | [4] |
-| mmc-adapter-ku-kd | MMC adapter, key-up to key-down | adapter | mmc | mmc | 22 | 6 | 11 | 1 | [length_mm, height_mm] | KU-KD |  |  |  |  |  |  |  | [3] |
-| rj45-coupler | RJ45 coupler | adapter | 8p8c | 8p8c | 30 | 11 | 15 | 1 | [length_mm, height_mm] |  |  |  |  |  |  |  |  | [5] |
-| cat5e-jack | Category 5e jack | jack | 8p8c | wire | 30 | 17 | 15 | 1 | [length_mm, height_mm] |  | cat5e |  |  |  |  |  |  | [6] |
-| cat6-jack | Category 6 jack | jack | 8p8c | wire | 30 | 17 | 15 | 1 | [length_mm, height_mm] |  | cat6 |  |  |  |  |  |  | [6] |
-| cat6a-jack | Category 6A jack | jack | 8p8c | wire | 30 | 17 | 15 | 1 | [length_mm, height_mm] |  | cat6a |  |  |  |  |  |  | [6] |
-| cassette-mpo8-lc8 | MPO-8 to 4 × LC duplex cassette | cassette | mpo | lc | 110 | 8 | 9 | 2 | [length_mm, height_mm] | KU-KU |  | 1 | 8 | 8 | A |  |  | [7] |
-| cassette-mpo12-lc12 | MPO-12 to 6 × LC duplex cassette | cassette | mpo | lc | 110 | 8 | 9 | 2 | [length_mm, height_mm] | KU-KU |  | 1 | 12 | 12 | A |  |  | [8] |
-| cassette-mpo12-lc12-u1 | MPO-12 to 6 × LC duplex cassette, U1 | cassette | mpo | lc | 110 | 8 | 9 | 2 | [length_mm, height_mm] | KU-KD |  | 1 | 12 | 12 | U1 |  |  | [9] |
-| plc-splitter-1x2 | PLC splitter 1:2 | splitter | sc | sc | 100 | 12 | 13 | 2 | [length_mm, height_mm] |  |  |  | 2 |  |  | 4 |  | [10] |
-| plc-splitter-1x4 | PLC splitter 1:4 | splitter | sc | sc | 100 | 12 | 13 | 2 | [length_mm, height_mm] |  |  |  | 4 |  |  | 7.4 |  | [11] |
-| plc-splitter-1x8 | PLC splitter 1:8 | splitter | sc | sc | 100 | 12 | 13 | 2 | [length_mm, height_mm] |  |  |  | 8 |  |  | 10.7 |  | [11] |
-| plc-splitter-1x16 | PLC splitter 1:16 | splitter | sc | sc | 120 | 12 | 13 | 2 | [length_mm, height_mm] |  |  |  | 16 |  |  | 14 |  | [11] |
-| plc-splitter-1x32 | PLC splitter 1:32 | splitter | sc | sc | 140 | 12 | 13 | 2 | [length_mm, height_mm] |  |  |  | 32 |  |  | 17.4 |  | [11] |
-| fusion-splice-40 | Fusion splice, 40 mm sleeve | fusion-splice | fiber | fiber | 40 | 3 |  |  | [height_mm] |  |  |  |  |  |  |  | 1 | [12] |
-| fusion-splice-60 | Fusion splice, 60 mm sleeve | fusion-splice | fiber | fiber | 60 | 3.4 |  |  | [height_mm] |  |  |  |  |  |  |  | 1 | [13] |
-| mechanical-splice | Mechanical splice | mechanical-splice | fiber | fiber | 40 | 4 |  |  | [length_mm, height_mm] |  |  |  |  |  |  |  | 1 | [13] |
+| `slug` | `name` | `kind` | `a` | `b` | `length_mm` | `height_mm` | `depth_mm` | `connections` | `schematic` | `mated_return_loss_db` | `return_loss_source` | `keying` | `category` | `a_ports` | `b_ports` | `a_positions` | `transition` | `loss_db` | `return_loss_db` | `splices` | Source |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| lc-adapter | LC adapter | adapter | lc | lc | 22 | 7 | 11 | 1 | [length_mm, height_mm] | {mm = 20, upc = 40, apc = 60} | Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA… |  |  |  |  |  |  |  |  |  | [1] |
+| sc-adapter | SC adapter | adapter | sc | sc | 26 | 10 | 13 | 1 | [length_mm, height_mm] | {mm = 20, upc = 40, apc = 60} | Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA… |  |  |  |  |  |  |  |  |  | [2] |
+| sn-adapter | SN adapter | adapter | sn | sn | 20 | 9 | 10 | 1 | [length_mm, height_mm] | {mm = 20, upc = 40, apc = 60} | Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA… |  |  |  |  |  |  |  |  |  | [2] |
+| mpo-adapter-ku-kd | MPO adapter, key-up to key-down | adapter | mpo | mpo | 26 | 10 | 13 | 1 | [length_mm, height_mm] | {mm = 20, upc = 40, apc = 60} | Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA… | KU-KD |  |  |  |  |  |  |  |  | [3] |
+| mpo-adapter-ku-ku | MPO adapter, key-up to key-up | adapter | mpo | mpo | 26 | 10 | 13 | 1 | [length_mm, height_mm] | {mm = 20, upc = 40, apc = 60} | Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA… | KU-KU |  |  |  |  |  |  |  |  | [4] |
+| mmc-adapter-ku-kd | MMC adapter, key-up to key-down | adapter | mmc | mmc | 22 | 6 | 11 | 1 | [length_mm, height_mm] | {mm = 20, upc = 40, apc = 60} | Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA… | KU-KD |  |  |  |  |  |  |  |  | [3] |
+| rj45-coupler | RJ45 coupler | adapter | 8p8c | 8p8c | 30 | 11 | 15 | 1 | [length_mm, height_mm] |  |  |  |  |  |  |  |  |  |  |  | [5] |
+| cat5e-jack | Category 5e jack | jack | 8p8c | wire | 30 | 17 | 15 | 1 | [length_mm, height_mm] |  |  |  | cat5e |  |  |  |  |  |  |  | [6] |
+| cat6-jack | Category 6 jack | jack | 8p8c | wire | 30 | 17 | 15 | 1 | [length_mm, height_mm] |  |  |  | cat6 |  |  |  |  |  |  |  | [6] |
+| cat6a-jack | Category 6A jack | jack | 8p8c | wire | 30 | 17 | 15 | 1 | [length_mm, height_mm] |  |  |  | cat6a |  |  |  |  |  |  |  | [6] |
+| cassette-mpo8-lc8 | MPO-8 to 4 × LC duplex cassette | cassette | mpo | lc | 110 | 8 | 9 | 2 | [length_mm, height_mm] | {mm = 20, upc = 40, apc = 60} | Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA… | KU-KU |  | 1 | 8 | 8 | A |  |  |  | [7] |
+| cassette-mpo12-lc12 | MPO-12 to 6 × LC duplex cassette | cassette | mpo | lc | 110 | 8 | 9 | 2 | [length_mm, height_mm] | {mm = 20, upc = 40, apc = 60} | Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA… | KU-KU |  | 1 | 12 | 12 | A |  |  |  | [8] |
+| cassette-mpo12-lc12-u1 | MPO-12 to 6 × LC duplex cassette, U1 | cassette | mpo | lc | 110 | 8 | 9 | 2 | [length_mm, height_mm] | {mm = 20, upc = 40, apc = 60} | Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA… | KU-KD |  | 1 | 12 | 12 | U1 |  |  |  | [9] |
+| plc-splitter-1x2 | PLC splitter 1:2 | splitter | sc | sc | 100 | 12 | 13 | 2 | [length_mm, height_mm] | {mm = 20, upc = 40, apc = 60} | Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA… |  |  |  | 2 |  |  | 4 | 40 |  | [10] |
+| plc-splitter-1x4 | PLC splitter 1:4 | splitter | sc | sc | 100 | 12 | 13 | 2 | [length_mm, height_mm] | {mm = 20, upc = 40, apc = 60} | Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA… |  |  |  | 4 |  |  | 7.4 | 40 |  | [11] |
+| plc-splitter-1x8 | PLC splitter 1:8 | splitter | sc | sc | 100 | 12 | 13 | 2 | [length_mm, height_mm] | {mm = 20, upc = 40, apc = 60} | Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA… |  |  |  | 8 |  |  | 10.7 | 40 |  | [11] |
+| plc-splitter-1x16 | PLC splitter 1:16 | splitter | sc | sc | 120 | 12 | 13 | 2 | [length_mm, height_mm] | {mm = 20, upc = 40, apc = 60} | Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA… |  |  |  | 16 |  |  | 14 | 40 |  | [11] |
+| plc-splitter-1x32 | PLC splitter 1:32 | splitter | sc | sc | 140 | 12 | 13 | 2 | [length_mm, height_mm] | {mm = 20, upc = 40, apc = 60} | Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA… |  |  |  | 32 |  |  | 17.4 | 40 |  | [11] |
+| fusion-splice-40 | Fusion splice, 40 mm sleeve | fusion-splice | fiber | fiber | 40 | 3 |  |  | [height_mm] |  | Fusion splice: reflectance below -90 dB, under what test sets measure (Cornin… |  |  |  |  |  |  |  | 90 | 1 | [12] |
+| fusion-splice-60 | Fusion splice, 60 mm sleeve | fusion-splice | fiber | fiber | 60 | 3.4 |  |  | [height_mm] |  | Fusion splice: reflectance below -90 dB, under what test sets measure (Cornin… |  |  |  |  |  |  |  | 90 | 1 | [13] |
+| mechanical-splice | Mechanical splice | mechanical-splice | fiber | fiber | 40 | 4 |  |  | [length_mm, height_mm] |  |  |  |  |  |  |  |  |  |  | 1 | [13] |
 
 **Sources**
 

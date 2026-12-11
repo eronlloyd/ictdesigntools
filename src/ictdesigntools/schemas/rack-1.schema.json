@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.ictdesign.tools/schemas/rack-1.schema.json",
+  "title": "ictdesigntools rack, schema 1",
+  "description": "A rack of a ``RackType`` with its devices, a name and an optional power budget.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "ictdesigntools.rack"
+    },
+    "schema": {
+      "const": 1
+    },
+    "rack_type": {
+      "$ref": "#/$defs/RackType"
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Device"
+      }
+    },
+    "name": {
+      "type": "string"
+    },
+    "power_budget_w": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "format",
+    "schema",
+    "rack_type"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Device": {
+      "type": "object",
+      "title": "Device",
+      "description": "A device in a rack. ``position`` None leaves it unracked (a 0U PDU, a device on a shelf): it still counts towards weight and power.",
+      "properties": {
+        "device_type": {
+          "$ref": "#/$defs/DeviceType"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "face": {
+          "type": "string",
+          "enum": [
+            "front",
+            "rear"
+          ]
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "device_type",
+        "position"
+      ],
+      "additionalProperties": false
+    },
+    "DeviceType": {
+      "type": "object",
+      "title": "DeviceType",
+      "description": "A rack-mounted device model with NetBox DCIM field names: height in units, depth, airflow, weight, power draw, role and port templates.",
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "u_height": {
+          "type": "number"
+        },
+        "is_full_depth": {
+          "type": "boolean"
+        },
+        "airflow": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "front-to-rear",
+                "rear-to-front",
+                "left-to-right",
+                "right-to-left",
+                "side-to-rear",
+                "rear-to-side",
+                "bottom-to-top",
+                "top-to-bottom",
+                "passive",
+                "mixed"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "depth_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "weight_kg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maximum_draw": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "allocated_draw": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exclude_from_utilization": {
+          "type": "boolean"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Role"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "manufacturer": {
+          "type": "string"
+        },
+        "part_number": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "front_ports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PortTemplate"
+          }
+        },
+        "rear_ports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PortTemplate"
+          }
+        },
+        "interfaces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InterfaceTemplate"
+          }
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "additionalProperties": false
+    },
+    "InterfaceTemplate": {
+      "type": "object",
+      "title": "InterfaceTemplate",
+      "description": "A NetBox interface template: ``count`` network interfaces of a NetBox interface ``type`` (such as ``400gbase-x-osfp``, ``800gbase-x-osfp`` or ``1000base-t``), named by ``name`` with ``{n}`` for the number. ``cage`` gathers them into transceiver cages, ``per_cage`` to each (two for a twin-port OSFP), each a NetBox module bay named by ``cage`` with ``{n}``; none for a fixed port such as RJ45. ``mgmt_only`` marks a management port, a BMC's or a switch's own.",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "cage": {
+          "type": "string"
+        },
+        "per_cage": {
+          "type": "integer"
+        },
+        "mgmt_only": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "PortTemplate": {
+      "type": "object",
+      "title": "PortTemplate",
+      "description": "A NetBox front or rear port template: ``count`` ports of a NetBox port ``type`` (such as ``8p8c``, ``lc``, ``sn``, ``mpo`` or ``f``), named by ``name`` with ``{n}`` for the number, each with ``positions`` fibers or circuits behind it (12 for an MPO-12 rear port). A port is one connector, as in NetBox: a duplex LC pair is two ports. ``connector`` names the footprint in ``data/connectors.toml`` for a type NetBox has no slug for, such as MMC (``type=\"other\", connector=\"mmc\"``).",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "positions": {
+          "type": "integer"
+        },
+        "connector": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "RackType": {
+      "type": "object",
+      "title": "RackType",
+      "description": "A rack or cabinet model with NetBox DCIM field names: height in units, form factor, rail width, unit numbering, outer size, mounting depth and weights.",
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "u_height": {
+          "type": "integer"
+        },
+        "form_factor": {
+          "type": "string",
+          "enum": [
+            "2-post-frame",
+            "4-post-frame",
+            "4-post-cabinet",
+            "wall-frame",
+            "wall-cabinet"
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "enum": [
+            10,
+            19,
+            21,
+            23
+          ]
+        },
+        "starting_unit": {
+          "type": "integer"
+        },
+        "desc_units": {
+          "type": "boolean"
+        },
+        "outer_width_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outer_height_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outer_depth_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mounting_depth_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "weight_kg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_weight_kg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slug": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "model",
+        "u_height"
+      ],
+      "additionalProperties": false
+    },
+    "Role": {
+      "type": "object",
+      "title": "Role",
+      "description": "A device role, as NetBox names one: its slug, name and color.",
+      "properties": {
+        "slug": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "slug",
+        "name"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

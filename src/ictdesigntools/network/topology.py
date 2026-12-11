@@ -29,6 +29,8 @@ from dataclasses import dataclass, field
 from functools import cache
 
 from ..draw.graph import Graph
+from ..serialize import from_dict as _from_dict
+from ..serialize import to_dict as _to_dict
 
 __all__ = ["Vlan", "Device", "NetLink", "Topology", "Capacity", "Problem", "TopologyReport",
            "tier_rank", "max_ratio", "optic", "check", "from_graph", "group",
@@ -148,6 +150,17 @@ class Topology:
         """The upper end of a link (its ``b`` for a peer link)."""
         low, _ = self._up(link)
         return link.b if low == link.a else link.a
+
+    def to_dict(self) -> dict:
+        """The topology as plain data for JSON, under a ``format`` and ``schema``
+        header (``ictdesigntools.serialize``)."""
+        return _to_dict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> Topology:
+        """The topology from ``to_dict`` data. Raises ``SerializationError``, a
+        ``ValueError`` naming the field that is missing, unknown or wrong."""
+        return _from_dict(data, cls)
 
 
 def _tiers() -> dict[str, dict]:

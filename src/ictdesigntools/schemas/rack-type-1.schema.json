@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.ictdesign.tools/schemas/rack-type-1.schema.json",
+  "title": "ictdesigntools rack-type, schema 1",
+  "description": "A rack or cabinet model with NetBox DCIM field names: height in units, form factor, rail width, unit numbering, outer size, mounting depth and weights.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "ictdesigntools.rack-type"
+    },
+    "schema": {
+      "const": 1
+    },
+    "model": {
+      "type": "string"
+    },
+    "u_height": {
+      "type": "integer"
+    },
+    "form_factor": {
+      "type": "string",
+      "enum": [
+        "2-post-frame",
+        "4-post-frame",
+        "4-post-cabinet",
+        "wall-frame",
+        "wall-cabinet"
+      ]
+    },
+    "width": {
+      "type": "integer",
+      "enum": [
+        10,
+        19,
+        21,
+        23
+      ]
+    },
+    "starting_unit": {
+      "type": "integer"
+    },
+    "desc_units": {
+      "type": "boolean"
+    },
+    "outer_width_mm": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "outer_height_mm": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "outer_depth_mm": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mounting_depth_mm": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "weight_kg": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "max_weight_kg": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "slug": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "format",
+    "schema",
+    "model",
+    "u_height"
+  ],
+  "additionalProperties": false
+}

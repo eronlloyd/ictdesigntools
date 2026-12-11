@@ -24,6 +24,7 @@ Generic racks and equipment come from ``data/racks.toml`` (``rack_types()``, ``d
 
 from dataclasses import dataclass, field, replace
 from functools import cache
+from typing import Any
 
 from ..data import LENGTH_MM, rows, value
 from ..draw import (
@@ -43,6 +44,8 @@ from ..draw import (
     translate,
     truncate,
 )
+from ..serialize import from_dict as _from_dict
+from ..serialize import to_dict as _to_dict
 
 FORM_FACTORS = ("2-post-frame", "4-post-frame", "4-post-cabinet", "wall-frame", "wall-cabinet")
 WIDTHS_IN = (10, 19, 21, 23)
@@ -96,6 +99,17 @@ class RackType:
     def top_unit(self) -> int:
         return self.starting_unit + self.u_height - 1
 
+    def to_dict(self) -> dict:
+        """The rack type as plain data for JSON, under a ``format`` and ``schema``
+        header (``ictdesigntools.serialize``)."""
+        return _to_dict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> RackType:
+        """The rack type from ``to_dict`` data. Raises ``SerializationError``, a
+        ``ValueError`` naming the field that is missing, unknown or wrong."""
+        return _from_dict(data, cls)
+
 
 @dataclass(frozen=True, slots=True)
 class PortTemplate:
@@ -119,7 +133,37 @@ class PortTemplate:
             )
 
     def names(self) -> list[str]:
+        """The ports' names, from ``name`` with ``{n}`` counted from 1."""
         return [self.name.format(n=n) for n in range(1, self.count + 1)]
+
+    def to_netbox(self, device_type: str) -> list[dict]:
+        """The request bodies for NetBox's front or rear port templates
+        (``dcim/front-port-templates``, ``dcim/rear-port-templates``), one per port, for the
+        device type with slug ``device_type``. A front port's ``rear_ports`` mappings come
+        from ``DeviceType.to_netbox``, which knows the rear ports.
+
+        >>> PortTemplate("mpo", 2, "MPO {n}", positions=12).to_netbox("panel")[1]
+        {'device_type': 'panel', 'name': 'MPO 2', 'type': 'mpo', 'positions': 12}
+        """
+        out = []
+        for name in self.names():
+            row = {"device_type": device_type, "name": name, "type": self.type,
+                   "positions": self.positions}  # fmt: skip
+            if self.connector:
+                row["description"] = f"connector: {self.connector}"
+            out.append(row)
+        return out
+
+    def to_dict(self) -> dict:
+        """The port template as plain data for JSON, under a ``format`` and ``schema``
+        header (``ictdesigntools.serialize``)."""
+        return _to_dict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> PortTemplate:
+        """The port template from ``to_dict`` data. Raises ``SerializationError``, a
+        ``ValueError`` naming the field that is missing, unknown or wrong."""
+        return _from_dict(data, cls)
 
 
 @dataclass(frozen=True, slots=True)
@@ -222,10 +266,75 @@ class DeviceType:
             return []
         return port_map(self.front_ports, self.rear_ports)
 
+    def to_netbox(self) -> dict[str, Any]:
+        """The device type as request bodies for NetBox's REST API, in the order they are
+        created: ``manufacturers``, ``device_types``, ``rear_port_templates`` and
+        ``front_port_templates``, and for a device with network interfaces
+        ``interface_templates`` and ``module_bay_templates`` (one per transceiver cage).
+        Each front port template carries its ``rear_ports``
+        mappings (NetBox 4.5's ``position``, ``rear_port`` and ``rear_port_position``).
+
+        Objects refer to each other by slug or name, as a bulk import does: the manufacturer
+        and device type by slug, a mapping's ``rear_port`` by the rear port's name, which a
+        loader swaps for its id once the rear ports exist. Weights are in kg; the power draw
+        is not sent, as NetBox keeps it on power port templates.
+
+        >>> data = device_type("fiber-enclosure-1u").to_netbox()
+        >>> data["device_types"][0]["slug"], len(data["front_port_templates"])
+        ('fiber-enclosure-1u', 48)
+        >>> data["front_port_templates"][12]["rear_ports"]
+        [{'position': 1, 'rear_port': 'MPO 2', 'rear_port_position': 1}]
+        """
+        from .netbox import slugify
+
+        slug = self.slug or slugify(self.model)
+        maker = {"name": self.manufacturer, "slug": slugify(self.manufacturer)}
+        dt: dict[str, Any] = {
+            "manufacturer": maker["slug"], "model": self.model, "slug": slug,
+            "u_height": self.u_height, "is_full_depth": self.is_full_depth,
+            "exclude_from_utilization": self.exclude_from_utilization,
+        }  # fmt: skip
+        if self.part_number:
+            dt["part_number"] = self.part_number
+        if self.airflow:
+            dt["airflow"] = self.airflow
+        if self.weight_kg is not None:
+            dt.update(weight=self.weight_kg, weight_unit="kg")
+        rears = [r for t in self.rear_ports for r in t.to_netbox(slug)]
+        fronts = [r for t in self.front_ports for r in t.to_netbox(slug)]
+        mapped: dict[str, list[dict]] = {}
+        for m in self.port_mappings:
+            mapped.setdefault(m.front_port, []).append(
+                {"position": m.front_position, "rear_port": m.rear_port,
+                 "rear_port_position": m.rear_position})  # fmt: skip
+        for f in fronts:
+            if f["name"] in mapped:
+                f["rear_ports"] = mapped[f["name"]]
+        out = {"manufacturers": [maker], "device_types": [dt], "rear_port_templates": rears,
+               "front_port_templates": fronts}  # fmt: skip
+        if self.interfaces:
+            out["interface_templates"] = [
+                {"device_type": slug, "name": n, "type": t.type, "mgmt_only": t.mgmt_only}
+                for t in self.interfaces for n in t.names()]  # fmt: skip
+            out["module_bay_templates"] = [{"device_type": slug, "name": c}
+                                           for t in self.interfaces for c in t.cages()]  # fmt: skip
+        return out
+
     @property
     def draw_w(self) -> float:
         """Planned power: the allocated draw, else the maximum, else none."""
         return self.allocated_draw or self.maximum_draw or 0.0
+
+    def to_dict(self) -> dict:
+        """The device type as plain data for JSON, under a ``format`` and ``schema``
+        header (``ictdesigntools.serialize``)."""
+        return _to_dict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> DeviceType:
+        """The device type from ``to_dict`` data. Raises ``SerializationError``, a
+        ``ValueError`` naming the field that is missing, unknown or wrong."""
+        return _from_dict(data, cls)
 
 
 @dataclass(frozen=True, slots=True)
@@ -276,6 +385,17 @@ class Rack:
     @property
     def label(self) -> str:
         return self.name or self.rack_type.model
+
+    def to_dict(self) -> dict:
+        """The rack and its devices as plain data for JSON, under a ``format`` and ``schema``
+        header (``ictdesigntools.serialize``)."""
+        return _to_dict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> Rack:
+        """The rack and its devices from ``to_dict`` data. Raises ``SerializationError``, a
+        ``ValueError`` naming the field that is missing, unknown or wrong."""
+        return _from_dict(data, cls)
 
 
 # --- checks ------------------------------------------------------------------------------------
