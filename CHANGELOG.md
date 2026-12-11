@@ -18,6 +18,20 @@ between, including new data and functions that keep the API compatible.
   Spectrum SN5600 and SN2201, the UFM appliance, and Helios's tray and switch (provisional).
   `scripts/netbox_roundtrip.py` loads each generation into a live NetBox and compares; a
   nightly workflow runs it for every generation.
+- TRACE rack sheets (#52): `cabling.racksheet.rack_sheet` draws racks front and rear from a
+  TRACE record, to scale, with a gutter beside each rack and a bus over (or under) the row,
+  stubs on lanes of their own, left-edge track packing in gutters and buses, exits ordered by
+  the far end's height, at most 2 turns within a rack and 4 between racks, white casing where
+  lines cross (or broken under-lines for DXF), color by plane, dash by media and weight by
+  strand class, badges with each connection's specification and jacket color in words, net
+  flags with TIA-606 identifiers for front-to-rear and out-of-view ends, unit numbers on both
+  rails, port banks, IC and XC panel roles, a graphic scale and notes. `RackSheet.problems`
+  checks for lines over equipment, the turn budget and track overflow; `details` names the
+  devices that need a port-patch detail sheet; `table()` and `schedule_csv()` give the
+  sheet's patching schedule. A new how-to guide, *Draw a TRACE rack sheet*, shows it.
+  A short rack identifier that matches two racks is refused; options after `racks` are
+  keyword-only. `cabling.crossconnect.cross_connect` stays for drawings from a `Plant`
+  without a record.
 - Model records (#41). Racks, rack types, device types, port templates, splice plans,
   assemblies, cables, network topologies and planning graphs have `to_dict()` and
   `from_dict()`, and `ictdesigntools.serialize` saves and loads any of them as JSON. Each
