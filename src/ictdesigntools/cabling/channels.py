@@ -31,6 +31,12 @@ dimension line (``dims``), and the channel's total is dimensioned under them.
 >>> [(r.what, round(r.db, 3)) for r in ch.loss(850)]
 [('Fiber, 4 m', 0.014), ('Mated pairs, 1 × 0.75 dB', 0.75)]
 
+The fiber takes the ANSI/TIA-568.3 maximum for its cable family; ``fiber`` budgets it with a
+fiber category's own limit from ``optical.media`` instead:
+
+>>> [(r.what, round(r.db, 3)) for r in ch.loss(850, fiber="OM4")]
+[('Fiber, OM4, 4 m', 0.012), ('Mated pairs, 1 × 0.75 dB', 0.75)]
+
 Twisted pair takes the same items: cords are assemblies, horizontal cable is ``Bulk`` with
 bare wire at its ends, punched down on a jack (a ``Part`` of kind ``jack``) in a panel or an
 outlet. ``problems()`` then also checks the channel's categories (a jack or cord below the
@@ -417,16 +423,20 @@ class Channel:
         return round(total, 6)
 
     def loss(self, wavelength_nm: int = 1310, grade: str = "",
-             mhz: float | None = None) -> list[LossRow]:  # fmt: skip
+             mhz: float | None = None, fiber: str = "") -> list[LossRow]:  # fmt: skip
         """The loss along one fiber path of the channel, row by row: fiber by type and
         length, the mated pairs inside the channel (not the equipment's own ports), splices,
         and splitters. Parts side by side (the two adapters of a duplex port) are crossed once.
         Mated pairs take the ANSI/TIA-568.3 maximum, or with ``grade`` an IEC 61753-1
         attenuation grade's 97 % maximum (``optical.components``: B, C or D; Bm or Cm for
-        multimode). With ``mhz``, the insertion loss of the twisted-pair channel instead, from
-        each category's limits (``copper.transmission``)."""
+        multimode). Fiber takes the ANSI/TIA-568.3 cabled maximum for its family (premises or
+        outside plant single-mode, or multimode), or with ``fiber`` the maximum attenuation of
+        that fiber category at ``wavelength_nm`` (``optical.media``: ``G.652.D``, ``OM4``),
+        which must match the cables' mode. With ``mhz``, the insertion loss of the twisted-pair
+        channel instead, from each category's limits (``copper.transmission``)."""
         if mhz is not None:
             return self._copper_loss(mhz)
+        category = media.fiber(fiber) if fiber else None
         mated_db = (components.grade(grade).max_db if grade
                     else components.TIA_568_3_MAX_CONNECTION_DB)  # fmt: skip
         rows: dict[str, list] = {}
@@ -442,11 +452,20 @@ class Channel:
                 family = "smf-osp"
             km = _length_m(it) / 1000
             fiber_km += km
-            fiber_db += km * media.cabling_attenuation_db_per_km(family, wavelength_nm)
+            if category is None:
+                fiber_db += km * media.cabling_attenuation_db_per_km(family, wavelength_nm)
+            elif category.single_mode != (family != "mmf"):
+                raise media.FiberError(
+                    f"{category.name} is {category.mode}-mode fiber, but item {i} is "
+                    f"{'multimode' if family == 'mmf' else 'single-mode'} cable ({t})."
+                )
+            else:
+                fiber_db += km * category.attenuation_db_per_km(wavelength_nm)
             cables.append(i)
         out = []
         if cables:
-            out.append(LossRow(f"Fiber, {fiber_km * 1000:g} m", fiber_db, tuple(cables)))
+            name = f"{category.name}, " if category else ""
+            out.append(LossRow(f"Fiber, {name}{fiber_km * 1000:g} m", fiber_db, tuple(cables)))
         for i, it in enumerate(self.items):
             if not isinstance(it, Part) or _copper_part(it):
                 continue
@@ -493,8 +512,8 @@ class Channel:
         return out
 
     def total_loss(self, wavelength_nm: int = 1310, grade: str = "",
-                   mhz: float | None = None) -> float:  # fmt: skip
-        return sum(r.db for r in self.loss(wavelength_nm, grade, mhz))
+                   mhz: float | None = None, fiber: str = "") -> float:  # fmt: skip
+        return sum(r.db for r in self.loss(wavelength_nm, grade, mhz, fiber))
 
 
 # --- drawing ------------------------------------------------------------------------------------
