@@ -286,13 +286,14 @@ class _Zone:
 # --- the sheet ------------------------------------------------------------------------------
 
 
-def rack_sheet(doc: Trace, racks: str | list[str] | None = None,
+def rack_sheet(doc: Trace, racks: str | list[str] | None = None, *,
                faces: tuple[str, ...] = ("front", "rear"), scale: str | Scale = "1:10",
                pitch_mm: float = PITCH_MM, text_mm: float = TEXT_MM, bus: str = "top",
                crossings: str = "case", title: str = "") -> RackSheet:  # fmt: skip
     """The rack sheet of ``racks`` (identifiers, as the record writes them or without their
-    space: ``"AD02"`` for ``1DC.AD02``; all the record's racks when None), showing ``faces``,
-    to print at ``scale`` with tracks ``pitch_mm`` apart and text ``text_mm`` high on paper.
+    space: ``"AD02"`` for ``1DC.AD02``, when no other rack has that name; all the record's
+    racks when None), showing ``faces``, to print at ``scale`` with tracks ``pitch_mm`` apart
+    and text ``text_mm`` high on paper. Options after ``racks`` are keyword-only.
     ``bus`` is ``"top"`` (overhead pathway) or ``"bottom"`` (underfloor); ``crossings`` is
     ``"case"`` (a white casing under the upper line, for SVG, PDF and PNG) or ``"break"`` (a
     gap in the lower line, for DXF)."""
@@ -692,6 +693,9 @@ def _racks(doc: Trace, racks) -> list:
         found = [r for r in doc.racks if r.id == w or r.id.rpartition(".")[2] == w]
         if not found:
             raise KeyError(f"No rack “{w}” in the record.")
+        if len(found) > 1:
+            raise KeyError(f"“{w}” matches {', '.join(r.id for r in found)}; give the full "
+                           "identifier.")  # fmt: skip
         out.append(found[0])
     return out
 

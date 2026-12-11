@@ -19,7 +19,9 @@ between, including new data and functions that keep the API compatible.
   checks for lines over equipment, the turn budget and track overflow; `details` names the
   devices that need a port-patch detail sheet; `table()` and `schedule_csv()` give the
   sheet's patching schedule. A new how-to guide, *Draw a TRACE rack sheet*, shows it.
-  `cabling.crossconnect.cross_connect` stays for drawings from a `Plant` without a record.
+  A short rack identifier that matches two racks is refused; options after `racks` are
+  keyword-only. `cabling.crossconnect.cross_connect` stays for drawings from a `Plant`
+  without a record.
 - IEC names for fiber categories (#65). Every row of `data/fibers.toml` but G.651.1 gives its
   name in IEC 60793-2-50 or IEC 60793-2-10 (`B-652.D`, `A1-OM4`) and the name the IEC used
   before (`B1.3`, `A1a.3`), and `optical.media.fiber()` finds a category by either.

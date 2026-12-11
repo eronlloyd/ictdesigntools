@@ -191,6 +191,14 @@ def test_outputs_and_a_sheet_view(busy):
     assert table.rows and table.columns[0].heading == "ID"
 
 
+def test_a_short_rack_id_must_name_one_rack(busy):
+    busy.racks[0] = trace.RackEntry("1DC.AD02", busy.racks[0].rack_type, busy.racks[0].devices)
+    busy.racks[1] = trace.RackEntry("2DC.AD02", busy.racks[1].rack_type, busy.racks[1].devices)
+    with pytest.raises(KeyError, match=r"1DC\.AD02, 2DC\.AD02"):
+        rack_sheet(busy, "AD02")
+    assert rack_sheet(busy, "2DC.AD02", scale="1:5").rows
+
+
 def test_bad_arguments(busy):
     with pytest.raises(KeyError):
         rack_sheet(busy, "ZZ99")
