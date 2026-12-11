@@ -25,6 +25,9 @@ the [tutorial](../intro/tutorial01.md).
   leaf-spine fabric, with oversubscription, redundancy and VLANs checked.
 - [Map a building's cross-connects](cross-connect-map.md): which port goes to which, room to
   room, with a cable schedule and duplex circuits traced for polarity.
+- [Draw a TRACE rack sheet](rack-sheet.md): racks front and rear from a TRACE record, every
+  connection routed through gutters and a bus on tracks of its own, net flags, the patching
+  schedule, and the rules it checks.
 - [Plan the fiber for a GPU cluster fabric](ai-fabric.md): a rail-optimized fabric after
   NVIDIA's DGX SuperPOD, checked against its published counts, with the fiber it lights
   between tiers and racks.

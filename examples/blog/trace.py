@@ -3,13 +3,15 @@
     python examples/blog/trace.py [out_dir]
 
 Writes ``trace-path.svg``: the channel from the leaf switch's first port to the storage
-server, through both patch panels and the MPO trunk, from ``docs/blog/files/row-a.trace.json``.
+server, through both patch panels and the MPO trunk, from ``docs/blog/files/row-a.trace.json``;
+and ``trace-rack-sheet.svg``: the rack sheet of both racks, front and rear, at 1:10.
 """
 
 import sys
 from pathlib import Path
 
 from ictdesigntools.cabling import trace
+from ictdesigntools.cabling.racksheet import rack_sheet
 from ictdesigntools.draw import Drawing, svg_file
 
 RECORD = Path(__file__).resolve().parents[2] / "docs" / "blog" / "files" / "row-a.trace.json"
@@ -18,7 +20,10 @@ RECORD = Path(__file__).resolve().parents[2] / "docs" / "blog" / "files" / "row-
 def drawings() -> dict[str, Drawing]:
     """The post's images, by file name."""
     doc = trace.load(RECORD)
-    return {"trace-path.svg": doc.path_drawing("LEAF-1 front Eth1")}
+    return {
+        "trace-path.svg": doc.path_drawing("LEAF-1 front Eth1"),
+        "trace-rack-sheet.svg": rack_sheet(doc, scale="1:10").drawing,
+    }
 
 
 if __name__ == "__main__":
