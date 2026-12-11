@@ -8,6 +8,18 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- TRACE rack sheets (#52): `cabling.racksheet.rack_sheet` draws racks front and rear from a
+  TRACE record, to scale, with a gutter beside each rack and a bus over (or under) the row,
+  stubs on lanes of their own, left-edge track packing in gutters and buses, exits ordered by
+  the far end's height, at most 2 turns within a rack and 4 between racks, white casing where
+  lines cross (or broken under-lines for DXF), color by plane, dash by media and weight by
+  strand class, badges with each connection's specification and jacket color in words, net
+  flags with TIA-606 identifiers for front-to-rear and out-of-view ends, unit numbers on both
+  rails, port banks, IC and XC panel roles, a graphic scale and notes. `RackSheet.problems`
+  checks for lines over equipment, the turn budget and track overflow; `details` names the
+  devices that need a port-patch detail sheet; `table()` and `schedule_csv()` give the
+  sheet's patching schedule. A new how-to guide, *Draw a TRACE rack sheet*, shows it.
+  `cabling.crossconnect.cross_connect` stays for drawings from a `Plant` without a record.
 - API consistency (#240). `Arc`, `Line` and `Text` take a `title`; `Dim` takes `style`, `title`,
   `meta` and `size` (its text height, the drawing's `font` when not set); `Earth` takes `style`
   (its stroke and width), `title` and `meta`. A named style gives a `Dim` its lines' stroke,
