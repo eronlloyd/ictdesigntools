@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.ictdesign.tools/schemas/graph-1.schema.json",
+  "title": "ictdesigntools graph, schema 1",
+  "description": "Nodes by id, each a dict of attributes (``kind`` at least), and directed edges ``(a, b, attributes)``; ``directed`` False treats each edge both ways.",
+  "type": "object",
+  "required": [
+    "format",
+    "schema",
+    "name"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "ictdesigntools.graph"
+    },
+    "schema": {
+      "const": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "directed": {
+      "type": "boolean"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "target"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

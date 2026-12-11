@@ -32,6 +32,8 @@ says whether they cross, as a TIA-568 duplex channel must (transmit meets receiv
 
 from dataclasses import dataclass, field
 
+from ..serialize import from_dict as _from_dict
+from ..serialize import to_dict as _to_dict
 from ..spaces.racks import DeviceType, PortTemplate, Rack
 from .assemblies import LENGTH_UNITS, NETBOX_CABLE_TYPES, Assembly
 from .connectors import connector
@@ -114,6 +116,56 @@ class Cable:
         if self.assembly:
             return self.assembly.length, self.assembly.length_unit
         return None
+
+    def to_netbox(self) -> dict:
+        """The request body for NetBox's ``dcim/cables``: the A and B terminations, then the
+        cable's fields, its assembly's where it has none of its own, and the cable
+        ``profile`` when NetBox has it (``Profile.netbox``). Each termination names its
+        ``object_type``, ``device`` and port ``name``, which a loader swaps for the port's
+        ``object_id``, as a bulk import does. Color is hex without ``#``.
+
+        >>> from ictdesigntools.cabling.assemblies import assembly
+        >>> cord = Cable((Termination("SW1", "front", "1"),), (Termination("PP-A", "front", "1"),
+        ...              Termination("PP-A", "front", "2")), assembly("lc-lc-duplex-om4-2m"))
+        >>> data = cord.to_netbox()
+        >>> data["b_terminations"][1]
+        {'object_type': 'dcim.frontport', 'device': 'PP-A', 'name': '2'}
+        >>> data["type"], data["profile"], data["length"], data["length_unit"]
+        ('mmf-om4', 'trunk-2c1p', 2, 'm')
+        """
+
+        def ends(terms: tuple[Termination, ...]) -> list[dict]:
+            return [{"object_type": t.object_type, "device": t.device, "name": t.port}
+                    for t in terms]  # fmt: skip
+
+        out: dict = {"a_terminations": ends(self.a_terminations),
+                     "b_terminations": ends(self.b_terminations),
+                     "status": self.status}  # fmt: skip
+        asm = self.assembly
+        if self.cable_type:
+            out["type"] = self.cable_type
+        if asm and asm.profile.netbox:
+            out["profile"] = asm.profile.netbox
+        label = self.label or (asm.label if asm else "")
+        color = self.color or (asm.color if asm else "")
+        if label:
+            out["label"] = label
+        if color:
+            out["color"] = color.lstrip("#").lower()
+        if self.cable_length:
+            out["length"], out["length_unit"] = self.cable_length
+        return out
+
+    def to_dict(self) -> dict:
+        """The cable and its assembly as plain data for JSON, under a ``format`` and ``schema``
+        header (``ictdesigntools.serialize``)."""
+        return _to_dict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> Cable:
+        """The cable and its assembly from ``to_dict`` data. Raises ``SerializationError``, a
+        ``ValueError`` naming the field that is missing, unknown or wrong."""
+        return _from_dict(data, cls)
 
 
 @dataclass(frozen=True, slots=True)
