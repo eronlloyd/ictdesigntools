@@ -17,8 +17,10 @@
 # meets there: mm for multimode, upc and apc for single-mode by polish (a single-mode PC plug
 # takes upc). return_loss_db is the part's own reflection, for a splitter body or a fusion
 # splice. return_loss_source cites both. A mechanical splice has none yet: its reflection
-# depends on the product and its index-matching gel, so take it from a datasheet. Values named in schematic are drawing proportions, not
-# taken from a standard, and the drawings say so.
+# depends on the product and its index-matching gel, so take it from a datasheet.
+#
+# Values named in schematic are drawing proportions, not taken from a standard, and the
+# drawings say so.
 
 [[join]]
 slug = "lc-adapter"

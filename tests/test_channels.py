@@ -316,8 +316,11 @@ def test_every_fiber_join_has_a_return_loss_but_mechanical_splices():
     for j in joins().values():
         fiber = j.kind in ("adapter", "cassette", "splitter") and j.slug != "rj45-coupler"
         assert bool(j.mated_return_loss_db) == fiber, j.slug
-        if fiber or j.return_loss_db:
+        if fiber or j.return_loss_db is not None:
             assert j.return_loss_source, j.slug
     assert join("fusion-splice-60").return_loss_db == 90
-    assert join("mechanical-splice").return_loss_db == 0
+    # Unknown is None, never 0 dB (which would be total reflection).
+    assert join("mechanical-splice").return_loss_db is None
+    assert join("cat6a-jack").mated_return_loss(False) is None
+    assert join("lc-adapter").return_loss_db is None
     assert join("sc-adapter").mated_return_loss(False, "pc") == 40

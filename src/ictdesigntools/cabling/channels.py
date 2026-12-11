@@ -560,10 +560,10 @@ class Channel:
                 end = (side or near[0])[1]
                 polish = end.polish if end else "upc"
                 rl = j.mated_return_loss(multimode, polish)
-                if rl:
+                if rl is not None:
                     kind = "multimode" if multimode else ("APC" if polish == "apc" else "UPC")
                     out.append(Reflection(f"{j.name}, mated pair ({kind})", rl, i))
-            if j.return_loss_db:
+            if j.return_loss_db is not None:
                 out.append(Reflection(j.name, j.return_loss_db, i))
         return out
 
