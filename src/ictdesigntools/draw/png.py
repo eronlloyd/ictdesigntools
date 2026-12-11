@@ -17,12 +17,13 @@ import itertools
 import math
 
 from .drawing import SEP, Drawing, hex6
-from .lower import PathOp, TextOp, flatten, leaves, lower
+from .lower import ClipOp, GroupOp, PathOp, TextOp, flatten, lower
 from .shapes import Style
 from .text import FONT_FILE
 from .transform import Transform
 
 MAX_PIXELS = 40_000_000  # of the supersampled canvas, about 160 MB as RGBA
+ARC_TOLERANCE = 0.1  # pixels an arc's flattened segments may stray from the curve
 
 
 def _pillow():
@@ -105,26 +106,39 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
                                 for i in range(1, len(parts) + 1))  # fmt: skip
         return not hidden[layer]
 
-    # The primitives drawn, each path flattened once (a component's once for all its places)
-    # and drawn into every band.
-    flat: dict[int, list] = {}
-    prims = []
-    for op, t0 in leaves(lower(drawing, theme, layers=False)):
-        if not shown(op.layer):
-            continue
-        if isinstance(op, PathOp):
-            if id(op) not in flat:
-                flat[id(op)] = flatten(op.segments)
-            prims.append((op, t0, flat[id(op)]))
-        else:
-            prims.append((op, t0, ()))
+    # The primitives drawn, as a tree of leaves (a path flattened to points, or text) and clips.
+    # Each path is flattened once for the scale it is drawn at, so a component placed many times
+    # at one scale is flattened once; an arc takes as many steps as its size in pixels needs.
+    flat: dict[tuple, list] = {}
 
-    def paint(top: int, rows: int):
-        """Rows ``top`` to ``top + rows`` of the supersampled image, drawn."""
-        h = rows  # the clipping of see-through fills keeps to this band
-        img = Image.new("RGBA", (w, rows), paper)
-        canvas = ImageDraw.Draw(img, "RGBA")
-        page = Transform(k, 0, 0, k, -vx * k, -vy * k - top)
+    def collect(ops, t: Transform) -> list:
+        out: list = []
+        for op in ops:
+            if isinstance(op, GroupOp):
+                inner = t if op.transform.is_identity else t @ op.transform
+                out += collect(op.items, inner)
+            elif isinstance(op, ClipOp):
+                pts = [p for sub, _ in flatten(op.segments) for p in sub]
+                kids = collect(op.items, t)
+                if kids:
+                    out.append((None, t, (pts, kids)))
+            elif shown(op.layer):
+                if isinstance(op, PathOp):
+                    px_per_unit = k * t.scale_factor
+                    key = (id(op), round(px_per_unit, 3))
+                    if key not in flat:
+                        flat[key] = flatten(op.segments, tolerance=ARC_TOLERANCE / px_per_unit)
+                    out.append((op, t, flat[key]))
+                else:
+                    out.append((op, t, ()))
+        return out
+
+    prims = collect(lower(drawing, theme, layers=False), Transform())
+
+    def render(entries, img, canvas, page: Transform):
+        """``entries`` drawn on ``img`` (with its ``canvas``), ``page`` taking drawing units
+        to its pixels."""
+        iw, ih = img.size
 
         def px(t: Transform, pts) -> list[tuple[float, float]]:
             return [t.apply(x, y) for x, y in pts]
@@ -157,8 +171,8 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
                 max(0, math.floor(min(p[0] for p in pts))),
                 max(0, math.floor(min(p[1] for p in pts))),
             )
-            x1 = min(w, math.ceil(max(p[0] for p in pts)) + 1)
-            y1 = min(h, math.ceil(max(p[1] for p in pts)) + 1)
+            x1 = min(iw, math.ceil(max(p[0] for p in pts)) + 1)
+            y1 = min(ih, math.ceil(max(p[1] for p in pts)) + 1)
             if x1 <= x0 or y1 <= y0:
                 return
             layer = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0))
@@ -188,18 +202,39 @@ def to_image(drawing: Drawing, dpi: float = 200.0, theme: dict[str, Style] | Non
                 solid.putalpha(mask if fill[3] == 255 else mask.point(lambda v: v * fill[3] // 255))
                 img.alpha_composite(solid, (round(ox - px_), round(oy - py_)))
 
-        for op, t0, subpaths in prims:
+        for op, t0, subpaths in entries:
             t = page @ t0
-            if isinstance(op, TextOp):
+            if op is None:  # a clip: draw its content on a copy of the area, paste back inside
+                clip_pts, kids = subpaths
+                edge = px(t, clip_pts)
+                x0 = max(0, math.floor(min(p[0] for p in edge)))
+                y0 = max(0, math.floor(min(p[1] for p in edge)))
+                x1 = min(iw, math.ceil(max(p[0] for p in edge)) + 1)
+                y1 = min(ih, math.ceil(max(p[1] for p in edge)) + 1)
+                if x1 <= x0 or y1 <= y0:
+                    continue
+                area = img.crop((x0, y0, x1, y1))
+                render(kids, area, ImageDraw.Draw(area, "RGBA"),
+                       Transform.translate(-x0, -y0) @ page)  # fmt: skip
+                mask = Image.new("L", area.size, 0)
+                ImageDraw.Draw(mask).polygon([(x - x0, y - y0) for x, y in edge], fill=255)
+                img.paste(area, (x0, y0), mask)
+            elif isinstance(op, TextOp):
                 text(t, op)
-                continue
-            for pts, closed in subpaths:
-                pts = px(t, pts)
-                if closed and op.fill:
-                    fill_poly(pts, op.fill, op.opacity)
-                if op.stroke:
-                    stroke_path(pts, op.stroke, line_px(t, op.width), op.dash, closed,
-                                t.scale_factor)  # fmt: skip
+            else:
+                for pts, closed in subpaths:
+                    pts = px(t, pts)
+                    if closed and op.fill:
+                        fill_poly(pts, op.fill, op.opacity)
+                    if op.stroke:
+                        stroke_path(pts, op.stroke, line_px(t, op.width), op.dash, closed,
+                                    t.scale_factor)  # fmt: skip
+
+    def paint(top: int, rows: int):
+        """Rows ``top`` to ``top + rows`` of the supersampled image, drawn."""
+        img = Image.new("RGBA", (w, rows), paper)
+        render(prims, img, ImageDraw.Draw(img, "RGBA"),
+               Transform(k, 0, 0, k, -vx * k, -vy * k - top))  # fmt: skip
         return img
 
     if w * h <= MAX_PIXELS:  # at once

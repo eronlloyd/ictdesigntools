@@ -1,6 +1,7 @@
 """PNG output through Pillow: every shape, colors, opacity, dashes, text and sizing."""
 
 import io
+import math
 
 import pytest
 
@@ -235,3 +236,38 @@ def test_a_component_placed_many_times_is_drawn_in_every_place():
     d = Drawing(view=(0, 0, 40, 10)).add(*(Use(port, translate(i * 10, 3)) for i in range(4)))
     img = to_image(d, width_px=40, supersample=1).convert("L")
     assert [img.getpixel((i * 10 + 2, 5)) for i in range(4)] == [0, 0, 0, 0]
+
+
+def test_a_clip_shows_only_what_is_inside_it_and_draws_the_rest_as_before():
+    plain = Drawing(view=(0, 0, 30, 30)).add(Rect(0, 0, 30, 30, fill="#ff0000"))
+    clipped = Drawing(view=(0, 0, 30, 30)).add(
+        Rect(0, 0, 30, 30, fill="#00ff00"),
+        Group((Rect(0, 0, 30, 30, fill="#ff0000"), Text(5, 20, "Label", 6)), clip=(5, 5, 10, 10)),
+    )  # fmt: skip
+    img = to_image(clipped, width_px=60, supersample=1).convert("RGB")
+    assert img.getpixel((20, 20)) == (255, 0, 0)  # inside the clip, drawn over the page
+    assert img.getpixel((4, 20)) == (0, 255, 0) and img.getpixel((40, 20)) == (0, 255, 0)
+    assert img.getpixel((20, 4)) == (0, 255, 0) and img.getpixel((20, 40)) == (0, 255, 0)
+    assert to_image(plain, width_px=60, supersample=1).convert("RGB").getpixel((4, 20)) == (
+        255, 0, 0)  # fmt: skip
+
+
+def test_a_clip_lets_see_through_fills_blend_with_what_is_under_them():
+    d = Drawing(view=(0, 0, 20, 20), styles={"glass": Style(fill="#ff0000", opacity=0.5)}).add(
+        Rect(0, 0, 20, 20, fill="#0000ff"),
+        Group((Rect(0, 0, 20, 20, style="glass"),), clip=(0, 0, 10, 20)),
+    )  # fmt: skip
+    img = to_image(d, width_px=40, supersample=1).convert("RGB")
+    r, _, b = img.getpixel((10, 20))
+    assert abs(r - 128) <= 1 and abs(b - 127) <= 1 and img.getpixel((30, 20)) == (0, 0, 255)
+
+
+def test_a_large_circle_stays_round_and_a_small_one_takes_few_points():
+    from ictdesigntools.draw.lower import circle, flatten
+
+    big = flatten(circle(0, 0, 1000), tolerance=0.1)[0][0]
+    small = flatten(circle(0, 0, 2), tolerance=0.1)[0][0]
+    assert len(big) > 200 and 4 <= len(small) < 72
+    assert all(abs(math.hypot(x, y) - 1000) < 1e-6 for x, y in big)
+    mid = ((big[0][0] + big[1][0]) / 2, (big[0][1] + big[1][1]) / 2)
+    assert 1000 - math.hypot(*mid) <= 0.1 + 1e-9  # a chord strays no more than the tolerance

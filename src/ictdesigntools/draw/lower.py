@@ -183,9 +183,12 @@ def leaves(ops, transform: Transform = IDENTITY) -> Iterator[tuple[object, Trans
             yield op, transform
 
 
-def flatten(segments, steps_per_turn: int = 72) -> list[tuple[list[tuple[float, float]], bool]]:
-    """A path's subpaths as points, each with whether it is closed; an arc takes
-    ``steps_per_turn`` straight steps a full turn (at least two), as ``arc_points``.
+def flatten(segments, steps_per_turn: int = 72,
+            tolerance: float = 0.0) -> list[tuple[list[tuple[float, float]], bool]]:  # fmt: skip
+    """A path's subpaths as points, each with whether it is closed. An arc takes
+    ``steps_per_turn`` straight steps a full turn (at least two), as ``arc_points``; given a
+    ``tolerance`` (in drawing units) it takes as few as keep its segments within that of the
+    curve, so a large circle stays round and a small one doesn't waste points.
 
     >>> flatten((("M", 0, 0), ("L", 4, 0), ("L", 4, 3), ("Z",)))
     [([(0, 0), (4, 0), (4, 3)], True)]
@@ -202,7 +205,7 @@ def flatten(segments, steps_per_turn: int = 72) -> list[tuple[list[tuple[float, 
             pts.append((seg[1], seg[2]))
         elif op == "A":
             _, cx, cy, r, start, sweep = seg
-            n = max(2, math.ceil(steps_per_turn * abs(sweep) / 360))
+            n = _steps(r, sweep, steps_per_turn, tolerance)
             for i in range(n + 1):
                 t = math.radians(start + sweep * i / n)
                 p = (cx + r * math.cos(t), cy - r * math.sin(t))
@@ -218,6 +221,15 @@ def flatten(segments, steps_per_turn: int = 72) -> list[tuple[list[tuple[float, 
     if len(pts) > 1:
         out.append((pts, False))
     return out
+
+
+def _steps(r: float, sweep: float, steps_per_turn: int, tolerance: float) -> int:
+    """The straight steps an arc of radius ``r`` and ``sweep`` degrees is drawn in."""
+    if tolerance > 0 and r > tolerance:
+        # a chord across angle a lies r(1 - cos(a/2)) from the circle
+        per_step = 2 * math.acos(1 - tolerance / r)
+        return max(4 if abs(sweep) >= 360 else 2, math.ceil(math.radians(abs(sweep)) / per_step))
+    return max(2, math.ceil(steps_per_turn * abs(sweep) / 360))
 
 
 def as_line(segments) -> tuple[float, float, float, float] | None:
@@ -361,8 +373,11 @@ class _Lowering:
         return tuple(out)
 
     def group(self, it: Group, layer: str, out: list) -> None:
-        out.append(GroupOp("group", self.items(it.items, layer), it.transform, it.meta, it.title,
-                           layer, source=it))  # fmt: skip
+        items = self.items(it.items, layer)
+        if it.clip is not None:
+            items = (ClipOp(rect(*it.clip), items),)
+        out.append(GroupOp("group", items, it.transform, it.meta, it.title, layer,
+                           source=it))  # fmt: skip
 
     def use(self, it: Use, layer: str, out: list) -> None:
         c = it.component
