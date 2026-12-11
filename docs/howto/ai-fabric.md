@@ -160,6 +160,37 @@ eight SUs are checked. The OOB ports per rack, and how many 400G links each stor
 takes, are assumptions the `eth_source` of each row names. NVIDIA publishes no counts for
 these fabrics before GB300, so the earlier generations have none.
 
+## Build it in NetBox
+
+[`network.netbox`](../reference/network/netbox.md) takes the fabrics down to every port.
+`superpod_build` puts each device on a device type from
+[`data/racks.toml`](https://github.com/eronlloyd/ictdesigntools/blob/main/src/ictdesigntools/data/racks.toml),
+with its interfaces and transceiver cages, and every link on a named interface the way
+NVIDIA assigns them: a node's port on rail *r* is its `ib`*r*, a leaf's downlinks take its
+first ports in node order and its uplinks the ports after them. Storage and in-band links land
+on the nodes' `eth` ports, and the out-of-band network on each device's BMC or management
+port, through an SN2201 in its rack. Each cabled cage gets a transceiver of the link's optic.
+
+```pycon
+>>> from ictdesigntools.network.netbox import counts, superpod_build, to_netbox
+>>> b = superpod_build("dgx-b200")
+>>> next(str(c) for c in b.cables if c.a == ("node1", "ib3"))
+'node1:ib3 -- su1-r3-leaf1:p1'
+>>> c = counts(to_netbox(b, site="B200 lab"))
+>>> c["devices"]["nvidia-dgx-b200"], c["interfaces"], c["modules"]
+(31, 1976, {'ndr-400g-sr4': 512})
+```
+
+`to_netbox` gives the objects in the order a bulk import creates them: manufacturers, roles,
+device types with interface and module bay templates, transceiver module types, the site,
+racks, devices, modules and cables. `scripts/netbox_roundtrip.py` loads each generation into a
+live NetBox through its REST API and reads it back, comparing devices by type, interfaces,
+transceivers, cables by fabric and type, and both ends of every cable; a nightly workflow runs
+it against a fresh NetBox for every generation
+([#194](https://github.com/eronlloyd/ictdesigntools/issues/194)). Devices go in their racks
+unpositioned, and the NVLink switch trays and power shelves of the rack-scale systems are not
+yet devices.
+
 ## Fiber per GPU, generation to generation
 
 Counted per GPU, the fiber held at 16 lit fibers from DGX H100 to GB300 NVL72: each step in

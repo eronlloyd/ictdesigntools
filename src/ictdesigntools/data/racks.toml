@@ -310,3 +310,226 @@ weight_kg = 2.0
 airflow = "passive"
 role = "power"
 source = "Generic"
+
+# GPU cluster systems and switches, with the interfaces network.netbox cables: the fabric
+# ports (ib, p), the storage and in-band ports (eth), and the management ports (bmc, mgmt).
+# Each interface template gives its NetBox type, count, name and, for transceiver cages, the
+# module bay of each cage and the interfaces it holds (per_cage 2 for a twin-port OSFP).
+
+[[device_type]]
+slug = "nvidia-dgx-h100"
+model = "NVIDIA DGX H100"
+manufacturer = "NVIDIA"
+u_height = 8
+weight_kg = 130.45
+maximum_draw = 10200
+airflow = "front-to-rear"
+role = "server"
+interfaces = [
+    { type = "400gbase-x-osfp", count = 8, name = "ib{n}", cage = "osfp{n}", per_cage = 2 },
+    { type = "400gbase-x-qsfp112", count = 4, name = "eth{n}", cage = "qsfp{n}" },
+    { type = "1000base-t", name = "bmc", mgmt_only = true },
+]
+source = "NVIDIA DGX H100/H200 user guide: 8U, 10.2 kW; four twin-port OSFP cages for eight ConnectX-7 400G compute ports; two dual-port ConnectX-7 400G for storage and in-band; 1 GbE BMC"
+
+[[device_type]]
+slug = "nvidia-dgx-h200"
+model = "NVIDIA DGX H200"
+manufacturer = "NVIDIA"
+u_height = 8
+weight_kg = 130.45
+maximum_draw = 10200
+airflow = "front-to-rear"
+role = "server"
+interfaces = [
+    { type = "400gbase-x-osfp", count = 8, name = "ib{n}", cage = "osfp{n}", per_cage = 2 },
+    { type = "400gbase-x-qsfp112", count = 4, name = "eth{n}", cage = "qsfp{n}" },
+    { type = "1000base-t", name = "bmc", mgmt_only = true },
+]
+source = "NVIDIA DGX H100/H200 user guide: 8U, 10.2 kW; four twin-port OSFP cages for eight ConnectX-7 400G compute ports; two dual-port ConnectX-7 400G for storage and in-band; 1 GbE BMC"
+
+[[device_type]]
+slug = "nvidia-dgx-b200"
+model = "NVIDIA DGX B200"
+manufacturer = "NVIDIA"
+u_height = 10
+weight_kg = 142
+maximum_draw = 14300
+airflow = "front-to-rear"
+role = "server"
+interfaces = [
+    { type = "400gbase-x-osfp", count = 8, name = "ib{n}", cage = "osfp{n}", per_cage = 2 },
+    { type = "400gbase-x-qsfp112", count = 4, name = "eth{n}", cage = "qsfp{n}" },
+    { type = "1000base-t", name = "bmc", mgmt_only = true },
+]
+source = "NVIDIA DGX B200 user guide: 10U, 14.3 kW; four twin-port OSFP cages for eight ConnectX-7 400G compute ports; two dual-port BlueField-3 400G for storage and in-band; 1 GbE BMC"
+
+[[device_type]]
+slug = "nvidia-dgx-b300"
+model = "NVIDIA DGX B300"
+manufacturer = "NVIDIA"
+u_height = 10
+airflow = "front-to-rear"
+role = "server"
+interfaces = [
+    { type = "800gbase-x-osfp", count = 8, name = "ib{n}", cage = "osfp{n}" },
+    { type = "400gbase-x-qsfp112", count = 4, name = "eth{n}", cage = "qsfp{n}" },
+    { type = "1000base-t", name = "bmc", mgmt_only = true },
+]
+source = "NVIDIA DGX B300 user guide, introduction: 10U; eight OSFP ports on ConnectX-8 at 800G; two dual-port BlueField-3 at 400G; 1 GbE BMC. Used at XDR, one 800G port per cage"
+
+[[device_type]]
+slug = "nvidia-dgx-b300-ndr"
+model = "NVIDIA DGX B300 (NDR)"
+manufacturer = "NVIDIA"
+u_height = 10
+airflow = "front-to-rear"
+role = "server"
+interfaces = [
+    { type = "400gbase-x-osfp", count = 16, name = "ib{n}", cage = "osfp{n}", per_cage = 2 },
+    { type = "400gbase-x-qsfp112", count = 4, name = "eth{n}", cage = "qsfp{n}" },
+    { type = "1000base-t", name = "bmc", mgmt_only = true },
+]
+source = "NVIDIA DGX B300 user guide, introduction: 10U; eight OSFP cages, ports P1 and P2 in each, used at NDR as two 400G ports a cage; two dual-port BlueField-3 at 400G; 1 GbE BMC"
+
+[[device_type]]
+slug = "nvidia-gb200-compute-tray"
+model = "NVIDIA GB200 NVL72 compute tray"
+manufacturer = "NVIDIA"
+u_height = 1
+role = "server"
+interfaces = [
+    { type = "400gbase-x-osfp", count = 4, name = "ib{n}", cage = "osfp{n}" },
+    { type = "200gbase-x-qsfp56", count = 4, name = "eth{n}", cage = "qsfp{n}" },
+    { type = "1000base-t", name = "bmc", mgmt_only = true },
+]
+source = "NVIDIA DGX SuperPOD reference architecture, DGX GB200: four ConnectX-7 400G compute ports per tray; 4x200GbE on its BlueField-3 DPUs, two for storage; 1 GbE BMC"
+
+[[device_type]]
+slug = "nvidia-gb300-compute-tray"
+model = "NVIDIA GB300 NVL72 compute tray"
+manufacturer = "NVIDIA"
+u_height = 1
+role = "server"
+interfaces = [
+    { type = "800gbase-x-osfp", count = 4, name = "ib{n}", cage = "osfp{n}" },
+    { type = "400gbase-x-qsfp112", count = 2, name = "eth{n}", cage = "qsfp{n}" },
+    { type = "1000base-t", name = "bmc", mgmt_only = true },
+]
+source = "NVIDIA DGX SuperPOD reference architecture, DGX GB300: four ConnectX-8 800G compute ports per tray; one BlueField-3 with 2x400G for storage and in-band; 1 GbE BMC"
+
+[[device_type]]
+slug = "nvidia-vera-rubin-compute-tray"
+model = "NVIDIA Vera Rubin NVL72 compute tray"
+manufacturer = "NVIDIA"
+u_height = 1
+role = "server"
+interfaces = [
+    { type = "800gbase-x-osfp", count = 8, name = "ib{n}", cage = "osfp{n}" },
+    { type = "400gbase-x-qsfp112", count = 2, name = "eth{n}", cage = "qsfp{n}" },
+    { type = "1000base-t", name = "bmc", mgmt_only = true },
+]
+source = "NVIDIA DGX SuperPOD reference architecture, DGX Vera Rubin NVL72: a compute port per GPU in each of two planes at 800G (eight a tray); one BlueField-4 with 2x400G for storage and in-band; 1 GbE BMC"
+
+[[device_type]]
+slug = "nvidia-dgx-rubin-nvl8"
+model = "NVIDIA DGX Rubin NVL8"
+manufacturer = "NVIDIA"
+u_height = 10
+role = "server"
+interfaces = [
+    { type = "800gbase-x-osfp", count = 8, name = "ib{n}", cage = "osfp{n}" },
+    { type = "400gbase-x-qsfp112", count = 2, name = "eth{n}", cage = "qsfp{n}" },
+    { type = "1000base-t", name = "bmc", mgmt_only = true },
+]
+source = "NVIDIA DGX SuperPOD reference architecture, DGX Rubin NVL8: eight OSFP ports on ConnectX-9 at XDR; BlueField-4 for storage and in-band, two 400G ports assumed; 1 GbE BMC. Height assumed as DGX B300's"
+
+[[device_type]]
+slug = "amd-helios-compute-tray"
+model = "AMD Helios compute tray (provisional)"
+manufacturer = "AMD"
+u_height = 1
+role = "server"
+interfaces = [
+    { type = "800gbase-x-osfp", count = 12, name = "ib{n}", cage = "osfp{n}" },
+    { type = "1000base-t", name = "bmc", mgmt_only = true },
+]
+source = "Provisional: AMD Helios, one EPYC and four MI455X a tray with up to three 800G scale-out ports per GPU; port form factor assumed (#191)"
+
+[[device_type]]
+slug = "nvidia-qm9700"
+model = "NVIDIA Quantum-2 QM9700"
+manufacturer = "NVIDIA"
+part_number = "MQM9700-NS2F"
+u_height = 1
+airflow = "front-to-rear"
+role = "network"
+interfaces = [
+    { type = "400gbase-x-osfp", count = 64, name = "p{n}", cage = "osfp{n}", per_cage = 2 },
+    { type = "1000base-t", name = "mgmt", mgmt_only = true },
+]
+source = "NVIDIA Quantum-2 QM9700 data sheet: 1U, 32 OSFP cages for 64 NDR 400G ports; RJ45 management port"
+
+[[device_type]]
+slug = "nvidia-q3400"
+model = "NVIDIA Quantum-X800 Q3400-RA"
+manufacturer = "NVIDIA"
+u_height = 4
+airflow = "front-to-rear"
+role = "network"
+interfaces = [
+    { type = "800gbase-x-osfp", count = 144, name = "p{n}", cage = "osfp{n}", per_cage = 2 },
+    { type = "1000base-t", name = "mgmt", mgmt_only = true },
+]
+source = "NVIDIA Q32xx and Q34xx XDR switch systems user manual: Q3400-RA 4U, 72 OSFP cages for 144 800G ports; MGT ports"
+
+[[device_type]]
+slug = "nvidia-sn5600"
+model = "NVIDIA Spectrum-4 SN5600"
+manufacturer = "NVIDIA"
+u_height = 2
+airflow = "front-to-rear"
+role = "network"
+interfaces = [
+    { type = "400gbase-x-osfp", count = 128, name = "p{n}", cage = "osfp{n}", per_cage = 2 },
+    { type = "1000base-t", name = "mgmt", mgmt_only = true },
+]
+source = "NVIDIA Spectrum-4 SN5600 data sheet: 2U, 64 OSFP 800GbE ports, each split as two 400GbE (as the DGX SuperPOD Ethernet fabrics use them); RJ45 management port"
+
+[[device_type]]
+slug = "nvidia-sn2201"
+model = "NVIDIA Spectrum SN2201"
+manufacturer = "NVIDIA"
+u_height = 1
+airflow = "front-to-rear"
+role = "network"
+interfaces = [
+    { type = "1000base-t", count = 48, name = "p{n}" },
+    { type = "100gbase-x-qsfp28", count = 4, name = "uplink{n}", cage = "qsfp{n}" },
+    { type = "1000base-t", name = "mgmt", mgmt_only = true },
+]
+source = "NVIDIA Spectrum SN2201 data sheet: 1U, 48 1GbE RJ45 and 4 100GbE QSFP28 ports; RJ45 management port"
+
+[[device_type]]
+slug = "nvidia-ufm-appliance"
+model = "NVIDIA UFM Enterprise appliance"
+manufacturer = "NVIDIA"
+u_height = 1
+role = "server"
+interfaces = [
+    { type = "400gbase-x-osfp", count = 4, name = "ib{n}", cage = "osfp{n}" },
+    { type = "1000base-t", name = "bmc", mgmt_only = true },
+]
+source = "NVIDIA DGX SuperPOD reference architectures: the UFM takes a fabric port on four rails (Table 4 cable counts); port form factor assumed"
+
+[[device_type]]
+slug = "generic-switch-128x800g"
+model = "Ethernet switch, 128 x 800G (provisional)"
+u_height = 4
+airflow = "front-to-rear"
+role = "network"
+interfaces = [
+    { type = "800gbase-x-osfp", count = 128, name = "p{n}", cage = "osfp{n}", per_cage = 2 },
+    { type = "1000base-t", name = "mgmt", mgmt_only = true },
+]
+source = "Provisional: a 102.4 Tb/s Ethernet switch of 128 800G ports in 64 twin-port OSFP cages, as assumed for AMD Helios (#191)"

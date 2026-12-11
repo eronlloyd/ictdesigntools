@@ -167,6 +167,43 @@ class PortTemplate:
 
 
 @dataclass(frozen=True, slots=True)
+class InterfaceTemplate:
+    """A NetBox interface template: ``count`` network interfaces of a NetBox interface
+    ``type`` (such as ``400gbase-x-osfp``, ``800gbase-x-osfp`` or ``1000base-t``), named by
+    ``name`` with ``{n}`` for the number. ``cage`` gathers them into transceiver cages,
+    ``per_cage`` to each (two for a twin-port OSFP), each a NetBox module bay named by
+    ``cage`` with ``{n}``; none for a fixed port such as RJ45. ``mgmt_only`` marks a
+    management port, a BMC's or a switch's own."""
+
+    type: str
+    count: int = 1
+    name: str = "{n}"
+    cage: str = ""
+    per_cage: int = 1
+    mgmt_only: bool = False
+
+    def __post_init__(self):
+        if self.count < 1 or self.per_cage < 1 or self.count % self.per_cage:
+            raise ValueError(f"A {self.type} interface template needs a count of 1 or more "
+                             "that fills its cages.")  # fmt: skip
+
+    def names(self) -> list[str]:
+        return [self.name.format(n=n) for n in range(1, self.count + 1)]
+
+    def cages(self) -> list[str]:
+        """The module bays, one per cage, in order (none for fixed ports)."""
+        if not self.cage:
+            return []
+        return [self.cage.format(n=n) for n in range(1, self.count // self.per_cage + 1)]
+
+    def cage_of(self, name: str) -> str:
+        """The module bay the interface ``name`` sits in ("" for a fixed port)."""
+        if not self.cage:
+            return ""
+        return self.cage.format(n=self.names().index(name) // self.per_cage + 1)
+
+
+@dataclass(frozen=True, slots=True)
 class PortMapping:
     """One front port position passing through to one rear port position (NetBox 4.5's port
     mapping; before it, a front port's ``rear_port`` and ``rear_port_position``)."""
@@ -209,6 +246,7 @@ class DeviceType:
     source: str = ""
     front_ports: tuple[PortTemplate, ...] = ()
     rear_ports: tuple[PortTemplate, ...] = ()
+    interfaces: tuple[InterfaceTemplate, ...] = ()
 
     def __post_init__(self):
         if self.u_height < 0 or (self.u_height * 2) % 1:
@@ -231,7 +269,9 @@ class DeviceType:
     def to_netbox(self) -> dict[str, Any]:
         """The device type as request bodies for NetBox's REST API, in the order they are
         created: ``manufacturers``, ``device_types``, ``rear_port_templates`` and
-        ``front_port_templates``. Each front port template carries its ``rear_ports``
+        ``front_port_templates``, and for a device with network interfaces
+        ``interface_templates`` and ``module_bay_templates`` (one per transceiver cage).
+        Each front port template carries its ``rear_ports``
         mappings (NetBox 4.5's ``position``, ``rear_port`` and ``rear_port_position``).
 
         Objects refer to each other by slug or name, as a bulk import does: the manufacturer
@@ -270,8 +310,15 @@ class DeviceType:
         for f in fronts:
             if f["name"] in mapped:
                 f["rear_ports"] = mapped[f["name"]]
-        return {"manufacturers": [maker], "device_types": [dt], "rear_port_templates": rears,
-                "front_port_templates": fronts}  # fmt: skip
+        out = {"manufacturers": [maker], "device_types": [dt], "rear_port_templates": rears,
+               "front_port_templates": fronts}  # fmt: skip
+        if self.interfaces:
+            out["interface_templates"] = [
+                {"device_type": slug, "name": n, "type": t.type, "mgmt_only": t.mgmt_only}
+                for t in self.interfaces for n in t.names()]  # fmt: skip
+            out["module_bay_templates"] = [{"device_type": slug, "name": c}
+                                           for t in self.interfaces for c in t.cages()]  # fmt: skip
+        return out
 
     @property
     def draw_w(self) -> float:
@@ -513,6 +560,7 @@ def device_types() -> dict[str, DeviceType]:
             slug=r["slug"], source=r["source"],
             front_ports=tuple(PortTemplate(**p) for p in r.get("front_ports", ())),
             rear_ports=tuple(PortTemplate(**p) for p in r.get("rear_ports", ())),
+            interfaces=tuple(InterfaceTemplate(**p) for p in r.get("interfaces", ())),
         )  # fmt: skip
     return out
 
@@ -695,7 +743,8 @@ def elevation(rack: Rack, faces: tuple[str, ...] = FACES, report: RackReport | N
 
 
 __all__ = [
-    "AIRFLOWS", "FACES", "FORM_FACTORS", "Device", "DeviceType", "PortMapping", "PortTemplate",
+    "AIRFLOWS", "FACES", "FORM_FACTORS", "Device", "DeviceType", "InterfaceTemplate",
+    "PortMapping", "PortTemplate",
     "Problem",
     "Rack", "RackReport",
     "RackType", "Role", "check", "device_type", "device_types", "elevation",
