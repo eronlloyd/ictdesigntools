@@ -11,7 +11,13 @@
 # copper part's, a copper_cables slug. keying is an array adapter's (KU-KD or KU-KU), or a
 # cassette's rear MPO adapter's, and transition a cassette's (A, U1 or U2), as cabling.polarity
 # uses them: a Type-A cassette with a key-up to key-up rear adapter is method B's, a U1
-# cassette with key-up to key-down U1's. Values named in schematic are drawing proportions, not
+# cassette with key-up to key-down U1's.
+#
+# mated_return_loss_db is the least return loss of each mated pair in a fiber part, by what
+# meets there: mm for multimode, upc and apc for single-mode by polish (a single-mode PC plug
+# takes upc). return_loss_db is the part's own reflection, for a splitter body or a fusion
+# splice. return_loss_source cites both. A mechanical splice has none yet: its reflection
+# depends on the product and its index-matching gel, so take it from a datasheet. Values named in schematic are drawing proportions, not
 # taken from a standard, and the drawings say so.
 
 [[join]]
@@ -25,6 +31,8 @@ height_mm = 7.0
 depth_mm = 11.0
 connections = 1
 schematic = ["length_mm", "height_mm"]
+mated_return_loss_db = { mm = 20, upc = 40, apc = 60 }
+return_loss_source = "Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA-568-C.3, as Corning AEN089 cites it), 40 dB single-mode UPC and 60 dB APC (TIA-568.3-D, as Corning's Optical return loss white paper tabulates it)"
 source = "One mated pair per adapter: ANSI/TIA-568.3 connection loss, 0.75 dB maximum, as summarized by the FOA, Loss budget estimates (thefoa.org/tech/loss-est.htm)"
 
 [[join]]
@@ -38,6 +46,8 @@ height_mm = 10.0
 depth_mm = 13.0
 connections = 1
 schematic = ["length_mm", "height_mm"]
+mated_return_loss_db = { mm = 20, upc = 40, apc = 60 }
+return_loss_source = "Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA-568-C.3, as Corning AEN089 cites it), 40 dB single-mode UPC and 60 dB APC (TIA-568.3-D, as Corning's Optical return loss white paper tabulates it)"
 source = "One mated pair per adapter: ANSI/TIA-568.3, 0.75 dB maximum (FOA, Loss budget estimates)"
 
 [[join]]
@@ -51,6 +61,8 @@ height_mm = 9.0
 depth_mm = 10.0
 connections = 1
 schematic = ["length_mm", "height_mm"]
+mated_return_loss_db = { mm = 20, upc = 40, apc = 60 }
+return_loss_source = "Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA-568-C.3, as Corning AEN089 cites it), 40 dB single-mode UPC and 60 dB APC (TIA-568.3-D, as Corning's Optical return loss white paper tabulates it)"
 source = "One mated pair per adapter: ANSI/TIA-568.3, 0.75 dB maximum (FOA, Loss budget estimates)"
 
 [[join]]
@@ -65,6 +77,8 @@ height_mm = 10.0
 depth_mm = 13.0
 connections = 1
 schematic = ["length_mm", "height_mm"]
+mated_return_loss_db = { mm = 20, upc = 40, apc = 60 }
+return_loss_source = "Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA-568-C.3, as Corning AEN089 cites it), 40 dB single-mode UPC and 60 dB APC (TIA-568.3-D, as Corning's Optical return loss white paper tabulates it)"
 source = "Type-A array adapter (TIA-568.3-E); one mated pair, 0.75 dB maximum for multifiber connectors (FOA, Loss budget estimates)"
 
 [[join]]
@@ -79,6 +93,8 @@ height_mm = 10.0
 depth_mm = 13.0
 connections = 1
 schematic = ["length_mm", "height_mm"]
+mated_return_loss_db = { mm = 20, upc = 40, apc = 60 }
+return_loss_source = "Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA-568-C.3, as Corning AEN089 cites it), 40 dB single-mode UPC and 60 dB APC (TIA-568.3-D, as Corning's Optical return loss white paper tabulates it)"
 source = "Type-B array adapter (TIA-568.3-E); one mated pair, 0.75 dB maximum for multifiber connectors (FOA, Loss budget estimates)"
 
 [[join]]
@@ -93,6 +109,8 @@ height_mm = 6.0
 depth_mm = 11.0
 connections = 1
 schematic = ["length_mm", "height_mm"]
+mated_return_loss_db = { mm = 20, upc = 40, apc = 60 }
+return_loss_source = "Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA-568-C.3, as Corning AEN089 cites it), 40 dB single-mode UPC and 60 dB APC (TIA-568.3-D, as Corning's Optical return loss white paper tabulates it)"
 source = "Type-A array adapter (TIA-568.3-E); one mated pair, 0.75 dB maximum for multifiber connectors (FOA, Loss budget estimates)"
 
 [[join]]
@@ -166,6 +184,8 @@ height_mm = 8.0
 depth_mm = 9.0
 connections = 2
 schematic = ["length_mm", "height_mm"]
+mated_return_loss_db = { mm = 20, upc = 40, apc = 60 }
+return_loss_source = "Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA-568-C.3, as Corning AEN089 cites it), 40 dB single-mode UPC and 60 dB APC (TIA-568.3-D, as Corning's Optical return loss white paper tabulates it)"
 source = "Two mated pairs, the MPO at the rear and the LC at the front, at 0.75 dB each maximum (FOA, Loss budget estimates); Type-A transition (TIA-568.3-E)"
 
 [[join]]
@@ -184,6 +204,8 @@ height_mm = 8.0
 depth_mm = 9.0
 connections = 2
 schematic = ["length_mm", "height_mm"]
+mated_return_loss_db = { mm = 20, upc = 40, apc = 60 }
+return_loss_source = "Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA-568-C.3, as Corning AEN089 cites it), 40 dB single-mode UPC and 60 dB APC (TIA-568.3-D, as Corning's Optical return loss white paper tabulates it)"
 source = "Two mated pairs at 0.75 dB each maximum (FOA, Loss budget estimates); Type-A transition (TIA-568.3-E)"
 
 [[join]]
@@ -202,6 +224,8 @@ height_mm = 8.0
 depth_mm = 9.0
 connections = 2
 schematic = ["length_mm", "height_mm"]
+mated_return_loss_db = { mm = 20, upc = 40, apc = 60 }
+return_loss_source = "Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA-568-C.3, as Corning AEN089 cites it), 40 dB single-mode UPC and 60 dB APC (TIA-568.3-D, as Corning's Optical return loss white paper tabulates it)"
 source = "Two mated pairs at 0.75 dB each maximum (FOA, Loss budget estimates); Type-U1 transition (TIA-568.3-E, universal polarity)"
 
 [[join]]
@@ -217,6 +241,9 @@ height_mm = 12.0
 depth_mm = 13.0
 connections = 2
 schematic = ["length_mm", "height_mm"]
+mated_return_loss_db = { mm = 20, upc = 40, apc = 60 }
+return_loss_db = 40
+return_loss_source = "Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA-568-C.3, as Corning AEN089 cites it), 40 dB single-mode UPC and 60 dB APC (TIA-568.3-D, as Corning's Optical return loss white paper tabulates it); Splitter: reflectance at most -40 dB, ITU-T G.671 clause 6.5 (as in optical.components)"
 source = "Splitter loss: typical maximum for planar splitters, as in optical.budget.SPLITTERS; SC adapters on the input and outputs"
 
 [[join]]
@@ -232,6 +259,9 @@ height_mm = 12.0
 depth_mm = 13.0
 connections = 2
 schematic = ["length_mm", "height_mm"]
+mated_return_loss_db = { mm = 20, upc = 40, apc = 60 }
+return_loss_db = 40
+return_loss_source = "Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA-568-C.3, as Corning AEN089 cites it), 40 dB single-mode UPC and 60 dB APC (TIA-568.3-D, as Corning's Optical return loss white paper tabulates it); Splitter: reflectance at most -40 dB, ITU-T G.671 clause 6.5 (as in optical.components)"
 source = "Splitter loss: typical maximum for planar splitters, as in optical.budget.SPLITTERS"
 
 [[join]]
@@ -247,6 +277,9 @@ height_mm = 12.0
 depth_mm = 13.0
 connections = 2
 schematic = ["length_mm", "height_mm"]
+mated_return_loss_db = { mm = 20, upc = 40, apc = 60 }
+return_loss_db = 40
+return_loss_source = "Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA-568-C.3, as Corning AEN089 cites it), 40 dB single-mode UPC and 60 dB APC (TIA-568.3-D, as Corning's Optical return loss white paper tabulates it); Splitter: reflectance at most -40 dB, ITU-T G.671 clause 6.5 (as in optical.components)"
 source = "Splitter loss: typical maximum for planar splitters, as in optical.budget.SPLITTERS"
 
 [[join]]
@@ -262,6 +295,9 @@ height_mm = 12.0
 depth_mm = 13.0
 connections = 2
 schematic = ["length_mm", "height_mm"]
+mated_return_loss_db = { mm = 20, upc = 40, apc = 60 }
+return_loss_db = 40
+return_loss_source = "Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA-568-C.3, as Corning AEN089 cites it), 40 dB single-mode UPC and 60 dB APC (TIA-568.3-D, as Corning's Optical return loss white paper tabulates it); Splitter: reflectance at most -40 dB, ITU-T G.671 clause 6.5 (as in optical.components)"
 source = "Splitter loss: typical maximum for planar splitters, as in optical.budget.SPLITTERS"
 
 [[join]]
@@ -277,6 +313,9 @@ height_mm = 12.0
 depth_mm = 13.0
 connections = 2
 schematic = ["length_mm", "height_mm"]
+mated_return_loss_db = { mm = 20, upc = 40, apc = 60 }
+return_loss_db = 40
+return_loss_source = "Mated pairs: ANSI/TIA-568.3 Annex A minimum return loss, 20 dB multimode (TIA-568-C.3, as Corning AEN089 cites it), 40 dB single-mode UPC and 60 dB APC (TIA-568.3-D, as Corning's Optical return loss white paper tabulates it); Splitter: reflectance at most -40 dB, ITU-T G.671 clause 6.5 (as in optical.components)"
 source = "Splitter loss: typical maximum for planar splitters, as in optical.budget.SPLITTERS"
 
 [[join]]
@@ -289,6 +328,8 @@ length_mm = 40.0
 height_mm = 3.0
 splices = 1
 schematic = ["height_mm"]
+return_loss_db = 90
+return_loss_source = "Fusion splice: reflectance below -90 dB, under what test sets measure (Corning, AEN089)"
 source = "Splice loss 0.3 dB maximum: ANSI/TIA-568.3, as summarized by the FOA, Loss budget estimates; 40 and 60 mm heat-shrink protection sleeves are the common lengths"
 
 [[join]]
@@ -301,6 +342,8 @@ length_mm = 60.0
 height_mm = 3.4
 splices = 1
 schematic = ["height_mm"]
+return_loss_db = 90
+return_loss_source = "Fusion splice: reflectance below -90 dB, under what test sets measure (Corning, AEN089)"
 source = "Splice loss 0.3 dB maximum: ANSI/TIA-568.3 (FOA, Loss budget estimates)"
 
 [[join]]

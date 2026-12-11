@@ -62,6 +62,11 @@ class Join:
     transition: str = ""
     schematic: tuple[str, ...] = ()
     category: str = ""  # a copper part's category, a copper_cables slug
+    # The least return loss of each mated pair, by "mm", "upc" or "apc", and the part's own
+    # (a splitter body, a fusion splice); 0 where none is known.
+    mated_return_loss_db: tuple[tuple[str, float], ...] = ()
+    return_loss_db: float = 0.0
+    return_loss_source: str = ""
 
     def __post_init__(self):
         if self.kind not in KINDS:
@@ -73,6 +78,12 @@ class Join:
     def splice(self) -> bool:
         return self.kind in SPLICES
 
+    def mated_return_loss(self, multimode: bool, polish: str = "upc") -> float:
+        """The least return loss of one of the part's mated pairs, dB: multimode, or single-mode
+        by ``polish`` (``pc`` counts as ``upc``); 0 when the part gives none."""
+        key = "mm" if multimode else ("apc" if polish == "apc" else "upc")
+        return dict(self.mated_return_loss_db).get(key, 0.0)
+
 
 @cache
 def joins() -> dict[str, Join]:
@@ -81,6 +92,7 @@ def joins() -> dict[str, Join]:
     for r in rows("joins", "join"):
         r = dict(r)
         r["schematic"] = tuple(r.get("schematic", ()))
+        r["mated_return_loss_db"] = tuple(r.get("mated_return_loss_db", {}).items())
         out[r["slug"]] = Join(**r)
     return out
 
