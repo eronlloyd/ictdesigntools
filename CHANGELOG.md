@@ -328,6 +328,10 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- PDF output draws the primitives of `draw.lower` (#240) instead of each kind of shape. An
+  `Arc` is now a true curve (Bézier curves, a quarter turn each) instead of a 72-step
+  polyline, and rectangles, circles and lines stay reportlab's own, so files draw as before
+  and take as long to write.
 - PNG output draws the primitives of `draw.lower` (#240) instead of each kind of shape, so
   `draw/png.py` no longer knows about rectangles, rings or dimensions, and a component placed
   many times is worked out once. Rounded corners are drawn smoother (18 steps a corner, from 8);

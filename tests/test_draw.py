@@ -689,7 +689,30 @@ def test_the_pdf_writer_skips_reportlabs_attribute_checks_but_not_everyone_elses
     shapes = pytest.importorskip("reportlab.graphics.shapes")
     from ictdesigntools.draw.pdf import _shapes
 
-    circle, *_ = _shapes()
-    assert issubclass(circle, shapes.Circle) and circle("a", 0, 1).cx == "a"  # not checked
+    _circle, _group, _line, path, _string, _rect = _shapes()
+    unchecked = path()
+    unchecked.strokeWidth = "a"  # not checked
+    assert issubclass(path, shapes.Path) and unchecked.strokeWidth == "a"
     with pytest.raises(AttributeError):
-        shapes.Circle("a", 0, 1)  # reportlab's own class still checks
+        shapes.Path().strokeWidth = "a"  # reportlab's own class still checks
+
+
+def test_the_pdf_writer_draws_primitives_and_knows_no_kind_of_shape():
+    pytest.importorskip("reportlab")
+    import ictdesigntools.draw.pdf as module
+    from ictdesigntools.draw import shapes
+
+    assert not {c.__name__ for c in shapes.SHAPES} & set(vars(module))
+
+
+def test_pdf_arcs_are_curves_and_rectangles_and_circles_stay_reportlabs_own():
+    rl = pytest.importorskip("reportlab.graphics.shapes")
+    from ictdesigntools.draw.pdf import to_reportlab
+
+    d = Drawing().add(Rect(0, 0, 10, 5, rx=1, stroke="#000"), Circle(20, 2, 2, fill="#000"),
+                      Arc(30, 2, 2, 0, 180, stroke="#000"), Line(0, 8, 10, 8))  # fmt: skip
+    d.fit(1)
+    rect, circle, arc, line = to_reportlab(d, 200, 100).contents[0].contents
+    assert isinstance(rect, rl.Rect) and (rect.rx, rect.width) == (1, 10)
+    assert isinstance(circle, rl.Circle) and isinstance(line, rl.Line)
+    assert isinstance(arc, rl.Path) and arc.operators == [0, 2, 2]  # move, then two curves

@@ -20,6 +20,7 @@ Coordinates are drawing units, y down, in the coordinates of the enclosing ``Gro
 [(('M', 0.0, 0.0), ('L', 10.0, 0.0), ('L', 10.0, 5.0), ('L', 0.0, 5.0), ('Z',))]
 """
 
+import functools
 import math
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -213,6 +214,76 @@ def flatten(segments, steps_per_turn: int = 72) -> list[tuple[list[tuple[float, 
     return out
 
 
+def as_line(segments) -> tuple[float, float, float, float] | None:
+    """(x1, y1, x2, y2) if the path is one straight line, for outputs with a line element."""
+    if len(segments) == 2 and segments[0][0] == "M" and segments[1][0] == "L":
+        return segments[0][1], segments[0][2], segments[1][1], segments[1][2]
+    return None
+
+
+def as_circle(segments) -> tuple[float, float, float] | None:
+    """(cx, cy, r) if the path is a whole circle, as ``circle`` makes it."""
+    if len(segments) == 3 and segments[1][0] == "A" and abs(segments[1][5]) == 360:
+        return segments[1][1], segments[1][2], segments[1][3]
+    return None
+
+
+def as_rect(segments) -> tuple[float, float, float, float, float] | None:
+    """(x, y, w, h, rx) if the path is an upright rectangle as ``rect`` makes it, its corners
+    rounded to ``rx``, for outputs with a rectangle element.
+
+    >>> as_rect(rect(1, 2, 30, 20, 4)), as_rect(rect(0, 0, 3, 2)), as_rect(circle(0, 0, 1))
+    ((1.0, 2.0, 30.0, 20.0, 4.0), (0.0, 0.0, 3.0, 2.0, 0.0), None)
+    """
+    kinds = "".join(seg[0] for seg in segments)
+    if kinds == "MLLLZ":
+        (_, x0, y0), (_, x1, y1a), (_, x1b, y1), (_, x0b, y1b) = segments[:4]
+        if y1a == y0 and x1b == x1 and x0b == x0 and y1b == y1 and x1 > x0 and y1 > y0:
+            return x0, y0, x1 - x0, y1 - y0, 0.0
+        return None
+    if kinds == "MAAAAZ":
+        tr, tl, bl, br = segments[1:5]
+        r = tr[3]
+        if any(a[3] != r or a[5] != 90.0 or a[4] != 90.0 * i for i, a in enumerate(segments[1:5])):
+            return None
+        if tl[2] != tr[2] or bl[1] != tl[1] or br[1] != tr[1] or br[2] != bl[2]:
+            return None
+        x0, y0 = tl[1] - r, tl[2] - r
+        return x0, y0, tr[1] + r - x0, bl[2] + r - y0, r
+    return None
+
+
+def arc_curves(cx: float, cy: float, r: float, start: float,
+               sweep: float) -> list[tuple[tuple[float, float], ...]]:  # fmt: skip
+    """An arc segment as cubic Bézier curves, a quarter turn at most each, for outputs that
+    draw curves but not arcs (PDF): each (start, control, control, end). A quarter turn's
+    curve strays from the circle by under 0.03% of its radius.
+
+    >>> [tuple(round(v, 3) for v in p) for p in arc_curves(0, 0, 1, 0, 90)[0]]
+    [(1.0, 0.0), (1.0, -0.552), (0.552, -1.0), (0.0, -1.0)]
+    """
+    return [
+        tuple((cx + r * x, cy + r * y) for x, y in curve) for curve in _unit_curves(start, sweep)
+    ]
+
+
+@functools.lru_cache(maxsize=1024)
+def _unit_curves(start: float, sweep: float) -> tuple[tuple[tuple[float, float], ...], ...]:
+    """``arc_curves`` on the unit circle about the origin: a drawing's arcs mostly start and
+    turn by the same few angles (rounded corners, circles), so these are worked out once."""
+    n = max(1, math.ceil(abs(sweep) / 90 - 1e-9))
+    step = math.radians(sweep / n)
+    k = 4 / 3 * math.tan(step / 4)
+    out = []
+    a = math.radians(start)
+    for _ in range(n):
+        b = a + step
+        ca, sa, cb, sb = math.cos(a), math.sin(a), math.cos(b), math.sin(b)
+        out.append(((ca, -sa), (ca - k * sa, -sa - k * ca), (cb + k * sb, -sb + k * cb), (cb, -sb)))
+        a = b
+    return tuple(out)
+
+
 def _near(p: tuple[float, float], q: tuple[float, float]) -> bool:
     return abs(p[0] - q[0]) < 1e-9 and abs(p[1] - q[1]) < 1e-9
 
@@ -235,7 +306,7 @@ def circle(cx: float, cy: float, r: float) -> tuple[Segment, ...]:
 def rect(x: float, y: float, w: float, h: float, rx: float = 0.0) -> tuple[Segment, ...]:
     """A rectangle, its corners rounded to ``rx`` (at most half its width or height), drawn
     from the top right counter-clockwise as seen on the page, as ``rect_points``."""
-    r = min(rx, w / 2, h / 2)
+    r = float(min(rx, w / 2, h / 2))
     x0, y0, x1, y1 = float(x), float(y), float(x + w), float(y + h)
     if r <= 0:
         return (("M", x0, y0), ("L", x1, y0), ("L", x1, y1), ("L", x0, y1), ("Z",))
@@ -256,6 +327,7 @@ class _Lowering:
     def __init__(self, drawing: Drawing, theme: dict[str, Style] | None):
         self.d, self.theme, self.sw = drawing, theme, drawing.stroke
         self.components: dict[tuple[int, str], tuple] = {}
+        self.looks: dict[Style, tuple] = {}
 
     def layer(self, node: LayerNode) -> GroupOp:
         bare = LayerNode(node.name, node.layer, node.items)
@@ -269,77 +341,99 @@ class _Lowering:
         return tuple(out)
 
     def item(self, it, inherited: str, out: list) -> None:
-        d = self.d
-        layer = d.layer_of(it, inherited)
-        if isinstance(it, Group):
-            out.append(GroupOp("group", self.items(it.items, layer), it.transform, it.meta,
-                               it.title, layer, source=it))  # fmt: skip
-        elif isinstance(it, Use):
-            c = it.component
-            key = (id(c), layer)
-            if key not in self.components:
-                self.components[key] = self.items(c.items, layer)
-            out.append(GroupOp("use", self.components[key], it.transform, it.meta,
-                               it.title or c.title, layer, c.name, source=it))  # fmt: skip
-        elif isinstance(it, Earth):
-            segs = tuple(s for a, b, c, e in earth_strokes(it) for s in (("M", a, b), ("L", c, e)))
-            out.append(PathOp(segs, layer, stroke=SOIL, width=self.sw * 0.5, source=it))
-        elif isinstance(it, Rect):
-            self.closed(it, rect(it.x, it.y, it.w, it.h, it.rx), layer, out)
-        elif isinstance(it, Circle):
-            self.closed(it, circle(it.cx, it.cy, it.r), layer, out)
-        elif isinstance(it, Polygon):
-            self.closed(it, polyline(it.points, closed=True), layer, out)
-        elif isinstance(it, Polyline):
-            out.append(self.stroked(it, polyline(it.points), layer))
-        elif isinstance(it, Arc):
-            x, y = it.point(it.start)
-            segs = (("M", x, y), ("A", float(it.cx), float(it.cy), float(it.r),
-                                  float(it.start), it.sweep))  # fmt: skip
-            out.append(self.stroked(it, segs, layer))
-        elif isinstance(it, Line):
-            s = d.style(it, self.theme)
-            segs = (("M", float(it.x1), float(it.y1)), ("L", float(it.x2), float(it.y2)))
-            out.append(self.path(it, segs, layer, s))
+        kind = type(it)
+        draw = _DRAW.get(kind)
+        if draw is None:
+            draw = next((f for k, f in _DRAW.items() if isinstance(it, k)), None)
+            if draw is None:
+                raise TypeError(f"Cannot draw {kind.__name__}.")
+        draw(self, it, self.d.layer_of(it, inherited), out)
+
+    def group(self, it: Group, layer: str, out: list) -> None:
+        out.append(GroupOp("group", self.items(it.items, layer), it.transform, it.meta, it.title,
+                           layer, source=it))  # fmt: skip
+
+    def use(self, it: Use, layer: str, out: list) -> None:
+        c = it.component
+        key = (id(c), layer)
+        if key not in self.components:
+            self.components[key] = self.items(c.items, layer)
+        out.append(GroupOp("use", self.components[key], it.transform, it.meta,
+                           it.title or c.title, layer, c.name, source=it))  # fmt: skip
+
+    def earth(self, it: Earth, layer: str, out: list) -> None:
+        segs = tuple(s for a, b, c, e in earth_strokes(it) for s in (("M", a, b), ("L", c, e)))
+        out.append(PathOp(segs, layer, stroke=SOIL, width=self.sw * 0.5, source=it))
+
+    def rect(self, it: Rect, layer: str, out: list) -> None:
+        self.closed(it, rect(it.x, it.y, it.w, it.h, it.rx), layer, out)
+
+    def circle(self, it: Circle, layer: str, out: list) -> None:
+        self.closed(it, circle(it.cx, it.cy, it.r), layer, out)
+
+    def polygon(self, it: Polygon, layer: str, out: list) -> None:
+        self.closed(it, polyline(it.points, closed=True), layer, out)
+
+    def polyline(self, it: Polyline, layer: str, out: list) -> None:
+        out.append(self.path(it, polyline(it.points), layer, self.d.style(it, self.theme)))
+
+    def arc(self, it: Arc, layer: str, out: list) -> None:
+        x, y = it.point(it.start)
+        segs = (("M", x, y), ("A", float(it.cx), float(it.cy), float(it.r), float(it.start),
+                              it.sweep))  # fmt: skip
+        out.append(self.path(it, segs, layer, self.d.style(it, self.theme)))
+
+    def line(self, it: Line, layer: str, out: list) -> None:
+        s = self.d.style(it, self.theme)
+        segs = (("M", float(it.x1), float(it.y1)), ("L", float(it.x2), float(it.y2)))
+        out.append(self.path(it, segs, layer, s))
+        if it.arrow:
             width = s.width if s.width is not None else self.sw
-            for head in arrowheads(it, max(width * 6, d.font * 0.6)):
+            for head in arrowheads(it, max(width * 6, self.d.font * 0.6)):
                 out.append(PathOp(polyline(head, closed=True), layer, fill=s.stroke, source=it,
                                   role="arrow"))  # fmt: skip
-        elif isinstance(it, Ring):
-            mid, band = (it.r_outer + it.r_inner) / 2, it.r_outer - it.r_inner
-            parts = [
-                PathOp(circle(it.cx, it.cy, it.r_inner), layer, fill=it.bore, source=it,
-                       role="bore"),
-                PathOp(circle(it.cx, it.cy, mid), layer, stroke=it.color, width=band, source=it,
-                       role="band"),
-            ]  # fmt: skip
-            if it.edge:
-                parts += [PathOp(circle(it.cx, it.cy, r), layer, stroke=it.edge,
-                                 width=self.sw * 0.6, source=it, role="edge")
-                          for r in (it.r_outer, it.r_inner)]  # fmt: skip
-            out.append(GroupOp("shape", tuple(parts), meta=it.meta, title=it.title, layer=layer,
-                               source=it))  # fmt: skip
-        elif isinstance(it, Text):
-            s = d.style(it, self.theme)
-            out.append(self.text(it.x, it.y, it.text, it.size, s.color, it.anchor, it.rotate,
-                                 layer, it, it.valign, it.line_spacing))  # fmt: skip
-        elif isinstance(it, Dim):
-            line, ext, ticks, (tx, ty, rot) = dim_geometry(it, d.font)
-            strokes = (line, *ext, *ticks)
-            segs = tuple(s for a, b, c, e in strokes for s in (("M", a, b), ("L", c, e)))
-            out.append(PathOp(segs, layer, stroke=MUTED, width=self.sw, source=it))
-            out.append(self.text(tx, ty, it.text, d.font, MUTED, "middle", rot, layer, it))
-        else:
-            raise TypeError(f"Cannot draw {type(it).__name__}.")
+
+    def ring(self, it: Ring, layer: str, out: list) -> None:
+        mid, band = (it.r_outer + it.r_inner) / 2, it.r_outer - it.r_inner
+        parts = [
+            PathOp(circle(it.cx, it.cy, it.r_inner), layer, fill=it.bore, source=it, role="bore"),
+            PathOp(circle(it.cx, it.cy, mid), layer, stroke=it.color, width=band, source=it,
+                   role="band"),
+        ]  # fmt: skip
+        if it.edge:
+            parts += [PathOp(circle(it.cx, it.cy, r), layer, stroke=it.edge, width=self.sw * 0.6,
+                             source=it, role="edge") for r in (it.r_outer, it.r_inner)]  # fmt: skip
+        out.append(GroupOp("shape", tuple(parts), meta=it.meta, title=it.title, layer=layer,
+                           source=it))  # fmt: skip
+
+    def label(self, it: Text, layer: str, out: list) -> None:
+        s = self.d.style(it, self.theme)
+        out.append(self.text(it.x, it.y, it.text, it.size, s.color, it.anchor, it.rotate, layer,
+                             it, it.valign, it.line_spacing))  # fmt: skip
+
+    def dim(self, it: Dim, layer: str, out: list) -> None:
+        font = self.d.font
+        line, ext, ticks, (tx, ty, rot) = dim_geometry(it, font)
+        strokes = (line, *ext, *ticks)
+        segs = tuple(s for a, b, c, e in strokes for s in (("M", a, b), ("L", c, e)))
+        out.append(PathOp(segs, layer, stroke=MUTED, width=self.sw, source=it))
+        out.append(self.text(tx, ty, it.text, font, MUTED, "middle", rot, layer, it))
+
+    def look(self, s: Style) -> tuple:
+        """A style as a path draws it: fill, opacity, stroke, width and dash pattern; drawings
+        hold many shapes in few styles, so each is worked out once."""
+        found = self.looks.get(s)
+        if found is None:
+            width = s.width if s.width is not None else self.sw
+            dash = dash_pattern(s, width, self.sw) if s.stroke else ()
+            found = self.looks[s] = (s.fill, s.opacity, s.stroke, width, dash)
+        return found
 
     def path(self, it, segments, layer: str, s: Style, closed: bool = False) -> PathOp:
-        width = s.width if s.width is not None else self.sw
-        return PathOp(segments, layer, s.fill if closed else None, s.opacity if closed else None,
-                      s.stroke, width, dash_pattern(s, width, self.sw) if s.stroke else (),
-                      it)  # fmt: skip
-
-    def stroked(self, it, segments, layer: str) -> PathOp:
-        return self.path(it, segments, layer, self.d.style(it, self.theme))
+        fill, opacity, stroke, width, dash = self.look(s)
+        if not closed:
+            fill = opacity = None
+        return PathOp(segments, layer, fill, opacity, stroke, width, dash, it)
 
     def closed(self, it, segments, layer: str, out: list) -> None:
         """A closed shape and, after it, its hatch's strokes."""
@@ -359,3 +453,10 @@ class _Lowering:
              line_spacing=LINE_SPACING) -> TextOp:  # fmt: skip
         rows = tuple(baselines(value, size, valign, line_spacing))
         return TextOp(x, y, value, rows, size, color or "#000000", anchor, rotate, layer, source)
+
+
+# How each kind of shape is lowered: the one place that knows them all.
+_DRAW = {Group: _Lowering.group, Use: _Lowering.use, Earth: _Lowering.earth,
+         Rect: _Lowering.rect, Circle: _Lowering.circle, Polygon: _Lowering.polygon,
+         Polyline: _Lowering.polyline, Arc: _Lowering.arc, Line: _Lowering.line,
+         Ring: _Lowering.ring, Text: _Lowering.label, Dim: _Lowering.dim}  # fmt: skip
