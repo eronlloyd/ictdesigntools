@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.ictdesign.tools/schemas/topology-1.schema.json",
+  "title": "ictdesigntools topology, schema 1",
+  "description": "A logical network: its devices, links and VLANs. ``redundant=True`` asks for every switch below the top tier to have uplinks to two switches. ``max_ratios`` sets a tier's largest oversubscription, over ``data/network.toml``'s (``{\"leaf\": 1}`` for a non-blocking fabric).",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "ictdesigntools.topology"
+    },
+    "schema": {
+      "const": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Device"
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/NetLink"
+      }
+    },
+    "vlans": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Vlan"
+      }
+    },
+    "redundant": {
+      "type": "boolean"
+    },
+    "max_ratios": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "schema",
+    "name"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Device": {
+      "type": "object",
+      "title": "Device",
+      "description": "A switch (or a server): its ``name`` and ``tier`` (a ``tier`` row of ``data/network.toml``: ``\"core\"``, ``\"distribution\"``, ``\"access\"``, ``\"spine\"``, ``\"leaf\"``, ``\"server\"``), the ports it serves endpoints on (``access_ports`` of ``access_gbps`` each), and the ``vlans`` it puts them on. ``location`` is where it stands (a rack, a row or a room), to add up the fiber between places; ``quantity`` greater than one makes it a group of like devices, as ``group`` builds.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "tier": {
+          "type": "string"
+        },
+        "access_ports": {
+          "type": "integer"
+        },
+        "access_gbps": {
+          "type": "number"
+        },
+        "vlans": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "location": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "tier"
+      ],
+      "additionalProperties": false
+    },
+    "NetLink": {
+      "type": "object",
+      "title": "NetLink",
+      "description": "Links from switch ``a`` up to switch ``b`` (or between peers in one tier): ``count`` links of ``gbps`` each, bundled when there are several (``lag``, the bundle's name), and the ``vlans`` they allow; ``None`` allows all. ``media`` is a NetBox cable type, for the drawing, and ``optic`` a row of ``data/optics.toml``, for the fibers each link lights.",
+      "properties": {
+        "a": {
+          "type": "string"
+        },
+        "b": {
+          "type": "string"
+        },
+        "gbps": {
+          "type": "number"
+        },
+        "count": {
+          "type": "integer"
+        },
+        "vlans": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lag": {
+          "type": "string"
+        },
+        "media": {
+          "type": "string"
+        },
+        "optic": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "gbps"
+      ],
+      "additionalProperties": false
+    },
+    "Vlan": {
+      "type": "object",
+      "title": "Vlan",
+      "description": "A VLAN: its ``id``, its ``name``, and the ``subnet`` it is routed as, if known.",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "subnet": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

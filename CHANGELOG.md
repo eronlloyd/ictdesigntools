@@ -8,6 +8,19 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Model records (#41). Racks, rack types, device types, port templates, splice plans,
+  assemblies, cables, network topologies and planning graphs have `to_dict()` and
+  `from_dict()`, and `ictdesigntools.serialize` saves and loads any of them as JSON. Each
+  record starts with `format` and `schema`, so a reader knows the model and migrates an older
+  layout; fields keep their NetBox names and defaults are left out. Bad data raises
+  `SerializationError`, naming the field by its path (`devices[1].device_type.u_height`).
+  Each model's JSON Schema (`json_schema`, `schema_file`) ships in the package and on the docs
+  site. See [model records](https://docs.ictdesign.tools/standards/records/).
+- NetBox payloads (#41). `DeviceType.to_netbox()` gives the manufacturer, device type and its
+  rear and front port templates with NetBox 4.5 port mappings; `PortTemplate.to_netbox()` and
+  `Cable.to_netbox()` give port templates and a cable with its terminations and profile.
+- `NETBOX_CABLE_PROFILES` and `Profile.netbox` (#123): the slug when NetBox has the profile,
+  else `None`, so exports never send one NetBox refuses.
 - API consistency (#240). `Arc`, `Line` and `Text` take a `title`; `Dim` takes `style`, `title`,
   `meta` and `size` (its text height, the drawing's `font` when not set); `Earth` takes `style`
   (its stroke and width), `title` and `meta`. A named style gives a `Dim` its lines' stroke,
