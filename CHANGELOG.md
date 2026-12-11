@@ -7,6 +7,10 @@ between, including new data and functions that keep the API compatible.
 
 ## Unreleased
 
+## 0.4.0 (2026-12-11)
+
+The *Connections* milestone: see the [release post](https://docs.ictdesign.tools/blog/2026/12/11/0-4-connections/).
+
 ### Added
 - GPU clusters built in NetBox, down to every port (#194). `network.netbox.superpod_build`
   puts every link of a generation's compute, converged Ethernet and out-of-band fabrics on a

@@ -19,4 +19,4 @@ and DXF outputs need the optional extras ``ictdesigntools[pdf]`` (reportlab) and
 ``ictdesigntools[dxf]`` (ezdxf).
 """
 
-__version__ = "0.3.2"
+__version__ = "0.4.0"
