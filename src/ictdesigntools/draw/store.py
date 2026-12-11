@@ -13,7 +13,7 @@ unchanged drawing without reading it, and a revision can name the one before it.
 
 A stored file has a header and the drawing::
 
-    {"format": "ictdesigntools.drawing", "schema": 1, "library": "0.3.2",
+    {"format": "ictdesigntools.drawing", "schema": 2, "library": "0.3.2",
      "hash": "sha256:…", "revision": {"name": "B", "issued": "2026-12-09", …},
      "drawing": {…}}
 
@@ -59,7 +59,7 @@ from .shapes import (
 from .transform import Transform
 
 FORMAT = "ictdesigntools.drawing"
-SCHEMA = 1
+SCHEMA = 2
 DIGITS = 6  # decimal places kept: a millionth of a drawing unit
 
 # Every type a stored drawing holds, by the name it is written under. Renaming a class means
@@ -275,7 +275,24 @@ def from_dict(data: dict) -> Drawing:
 
 # Migrations from each older schema to the next: a function of the "drawing" data. Add one
 # here whenever SCHEMA goes up, so every file ever written still reads.
-MIGRATIONS: dict[int, object] = {}
+def _schema_2(data):
+    """Schema 1 to 2 (API consistency, #240): a ``Line`` and a ``Ring`` store their color as
+    ``stroke``, and a ``Dim`` and an ``Earth`` that left out their layer were on ``DIM`` and
+    ``EARTH``, which are no longer the defaults."""
+    if isinstance(data, list):
+        return [_schema_2(v) for v in data]
+    if not isinstance(data, dict):
+        return data
+    data = {k: _schema_2(v) for k, v in data.items()}
+    kind = data.get("type")
+    if kind in ("Line", "Ring") and "color" in data:
+        data["stroke"] = data.pop("color")
+    elif kind in ("Dim", "Earth") and "layer" not in data:
+        data["layer"] = kind.upper() if kind == "Earth" else "DIM"
+    return data
+
+
+MIGRATIONS: dict[int, object] = {1: _schema_2}
 
 
 def loads(text: str) -> Stored:
@@ -301,12 +318,13 @@ def loads(text: str) -> Stored:
                          f"{doc.get('library', '?')}; this version reads up to schema "
                          f"{SCHEMA}. Upgrade ictdesigntools to read it.")  # fmt: skip
     body = doc.get("drawing", {})
-    for version in range(schema, SCHEMA):
-        body = MIGRATIONS[version](body)
+    # The hash names the file as it was written, so it still matches after the library moves on.
     digest = "sha256:" + hashlib.sha256(_canonical(body).encode()).hexdigest()
-    if schema == SCHEMA and doc.get("hash") and doc["hash"] != digest:
+    if doc.get("hash") and doc["hash"] != digest:
         raise StoreError("The drawing doesn't match its hash: it was changed after it was "
                          "saved, or damaged.")  # fmt: skip
+    for version in range(schema, SCHEMA):
+        body = MIGRATIONS[version](body)
     revision = Revision(**{k: str(v) for k, v in doc.get("revision", {}).items()
                            if k in Revision.__dataclass_fields__})  # fmt: skip
     return Stored(from_dict(body), revision, digest, schema, str(doc.get("library", "")))

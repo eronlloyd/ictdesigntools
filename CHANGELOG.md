@@ -8,6 +8,10 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- API consistency (#240). `Arc`, `Line` and `Text` take a `title`; `Dim` takes `style`, `title`,
+  `meta` and `size` (its text height, the drawing's `font` when not set); `Earth` takes `style`
+  (its stroke and width), `title` and `meta`. A named style gives a `Dim` its lines' stroke,
+  width and dash and its text's color.
 - `draw.lower` (#240), the first step of the lowering pass: `lower()` turns a drawing into
   four primitives (`PathOp`, `TextOp`, `ClipOp` and `GroupOp`) with styles, dash patterns,
   hatch strokes and text baselines worked out once, and paths that keep arcs as arcs. No
@@ -328,6 +332,10 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- `Dim` and `Earth` default to the standard layers `dimensions` and `spaces` instead of `DIM`
+  and `EARTH` (#240), so a drawing's layers list only standard names. Name `layer="DIM"` to
+  keep the old one. Stored drawings are schema 2: the store reads schema 1 files, keeping their
+  old layers, and their hashes still match the files as they were written.
 - SVG output draws the primitives of `draw.lower` (#240) instead of each kind of shape, so
   `draw/svg.py` no longer knows about rectangles, rings or dimensions. The SVG is the same
   byte for byte on every drawing in the docs. With it, all three of SVG, PDF and PNG draw
@@ -418,6 +426,12 @@ between, including new data and functions that keep the API compatible.
   `SPLICE_LOSS_DB`, `optical.interfaces.CONNECTION_LOSS_DB` and `SPLICE_LOSS_DB`, and
   `optical.budget.CONNECTOR_LOSS` and `SPLICE_LOSS`, are deprecated aliases, removed in the
   next release.
+
+### Deprecated
+- `Line(color=…)` and `Ring(color=…)` (#240) are now `stroke`, as on every other shape. The old
+  keyword and the `color` attribute still work and warn with `DeprecationWarning`; they go in
+  the next minor version. Positional calls are unchanged, and `draw.store` reads files written
+  with the old names.
 
 ### Fixed
 - `spaces.floor`: rows facing east and west get aisles (#124). `Layout.aisles()` finds the

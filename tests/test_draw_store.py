@@ -58,7 +58,7 @@ def sample() -> Drawing:
             layer="equipment",
             meta=Meta.of("rack-1", "rack"),
         ),  # fmt: skip
-        Line(0, 50, 100, 50, color="#00f", dash=True, arrow="both", layer="cabling"),
+        Line(0, 50, 100, 50, stroke="#00f", dash=True, arrow="both", layer="cabling"),
         Polygon(((0, 0), (10, 0), (5, 8.66)), fill="#f00"),
         Ring(50, 50, 10, 8, "#fa0", edge="#000", cad_color=True),
         Dim(0, 90, 100, 90, "100", 5),
@@ -148,7 +148,9 @@ class TestFiles:
             loads(json.dumps(doc))
         doc = json.loads(dumps(sample()))
         doc["schema"], doc["library"] = SCHEMA + 1, "9.0"
-        with pytest.raises(StoreError, match=r"schema 2, written by ictdesigntools 9\.0"):
+        with pytest.raises(
+            StoreError, match=rf"schema {SCHEMA + 1}, written by ictdesigntools 9\.0"
+        ):
             loads(json.dumps(doc))
         doc = json.loads(dumps(Drawing().add(Line(0, 0, 1, 1))))
         doc["drawing"]["items"][0]["type"], doc["hash"] = "Hologram", ""

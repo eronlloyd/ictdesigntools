@@ -5,10 +5,52 @@ and y down from the top-left, as in SVG. Each shape's look comes from its named 
 drawing, overridden by any of ``fill``, ``stroke``, ``width`` and ``dash`` set on the shape.
 """
 
+import functools
 import math
+import warnings
 from dataclasses import dataclass
 
 from .transform import IDENTITY, Transform
+
+
+def _renamed(**old_to_new: str):
+    """Keeps an old field name working on a shape: ``Shape(old=…)`` and ``shape.old`` still
+    work, and warn with ``DeprecationWarning``. The field itself has the new name, at the same
+    position, so positional calls and stored drawings (``draw.store`` migrates them) are
+    unaffected. The old names go one minor version after the one that deprecates them."""
+
+    def wrap(cls):
+        init = cls.__init__
+
+        @functools.wraps(init)
+        def renamed_init(self, *args, **kw):
+            for old, new in old_to_new.items():
+                if old in kw:
+                    if new in kw:
+                        raise TypeError(f"{cls.__name__}() got both {old!r} and {new!r}; "
+                                        f"{old!r} is the old name of {new!r}.")  # fmt: skip
+                    warnings.warn(f"{cls.__name__}({old}=...) is now {cls.__name__}({new}=...); "
+                                  f"{old!r} goes in the next minor version.",
+                                  DeprecationWarning, stacklevel=2)  # fmt: skip
+                    kw[new] = kw.pop(old)
+            init(self, *args, **kw)
+
+        cls.__init__ = renamed_init
+        for old, new in old_to_new.items():
+            cls.__renamed__ = {**getattr(cls, "__renamed__", {}), old: new}
+            setattr(cls, old, _alias(cls.__name__, old, new))
+        return cls
+
+    return wrap
+
+
+def _alias(shape: str, old: str, new: str) -> property:
+    def get(self):
+        warnings.warn(f"{shape}.{old} is now {shape}.{new}; {old!r} goes in the next minor "
+                      "version.", DeprecationWarning, stacklevel=2)  # fmt: skip
+        return getattr(self, new)
+
+    return property(get, doc=f"Deprecated: the old name of ``{new}``.")
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,17 +156,18 @@ class Circle:
     meta: Meta = Meta()
 
 
+@_renamed(color="stroke")
 @dataclass(frozen=True, slots=True)
 class Ring:
     """A tube wall between two radii, with its bore filled: a conduit, duct or tube in
-    section. ``edge`` outlines both radii so a light wall still shows; ``cad_color`` carries
-    the wall color into CAD."""
+    section. ``stroke`` is the color of the wall (``color`` is its old name); ``edge`` outlines
+    both radii so a light wall still shows; ``cad_color`` carries the wall color into CAD."""
 
     cx: float
     cy: float
     r_outer: float
     r_inner: float
-    color: str
+    stroke: str
     bore: str = "#fcfcfb"
     layer: str = "0"
     title: str = ""
@@ -179,6 +222,7 @@ class Arc:
     layer: str = "0"
     style: str = ""
     meta: Meta = Meta()
+    title: str = ""
 
     def point(self, degrees: float) -> tuple[float, float]:
         t = math.radians(degrees)
@@ -189,19 +233,23 @@ class Arc:
         return (self.end - self.start) % 360 or 360.0
 
 
+@_renamed(color="stroke")
 @dataclass(frozen=True, slots=True)
 class Line:
+    """A straight line; ``stroke`` is its color (``color`` is its old name)."""
+
     x1: float
     y1: float
     x2: float
     y2: float
-    color: str | None = None  # the stroke
+    stroke: str | None = None
     width: float | None = None
     dash: bool | None = None
     layer: str = "0"
     arrow: str = ""  # "", "start", "end" or "both"
     style: str = ""
     meta: Meta = Meta()
+    title: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -224,12 +272,15 @@ class Text:
     meta: Meta = Meta()
     valign: str = "middle"  # top, middle, bottom, baseline
     line_spacing: float = 1.2  # baseline to baseline, in multiples of size
+    title: str = ""
 
 
 @dataclass(frozen=True, slots=True)
 class Dim:
-    """A linear dimension between two points, drawn offset to one side. Its text size is the
-    drawing's ``font``."""
+    """A linear dimension between two points, drawn offset to one side. Its text is ``size``
+    (the drawing's ``font`` when not set). A named ``style`` gives its lines and text a look
+    like a ``Line`` and ``Text`` have; without one they are muted. It goes on the standard
+    ``dimensions`` layer."""
 
     x1: float
     y1: float
@@ -238,14 +289,19 @@ class Dim:
     text: str
     offset: float  # positive is up (horizontal) or right (vertical)
     vertical: bool = False
-    layer: str = "DIM"
+    layer: str = "dimensions"
+    style: str = ""
+    title: str = ""
+    meta: Meta = Meta()
+    size: float | None = None  # the text's em height; None is the drawing's font
 
 
 @dataclass(frozen=True, slots=True)
 class Earth:
     """Soil in the CAD "EARTH" style over a rectangle, leaving out the holes (rectangles):
     alternating tiles of three horizontal and three vertical strokes. In DXF it is a native
-    EARTH hatch, so CAD users can edit it."""
+    EARTH hatch, so CAD users can edit it. It goes on the standard ``spaces`` layer. A named
+    ``style`` can set its stroke color and width."""
 
     x: float
     y: float
@@ -253,7 +309,10 @@ class Earth:
     h: float
     holes: tuple[tuple[float, float, float, float], ...] = ()
     tile: float = 25.0
-    layer: str = "EARTH"
+    layer: str = "spaces"
+    style: str = ""
+    title: str = ""
+    meta: Meta = Meta()
 
 
 @dataclass(frozen=True, slots=True)
@@ -297,8 +356,10 @@ STYLED = (Rect, Circle, Polygon, Polyline, Arc, Line, Text)
 def own_style(it) -> Style:
     """The look set on the shape itself."""
     if isinstance(it, Line):
-        return Style(stroke=it.color, width=it.width, dash=it.dash)
+        return Style(stroke=it.stroke, width=it.width, dash=it.dash)
     if isinstance(it, Text):
         return Style(color=it.color)
+    if isinstance(it, Ring):  # its colors are its own; ``style`` only names a CSS class
+        return Style()
     return Style(fill=getattr(it, "fill", None), stroke=getattr(it, "stroke", None),
                  width=getattr(it, "width", None), dash=getattr(it, "dash", None))  # fmt: skip

@@ -130,7 +130,7 @@ class _Renderer:
                 out.append(self.path(op))
             elif isinstance(op, TextOp):
                 attrs = self.cls(op.source) + meta_attrs(getattr(op.source, "meta", NO_META))
-                out.append(_text(op, attrs))
+                out.append(_text(op, attrs, getattr(op.source, "title", "")))
             elif isinstance(op, GroupOp):
                 self.group(op, out)
             else:  # a ClipOp: not written as a clip yet
@@ -229,12 +229,14 @@ def _d(segments) -> str:
     return "".join(out)
 
 
-def _text(op: TextOp, attrs: str) -> str:
-    """A ``<text>`` element on the baselines ``lower`` set it on."""
+def _text(op: TextOp, attrs: str, title: str = "") -> str:
+    """A ``<text>`` element on the baselines ``lower`` set it on, with its ``title``."""
     x, y, rows = op.x, op.y, op.rows
     transform = f' transform="rotate({_f(-op.rotate)} {_f(x)} {_f(y)})"' if op.rotate else ""
     head = f'<text x="{_f(x)}" y="{_f(y + rows[0][1])}" font-size="{_f(op.size)}"'
     head += f' fill="{op.color}" text-anchor="{op.anchor}"{transform}{attrs}>'
+    if title:
+        head += f"<title>{escape(title)}</title>"
     if len(rows) == 1:
         return head + f"{escape(op.text)}</text>"
     spans = "".join(f'<tspan x="{_f(x)}" y="{_f(y + below)}">{escape(row)}</tspan>'

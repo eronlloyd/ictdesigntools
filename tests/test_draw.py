@@ -439,7 +439,8 @@ class TestLayers:
         assert isinstance(row, Group) and [type(it) for it in row.items] == [Rect]
         assert row.meta.id == "row-a" and row.transform == translate(0, 2)
         assert (
-            Drawing(items=[Rect(0, 0, 1, 1), Dim(0, 0, 1, 0, "1", 1)]).layer_tree()[1].name == "DIM"
+            Drawing(items=[Rect(0, 0, 1, 1), Dim(0, 0, 1, 0, "1", 1)]).layer_tree()[1].name
+            == "dimensions"
         )
         assert Drawing(items=[Rect(0, 0, 1, 1)]).layer_tree() == ()
 
