@@ -8,6 +8,13 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Storage, in-band and out-of-band fabrics for the DGX SuperPOD (#190). The new
+  `network.frontend` builds the converged Ethernet fabric (compute, storage and management
+  leaves under spines, uplinks shared by weighted ECMP) and the out-of-band network (a 1 GbE
+  switch per rack under OOB spines). `superpod_ethernet` and `superpod_oob` build them for
+  GB300 NVL72, Vera Rubin NVL72 and Rubin NVL8 from new keys in `data/superpods.toml`, which
+  the tests check against each reference architecture's Table 4. DGX Rubin NVL8's compute
+  fabric is now one plane, as its Table 4 gives it, and no longer provisional.
 - API consistency (#240). `Arc`, `Line` and `Text` take a `title`; `Dim` takes `style`, `title`,
   `meta` and `size` (its text height, the drawing's `font` when not set); `Earth` takes `style`
   (its stroke and width), `title` and `meta`. A named style gives a `Dim` its lines' stroke,
