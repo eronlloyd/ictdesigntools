@@ -112,9 +112,9 @@ compute trays, 18 to a rack. The builder takes the shapes the reference architec
 The tests build each generation at every size its reference architecture tabulates and
 compare the counts. One size does not come out by the rule: at two SUs NVIDIA gives Vera
 Rubin NVL72 nine spines a plane where eight hold every uplink evenly, so that size is built
-with `spines=9`. DGX B300 on NDR and DGX Rubin NVL8 have no published table yet and are marked
-provisional
-([#190](https://github.com/eronlloyd/ictdesigntools/issues/190)).
+with `spines=9`. DGX B300 on NDR has no published table yet and is marked provisional
+([#190](https://github.com/eronlloyd/ictdesigntools/issues/190)). DGX Rubin NVL8 is a single
+plane of eight rails, as its Table 4 has it: eight leaves and four spines an SU.
 
 ![The GB200 NVL72 fabric at two SUs in three tiers: eighteen core switches over each SU's twenty-four spines and thirty-two leaves, and 144 compute trays under each](images/gb200-fabric.svg)
 
@@ -124,6 +124,41 @@ Side by side at four SUs, the generations show how the fiber has grown: 16 fiber
 on a single 400G or 800G plane, 24 with GB200's third tier, and 32 with two planes:
 
 ![Every DGX SuperPOD generation at four SUs: GPUs, leaves, spines, cores, cables, transceivers, fibers lit, strands and fibers per GPU](images/superpod-generations.svg)
+
+## Storage, in-band and out-of-band
+
+The compute fabric is one of four. [`network.frontend`](../reference/network/frontend.md)
+builds the other three as NVIDIA lays them out from DGX GB300 on:
+
+- **Converged Ethernet:** storage and in-band management share two tiers of Spectrum-4
+  switches. Each SU has four compute leaves, each compute tray with a 400G port on two of
+  them; a group of storage leaves takes the storage appliances, non-blocking; a pair of
+  management leaves takes the management nodes. Every leaf has uplinks to every spine,
+  shared by weighted ECMP, so they need not split evenly.
+- **Out-of-band:** a 1 GbE switch at the top of every rack, for the BMCs, the NVLink switch
+  trays and the switches' management ports, under a pair of OOB spines.
+
+`superpod_ethernet` and `superpod_oob` build them for the generations whose reference
+architecture tabulates them: GB300 NVL72, Vera Rubin NVL72 and Rubin NVL8. The spines and
+storage leaves come from NVIDIA's table at the smallest size that holds the SUs, as NVIDIA
+sizes them for growth rather than for the fewest that fit:
+
+```pycon
+>>> from ictdesigntools.network.frontend import ethernet_counts, superpod_ethernet, superpod_oob
+>>> c = ethernet_counts(superpod_ethernet("dgx-vera-rubin-nvl72", 8))
+>>> c.spines, c.compute_leaves, c.storage_leaves, c.management_leaves
+(12, 32, 4, 2)
+>>> oob = superpod_oob("dgx-vera-rubin-nvl72", 8)
+>>> sum(1 for d in oob.devices if d.tier == "leaf")
+91
+```
+
+The tests check every row of those tables, and that each compute leaf runs at NVIDIA's 1:3
+(1.5:1 on Rubin NVL8). Two columns do not reconcile: Table 4's storage bandwidth for two SUs
+(64 x 400GbE) and for sixteen (1,024) do not follow from its storage leaves, so only four and
+eight SUs are checked. The OOB ports per rack, and how many 400G links each storage leaf
+takes, are assumptions the `eth_source` of each row names. NVIDIA publishes no counts for
+these fabrics before GB300, so the earlier generations have none.
 
 ## Fiber per GPU, generation to generation
 
