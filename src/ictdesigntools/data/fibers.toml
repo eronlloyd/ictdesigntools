@@ -22,6 +22,11 @@
 #   ends (rounded to 4 decimal places), and the joins were checked to meet. A single point
 #   (G.654) is a limit at that wavelength only.
 #
+# iec is the category's name in the IEC sectional specification (IEC 60793-2-50 for single-mode,
+# IEC 60793-2-10 for multimode), iec_former its name before the current edition renamed it
+# (IEC 60793-2-50:2015, IEC 60793-2-10:2017), and iec_source where both come from. G.651.1 has
+# none: no IEC category is the same fiber.
+#
 # pmdq_ps_per_sqrt_km is the PMD link design value (M = 20 cables, Q = 0.01 %).
 # macrobend lists the macrobending loss limits: radius_mm, turns, nm and max_db.
 # Multimode rows give core_um and modal bandwidth minima in MHz km: overfilled launch
@@ -32,6 +37,9 @@
 [[fiber]]
 slug = "g652b"
 name = "ITU-T G.652.B"
+iec = "B-652.B"
+iec_former = "B1.1"
+iec_source = "IEC 60793-2-50 Ed. 7.0, Table 1"
 mode = "single"
 mfd_nm = 1310
 mfd_um = [8.6, 9.5]
@@ -51,6 +59,9 @@ source = "Recommendation ITU-T G.652 (08/2024), Table 1"
 [[fiber]]
 slug = "g652d"
 name = "ITU-T G.652.D"
+iec = "B-652.D"
+iec_former = "B1.3"
+iec_source = "IEC 60793-2-50 Ed. 7.0, Table 1"
 mode = "single"
 mfd_nm = 1310
 mfd_um = [8.6, 9.2]
@@ -72,6 +83,9 @@ source = "Recommendation ITU-T G.652 (08/2024), Table 2"
 [[fiber]]
 slug = "g653a"
 name = "ITU-T G.653.A"
+iec = "B-653.A"
+iec_former = "B2_a"
+iec_source = "IEC 60793-2-50 Ed. 7.0, Table 1"
 mode = "single"
 mfd_nm = 1550
 mfd_um = [7.8, 8.5]
@@ -89,6 +103,9 @@ source = "Recommendation ITU-T G.653 (07/2010), Table 1"
 [[fiber]]
 slug = "g653b"
 name = "ITU-T G.653.B"
+iec = "B-653.B"
+iec_former = "B2_b"
+iec_source = "IEC 60793-2-50 Ed. 7.0, Table 1"
 mode = "single"
 mfd_nm = 1550
 mfd_um = [7.8, 8.5]
@@ -104,6 +121,9 @@ source = "Recommendation ITU-T G.653 (07/2010), Table 2"
 [[fiber]]
 slug = "g654a"
 name = "ITU-T G.654.A"
+iec = "B-654.A"
+iec_former = "B1.2_a"
+iec_source = "IEC 60793-2-50 Ed. 7.0, Table 1"
 mode = "single"
 mfd_nm = 1550
 mfd_um = [9.5, 10.5]
@@ -119,6 +139,9 @@ source = "Recommendation ITU-T G.654 (08/2024), G.654.A table"
 [[fiber]]
 slug = "g654b"
 name = "ITU-T G.654.B"
+iec = "B-654.B"
+iec_former = "B1.2_b"
+iec_source = "IEC 60793-2-50 Ed. 7.0, Table 1"
 mode = "single"
 mfd_nm = 1550
 mfd_um = [9.5, 13.0]
@@ -134,6 +157,9 @@ source = "Recommendation ITU-T G.654 (08/2024), G.654.B table"
 [[fiber]]
 slug = "g654c"
 name = "ITU-T G.654.C"
+iec = "B-654.C"
+iec_former = "B1.2_c"
+iec_source = "IEC 60793-2-50 Ed. 7.0, Table 1"
 mode = "single"
 mfd_nm = 1550
 mfd_um = [9.5, 10.5]
@@ -149,6 +175,8 @@ source = "Recommendation ITU-T G.654 (08/2024), G.654.C table"
 [[fiber]]
 slug = "g654d"
 name = "ITU-T G.654.D"
+iec = "B-654.D"
+iec_source = "IEC 60793-2-50 Ed. 7.0, Table 1"
 mode = "single"
 mfd_nm = 1550
 mfd_um = [11.5, 15.0]
@@ -164,6 +192,8 @@ source = "Recommendation ITU-T G.654 (08/2024), G.654.D table"
 [[fiber]]
 slug = "g654e"
 name = "ITU-T G.654.E"
+iec = "B-654.E"
+iec_source = "IEC 60793-2-50 Ed. 7.0, Table 1"
 mode = "single"
 mfd_nm = 1550
 mfd_um = [11.5, 12.5]
@@ -183,6 +213,9 @@ source = "Recommendation ITU-T G.654 (08/2024), G.654.E table"
 [[fiber]]
 slug = "g655c"
 name = "ITU-T G.655.C"
+iec = "B-655.C"
+iec_former = "B4_c"
+iec_source = "IEC 60793-2-50 Ed. 7.0, Table 1"
 mode = "single"
 mfd_nm = 1550
 mfd_um = [8.0, 11.0]
@@ -203,6 +236,9 @@ source = "Recommendation ITU-T G.655 (11/2009), Table 1"
 [[fiber]]
 slug = "g655d"
 name = "ITU-T G.655.D"
+iec = "B-655.D"
+iec_former = "B4_d"
+iec_source = "IEC 60793-2-50 Ed. 7.0, Table 1"
 mode = "single"
 mfd_nm = 1550
 mfd_um = [8.0, 11.0]
@@ -221,6 +257,9 @@ source = "Recommendation ITU-T G.655 (11/2009), Table 2"
 [[fiber]]
 slug = "g655e"
 name = "ITU-T G.655.E"
+iec = "B-655.E"
+iec_former = "B4_e"
+iec_source = "IEC 60793-2-50 Ed. 7.0, Table 1"
 mode = "single"
 mfd_nm = 1550
 mfd_um = [8.0, 11.0]
@@ -239,6 +278,9 @@ source = "Recommendation ITU-T G.655 (11/2009), Table 3"
 [[fiber]]
 slug = "g656"
 name = "ITU-T G.656"
+iec = "B-656"
+iec_former = "B5"
+iec_source = "IEC 60793-2-50 Ed. 7.0, Table 1"
 mode = "single"
 mfd_nm = 1550
 mfd_um = [7.0, 11.0]
@@ -258,6 +300,9 @@ source = "Recommendation ITU-T G.656 (07/2010), Table 1"
 [[fiber]]
 slug = "g657a1"
 name = "ITU-T G.657.A1"
+iec = "B-657.A1"
+iec_former = "B6_a1"
+iec_source = "IEC 60793-2-50 Ed. 7.0, Table 1"
 mode = "single"
 mfd_nm = 1310
 mfd_um = [8.6, 9.2]
@@ -282,6 +327,9 @@ source = "Recommendation ITU-T G.657 (08/2024), category A tables"
 [[fiber]]
 slug = "g657a2"
 name = "ITU-T G.657.A2"
+iec = "B-657.A2"
+iec_former = "B6_a2"
+iec_source = "IEC 60793-2-50 Ed. 7.0, Table 1"
 mode = "single"
 mfd_nm = 1310
 mfd_um = [8.6, 9.2]
@@ -308,6 +356,9 @@ source = "Recommendation ITU-T G.657 (08/2024), category A tables (edition 5 mer
 [[fiber]]
 slug = "g657b3"
 name = "ITU-T G.657.B3"
+iec = "B-657.B3"
+iec_former = "B6_b3"
+iec_source = "IEC 60793-2-50 Ed. 7.0, Table 1"
 mode = "single"
 mfd_nm = 1310
 mfd_um = [8.6, 9.2]
@@ -353,6 +404,9 @@ source = "Recommendation ITU-T G.651.1 (11/2018), Table 1 (bandwidth coded OM2 i
 [[fiber]]
 slug = "om1"
 name = "OM1"
+iec = "A1-OM1"
+iec_former = "A1b"
+iec_source = "IEC 60793-2-10:2019, Table 1"
 mode = "multi"
 core_um = 62.5
 attenuation = [
@@ -366,6 +420,9 @@ source = "ISO/IEC 11801 and ANSI/TIA-568.3-D categories, as tabulated by Fluke N
 [[fiber]]
 slug = "om2"
 name = "OM2"
+iec = "A1-OM2"
+iec_former = "A1a.1"
+iec_source = "IEC 60793-2-10:2019, Table 1"
 mode = "multi"
 core_um = 50
 attenuation = [
@@ -379,6 +436,9 @@ source = "ISO/IEC 11801 and ANSI/TIA-568.3-D categories, as tabulated by Fluke N
 [[fiber]]
 slug = "om3"
 name = "OM3"
+iec = "A1-OM3"
+iec_former = "A1a.2"
+iec_source = "IEC 60793-2-10:2019, Table 1"
 mode = "multi"
 core_um = 50
 attenuation = [
@@ -393,6 +453,9 @@ source = "ISO/IEC 11801 and ANSI/TIA-568.3-D categories, as tabulated by Fluke N
 [[fiber]]
 slug = "om4"
 name = "OM4"
+iec = "A1-OM4"
+iec_former = "A1a.3"
+iec_source = "IEC 60793-2-10:2019, Table 1"
 mode = "multi"
 core_um = 50
 attenuation = [
@@ -407,6 +470,9 @@ source = "ISO/IEC 11801 and ANSI/TIA-568.3-D categories, as tabulated by Fluke N
 [[fiber]]
 slug = "om5"
 name = "OM5"
+iec = "A1-OM5"
+iec_former = "A1a.4"
+iec_source = "IEC 60793-2-10:2019, Table 1"
 mode = "multi"
 core_um = 50
 attenuation = [

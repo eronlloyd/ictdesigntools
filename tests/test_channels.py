@@ -12,6 +12,7 @@ from ictdesigntools.cabling.channels import (
 )
 from ictdesigntools.draw import Dim, Line, Polyline, Text, to_svg
 from ictdesigntools.draw.dxf import to_dxf
+from ictdesigntools.optical.media import FiberError
 from ictdesigntools.parts.joins import join, join_side, joins
 
 LC = assembly("lc-lc-duplex-om4-2m")
@@ -272,3 +273,15 @@ def test_drawing_puts_cables_under_equipment_on_layers():
     subs = [s.name for s in tree[0].sublayers]  # annotations go with what they annotate
     assert subs == ["cabling/labels", "cabling/dimensions", "cabling/notes"]
     assert [s.name for s in tree[1].sublayers] == ["equipment/labels"]
+
+
+def test_loss_by_fiber_category():
+    ch = spliced()
+    rows = ch.loss(1550, fiber="G.652.D")
+    assert rows[0].what == "Fiber, ITU-T G.652.D, 1204 m"
+    assert rows[0].db == pytest.approx(1.204 * 0.30)
+    assert ch.total_loss(1550, fiber="B1.3") == pytest.approx(sum(r.db for r in rows))
+    # Without a category, the ANSI/TIA-568.3 family maxima apply, outside plant included.
+    assert ch.loss(1550)[0].what == "Fiber, 1204 m"
+    with pytest.raises(FiberError, match="multi-mode fiber, but item 1 is single-mode"):
+        ch.loss(1310, fiber="OM4")
