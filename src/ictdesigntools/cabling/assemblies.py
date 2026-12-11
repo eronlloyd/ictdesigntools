@@ -42,6 +42,8 @@ from ..draw import (
     truncate,
 )  # fmt: skip
 from ..draw.route import s_curve
+from ..serialize import from_dict as _from_dict
+from ..serialize import to_dict as _to_dict
 from .connectors import connector, connector_component
 
 # NetBox's cable types (dcim CableTypeChoices), the values a NetBox cable's ``type`` takes.
@@ -50,6 +52,17 @@ NETBOX_CABLE_TYPES = (
     "dac-active", "dac-passive", "coaxial", "rg-6", "rg-8", "rg-11", "rg-59", "rg-62", "rg-213",
     "lmr-100", "lmr-200", "lmr-400", "mmf", "mmf-om1", "mmf-om2", "mmf-om3", "mmf-om4",
     "mmf-om5", "smf", "smf-os1", "smf-os2", "aoc", "power", "usb",
+)  # fmt: skip
+# NetBox's cable profiles (dcim CableProfileChoices, netbox/dcim/choices.py on main, NetBox 4.5
+# and later): the values a NetBox cable's ``profile`` takes. ``Profile.netbox`` checks a slug.
+NETBOX_CABLE_PROFILES = (
+    "single-1c1p", "single-1c2p", "single-1c4p", "single-1c6p", "single-1c8p", "single-1c12p",
+    "single-1c16p", "trunk-2c1p", "trunk-2c2p", "trunk-2c4p", "trunk-2c4p-shuffle",
+    "trunk-2c6p", "trunk-2c8p", "trunk-2c12p", "trunk-3c8p", "trunk-3c12p", "trunk-4c1p",
+    "trunk-4c2p", "trunk-4c4p", "trunk-4c4p-shuffle", "trunk-4c6p", "trunk-4c8p", "trunk-4c12p",
+    "trunk-8c1p", "trunk-8c4p", "trunk-12c1p", "trunk-24c1p", "breakout-1c2p-2c1p",
+    "breakout-1c4p-4c1p", "breakout-1c6p-6c1p", "breakout-1c8p-8c1p",
+    "breakout-2c4p-8c1p-shuffle",
 )  # fmt: skip
 LENGTH_UNITS = {"km": 1000.0, "m": 1.0, "cm": 0.01, "mi": 1609.344, "ft": 0.3048, "in": 0.0254}
 POLARITIES = ("A", "B", "C")  # TIA-568 connectivity: straight, reversed, pairs flipped
@@ -92,6 +105,16 @@ class Profile:
         if self.kind == "breakout":
             return f"breakout-{a}-{self.b_connectors}c{self.b_positions}p"
         return f"{self.kind}-{a}"
+
+    @property
+    def netbox(self) -> str | None:
+        """The profile's slug when NetBox has that profile (``NETBOX_CABLE_PROFILES``), else
+        None: NetBox has no single profile over 16 positions, nor a breakout of an MPO-12.
+
+        >>> Profile(2, 1, 2, 1).netbox, Profile(1, 12, 12, 1).netbox
+        ('trunk-2c1p', None)
+        """
+        return self.slug if self.slug in NETBOX_CABLE_PROFILES else None
 
     @classmethod
     def parse(cls, slug: str) -> Profile:
@@ -228,6 +251,17 @@ class Assembly:
             j = {"A": k, "B": n - 1 - k, "C": k ^ 1}[self.polarity]
             out.append(Lane(at(k, p.a_positions), at(j, p.b_positions)))
         return out
+
+    def to_dict(self) -> dict:
+        """The assembly as plain data for JSON, under a ``format`` and ``schema``
+        header (``ictdesigntools.serialize``)."""
+        return _to_dict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> Assembly:
+        """The assembly from ``to_dict`` data. Raises ``SerializationError``, a
+        ``ValueError`` naming the field that is missing, unknown or wrong."""
+        return _from_dict(data, cls)
 
 
 def _assembly(r: dict) -> Assembly:

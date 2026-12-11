@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.ictdesign.tools/schemas/splice-plan-1.schema.json",
+  "title": "ictdesigntools splice-plan, schema 1",
+  "description": "Cables and equipment (splitters) in a closure or panel on the A and B sides, and the splices between them. Every splice joins an A-side fiber to a B-side fiber, so a splitter goes on the side opposite both its feeder and the cables its outputs serve.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "ictdesigntools.splice-plan"
+    },
+    "schema": {
+      "const": 1
+    },
+    "a": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/FiberCable"
+          },
+          {
+            "$ref": "#/$defs/Splitter"
+          }
+        ]
+      }
+    },
+    "b": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/FiberCable"
+          },
+          {
+            "$ref": "#/$defs/Splitter"
+          }
+        ]
+      }
+    },
+    "splices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Splice"
+      }
+    },
+    "tray_capacity": {
+      "type": "integer"
+    },
+    "name": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "format",
+    "schema",
+    "a",
+    "b"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "FiberCable": {
+      "type": "object",
+      "title": "FiberCable",
+      "description": "FiberCable",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "fibers": {
+          "type": "integer"
+        },
+        "fibers_per_tube": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "fibers"
+      ],
+      "additionalProperties": false
+    },
+    "Splice": {
+      "type": "object",
+      "title": "Splice",
+      "description": "Splice",
+      "properties": {
+        "a_cable": {
+          "type": "string"
+        },
+        "a_fiber": {
+          "type": "integer"
+        },
+        "b_cable": {
+          "type": "string"
+        },
+        "b_fiber": {
+          "type": "integer"
+        },
+        "tray": {
+          "type": "integer"
+        },
+        "slot": {
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "fusion",
+            "mechanical"
+          ]
+        }
+      },
+      "required": [
+        "a_cable",
+        "a_fiber",
+        "b_cable",
+        "b_fiber",
+        "tray",
+        "slot"
+      ],
+      "additionalProperties": false
+    },
+    "Splitter": {
+      "type": "object",
+      "title": "Splitter",
+      "description": "A passive optical splitter as equipment on a splice sheet: ``inputs`` and ``outputs`` pigtails, numbered as ports with the inputs first (``input(k)`` and ``output(k)`` give a port's number for ``SplicePlan.join``). Pigtails take the color code in each group.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "outputs": {
+          "type": "integer"
+        },
+        "inputs": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "outputs"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

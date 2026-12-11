@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.ictdesign.tools/schemas/cable-1.schema.json",
+  "title": "ictdesigntools cable, schema 1",
+  "description": "A cable between ports, with NetBox's cable field names.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "ictdesigntools.cable"
+    },
+    "schema": {
+      "const": 1
+    },
+    "a_terminations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Termination"
+      }
+    },
+    "b_terminations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Termination"
+      }
+    },
+    "assembly": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Assembly"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "",
+        "cat3",
+        "cat5",
+        "cat5e",
+        "cat6",
+        "cat6a",
+        "cat7",
+        "cat7a",
+        "cat8",
+        "mrj21-trunk",
+        "dac-active",
+        "dac-passive",
+        "coaxial",
+        "rg-6",
+        "rg-8",
+        "rg-11",
+        "rg-59",
+        "rg-62",
+        "rg-213",
+        "lmr-100",
+        "lmr-200",
+        "lmr-400",
+        "mmf",
+        "mmf-om1",
+        "mmf-om2",
+        "mmf-om3",
+        "mmf-om4",
+        "mmf-om5",
+        "smf",
+        "smf-os1",
+        "smf-os2",
+        "aoc",
+        "power",
+        "usb"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "connected",
+        "planned",
+        "decommissioning"
+      ]
+    },
+    "label": {
+      "type": "string"
+    },
+    "color": {
+      "type": "string"
+    },
+    "length": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "length_unit": {
+      "type": "string",
+      "enum": [
+        "km",
+        "m",
+        "cm",
+        "mi",
+        "ft",
+        "in"
+      ]
+    }
+  },
+  "required": [
+    "format",
+    "schema",
+    "a_terminations",
+    "b_terminations"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Assembly": {
+      "type": "object",
+      "title": "Assembly",
+      "description": "A cable assembly, with NetBox's cable field names where NetBox has them (``type``, ``length``, ``length_unit``, ``label``, ``color``, ``profile``).",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "cat3",
+            "cat5",
+            "cat5e",
+            "cat6",
+            "cat6a",
+            "cat7",
+            "cat7a",
+            "cat8",
+            "mrj21-trunk",
+            "dac-active",
+            "dac-passive",
+            "coaxial",
+            "rg-6",
+            "rg-8",
+            "rg-11",
+            "rg-59",
+            "rg-62",
+            "rg-213",
+            "lmr-100",
+            "lmr-200",
+            "lmr-400",
+            "mmf",
+            "mmf-om1",
+            "mmf-om2",
+            "mmf-om3",
+            "mmf-om4",
+            "mmf-om5",
+            "smf",
+            "smf-os1",
+            "smf-os2",
+            "aoc",
+            "power",
+            "usb"
+          ]
+        },
+        "profile": {
+          "$ref": "#/$defs/Profile"
+        },
+        "a": {
+          "$ref": "#/$defs/End"
+        },
+        "b": {
+          "$ref": "#/$defs/End"
+        },
+        "length": {
+          "type": "number"
+        },
+        "length_unit": {
+          "type": "string",
+          "enum": [
+            "km",
+            "m",
+            "cm",
+            "mi",
+            "ft",
+            "in"
+          ]
+        },
+        "polarity": {
+          "type": "string",
+          "enum": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "legs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Legs"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "cable": {
+          "type": "string"
+        },
+        "part_number": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "profile",
+        "a",
+        "b",
+        "length"
+      ],
+      "additionalProperties": false
+    },
+    "End": {
+      "type": "object",
+      "title": "End",
+      "description": "End",
+      "properties": {
+        "connector": {
+          "type": "string"
+        },
+        "polish": {
+          "type": "string",
+          "enum": [
+            "",
+            "pc",
+            "upc",
+            "apc"
+          ]
+        },
+        "pins": {
+          "type": "string",
+          "enum": [
+            "",
+            "pinned",
+            "unpinned"
+          ]
+        }
+      },
+      "required": [
+        "connector"
+      ],
+      "additionalProperties": false
+    },
+    "Legs": {
+      "type": "object",
+      "title": "Legs",
+      "description": "A breakout's legs: where the cable fans out, how long each leg is, and the stagger between successive legs (0 for even legs).",
+      "properties": {
+        "leg_length_m": {
+          "type": "number"
+        },
+        "stagger_m": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "leg_length_m"
+      ],
+      "additionalProperties": false
+    },
+    "Profile": {
+      "type": "object",
+      "title": "Profile",
+      "description": "Connectors and positions on each end, as a NetBox cable profile.",
+      "properties": {
+        "a_connectors": {
+          "type": "integer"
+        },
+        "a_positions": {
+          "type": "integer"
+        },
+        "b_connectors": {
+          "type": "integer"
+        },
+        "b_positions": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "a_connectors",
+        "a_positions",
+        "b_connectors",
+        "b_positions"
+      ],
+      "additionalProperties": false
+    },
+    "Termination": {
+      "type": "object",
+      "title": "Termination",
+      "description": "A port a cable ends on: a device, the port's side (``front`` or ``rear``) and its name. ``object_type`` gives NetBox's termination type.",
+      "properties": {
+        "device": {
+          "type": "string"
+        },
+        "side": {
+          "type": "string",
+          "enum": [
+            "front",
+            "rear"
+          ]
+        },
+        "port": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "device",
+        "side",
+        "port"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

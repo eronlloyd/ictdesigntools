@@ -39,6 +39,8 @@ from ..draw import (
     standard_layers,
     truncate,
 )
+from ..serialize import from_dict as _from_dict
+from ..serialize import to_dict as _to_dict
 
 
 @cache
@@ -241,6 +243,17 @@ class SplicePlan:
         for k in range(count):
             t, slot = self._next_slot(tray)
             self.splices.append(Splice(a_name, a_fiber + k, b_name, b_fiber + k, t, slot, kind))
+
+    def to_dict(self) -> dict:
+        """The splice plan as plain data for JSON, under a ``format`` and ``schema``
+        header (``ictdesigntools.serialize``)."""
+        return _to_dict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> SplicePlan:
+        """The splice plan from ``to_dict`` data. Raises ``SerializationError``, a
+        ``ValueError`` naming the field that is missing, unknown or wrong."""
+        return _from_dict(data, cls)
 
 
 def check(plan: SplicePlan) -> list[str]:
