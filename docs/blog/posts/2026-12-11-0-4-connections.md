@@ -101,6 +101,18 @@ ANSI/TIA-568.3:
 ([], 2.71)
 ```
 
+The same channel budgeted with the limits of its fiber category, here ITU-T G.652.D (named
+by its IEC name, `B-652.D`), and its return loss from the two UPC mated pairs:
+
+```pycon
+>>> round(channel.total_loss(1310, fiber="B-652.D"), 2)
+1.98
+>>> [(r.what, r.return_loss_db) for r in channel.reflections()]
+[('LC adapter, mated pair (UPC)', 40), ('LC adapter, mated pair (UPC)', 40)]
+>>> round(channel.return_loss_db(), 2)
+36.99
+```
+
 ### Labels from the record
 
 A TRACE record names every port by its TIA-606 identifier, and the patching schedule is made
