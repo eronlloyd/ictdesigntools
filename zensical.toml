@@ -134,6 +134,7 @@ nav = [
     { "Networks" = [
       "reference/network/index.md",
       { "network.clos" = "reference/network/clos.md" },
+      { "network.frontend" = "reference/network/frontend.md" },
       { "network.pon" = "reference/network/pon.md" },
       { "network.rail" = "reference/network/rail.md" },
       { "network.roadm" = "reference/network/roadm.md" },

@@ -14,6 +14,14 @@ over independent fabrics), the port speed (gbps) and switch radix (switch_ports)
 tiers (2: leaf and spine; 3: spine-leaf groups under core groups), the ports the UFM takes
 (management_links, when it has one) and each link's optic, a row of optics.toml.
 
+Where NVIDIA tabulates them, a row also gives the converged Ethernet (storage and in-band)
+fabric, as network.frontend builds it: each node's ports and their speed (eth_node_ports,
+eth_gbps), the compute leaves per SU and each one's uplinks, the links each storage leaf
+takes each way, the management leaves and their uplinks (one to each spine when absent),
+the switch radix at eth_gbps, and, for each size NVIDIA tabulates (eth_sus), its spines
+and storage leaves. The OOB network takes oob_node_ports per node and oob_rack_ports more
+in each node rack, under oob_spines spines. eth_source cites it.
+
 The counts each row is tested against are NVIDIA's published tables (tests/test_rail.py).
 Rows marked provisional have no published table to test against; their layout is inferred
 from the reference architecture's text (needs validation, #190).
@@ -23,18 +31,18 @@ from the reference architecture's text (needs validation, #190).
 
 10 rows.
 
-| `slug` | `name` | `nodes_per_su` | `nodes_per_rack` | `gpus_per_node` | `rails` | `leaves_per_rail` | `planes` | `gbps` | `switch_ports` | `tiers` | `management_links` | `optic` | Source |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| dgx-h100 | DGX SuperPOD with DGX H100 | 32 | 4 | 8 | 8 | 1 | 1 | 400 | 64 | 2 | 4 | ndr-400g-sr4 | [1] |
-| dgx-h200 | DGX SuperPOD with DGX H200 | 32 | 4 | 8 | 8 | 1 | 1 | 400 | 64 | 2 | 4 | ndr-400g-sr4 | [2] |
-| dgx-b200 | DGX SuperPOD with DGX B200 | 32 | 4 | 8 | 8 | 1 | 1 | 400 | 64 | 2 | 4 | ndr-400g-sr4 | [3] |
-| dgx-b300-xdr | DGX SuperPOD with DGX B300, XDR | 72 | 2 | 8 | 8 | 1 | 1 | 800 | 144 | 2 |  | xdr-800g-sr4 | [4] |
-| dgx-b300-ndr | DGX SuperPOD with DGX B300, NDR (provisional) | 64 | 2 | 8 | 8 | 2 | 2 | 400 | 64 | 2 |  | ndr-400g-sr4 | [5] |
-| dgx-gb200 | DGX SuperPOD with DGX GB200 NVL72 | 144 | 18 | 4 | 4 | 8 | 1 | 400 | 64 | 3 |  | ndr-400g-sr4 | [6] |
-| dgx-gb300 | DGX SuperPOD with DGX GB300 NVL72 | 144 | 18 | 4 | 4 | 2 | 1 | 800 | 144 | 2 |  | xdr-800g-sr4 | [7] |
-| dgx-vera-rubin-nvl72 | DGX SuperPOD with DGX Vera Rubin NVL72 | 144 | 18 | 4 | 4 | 2 | 2 | 800 | 144 | 2 |  | xdr-800g-sr4 | [8] |
-| dgx-rubin-nvl8 | DGX SuperPOD with DGX Rubin NVL8 (provisional) | 72 | 2 | 8 | 8 | 1 | 2 | 800 | 144 | 2 |  | xdr-800g-sr4 | [9] |
-| amd-helios | AMD Helios (provisional) | 144 | 18 | 4 | 12 | 3 | 1 | 800 | 128 | 3 |  | 800gbase-dr8 | [10] |
+| `slug` | `name` | `nodes_per_su` | `nodes_per_rack` | `gpus_per_node` | `rails` | `leaves_per_rail` | `planes` | `gbps` | `switch_ports` | `tiers` | `management_links` | `optic` | `eth_node_ports` | `eth_gbps` | `eth_leaves_per_su` | `eth_leaf_uplinks` | `eth_storage_links` | `eth_management_leaves` | `eth_switch_ports` | `oob_node_ports` | `oob_spines` | `eth_management_uplinks` | `eth_sus` | `eth_spines` | `eth_storage_leaves` | `oob_rack_ports` | `eth_source` | Source |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| dgx-h100 | DGX SuperPOD with DGX H100 | 32 | 4 | 8 | 8 | 1 | 1 | 400 | 64 | 2 | 4 | ndr-400g-sr4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [1] |
+| dgx-h200 | DGX SuperPOD with DGX H200 | 32 | 4 | 8 | 8 | 1 | 1 | 400 | 64 | 2 | 4 | ndr-400g-sr4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [2] |
+| dgx-b200 | DGX SuperPOD with DGX B200 | 32 | 4 | 8 | 8 | 1 | 1 | 400 | 64 | 2 | 4 | ndr-400g-sr4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [3] |
+| dgx-b300-xdr | DGX SuperPOD with DGX B300, XDR | 72 | 2 | 8 | 8 | 1 | 1 | 800 | 144 | 2 |  | xdr-800g-sr4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [4] |
+| dgx-b300-ndr | DGX SuperPOD with DGX B300, NDR (provisional) | 64 | 2 | 8 | 8 | 2 | 2 | 400 | 64 | 2 |  | ndr-400g-sr4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [5] |
+| dgx-gb200 | DGX SuperPOD with DGX GB200 NVL72 | 144 | 18 | 4 | 4 | 8 | 1 | 400 | 64 | 3 |  | ndr-400g-sr4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [6] |
+| dgx-gb300 | DGX SuperPOD with DGX GB300 NVL72 | 144 | 18 | 4 | 4 | 2 | 1 | 800 | 144 | 2 |  | xdr-800g-sr4 | 2 | 400 | 4 | 24 | 64 | 2 | 128 | 1 | 2 | 24 | [2, 4, 8, 16] | [4, 8, 12, 24] | [2, 2, 4, 8] | 9 | NVIDIA DGX SuperPOD reference architecture, DGX GB300: Table 4 (spines, compu… | [7] |
+| dgx-vera-rubin-nvl72 | DGX SuperPOD with DGX Vera Rubin NVL72 | 144 | 18 | 4 | 4 | 2 | 2 | 800 | 144 | 2 |  | xdr-800g-sr4 | 2 | 400 | 4 | 24 | 64 | 2 | 128 | 1 | 2 | 24 | [2, 4, 8, 18] | [4, 8, 12, 24] | [2, 2, 4, 8] | 9 | NVIDIA DGX SuperPOD reference architecture, DGX Vera Rubin NVL72: Table 4 (sp… | [8] |
+| dgx-rubin-nvl8 | DGX SuperPOD with DGX Rubin NVL8 | 72 | 2 | 8 | 8 | 1 | 1 | 800 | 144 | 2 |  | xdr-800g-sr4 | 2 | 400 | 4 | 24 | 64 | 2 | 128 | 1 | 2 |  | [1, 2, 4, 8] | [2, 4, 8, 16] | [2, 2, 2, 2] |  | NVIDIA DGX SuperPOD reference architecture, DGX Rubin NVL8, network fabrics: … | [9] |
+| amd-helios | AMD Helios (provisional) | 144 | 18 | 4 | 12 | 3 | 1 | 800 | 128 | 3 |  | 800gbase-dr8 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [10] |
 
 **Sources**
 
@@ -46,5 +54,5 @@ from the reference architecture's text (needs validation, #190).
 6. NVIDIA DGX SuperPOD reference architecture, DGX GB200: Network Fabrics, Table 3 (4 SLGs of 8 leaves and 6 spines per SU, 6 core groups); nodes are compute trays
 7. NVIDIA DGX SuperPOD reference architecture, DGX GB300: Table 3 (8 leaves per SU, 2 per rail; 4 ConnectX-8 per compute tray); nodes are compute trays
 8. NVIDIA DGX SuperPOD reference architecture, DGX Vera Rubin NVL72: Table 3 (2 planes; 2 leaves per rail, 4 rails per plane); nodes are compute trays
-9. Provisional: NVIDIA DGX SuperPOD reference architecture, DGX Rubin NVL8 gives 72 nodes per SU and a twin-plane Quantum-X800 fabric but no count table; one leaf per rail per plane inferred (needs validation, #190)
+9. NVIDIA DGX SuperPOD reference architecture, DGX Rubin NVL8, network fabrics: Table 4 (compute leaves and spines by SUs); 72 nodes per SU, eight ConnectX-9 XDR ports per node, one rail per port, Quantum-X800 Q3400 switches
 10. Provisional: AMD Helios (72 MI455X per rack in 18 compute trays of one EPYC and four GPUs; Supermicro AMD Helios datasheet: up to 3x800 Gb/s scale-out per GPU, 43 TB/s per rack). Assumed: Pensando Vulcano 800G NICs as rails, 128-port 800G Ethernet switches, SUs of 8 racks with 3 leaves per rail, three tiers (needs validation, #191)

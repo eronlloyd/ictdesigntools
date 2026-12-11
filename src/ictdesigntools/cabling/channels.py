@@ -31,6 +31,20 @@ dimension line (``dims``), and the channel's total is dimensioned under them.
 >>> [(r.what, round(r.db, 3)) for r in ch.loss(850)]
 [('Fiber, 4 m', 0.014), ('Mated pairs, 1 × 0.75 dB', 0.75)]
 
+The fiber takes the ANSI/TIA-568.3 maximum for its cable family; ``fiber`` budgets it with a
+fiber category's own limit from ``optical.media`` instead:
+
+>>> [(r.what, round(r.db, 3)) for r in ch.loss(850, fiber="OM4")]
+[('Fiber, OM4, 4 m', 0.012), ('Mated pairs, 1 × 0.75 dB', 0.75)]
+
+``reflections()`` lists what reflects along the channel, each at its least return loss, and
+``return_loss_db()`` the channel's return loss from all of them together:
+
+>>> [(r.what, r.return_loss_db) for r in ch.reflections()]
+[('LC adapter, mated pair (multimode)', 20)]
+>>> ch.return_loss_db()
+20.0
+
 Twisted pair takes the same items: cords are assemblies, horizontal cable is ``Bulk`` with
 bare wire at its ends, punched down on a jack (a ``Part`` of kind ``jack``) in a panel or an
 outlet. ``problems()`` then also checks the channel's categories (a jack or cord below the
@@ -159,6 +173,16 @@ class LossRow:
     what: str
     db: float
     items: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class Reflection:
+    """A reflection along a channel: what reflects, its least return loss in dB, and the
+    item it is in."""
+
+    what: str
+    return_loss_db: float
+    item: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -417,16 +441,20 @@ class Channel:
         return round(total, 6)
 
     def loss(self, wavelength_nm: int = 1310, grade: str = "",
-             mhz: float | None = None) -> list[LossRow]:  # fmt: skip
+             mhz: float | None = None, fiber: str = "") -> list[LossRow]:  # fmt: skip
         """The loss along one fiber path of the channel, row by row: fiber by type and
         length, the mated pairs inside the channel (not the equipment's own ports), splices,
         and splitters. Parts side by side (the two adapters of a duplex port) are crossed once.
         Mated pairs take the ANSI/TIA-568.3 maximum, or with ``grade`` an IEC 61753-1
         attenuation grade's 97 % maximum (``optical.components``: B, C or D; Bm or Cm for
-        multimode). With ``mhz``, the insertion loss of the twisted-pair channel instead, from
-        each category's limits (``copper.transmission``)."""
+        multimode). Fiber takes the ANSI/TIA-568.3 cabled maximum for its family (premises or
+        outside plant single-mode, or multimode), or with ``fiber`` the maximum attenuation of
+        that fiber category at ``wavelength_nm`` (``optical.media``: ``G.652.D``, ``OM4``),
+        which must match the cables' mode. With ``mhz``, the insertion loss of the twisted-pair
+        channel instead, from each category's limits (``copper.transmission``)."""
         if mhz is not None:
             return self._copper_loss(mhz)
+        category = media.fiber(fiber) if fiber else None
         mated_db = (components.grade(grade).max_db if grade
                     else components.TIA_568_3_MAX_CONNECTION_DB)  # fmt: skip
         rows: dict[str, list] = {}
@@ -442,11 +470,20 @@ class Channel:
                 family = "smf-osp"
             km = _length_m(it) / 1000
             fiber_km += km
-            fiber_db += km * media.cabling_attenuation_db_per_km(family, wavelength_nm)
+            if category is None:
+                fiber_db += km * media.cabling_attenuation_db_per_km(family, wavelength_nm)
+            elif category.single_mode != (family != "mmf"):
+                raise media.FiberError(
+                    f"{category.name} is {category.mode}-mode fiber, but item {i} is "
+                    f"{'multimode' if family == 'mmf' else 'single-mode'} cable ({t})."
+                )
+            else:
+                fiber_db += km * category.attenuation_db_per_km(wavelength_nm)
             cables.append(i)
         out = []
         if cables:
-            out.append(LossRow(f"Fiber, {fiber_km * 1000:g} m", fiber_db, tuple(cables)))
+            name = f"{category.name}, " if category else ""
+            out.append(LossRow(f"Fiber, {name}{fiber_km * 1000:g} m", fiber_db, tuple(cables)))
         for i, it in enumerate(self.items):
             if not isinstance(it, Part) or _copper_part(it):
                 continue
@@ -492,9 +529,55 @@ class Channel:
             out.append(LossRow(f"Connections, {n} × {each:.2f} dB", n * each, items))
         return out
 
+    def _cable_end(self, i: int, step: int) -> tuple[str, End | None] | None:
+        """The cable next to item ``i`` on one side (``step`` -1 or 1): its type and the end
+        that faces the item, or None when there is no cable there."""
+        k = i + step
+        if 0 <= k < len(self.items) and isinstance(self.items[k], (Assembly, Bulk)):
+            it = self.items[k]
+            return it.type, (it.b if step < 0 else it.a)
+        return None
+
+    def reflections(self) -> list[Reflection]:
+        """Each reflection along one fiber path, in order: the mated pairs inside the channel
+        (not the equipment's own ports), splitters and fusion splices, each at the least return
+        loss ``parts.joins`` gives it. A mated pair takes the multimode value, or the
+        single-mode one for the polish of the plug that meets it. A mechanical splice has no
+        value in the data, so it is left out."""
+        out = []
+        for i, it in enumerate(self.items):
+            if not isinstance(it, Part) or _copper_part(it):
+                continue
+            j = it.join
+            sides = [self._cable_end(i, -1), self._cable_end(i, 1)]
+            near = [sd for sd in sides if sd is not None]
+            if not near:
+                continue
+            multimode = any(t.startswith("mmf") for t, _ in near)
+            # One mated pair is met from either side; two are one on each side.
+            pairs = sides if j.connections == 2 else [near[0]] * j.connections
+            for side in pairs:
+                end = (side or near[0])[1]
+                polish = end.polish if end else "upc"
+                rl = j.mated_return_loss(multimode, polish)
+                if rl is not None:
+                    kind = "multimode" if multimode else ("APC" if polish == "apc" else "UPC")
+                    out.append(Reflection(f"{j.name}, mated pair ({kind})", rl, i))
+            if j.return_loss_db is not None:
+                out.append(Reflection(j.name, j.return_loss_db, i))
+        return out
+
+    def return_loss_db(self) -> float:
+        """The channel's return loss from its reflections together, adding their powers and
+        ignoring the loss between them (the worst case, ``optical.components``)."""
+        found = self.reflections()
+        if not found:
+            raise ValueError("The channel has no fiber parts with a known return loss.")
+        return components.combined_return_loss_db(r.return_loss_db for r in found)
+
     def total_loss(self, wavelength_nm: int = 1310, grade: str = "",
-                   mhz: float | None = None) -> float:  # fmt: skip
-        return sum(r.db for r in self.loss(wavelength_nm, grade, mhz))
+                   mhz: float | None = None, fiber: str = "") -> float:  # fmt: skip
+        return sum(r.db for r in self.loss(wavelength_nm, grade, mhz, fiber))
 
 
 # --- drawing ------------------------------------------------------------------------------------
@@ -811,5 +894,5 @@ def _sin(deg: float) -> float:
 
 __all__ = [
     "ATTENUATION_DB_PER_KM", "CONNECTION_LOSS_DB", "SPLICE_LOSS_DB", "Bulk", "Channel",
-    "Equipment", "LossRow", "Part", "Problem", "channel_drawing",
+    "Equipment", "LossRow", "Part", "Problem", "Reflection", "channel_drawing",
 ]  # fmt: skip

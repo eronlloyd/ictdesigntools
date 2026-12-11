@@ -9,6 +9,14 @@
 # tiers (2: leaf and spine; 3: spine-leaf groups under core groups), the ports the UFM takes
 # (management_links, when it has one) and each link's optic, a row of optics.toml.
 #
+# Where NVIDIA tabulates them, a row also gives the converged Ethernet (storage and in-band)
+# fabric, as network.frontend builds it: each node's ports and their speed (eth_node_ports,
+# eth_gbps), the compute leaves per SU and each one's uplinks, the links each storage leaf
+# takes each way, the management leaves and their uplinks (one to each spine when absent),
+# the switch radix at eth_gbps, and, for each size NVIDIA tabulates (eth_sus), its spines
+# and storage leaves. The OOB network takes oob_node_ports per node and oob_rack_ports more
+# in each node rack, under oob_spines spines. eth_source cites it.
+#
 # The counts each row is tested against are NVIDIA's published tables (tests/test_rail.py).
 # Rows marked provisional have no published table to test against; their layout is inferred
 # from the reference architecture's text (needs validation, #190).
@@ -120,6 +128,21 @@ switch_ports = 144
 tiers = 2
 optic = "xdr-800g-sr4"
 source = "NVIDIA DGX SuperPOD reference architecture, DGX GB300: Table 3 (8 leaves per SU, 2 per rail; 4 ConnectX-8 per compute tray); nodes are compute trays"
+eth_node_ports = 2
+eth_gbps = 400
+eth_leaves_per_su = 4
+eth_leaf_uplinks = 24
+eth_storage_links = 64
+eth_management_leaves = 2
+eth_switch_ports = 128
+oob_node_ports = 1
+oob_spines = 2
+eth_management_uplinks = 24
+eth_sus = [2, 4, 8, 16]
+eth_spines = [4, 8, 12, 24]
+eth_storage_leaves = [2, 2, 4, 8]
+oob_rack_ports = 9
+eth_source = "NVIDIA DGX SuperPOD reference architecture, DGX GB300: Table 4 (spines, compute, storage and management leaves by SUs); four SN5600 compute leaves per SU, each 24x400G up at 1:3; storage leaves non-blocking; management leaves 24x400G; one BlueField-3 with 2x400G per compute tray. Assumed: storage leaves take 64x400G each way, an SN2201 per rack for 18 tray BMCs and 9 NVLink switch trays"
 
 [[superpod]]
 slug = "dgx-vera-rubin-nvl72"
@@ -135,21 +158,49 @@ switch_ports = 144
 tiers = 2
 optic = "xdr-800g-sr4"
 source = "NVIDIA DGX SuperPOD reference architecture, DGX Vera Rubin NVL72: Table 3 (2 planes; 2 leaves per rail, 4 rails per plane); nodes are compute trays"
+eth_node_ports = 2
+eth_gbps = 400
+eth_leaves_per_su = 4
+eth_leaf_uplinks = 24
+eth_storage_links = 64
+eth_management_leaves = 2
+eth_switch_ports = 128
+oob_node_ports = 1
+oob_spines = 2
+eth_management_uplinks = 24
+eth_sus = [2, 4, 8, 18]
+eth_spines = [4, 8, 12, 24]
+eth_storage_leaves = [2, 2, 4, 8]
+oob_rack_ports = 9
+eth_source = "NVIDIA DGX SuperPOD reference architecture, DGX Vera Rubin NVL72: Table 4 (spines, compute, storage and management leaves by SUs); four SN5600 compute leaves per SU, each 24x400G up at 1:3; one BlueField-4 with 2x400G per compute tray. Assumed: storage leaves take 64x400G each way, an SN2201 per rack for 18 tray BMCs and 9 NVLink switch trays"
 
 [[superpod]]
 slug = "dgx-rubin-nvl8"
-name = "DGX SuperPOD with DGX Rubin NVL8 (provisional)"
+name = "DGX SuperPOD with DGX Rubin NVL8"
 nodes_per_su = 72
 nodes_per_rack = 2
 gpus_per_node = 8
 rails = 8
 leaves_per_rail = 1
-planes = 2
+planes = 1
 gbps = 800
 switch_ports = 144
 tiers = 2
 optic = "xdr-800g-sr4"
-source = "Provisional: NVIDIA DGX SuperPOD reference architecture, DGX Rubin NVL8 gives 72 nodes per SU and a twin-plane Quantum-X800 fabric but no count table; one leaf per rail per plane inferred (needs validation, #190)"
+source = "NVIDIA DGX SuperPOD reference architecture, DGX Rubin NVL8, network fabrics: Table 4 (compute leaves and spines by SUs); 72 nodes per SU, eight ConnectX-9 XDR ports per node, one rail per port, Quantum-X800 Q3400 switches"
+eth_node_ports = 2
+eth_gbps = 400
+eth_leaves_per_su = 4
+eth_leaf_uplinks = 24
+eth_storage_links = 64
+eth_management_leaves = 2
+eth_switch_ports = 128
+oob_node_ports = 1
+oob_spines = 2
+eth_sus = [1, 2, 4, 8]
+eth_spines = [2, 4, 8, 16]
+eth_storage_leaves = [2, 2, 2, 2]
+eth_source = "NVIDIA DGX SuperPOD reference architecture, DGX Rubin NVL8, network fabrics: Table 4 (N/S management leaves and spines by SUs, to 8 SUs); storage leaves 2:3 uplink to downlink, a dedicated pair of storage leaves of up to 64x400G each, a control-plane leaf pair with one 400G uplink to each spine. Assumed: two 400G ports per node, an SN2201 per rack"
 
 [[superpod]]
 slug = "amd-helios"

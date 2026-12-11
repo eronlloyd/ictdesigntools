@@ -8,6 +8,8 @@
 * ``rail``: rail-optimized GPU cluster fabrics after NVIDIA's DGX SuperPOD, two tiers or
   three, on one plane or two, sized as its reference architectures size them, with every
   generation from DGX H100 to Vera Rubin NVL72 in ``data/superpods.toml``
+* ``frontend``: a GPU cluster's other fabrics: the converged Ethernet fabric for storage and
+  in-band management, and the out-of-band network, sized as NVIDIA tabulates them
 * ``clos``: leaf-spine (two-tier Clos) fabrics: oversubscription and equal-cost paths
 * ``roadm``: ROADM networks: routes, filter chains, OSNR, latency, and span diagrams with
   power-level charts
