@@ -8,6 +8,10 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- API consistency (#240). `Arc`, `Line` and `Text` take a `title`; `Dim` takes `style`, `title`,
+  `meta` and `size` (its text height, the drawing's `font` when not set); `Earth` takes `style`
+  (its stroke and width), `title` and `meta`. A named style gives a `Dim` its lines' stroke,
+  width and dash and its text's color.
 - Native arcs and clip paths (#240). `Group` has a `clip` box. SVG writes a `<clipPath>`, PDF a
   clip path and PNG a mask, so each clips the shapes as drawn; DXF cuts the geometry. SVG writes
   arcs and circles as `A` commands, and PNG picks the number of steps for an arc from its size
@@ -332,6 +336,10 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- `Dim` and `Earth` default to the standard layers `dimensions` and `spaces` instead of `DIM`
+  and `EARTH` (#240), so a drawing's layers list only standard names. Name `layer="DIM"` to
+  keep the old one. Stored drawings are schema 2: the store reads schema 1 files, keeping their
+  old layers, and their hashes still match the files as they were written.
 - A cropped sheet view is now a `Group` with a `clip` (#240). Shapes are clipped whole, text
   that crosses the edge is cut instead of dropped or kept, and the outline that used to run
   along the cut edge is gone. `View.place` returns the view's items unclipped, with its box.
@@ -425,6 +433,12 @@ between, including new data and functions that keep the API compatible.
   `SPLICE_LOSS_DB`, `optical.interfaces.CONNECTION_LOSS_DB` and `SPLICE_LOSS_DB`, and
   `optical.budget.CONNECTOR_LOSS` and `SPLICE_LOSS`, are deprecated aliases, removed in the
   next release.
+
+### Deprecated
+- `Line(color=…)` and `Ring(color=…)` (#240) are now `stroke`, as on every other shape. The old
+  keyword and the `color` attribute still work and warn with `DeprecationWarning`; they go in
+  the next minor version. Positional calls are unchanged, and `draw.store` reads files written
+  with the old names.
 
 ### Fixed
 - `spaces.floor`: rows facing east and west get aisles (#124). `Layout.aisles()` finds the

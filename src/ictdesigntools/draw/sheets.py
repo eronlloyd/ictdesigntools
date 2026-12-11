@@ -346,19 +346,25 @@ def _fold_one(
     if isinstance(it, Dim):
         line, ext, ticks, (tx, ty, rot) = dim_geometry(it, src.font)
         w = max(src.stroke * k, min_width)
-        parts = [Line(*t.apply(a, b), *t.apply(c, d), color=MUTED, width=w, layer=layer)
+        look = src.styles.get(it.style) if it.style else None
+        stroke = (look and look.stroke) or MUTED
+        if look is not None and look.width is not None:
+            w = max(look.width * k, min_width)
+        parts = [Line(*t.apply(a, b), *t.apply(c, d), stroke=stroke, width=w, layer=layer,
+                      dash=(look.dash if look else None), meta=it.meta, title=it.title)
                  for a, b, c, d in (line, *ext, *ticks)]  # fmt: skip
         x, y = t.apply(tx, ty)
-        parts.append(Text(x, y, it.text, src.font * k, color=MUTED, rotate=rot + turn,
-                          layer=layer))  # fmt: skip
+        parts.append(Text(x, y, it.text, (it.size or src.font) * k,
+                          color=(look and look.color) or MUTED, rotate=rot + turn, layer=layer,
+                          meta=it.meta, title=it.title))  # fmt: skip
         return parts
     s = _look(src, it)
     name = style_name(getattr(it, "style", ""))
     width = max(s.width * k, min_width) if s.width is not None else None
     common = {"layer": layer, "style": name} if hasattr(it, "style") else {"layer": layer}
     if isinstance(it, Line):
-        out = [Line(*t.apply(it.x1, it.y1), *t.apply(it.x2, it.y2), color=s.stroke,
-                    width=width, dash=s.dash, meta=it.meta, **common)]  # fmt: skip
+        out = [Line(*t.apply(it.x1, it.y1), *t.apply(it.x2, it.y2), stroke=s.stroke,
+                    width=width, dash=s.dash, meta=it.meta, title=it.title, **common)]  # fmt: skip
         if it.arrow:
             size = max((s.width or src.stroke) * 6, src.font * 0.6)
             for head in arrowheads(it, size):
@@ -392,14 +398,17 @@ def _fold_one(
     if isinstance(it, Arc):
         if t.mirrored:
             return [Polyline(tuple(t.apply(*p) for p in arc_points(it)), stroke=s.stroke,
-                             width=width, dash=s.dash, meta=it.meta, **common)]  # fmt: skip
+                             width=width, dash=s.dash, meta=it.meta, title=it.title,
+                             **common)]  # fmt: skip
         cx, cy = t.apply(it.cx, it.cy)
         return [Arc(cx, cy, it.r * k, it.start + turn, it.end + turn, stroke=s.stroke,
-                    width=width, dash=s.dash, meta=it.meta, **common)]  # fmt: skip
+                    width=width, dash=s.dash, meta=it.meta, title=it.title,
+                    **common)]  # fmt: skip
     if isinstance(it, Text):
         x, y = t.apply(it.x, it.y)
         return [Text(x, y, it.text, it.size * k, color=s.color, anchor=it.anchor,
-                     rotate=it.rotate + turn, meta=it.meta, **common)]  # fmt: skip
+                     rotate=it.rotate + turn, meta=it.meta, title=it.title,
+                     **common)]  # fmt: skip
     if isinstance(it, Earth):
         if not _axis_aligned(t):
             raise SheetError("Soil (Earth) can only be placed without turning it.")
@@ -411,7 +420,7 @@ def _fold_one(
             c, d = t.apply(hx + hw, hy + hh)
             holes.append((min(a, c), min(b, d), abs(c - a), abs(d - b)))
         return [Earth(min(x0, x1), min(y0, y1), abs(x1 - x0), abs(y1 - y0), tuple(holes),
-                      it.tile * k, layer)]  # fmt: skip
+                      it.tile * k, layer, style_name(it.style), it.title, it.meta)]  # fmt: skip
     if isinstance(it, (Group, Use, Component)):  # pragma: no cover - walk opens them
         return []
     raise SheetError(f"Can't place a {type(it).__name__} on a sheet.")
@@ -503,11 +512,11 @@ class Table:
                                     anchor=col.align, layer="notes"))  # fmt: skip
                 cx += col.width_mm
             y += h
-            out.append(Line(x, y, x + self.width, y, color=INK,
+            out.append(Line(x, y, x + self.width, y, stroke=INK,
                             width=0.25 if i == 0 else 0.13, layer="notes"))  # fmt: skip
         cx = x
         for col in self.columns:
-            out.append(Line(cx, top, cx, y, color=INK, width=0.13, layer="notes"))
+            out.append(Line(cx, top, cx, y, stroke=INK, width=0.13, layer="notes"))
             cx += col.width_mm
         out.append(Rect(x, top, self.width, y - top, stroke=INK, width=0.35, layer="notes"))
         y += sz
@@ -697,7 +706,7 @@ def view_title(x: float, y: float, title: str, number: str, sheet: str, s: Scale
     r = 4.5
     out: list = [Circle(x + r, y + r + 0.5, r, fill=PAPER_COLOR, stroke=INK, width=0.35,
                         layer="notes"),
-                 Line(x, y + r + 0.5, x + 2 * r, y + r + 0.5, color=INK, width=0.25,
+                 Line(x, y + r + 0.5, x + 2 * r, y + r + 0.5, stroke=INK, width=0.25,
                       layer="notes"),
                  Text(x + r, y + r - 1.6, number or "–", 2.8, color=INK, layer="notes"),
                  Text(x + r, y + r + 2.6, sheet, 1.9, color=INK, layer="notes")]  # fmt: skip
@@ -705,7 +714,7 @@ def view_title(x: float, y: float, title: str, number: str, sheet: str, s: Scale
     head = title.upper()
     w = text_width(head, 3.2)
     out += [Text(tx, y + 3.0, head, 3.2, color=INK, anchor="start", layer="notes"),
-            Line(tx, y + 5.4, tx + max(w, 40), y + 5.4, color=INK, width=0.5, layer="notes"),
+            Line(tx, y + 5.4, tx + max(w, 40), y + 5.4, stroke=INK, width=0.5, layer="notes"),
             Text(tx, y + 8.2, f"SCALE: {s.label}", 2.2, color=INK, anchor="start",
                  layer="notes")]  # fmt: skip
     if graphic and not s.nts:
@@ -751,7 +760,7 @@ def swatch(fill: str, stroke: str = INK, dash: bool = False) -> list:
 
 def stroke_sample(color: str, width: float = 0.5, dash: bool = False) -> list:
     """A legend sample: a line."""
-    return [Line(0, 2.5, 12, 2.5, color=color, width=width, dash=dash)]
+    return [Line(0, 2.5, 12, 2.5, stroke=color, width=width, dash=dash)]
 
 
 def notes_block(title: str, notes: list[str], x: float, y: float, width: float,
@@ -964,8 +973,8 @@ class SheetSet:
         rows = max(4, round(h / 100) // 2 * 2)
         for i in range(cols + 1):
             xx = x + w * i / cols
-            out += [Line(xx, y, xx, y - 3, color=INK, width=0.35, layer="frame"),
-                    Line(xx, y + h, xx, y + h + 3, color=INK, width=0.35,
+            out += [Line(xx, y, xx, y - 3, stroke=INK, width=0.35, layer="frame"),
+                    Line(xx, y + h, xx, y + h + 3, stroke=INK, width=0.35,
                          layer="frame")]  # fmt: skip
             if i < cols:
                 label = str(cols - i)
@@ -974,8 +983,8 @@ class SheetSet:
                         Text(cx, y + h + 2.6, label, 2.0, color=INK, layer="frame")]  # fmt: skip
         for j in range(rows + 1):
             yy = y + h * j / rows
-            out += [Line(x, yy, x - 3, yy, color=INK, width=0.35, layer="frame"),
-                    Line(x + w, yy, x + w + 3, yy, color=INK, width=0.35,
+            out += [Line(x, yy, x - 3, yy, stroke=INK, width=0.35, layer="frame"),
+                    Line(x + w, yy, x + w + 3, yy, stroke=INK, width=0.35,
                          layer="frame")]  # fmt: skip
             if j < rows:
                 label = "ABCDEFGHJKLMNP"[rows - 1 - j]
@@ -993,13 +1002,13 @@ class SheetSet:
         x = bx + bw - w
         y0, y1 = by, by + bh
         tb = "frame"
-        out: list = [Line(x, y0, x, y1, color=INK, width=0.7, layer=tb)]
+        out: list = [Line(x, y0, x, y1, stroke=INK, width=0.7, layer=tb)]
         pad = 2.5
         tw = w - 2 * pad
         y = y0
 
         def rule(yy: float, weight: float = 0.35):
-            out.append(Line(x, yy, x + w, yy, color=INK, width=weight, layer=tb))
+            out.append(Line(x, yy, x + w, yy, stroke=INK, width=weight, layer=tb))
 
         def label(text: str, yy: float):
             out.append(Text(x + pad, yy, text.upper(), 1.8, color=MUTED, anchor="start",
@@ -1023,7 +1032,7 @@ class SheetSet:
         for i, name in enumerate(pr.stamps):
             sx = x + i * sw
             if i:
-                out.append(Line(sx, y, sx, y + stamp_h, color=INK, width=0.25, layer=tb))
+                out.append(Line(sx, y, sx, y + stamp_h, stroke=INK, width=0.25, layer=tb))
             out.append(Text(sx + sw / 2, y + 3.5, f"{name} STAMP", 1.8, color=MUTED, layer=tb))
             out.append(Circle(sx + sw / 2, y + stamp_h / 2 + 2, min(sw, stamp_h) * 0.36,
                               stroke="#c3c2b7", width=0.18, dash=True, layer=tb))  # fmt: skip
@@ -1050,7 +1059,7 @@ class SheetSet:
         shown = [r for r in self.revisions if wanted is None or r.name in wanted]
         slots = max(6, len(shown))
         for i in range(slots):
-            out.append(Line(x + pad, y + 3.6, x + w - pad, y + 3.6, color="#c3c2b7", width=0.13,
+            out.append(Line(x + pad, y + 3.6, x + w - pad, y + 3.6, stroke="#c3c2b7", width=0.13,
                             layer=tb))  # fmt: skip
             if i < len(shown):
                 r = shown[i]
@@ -1121,7 +1130,7 @@ class SheetSet:
             Text(x + 10, y + 61, pr.address, 3.2, color=MUTED, anchor="start"),
             Text(x + 10, y + 74, f"{pr.issue.upper()} · {pr.date}", 4.0, color=INK,
                  anchor="start"),
-            Line(x + 10, y + 80, x + w * 0.55, y + 80, color=INK, width=0.7),
+            Line(x + 10, y + 80, x + w * 0.55, y + 80, stroke=INK, width=0.7),
             Text(x + 10, y + 88, f"PROJECT NO. {pr.number}", 3.2, color=INK, anchor="start"),
             Text(x + 10, y + 95, pr.firm, 3.2, color=INK, anchor="start"),
         ]  # fmt: skip

@@ -235,7 +235,7 @@ class _Chart:
                     x, y = 0.0, y + f * 1.5
                 cy = y + f / 2
                 if line:
-                    out.append(Line(x, cy, x + sw * 1.6, cy, color=color, width=0.5,
+                    out.append(Line(x, cy, x + sw * 1.6, cy, stroke=color, width=0.5,
                                     dash=s.dash or None, layer="labels"))  # fmt: skip
                     tx = x + sw * 1.6 + f * 0.5
                 else:
@@ -265,7 +265,7 @@ class _Chart:
             p = pos(t)
             if axis.grid:
                 coords = (p, a, p, b) if across else (a, p, b, p)
-                out.append(Line(*coords, color=GRID, width=0.15, layer="grid"))
+                out.append(Line(*coords, stroke=GRID, width=0.15, layer="grid"))
             if across:
                 out.append(Text(p, b + f * 0.9, axis.text(t), f * 0.9, color=MUTED,
                                 layer=annotation("grid")))  # fmt: skip
@@ -452,7 +452,7 @@ class BarChart(_Chart):
                 out.append(self._end_label(ax.text(total), end, mid, total < 0, "data/labels"))
         # the baseline over the bars' feet
         coords = (base, y0, base, y1) if self.across else (x0, base, x1, base)
-        out.append(Line(*coords, color=MUTED, width=0.3, layer="grid"))
+        out.append(Line(*coords, stroke=MUTED, width=0.3, layer="grid"))
         return out
 
     def _end_label(self, text: str, end: float, mid: float, negative: bool, layer: str):
@@ -553,7 +553,7 @@ class LineChart(_Chart):
         self._value_grid(out, ya, ticks, ypos, False, x0, x1)
         for x, text in xticks:
             if xa.grid and not self.labeled:
-                out.append(Line(x, y0, x, y1, color=GRID, width=0.15, layer="grid"))
+                out.append(Line(x, y0, x, y1, stroke=GRID, width=0.15, layer="grid"))
             out.append(Text(x, y1 + f * 0.9, text, f * 0.9, color=MUTED,
                             layer=annotation("grid")))  # fmt: skip
         if ya.title:
@@ -562,7 +562,7 @@ class LineChart(_Chart):
         if xa.title:
             out.append(Text((x0 + x1) / 2, y1 + f * 2.5, xa.title, f, color=INK,
                             layer=annotation("grid")))  # fmt: skip
-        out.append(Line(x0, y1, x1, y1, color=MUTED, width=0.3, layer="grid"))
+        out.append(Line(x0, y1, x1, y1, stroke=MUTED, width=0.3, layer="grid"))
 
         lines: list = []
         dots: list = []

@@ -359,8 +359,8 @@ def compare(old, new, *, tolerance: float = 0.01, gap: float | None = None,
     Examples
     --------
     >>> from ictdesigntools.draw import Drawing, Line
-    >>> a = Drawing().add(Line(0, 0, 10, 0, color="#000"))
-    >>> b = Drawing().add(Line(0, 0, 12, 0, color="#000"))
+    >>> a = Drawing().add(Line(0, 0, 10, 0, stroke="#000"))
+    >>> b = Drawing().add(Line(0, 0, 12, 0, stroke="#000"))
     >>> [c.status for c in compare(a, b).changes]
     ['changed']
     >>> bool(compare(a, a))
@@ -623,7 +623,7 @@ def _look(p: Part, drawing: Drawing, tolerance: float) -> tuple:
     """What a part looks like wherever it is: its kind, text and style."""
     it = p.shape
     if isinstance(it, Ring):
-        return ("Ring", it.color, it.bore, it.edge)
+        return ("Ring", it.stroke, it.bore, it.edge)
     return (type(it).__name__, getattr(it, "text", ""), signature(p, drawing, tolerance)[3])
 
 
@@ -1160,7 +1160,7 @@ def recolor(p: Part, drawing: Drawing, role: str, fill: bool = True) -> list:
         return [Line(*s, width=drawing.stroke * 0.5, style=f"diff-{role}-line")
                 for s in earth_strokes(it)]  # fmt: skip
     if isinstance(it, Ring):
-        return [replace(it, color=color, bore="#ffffff" if role == "same" else _tint(color),
+        return [replace(it, stroke=color, bore="#ffffff" if role == "same" else _tint(color),
                         edge=color if it.edge else None, cad_color=True, layer="0",
                         meta=Meta(), title="", style="")]  # fmt: skip
     s = drawing.style(it)
@@ -1168,7 +1168,7 @@ def recolor(p: Part, drawing: Drawing, role: str, fill: bool = True) -> list:
         return [replace(it, color=None, style=f"diff-{role}-line", layer="0", meta=Meta())]
     if isinstance(it, Line):
         width = s.width if s.width is not None else drawing.stroke
-        return [replace(it, color=None, width=width, dash=s.dash, style=f"diff-{role}-line",
+        return [replace(it, stroke=None, width=width, dash=s.dash, style=f"diff-{role}-line",
                         layer="0", meta=Meta())]  # fmt: skip
     filled = fill and getattr(s, "fill", None) and isinstance(it, (Rect, Circle, Polygon))
     kind = "fill" if filled else "line"
@@ -1304,7 +1304,7 @@ def _arrow(c: Change, unit: float, font: float, color: str, units: str) -> list:
     m = c.motion
     x1, y1 = m.x_mm, m.y_mm
     x2, y2 = x1 + m.dx_mm, y1 + m.dy_mm
-    line = Line(x1, y1, x2, y2, color=color, width=unit * 0.08, dash=True, arrow="end")
+    line = Line(x1, y1, x2, y2, stroke=color, width=unit * 0.08, dash=True, arrow="end")
     text = m.describe(units).replace("; ", ", ")
     angle = math.degrees(math.atan2(-(y2 - y1), x2 - x1))
     if angle > 90 or angle < -90:

@@ -209,7 +209,7 @@ def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None, *,
 
                 hatch(it, s, arc_path)
             elif isinstance(it, Ring):
-                color = it.color if it.cad_color else None
+                color = it.stroke if it.cad_color else None
                 for r in (it.r_outer, it.r_inner):
                     space.add_circle(P(it.cx, it.cy), radius(r, it),
                                      dxfattribs=attrs(it, None, color))  # fmt: skip
@@ -253,13 +253,14 @@ def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None, *,
                 else:
                     base = ((it.x1 + it.x2) / 2, it.y1 - it.offset)
                     angle = 0.0
+                dfont = it.size or font
                 dim = space.add_linear_dim(
                     base=world.apply(*base), p1=world.apply(it.x1, it.y1),
                     p2=world.apply(it.x2, it.y2), angle=angle + t.rotation, text=it.text,
                     dxfattribs=attrs(it),
-                    override={"dimtxt": font * 0.7 * k, "dimasz": font * 0.5 * k,
-                              "dimexe": font * 0.3 * k, "dimexo": font * 0.2 * k,
-                              "dimtsz": font * 0.4 * k, "dimgap": font * 0.2 * k},
+                    override={"dimtxt": dfont * 0.7 * k, "dimasz": dfont * 0.5 * k,
+                              "dimexe": dfont * 0.3 * k, "dimexo": dfont * 0.2 * k,
+                              "dimtsz": dfont * 0.4 * k, "dimgap": dfont * 0.2 * k},
                 )  # fmt: skip
                 dim.render()
             else:

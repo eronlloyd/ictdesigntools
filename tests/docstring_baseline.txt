@@ -21,7 +21,6 @@ ictdesigntools.draw.drawing.shape_bounds
 ictdesigntools.draw.dxf.block_name
 ictdesigntools.draw.graph.Edge
 ictdesigntools.draw.shapes.Circle
-ictdesigntools.draw.shapes.Line
 ictdesigntools.draw.shapes.Rect
 ictdesigntools.draw.transform.Transform
 ictdesigntools.draw.transform.rotate

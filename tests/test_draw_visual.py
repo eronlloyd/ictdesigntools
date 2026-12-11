@@ -76,7 +76,7 @@ def shapes() -> Drawing:
         Polyline(((40, 40), (50, 55), (60, 40), (70, 55)), stroke="#1f5fd1", width=0.8),
         Arc(85, 50, 10, 0, 225, stroke="#0b0b0b", width=0.6),
         Line(5, 70, 45, 70, arrow="end"),
-        Line(50, 70, 95, 70, arrow="both", dash=True, color="#d7263d"),
+        Line(50, 70, 95, 70, arrow="both", dash=True, stroke="#d7263d"),
     ).fit(3)
 
 
@@ -90,7 +90,7 @@ def text() -> Drawing:
     d.add(Text(50, 75, "Small 2 mm · µ ± × ⌀ −", 2), Text(50, 85, "Large 6 mm", 6))
     for k, valign in enumerate(("top", "middle", "bottom", "baseline")):  # each on the red line
         x = 4 + k * 24
-        d.add(Line(x, 105, x + 18, 105, color="#d7263d", width=0.2),
+        d.add(Line(x, 105, x + 18, 105, stroke="#d7263d", width=0.2),
               Text(x, 105, f"{valign}\nline two", 3, anchor="start", valign=valign))  # fmt: skip
     d.add(Text(50, 125, "Rotated\nthree\nlines", 3, rotate=20, line_spacing=1.5))
     return d.fit(4)
@@ -120,7 +120,7 @@ def layers() -> Drawing:
                         "notes": hidden})  # fmt: skip
     return d.add(
         Rect(0, 0, 40, 20, fill="#d9d6cf", layer="equipment"),
-        Line(0, 10, 80, 10, color="#e8710a", width=1.0, layer="cabling"),
+        Line(0, 10, 80, 10, stroke="#e8710a", width=1.0, layer="cabling"),
         Text(60, 6, "Hidden label", 4, layer="cabling/labels"),
         Text(20, 30, "Hidden note", 4, layer="notes"),
         Rect(50, 0, 30, 20, stroke="#000", layer="equipment"),

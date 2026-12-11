@@ -201,7 +201,7 @@ def test_a_solid_hatch_adds_no_strokes():
 
 
 def test_arrowheads_are_filled_in_the_lines_color():
-    _line, start, end = lower(Drawing().add(Line(0, 0, 10, 0, color="#d7263d", arrow="both")))
+    _line, start, end = lower(Drawing().add(Line(0, 0, 10, 0, stroke="#d7263d", arrow="both")))
     assert start.role == end.role == "arrow"
     assert start.fill == end.fill == "#d7263d" and start.stroke is None and start.closed
 
@@ -342,7 +342,7 @@ def test_the_cached_look_of_a_shape_matches_working_it_out_each_time(theme):
     shapes = (Rect(0, 0, 1, 1, style="wall"), Circle(0, 0, 1, fill="#fff", stroke="#000"),
               Polygon(((0, 0), (1, 0), (1, 1)), style="wall", dash=False),
               Polyline(((0, 0), (1, 1))), Arc(0, 0, 1, 0, 90, stroke="#f00", width=2.0),
-              Line(0, 0, 1, 1, color="#0f0", dash=True, style="wall"),
+              Line(0, 0, 1, 1, stroke="#0f0", dash=True, style="wall"),
               Text(0, 0, "x", 1, color="#00f", style="wall"), Rect(0, 0, 1, 1))  # fmt: skip
     for it in shapes:
         named = d.styles.get(it.style) if it.style else None

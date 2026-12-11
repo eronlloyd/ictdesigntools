@@ -224,7 +224,7 @@ _OWN: dict[type, tuple] = {
                lambda v: Style(stroke=v[0], width=v[1], dash=v[2])),
     Arc: (attrgetter("stroke", "width", "dash"),
           lambda v: Style(stroke=v[0], width=v[1], dash=v[2])),
-    Line: (attrgetter("color", "width", "dash"),
+    Line: (attrgetter("stroke", "width", "dash"),
            lambda v: Style(stroke=v[0], width=v[1], dash=v[2])),
     Text: (attrgetter("color"), lambda v: Style(color=v)),
 }  # fmt: skip
@@ -507,7 +507,9 @@ def earth_pieces(e: Earth) -> list[tuple[float, float, float, float]]:
 
 
 def dim_geometry(d: Dim, font: float):
-    """Dimension line, extension lines, tick marks and text position (x, y, rotation)."""
+    """Dimension line, extension lines, tick marks and text position (x, y, rotation); the
+    dimension's own ``size`` replaces ``font``."""
+    font = d.size or font
     s = 1.0 if d.offset >= 0 else -1.0
     if d.vertical:
         x = d.x1 + d.offset

@@ -389,7 +389,10 @@ class _Lowering:
 
     def earth(self, it: Earth, layer: str, out: list) -> None:
         segs = tuple(s for a, b, c, e in earth_strokes(it) for s in (("M", a, b), ("L", c, e)))
-        out.append(PathOp(segs, layer, stroke=SOIL, width=self.sw * 0.5, source=it))
+        base = self.named(it)
+        stroke = (base and base.stroke) or SOIL
+        width = base.width if base and base.width is not None else self.sw * 0.5
+        out.append(PathOp(segs, layer, stroke=stroke, width=width, source=it))
 
     def rect(self, it: Rect, layer: str, out: list) -> None:
         self.closed(it, rect(it.x, it.y, it.w, it.h, it.rx), layer, out,
@@ -429,7 +432,7 @@ class _Lowering:
                           element=("circle", cx, cy, r), **look)  # fmt: skip
 
         parts = [part(it.r_inner, "bore", fill=it.bore),
-                 part(mid, "band", stroke=it.color, width=band)]  # fmt: skip
+                 part(mid, "band", stroke=it.stroke, width=band)]  # fmt: skip
         if it.edge:
             parts += [part(r, "edge", stroke=it.edge, width=self.sw * 0.6)
                       for r in (it.r_outer, it.r_inner)]  # fmt: skip
@@ -441,13 +444,29 @@ class _Lowering:
         out.append(self.text(it.x, it.y, it.text, it.size, s.color, it.anchor, it.rotate, layer,
                              it, it.valign, it.line_spacing))  # fmt: skip
 
+    def named(self, it) -> Style | None:
+        """What a shape's named style sets (the theme's over the drawing's), or None."""
+        name = getattr(it, "style", "")
+        if not name:
+            return None
+        base, themed = self.d.styles.get(name), self.theme.get(name) if self.theme else None
+        return themed.over(base or Style()) if themed is not None else base
+
     def dim(self, it: Dim, layer: str, out: list) -> None:
-        font = self.d.font
-        line, ext, ticks, (tx, ty, rot) = dim_geometry(it, font)
+        font = it.size or self.d.font
+        line, ext, ticks, (tx, ty, rot) = dim_geometry(it, self.d.font)
         strokes = (line, *ext, *ticks)
         segs = tuple(s for a, b, c, e in strokes for s in (("M", a, b), ("L", c, e)))
-        out.append(PathOp(segs, layer, stroke=MUTED, width=self.sw, source=it))
-        out.append(self.text(tx, ty, it.text, font, MUTED, "middle", rot, layer, it))
+        base = self.named(it)
+        if base is None:
+            stroke, width, dash, color = MUTED, self.sw, (), MUTED
+        else:
+            stroke = base.stroke or MUTED
+            width = base.width if base.width is not None else self.sw
+            dash = dash_pattern(base, width, self.sw) if base.dash or base.linetype else ()
+            color = base.color or MUTED
+        out.append(PathOp(segs, layer, stroke=stroke, width=width, dash=dash, source=it))
+        out.append(self.text(tx, ty, it.text, font, color, "middle", rot, layer, it))
 
     def look(self, s: Style) -> tuple:
         """A style as a path draws it: fill, opacity, stroke, width and dash pattern; drawings

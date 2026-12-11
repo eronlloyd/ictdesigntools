@@ -67,7 +67,7 @@ def test_every_shape_draws():
     d.add(
         Rect(1, 1, 10, 6, fill="#eee", stroke="#000", rx=1),
         Circle(20, 5, 3, fill="#0a0"),
-        Ring(30, 5, 3, 2, color="#fc0", edge="#000"),
+        Ring(30, 5, 3, 2, stroke="#fc0", edge="#000"),
         Polygon(((40, 2), (46, 2), (43, 8)), fill="#a0a"),
         Polyline(((1, 12), (10, 16), (20, 12)), style="thin"),
         Arc(30, 15, 4, 0, 180, stroke="#00a"),

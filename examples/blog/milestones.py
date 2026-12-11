@@ -101,12 +101,12 @@ def pull_tension() -> Drawing:
 
     for n in range(0, int(top_n) + 1, 20):
         y = xy(0, n)[1]
-        d.add(Line(0, y, w, y, color=GRID, width=0.2))
+        d.add(Line(0, y, w, y, stroke=GRID, width=0.2))
         d.add(Text(-2, y + 1.2, f"{n}", 3.2, color=MUTED, anchor="end"))
     for m in range(0, int(length) + 1, 40):
         x = xy(m, 0)[0]
         d.add(Text(x, h + 5, f"{m}", 3.2, color=MUTED))
-    d.add(Line(0, h, w, h, color=INK, width=0.3), Line(0, 0, 0, h, color=INK, width=0.3))
+    d.add(Line(0, h, w, h, stroke=INK, width=0.3), Line(0, 0, 0, h, stroke=INK, width=0.3))
     d.add(Text(w / 2, h + 11, "Distance from end A (m)", 3.5, color=INK))
     d.add(Text(-12, h / 2, "Tension (N)", 3.5, color=INK, rotate=90))
 
@@ -126,7 +126,7 @@ def pull_tension() -> Drawing:
                    3.4, color=color, anchor="end" if forward else "start"))  # fmt: skip
     for at in (120, 200):
         x = xy(at, 0)[0]
-        d.add(Line(x, 0, x, h, color=MUTED, width=0.25, dash=True))
+        d.add(Line(x, 0, x, h, stroke=MUTED, width=0.25, dash=True))
         d.add(Text(x + 1.5, h - 3, "90° sweep", 3.0, color=MUTED, anchor="start"))
     return d.fit(8)
 

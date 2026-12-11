@@ -200,4 +200,4 @@ def test_path_drawing(doc):
     assert "2 mated pairs" in texts
     lines = [it for it in d.items if getattr(it, "layer", "") == "cabling" and hasattr(it, "x1")]
     assert len(lines) == 3
-    assert {it.color for it in lines} == {"#009E73"} and all(it.dash for it in lines)
+    assert {it.stroke for it in lines} == {"#009E73"} and all(it.dash for it in lines)
