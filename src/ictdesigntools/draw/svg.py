@@ -12,16 +12,18 @@ name as ``data-layer`` (for a page's script or stylesheet) and an id from its na
 nested inside their parent. Other SVG viewers draw the groups as usual.
 """
 
+import math
 import re
 from xml.sax.saxutils import escape, quoteattr
 
 from .drawing import SEP, Drawing
 from .lower import (
     NO_META,
+    ClipOp,
     GroupOp,
     PathOp,
     TextOp,
-    flatten,
+    as_rect,
     lower,
     lower_items,
 )
@@ -110,6 +112,7 @@ class _Renderer:
     def __init__(self, drawing: Drawing, theme, prefix: str, class_prefix: str | None):
         self.d, self.theme, self.prefix = drawing, theme, prefix
         self.class_prefix = class_prefix
+        self.clips = 0
 
     def cls(self, source) -> str:
         """The class attribute for a shape's named style, when classes are on."""
@@ -133,8 +136,20 @@ class _Renderer:
                 out.append(_text(op, attrs, getattr(op.source, "title", "")))
             elif isinstance(op, GroupOp):
                 self.group(op, out)
-            else:  # a ClipOp: not written as a clip yet
-                self.ops(op.items, out)
+            else:
+                self.clip(op, out)
+
+    def clip(self, op: ClipOp, out: list[str]) -> None:
+        """What a clip holds, in a group drawn through a ``<clipPath>`` of the clip's path."""
+        self.clips += 1
+        key = f"{self.prefix}clip-{self.clips}"
+        box = as_rect(op.segments)
+        shape = (f'<rect x="{_f(box[0])}" y="{_f(box[1])}" width="{_f(box[2])}"'
+                 f' height="{_f(box[3])}"/>' if box and not box[4]
+                 else f'<path d="{_d(op.segments)}"/>')  # fmt: skip
+        out.append(f'<clipPath id="{key}">{shape}</clipPath><g clip-path="url(#{key})">')
+        self.ops(op.items, out)
+        out.append("</g>")
 
     def group(self, op: GroupOp, out: list[str]) -> None:
         tr = "" if op.transform.is_identity else f' transform="{op.transform.svg()}"'
@@ -210,23 +225,35 @@ class _Renderer:
 
 
 def _d(segments) -> str:
-    """A path's ``d``; arcs are drawn as the points of ``flatten``."""
+    """A path's ``d``, its arcs as ``A`` commands (a full circle as two half turns)."""
     out = []
-    pen = None
+    pen: tuple[float, float] | None = None
     for seg in segments:
         kind = seg[0]
         if kind in ("M", "L"):
             out.append(f"{kind}{_f(seg[1])} {_f(seg[2])}")
             pen = (seg[1], seg[2])
         elif kind == "A":
-            pts = flatten(((("M", *pen),) if pen else ()) + (seg,))[0][0]
+            _, cx, cy, r, start, sweep = seg
+            first = _on_circle(cx, cy, r, start)
             if pen is None:
-                out.append(f"M{_f(pts[0][0])} {_f(pts[0][1])}")
-            out += [f"L{_f(x)} {_f(y)}" for x, y in pts[1:]]
-            pen = pts[-1]
+                out.append(f"M{_f(first[0])} {_f(first[1])}")
+            elif math.dist(pen, first) > 1e-9:  # the line to the arc's start, as flatten draws
+                out.append(f"L{_f(first[0])} {_f(first[1])}")
+            parts = 2 if abs(sweep) >= 360 else 1
+            step = sweep / parts
+            flag = f"{int(abs(step) > 180)} {int(step < 0)}"  # large arc; clockwise on the page
+            for i in range(1, parts + 1):
+                pen = _on_circle(cx, cy, r, start + step * i)
+                out.append(f"A{_f(r)} {_f(r)} 0 {flag} {_f(pen[0])} {_f(pen[1])}")
         else:
             out.append("Z")
     return "".join(out)
+
+
+def _on_circle(cx: float, cy: float, r: float, degrees: float) -> tuple[float, float]:
+    a = math.radians(degrees)
+    return cx + r * math.cos(a), cy - r * math.sin(a)
 
 
 def _text(op: TextOp, attrs: str, title: str = "") -> str:

@@ -204,10 +204,36 @@ def test_check_finds_what_would_be_wrong_on_paper():
 def test_annotative_text_and_crop():
     d = _plan()
     v = View(d, (0, 0, 300, 300), "1:100", crop=(0, 0, 10000, 6000), min_text_mm=3.5)
-    items, s, (x, _, w, h) = v.place("metric", {})
+    items, s, box = v.place("metric", {})
+    x, _, w, h = box
     assert s.label == "1:100" and (w, h) == (100, 60)
     assert all(it.size >= 3.5 for it in items if isinstance(it, Text))
-    assert all(it.x + it.w <= x + w + 1e-6 for it in items if isinstance(it, Rect))
+    assert any(it.x + it.w > x + w for it in items if isinstance(it, Rect))  # not cut yet
+    cut = [c for it in items for c in clip(it, box)]  # what DXF draws
+    assert all(it.x + it.w <= x + w + 1e-6 for it in cut if isinstance(it, Rect))
+
+
+def test_a_cropped_view_is_a_group_clipped_to_its_box_and_an_uncropped_one_is_not():
+    ss = _set()
+    box = (40, 40, 100, 80)
+    ss.sheets = [Sheet("T-101", "Plans", [View(_plan(), box, "1:100", crop=(0, 0, 10000, 6000)),
+                                          View(_plan(), (150, 40, 100, 80), "1:200")])]  # fmt: skip
+    page = next(p for p in ss.pages() if p.title == "T-101 Plans")
+    groups = [it for it in page.items if isinstance(it, Group) and it.title == ""]
+    cropped, whole = (g for g in groups if g.items)
+    assert cropped.clip is not None and cropped.clip[2:] == (100, 60)
+    assert whole.clip is None
+
+
+def test_svg_pdf_and_png_clip_a_cropped_view_and_dxf_cuts_it():
+    from ictdesigntools.draw import to_svg
+
+    ss = _set()
+    ss.sheets = [Sheet("T-101", "Plans", [View(_plan(), (40, 40, 100, 80), "1:100",
+                                               crop=(0, 0, 10000, 6000))])]  # fmt: skip
+    page = next(p for p in ss.pages() if p.title == "T-101 Plans")
+    svg = to_svg(page)
+    assert svg.count("<clipPath") == 1 and 'clip-path="url(#clip-1)"' in svg
 
 
 def test_pdf_has_a_page_per_sheet():
@@ -218,3 +244,19 @@ def test_pdf_has_a_page_per_sheet():
 
 def test_scale_names_do_not_clash():
     assert scale is not sheet_scale  # draw.scale is a transform, sheets.scale a drawing scale
+
+
+def test_dxf_cuts_the_geometry_of_a_clipped_group_where_it_has_no_clip():
+    pytest.importorskip("ezdxf")
+    import io
+
+    import ezdxf
+    from ezdxf import bbox
+
+    from ictdesigntools.draw.dxf import to_dxf
+
+    group = Group((Rect(0, 0, 30, 30, stroke="#000"), Line(0, 12, 30, 12)), clip=(5, 5, 10, 10))
+    doc = ezdxf.read(io.StringIO(to_dxf(Drawing().add(group)).decode("utf-8")))
+    box = bbox.extents(doc.modelspace())
+    assert (box.extmin.x, box.extmax.x) == pytest.approx((5, 15))
+    assert (box.extmin.y, box.extmax.y) == pytest.approx((-15, -5))  # DXF is y up

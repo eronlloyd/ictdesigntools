@@ -167,7 +167,12 @@ def to_dxf(drawing: Drawing, theme: dict[str, Style] | None = None, *,
 
         for it in items:
             if isinstance(it, Group):
-                emit(space, it.items, t @ it.transform, drawing.layer_of(it, inherited), in_block)
+                kids = it.items
+                if it.clip is not None:  # CAD has no clip to use: cut the geometry
+                    from .sheets import clip
+
+                    kids = tuple(c for kid in kids for c in clip(kid, it.clip))
+                emit(space, kids, t @ it.transform, drawing.layer_of(it, inherited), in_block)
             elif isinstance(it, Use):
                 name = block_name(it.component)
                 on = layer(drawing.layer_of(it, inherited or "0"))

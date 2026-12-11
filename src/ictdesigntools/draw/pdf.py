@@ -158,8 +158,13 @@ def to_reportlab(drawing: Drawing, max_width: float, max_height: float,
                 if op.kind == "layer":
                     child = _marked(op.node.name, op.node.label, op.node.layer, child)
                 group.add(child)
-            else:  # a ClipOp: not lowered yet
-                build(op.items, group)
+            else:  # a ClipOp: the path clips what follows it in its group
+                child = RGroup()
+                clip = curves(op.segments)
+                clip.isClipPath, clip.fillColor, clip.strokeColor = 1, None, None
+                child.add(clip)
+                build(op.items, child)
+                group.add(child)
 
     build(lower(drawing, theme, layers), root)
     return out
