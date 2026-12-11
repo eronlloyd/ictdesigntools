@@ -15,6 +15,12 @@ between, including new data and functions that keep the API compatible.
   GB300 NVL72, Vera Rubin NVL72 and Rubin NVL8 from new keys in `data/superpods.toml`, which
   the tests check against each reference architecture's Table 4. DGX Rubin NVL8's compute
   fabric is now one plane, as its Table 4 gives it, and no longer provisional.
+- IEC names for fiber categories (#65). Every row of `data/fibers.toml` but G.651.1 gives its
+  name in IEC 60793-2-50 or IEC 60793-2-10 (`B-652.D`, `A1-OM4`) and the name the IEC used
+  before (`B1.3`, `A1a.3`), and `optical.media.fiber()` finds a category by either.
+- `Channel.loss(fiber=...)` (#65) budgets a channel's fiber with a category's own maximum
+  attenuation at the wavelength (`fiber="G.652.D"`, `"OM4"`) instead of the ANSI/TIA-568.3
+  cabled maximum, and refuses a category whose mode doesn't match the cable.
 - API consistency (#240). `Arc`, `Line` and `Text` take a `title`; `Dim` takes `style`, `title`,
   `meta` and `size` (its text height, the drawing's `font` when not set); `Earth` takes `style`
   (its stroke and width), `title` and `meta`. A named style gives a `Dim` its lines' stroke,
