@@ -48,7 +48,7 @@ the finished release.
 | Assemblies and channels | [`cabling.assemblies`](../../reference/cabling/assemblies.md) from a catalog, [`cabling.channels`](../../reference/cabling/channels.md) port to port with joins from [`parts.joins`](../../reference/parts/joins.md), drawn to scale with coils |
 | Polarity | [`cabling.polarity`](../../reference/cabling/polarity.md): TIA-568.3 methods A, B and universal, keyed adapters, pins and polish, checked end to end |
 | Identifiers | [`identifiers`](../../reference/identifiers.md): ANSI/TIA-606 names that parse back to what they name |
-| TRACE | [`cabling.trace`](../../reference/cabling/trace.md): the record as TOML or JSON with a JSON Schema, its checks, the patching schedule and path traces |
+| TRACE | [`cabling.trace`](../../reference/cabling/trace.md): the record as TOML or JSON with a JSON Schema, its checks, the patching schedule and path traces; [`cabling.racksheet`](../../reference/cabling/racksheet.md): rack sheets with gutters, a bus, net flags and their own checks |
 | Records and NetBox | `to_dict()` and `from_dict()` on every model, saved by [`serialize`](../../reference/serialize.md) with a JSON Schema each ([model records](../../standards/records.md)), and `to_netbox()` payloads for device types, port templates and cables |
 | Optical data | Fiber categories by ITU-T and IEC name in [`optical.media`](../../reference/optical/media.md), connector grades and splitter limits in [`optical.components`](../../reference/optical/components.md), and return loss for every fiber part |
 | Spaces | [`spaces.racks`](../../reference/spaces/racks.md), [`spaces.floor`](../../reference/spaces/floor.md) and [`spaces.hall`](../../reference/spaces/hall.md), with clearances and NetBox exports |
@@ -163,7 +163,32 @@ SRV-1 P1 \ AD03-42:11 | Type-B | 2 m
 
 ```
 
+### A rack sheet from the record
+
+The same record draws as a TRACE rack sheet, front and rear, to scale. Routes run through a
+gutter beside each rack and a bus over the row, within their turn budget, and the sheet checks
+itself (the [how-to guide](../../howto/rack-sheet.md) shows every option):
+
+```pycon
+>>> from ictdesigntools.cabling import trace
+>>> from ictdesigntools.cabling.racksheet import rack_sheet
+>>> doc = trace.load("row-a.trace.json")
+>>> sheet = rack_sheet(doc, ["AD02", "AD03"], scale="1:10")
+>>> sheet.drawing.desc
+'3 routed connections and 0 net flags on 2 racks, front and rear, at 1:10.'
+>>> sheet.problems
+[]
+>>> one = rack_sheet(doc, "AD02")
+>>> one.flags[0].to, one.flags[0].label
+('1DC.AD03-42:MPO1', 'AD02-42:MPO1 / AD03-42:MPO1')
+```
+
 ## Graphical results
+
+The rack sheet of racks AD02 and AD03, colored by plane, with the trunk between the racks
+over the bus:
+
+![The TRACE rack sheet of racks AD02 and AD03, front and rear, with the cords in each rack's gutter and the trunk over the bus](../images/trace-rack-sheet.svg)
 
 A path trace drawn from the record, colored by plane and dashed for multimode:
 

@@ -7,6 +7,10 @@ between, including new data and functions that keep the API compatible.
 
 ## Unreleased
 
+## 0.4.0 (2026-12-11)
+
+The *Connections* milestone: see the [release post](https://docs.ictdesign.tools/blog/2026/12/11/0-4-connections/).
+
 ### Added
 - TRACE rack sheets (#52): `cabling.racksheet.rack_sheet` draws racks front and rear from a
   TRACE record, to scale, with a gutter beside each rack and a bus over (or under) the row,
