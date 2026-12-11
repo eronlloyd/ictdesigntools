@@ -22,6 +22,19 @@ between, including new data and functions that keep the API compatible.
   A short rack identifier that matches two racks is refused; options after `racks` are
   keyword-only. `cabling.crossconnect.cross_connect` stays for drawings from a `Plant`
   without a record.
+- Model records (#41). Racks, rack types, device types, port templates, splice plans,
+  assemblies, cables, network topologies and planning graphs have `to_dict()` and
+  `from_dict()`, and `ictdesigntools.serialize` saves and loads any of them as JSON. Each
+  record starts with `format` and `schema`, so a reader knows the model and migrates an older
+  layout; fields keep their NetBox names and defaults are left out. Bad data raises
+  `SerializationError`, naming the field by its path (`devices[1].device_type.u_height`).
+  Each model's JSON Schema (`json_schema`, `schema_file`) ships in the package and on the docs
+  site. See [model records](https://docs.ictdesign.tools/standards/records/).
+- NetBox payloads (#41). `DeviceType.to_netbox()` gives the manufacturer, device type and its
+  rear and front port templates with NetBox 4.5 port mappings; `PortTemplate.to_netbox()` and
+  `Cable.to_netbox()` give port templates and a cable with its terminations and profile.
+- `NETBOX_CABLE_PROFILES` and `Profile.netbox` (#123): the slug when NetBox has the profile,
+  else `None`, so exports never send one NetBox refuses.
 - Storage, in-band and out-of-band fabrics for the DGX SuperPOD (#190). The new
   `network.frontend` builds the converged Ethernet fabric (compute, storage and management
   leaves under spines, uplinks shared by weighted ECMP) and the out-of-band network (a 1 GbE
@@ -35,6 +48,11 @@ between, including new data and functions that keep the API compatible.
 - `Channel.loss(fiber=...)` (#65) budgets a channel's fiber with a category's own maximum
   attenuation at the wavelength (`fiber="G.652.D"`, `"OM4"`) instead of the ANSI/TIA-568.3
   cabled maximum, and refuses a category whose mode doesn't match the cable.
+- Return loss along a channel (#66). Each fiber part in `data/joins.toml` gives the least
+  return loss of its mated pairs (ANSI/TIA-568.3 Annex A: 20 dB multimode, 40 dB single-mode
+  UPC, 60 dB APC) and of itself (a splitter body, a fusion splice), with a source.
+  `Channel.reflections()` lists them along one fiber path, by the polish of the plugs that
+  meet each part, and `Channel.return_loss_db()` combines them.
 - API consistency (#240). `Arc`, `Line` and `Text` take a `title`; `Dim` takes `style`, `title`,
   `meta` and `size` (its text height, the drawing's `font` when not set); `Earth` takes `style`
   (its stroke and width), `title` and `meta`. A named style gives a `Dim` its lines' stroke,

@@ -54,6 +54,7 @@ nav = [
     "standards/index.md",
     { "TRACE 1.0 (draft)" = "standards/trace.md" },
     { "TRACE records" = "standards/trace-format.md" },
+    { "Model records" = "standards/records.md" },
   ] },
   # reference: start
   { "Reference" = [
@@ -178,6 +179,7 @@ nav = [
     ] },
     { "cli" = "reference/cli.md" },
     { "identifiers" = "reference/identifiers.md" },
+    { "serialize" = "reference/serialize.md" },
     { "units" = "reference/units.md" },
     { "Data files" = [
       "reference/data/index.md",

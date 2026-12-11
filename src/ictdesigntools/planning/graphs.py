@@ -38,6 +38,9 @@ from collections import deque
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
+from ..serialize import SerializationError
+from ..serialize import from_dict as _from_dict
+from ..serialize import to_dict as _to_dict
 from ..spaces.capacity import CapacityPlan, CapacityReport, Problem, report
 from .fit import Fit
 
@@ -84,13 +87,86 @@ class Graph:
         return False
 
     def to_dict(self) -> dict:
-        """The graph as JSON-ready data: nodes with their ids, and edges."""
-        return {"name": self.name, "directed": self.directed,
-                "nodes": [{"id": k, **v} for k, v in self.nodes.items()],
-                "edges": [{"source": a, "target": b, **e} for a, b, e in self.edges]}  # fmt: skip
+        """The graph as JSON-ready data under a ``format`` and ``schema`` header
+        (``ictdesigntools.serialize``): its name, whether it is directed, its nodes with their
+        ids and its edges with their ``source`` and ``target``."""
+        return _to_dict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> Graph:
+        """A graph from ``to_dict`` data. Raises ``SerializationError``, a ``ValueError``
+        naming the node or edge that is wrong."""
+        return _from_dict(data, cls)
 
     def to_json(self) -> str:
+        """``to_dict()`` as JSON text."""
         return json.dumps(self.to_dict(), indent=1, ensure_ascii=False)
+
+    # The graph's own layout of its data, which serialize uses in place of the fields.
+    def _to_data(self) -> dict:
+        return {"name": self.name, "directed": self.directed,
+                "nodes": [{"id": k, **_plain(v)} for k, v in self.nodes.items()],
+                "edges": [{"source": a, "target": b, **_plain(e)}
+                          for a, b, e in self.edges]}  # fmt: skip
+
+    @classmethod
+    def _from_data(cls, data: dict, path: str) -> Graph:
+        if not isinstance(data, dict):
+            raise SerializationError(path, "expected an object (Graph).")
+        unknown = set(data) - {"name", "directed", "nodes", "edges"}
+        if unknown:
+            raise SerializationError(path, f"unknown field(s) {', '.join(sorted(unknown))} "
+                                           "for a Graph.")  # fmt: skip
+        if not isinstance(data.get("name"), str):
+            raise SerializationError("name", "missing or not text; a Graph needs it.")
+        directed = data.get("directed", True)
+        if not isinstance(directed, bool):
+            raise SerializationError("directed", "expected true or false.")
+        g = cls(data["name"], directed=directed)
+        for i, node in enumerate(data.get("nodes", [])):
+            where = f"nodes[{i}]"
+            if not isinstance(node, dict) or not isinstance(node.get("id"), str):
+                raise SerializationError(where, "a node is an object with a text id.")
+            if not isinstance(node.get("kind"), str):
+                raise SerializationError(f"{where}.kind", "missing; every node has a kind.")
+            if node["id"] in g.nodes:
+                raise SerializationError(f"{where}.id", f"“{node['id']}” is used twice.")
+            g.nodes[node["id"]] = {k: v for k, v in node.items() if k != "id"}
+        for i, edge in enumerate(data.get("edges", [])):
+            where = f"edges[{i}]"
+            if not isinstance(edge, dict):
+                raise SerializationError(where, "an edge is an object.")
+            for end in ("source", "target"):
+                if edge.get(end) not in g.nodes:
+                    raise SerializationError(
+                        f"{where}.{end}", f"{edge.get(end)!r} is not a node of the graph."
+                    )
+            g.edges.append(
+                (
+                    edge["source"],
+                    edge["target"],
+                    {k: v for k, v in edge.items() if k not in ("source", "target")},
+                )
+            )
+        return g
+
+    @classmethod
+    def _json_schema(cls) -> dict:
+        text = {"type": "string"}
+        return {"type": "object", "required": ["name"], "additionalProperties": False,
+                "properties": {
+                    "name": text, "directed": {"type": "boolean"},
+                    "nodes": {"type": "array", "items": {
+                        "type": "object", "required": ["id", "kind"],
+                        "properties": {"id": text, "kind": text}}},
+                    "edges": {"type": "array", "items": {
+                        "type": "object", "required": ["source", "target"],
+                        "properties": {"source": text, "target": text}}}}}  # fmt: skip
+
+
+def _plain(attrs: dict) -> dict:
+    """Attributes as JSON values: tuples as lists, nested all the way down."""
+    return json.loads(json.dumps(attrs))
 
 
 def _box(outline) -> tuple[float, float, float, float]:

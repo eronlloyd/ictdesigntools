@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.ictdesign.tools/schemas/port-template-1.schema.json",
+  "title": "ictdesigntools port-template, schema 1",
+  "description": "A NetBox front or rear port template: ``count`` ports of a NetBox port ``type`` (such as ``8p8c``, ``lc``, ``sn``, ``mpo`` or ``f``), named by ``name`` with ``{n}`` for the number, each with ``positions`` fibers or circuits behind it (12 for an MPO-12 rear port). A port is one connector, as in NetBox: a duplex LC pair is two ports. ``connector`` names the footprint in ``data/connectors.toml`` for a type NetBox has no slug for, such as MMC (``type=\"other\", connector=\"mmc\"``).",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "ictdesigntools.port-template"
+    },
+    "schema": {
+      "const": 1
+    },
+    "type": {
+      "type": "string"
+    },
+    "count": {
+      "type": "integer"
+    },
+    "name": {
+      "type": "string"
+    },
+    "positions": {
+      "type": "integer"
+    },
+    "connector": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "format",
+    "schema",
+    "type"
+  ],
+  "additionalProperties": false
+}
