@@ -22,6 +22,13 @@ between, including new data and functions that keep the API compatible.
   A short rack identifier that matches two racks is refused; options after `racks` are
   keyword-only. `cabling.crossconnect.cross_connect` stays for drawings from a `Plant`
   without a record.
+- Storage, in-band and out-of-band fabrics for the DGX SuperPOD (#190). The new
+  `network.frontend` builds the converged Ethernet fabric (compute, storage and management
+  leaves under spines, uplinks shared by weighted ECMP) and the out-of-band network (a 1 GbE
+  switch per rack under OOB spines). `superpod_ethernet` and `superpod_oob` build them for
+  GB300 NVL72, Vera Rubin NVL72 and Rubin NVL8 from new keys in `data/superpods.toml`, which
+  the tests check against each reference architecture's Table 4. DGX Rubin NVL8's compute
+  fabric is now one plane, as its Table 4 gives it, and no longer provisional.
 - IEC names for fiber categories (#65). Every row of `data/fibers.toml` but G.651.1 gives its
   name in IEC 60793-2-50 or IEC 60793-2-10 (`B-652.D`, `A1-OM4`) and the name the IEC used
   before (`B1.3`, `A1a.3`), and `optical.media.fiber()` finds a category by either.
