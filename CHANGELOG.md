@@ -21,6 +21,11 @@ between, including new data and functions that keep the API compatible.
 - `Channel.loss(fiber=...)` (#65) budgets a channel's fiber with a category's own maximum
   attenuation at the wavelength (`fiber="G.652.D"`, `"OM4"`) instead of the ANSI/TIA-568.3
   cabled maximum, and refuses a category whose mode doesn't match the cable.
+- Return loss along a channel (#66). Each fiber part in `data/joins.toml` gives the least
+  return loss of its mated pairs (ANSI/TIA-568.3 Annex A: 20 dB multimode, 40 dB single-mode
+  UPC, 60 dB APC) and of itself (a splitter body, a fusion splice), with a source.
+  `Channel.reflections()` lists them along one fiber path, by the polish of the plugs that
+  meet each part, and `Channel.return_loss_db()` combines them.
 - API consistency (#240). `Arc`, `Line` and `Text` take a `title`; `Dim` takes `style`, `title`,
   `meta` and `size` (its text height, the drawing's `font` when not set); `Earth` takes `style`
   (its stroke and width), `title` and `meta`. A named style gives a `Dim` its lines' stroke,
