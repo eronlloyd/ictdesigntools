@@ -731,10 +731,17 @@ class TestSvgElements:
         svg = to_svg(d)
         assert [svg.count(f"<{tag} ") for tag in ("rect", "circle", "line", "path")] == [1, 1, 1, 1]
 
-    def test_arcs_are_still_written_as_polylines(self):
-        svg = to_svg(Drawing().add(Arc(5, 5, 3, 0, 90, stroke="#000")))
-        d = svg[svg.index(' d="') + 4 :].split('"')[0]
-        assert d.count("L") == 18 and "A" not in d  # 72 steps a turn, a quarter turn
+    def test_an_arc_is_one_arc_command_and_a_full_turn_is_two(self):
+        svg = to_svg(Drawing().add(Arc(5, 5, 3, 30, 300, stroke="#000"), Arc(20, 5, 3, 0, 360)))
+        assert 'd="M7.5981 3.5A3 3 0 1 0 6.5 7.5981"' in svg  # 270° counter-clockwise: large
+        assert 'd="M23 5A3 3 0 0 0 17 5A3 3 0 0 0 23 5"' in svg  # two half turns
+        assert "L" not in svg[svg.index("<path") : svg.index("</svg>")]
+
+    def test_a_clip_is_a_clip_path_around_its_group(self):
+        group = Group((Rect(0, 0, 20, 20, fill="#f00"),), clip=(5, 5, 6, 6))
+        svg = to_svg(Drawing().add(group), id_prefix="a-")
+        assert '<clipPath id="a-clip-1"><rect x="5" y="5" width="6" height="6"/></clipPath>' in svg
+        assert '<g clip-path="url(#a-clip-1)"><rect x="0" y="0" width="20" height="20"' in svg
 
     def test_a_hatch_is_a_path_of_strokes_after_its_shape(self):
         d = Drawing(styles={"h": Style(fill="#fff", stroke="#000", hatch=Hatch("ANSI31"))})

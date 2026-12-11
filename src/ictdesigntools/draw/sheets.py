@@ -569,7 +569,9 @@ class View:
     def place(
         self, system: str, styles: dict[str, Style], min_width: float = 0.0
     ) -> tuple[list, Scale, Box]:
-        """The view's shapes on the sheet, its scale, and the box the drawing takes."""
+        """The view's shapes on the sheet, its scale, and the box the drawing takes. A cropped
+        view's shapes reach past its box: draw them in a ``Group`` with ``clip=box`` (``clip``
+        cuts them to it where there is no clip)."""
         x, y, w, h = self.box
         room = h - (self.TITLE_MM if self.title else 0)
         fx, fy, fw, fh = self.frame()
@@ -583,8 +585,6 @@ class View:
             items = [replace(it, size=self.min_text_mm)
                      if isinstance(it, Text) and it.size < self.min_text_mm else it
                      for it in items]  # fmt: skip
-        if self.crop:
-            items = [c for it in items for c in clip(it, (ox, oy, pw, ph))]
         return items, s, (ox, oy, pw, ph)
 
 
@@ -937,8 +937,8 @@ class SheetSet:
         for v in sheet.views:
             for name, lay in v.drawing.layers.items():  # the view's layers, as it declared them
                 d.layers.setdefault(name, lay)
-            items, s, _ = v.place(self.system, styles, self.min_line_mm)
-            d.add(Group(tuple(items), title=v.title))
+            items, s, box = v.place(self.system, styles, self.min_line_mm)
+            d.add(Group(tuple(items), title=v.title, clip=box if v.crop else None))
             if v.title:
                 bx, by, _, bh = v.box
                 d.add(*view_title(bx, by + bh - View.TITLE_MM + 2, v.title, v.number,
@@ -1126,8 +1126,8 @@ class SheetSet:
             Text(x + 10, y + 95, pr.firm, 3.2, color=INK, anchor="start"),
         ]  # fmt: skip
         for v in sheet.views:  # a rendering, a location map or a key plan
-            items, s, _ = v.place(self.system, styles, self.min_line_mm)
-            out.append(Group(tuple(items), title=v.title))
+            items, s, box = v.place(self.system, styles, self.min_line_mm)
+            out.append(Group(tuple(items), title=v.title, clip=box if v.crop else None))
             if v.title:
                 bx, by, _, bh = v.box
                 out += view_title(bx, by + bh - View.TITLE_MM + 2, v.title, v.number,

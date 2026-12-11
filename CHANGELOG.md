@@ -8,6 +8,10 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Native arcs and clip paths (#240). `Group` has a `clip` box. SVG writes a `<clipPath>`, PDF a
+  clip path and PNG a mask, so each clips the shapes as drawn; DXF cuts the geometry. SVG writes
+  arcs and circles as `A` commands, and PNG picks the number of steps for an arc from its size
+  on the page, so large circles stay round and small ones take fewer points.
 - `draw.lower` (#240), the first step of the lowering pass: `lower()` turns a drawing into
   four primitives (`PathOp`, `TextOp`, `ClipOp` and `GroupOp`) with styles, dash patterns,
   hatch strokes and text baselines worked out once, and paths that keep arcs as arcs. No
@@ -328,6 +332,9 @@ between, including new data and functions that keep the API compatible.
   text and themes.
 
 ### Changed
+- A cropped sheet view is now a `Group` with a `clip` (#240). Shapes are clipped whole, text
+  that crosses the edge is cut instead of dropped or kept, and the outline that used to run
+  along the cut edge is gone. `View.place` returns the view's items unclipped, with its box.
 - SVG output draws the primitives of `draw.lower` (#240) instead of each kind of shape, so
   `draw/svg.py` no longer knows about rectangles, rings or dimensions. The SVG is the same
   byte for byte on every drawing in the docs. With it, all three of SVG, PDF and PNG draw

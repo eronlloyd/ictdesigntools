@@ -96,8 +96,11 @@ page a sheet at its paper size, with the layers of every page switchable in the 
 A view folds its drawing onto the sheet: every shape is moved and scaled into sheet
 millimeters and keeps the look its own drawing gave it (line widths, dimension text, named
 styles), with lines no thinner than the set's `min_line_mm`. `crop` shows part of a drawing,
-for an enlarged plan, cutting lines and outlines at the crop's edges; `min_text_mm` makes the
-view's text annotative, set at that size when it would print smaller.
+for an enlarged plan, clipped at the crop's edges: SVG, PDF and PNG clip the page's shapes
+as they are, so a shape cut by the edge keeps its title and `Meta`, and a label is cut where it
+crosses; DXF has no clip, so it cuts lines and outlines there and keeps other shapes whole when
+their anchor is inside. `min_text_mm` makes the view's text annotative, set at that size when it
+would print smaller.
 
 ## Text on the sheets
 

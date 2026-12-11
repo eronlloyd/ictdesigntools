@@ -259,13 +259,19 @@ class Earth:
 @dataclass(frozen=True, slots=True)
 class Group:
     """Shapes moved, turned or scaled together. ``layer``, when set, is given to children
-    left on layer "0"."""
+    left on layer "0".
+
+    ``clip`` (x, y, width, height, in the group's own coordinates) shows only what is inside
+    that rectangle, as a cropped view on a sheet does. SVG, PDF and PNG clip the shapes as
+    they are, so a shape cut by the edge keeps its title and meta; DXF has no clip, so it
+    cuts the geometry there."""
 
     items: tuple = ()
     transform: Transform = IDENTITY
     title: str = ""
     layer: str = ""
     meta: Meta = Meta()
+    clip: tuple[float, float, float, float] | None = None
 
 
 @dataclass(frozen=True, slots=True)
