@@ -25,6 +25,11 @@ refused, naming the version this library reads. Data without a header is read as
 current schema when the model is named (``Rack.from_dict(data)``), so hand-written records
 can leave it out.
 
+A model whose data does not follow its fields (a planning ``Graph``, whose nodes and edges
+carry free attributes) defines three hooks that this module calls in place of its fields:
+``_to_data(self)`` gives its data, ``_from_data(cls, data, path)`` builds it and raises
+``SerializationError`` naming ``path``, and ``_json_schema(cls)`` gives its schema.
+
 TRACE records (``cabling.trace``), stored drawings (``draw.store``) and OTDR traces keep their
 own formats.
 
@@ -181,8 +186,9 @@ def to_dict(obj: Any) -> dict:
 
 
 def dumps(obj: Any, indent: int | None = 2) -> str:
-    """A model as JSON text, from ``to_dict``: keys in field order, a newline at the end."""
-    return json.dumps(to_dict(obj), indent=indent, ensure_ascii=False) + "\n"
+    """A model as JSON text, from ``to_dict``: keys in field order, a newline at the end.
+    Raises ValueError for a NaN or infinite number, which is not JSON."""
+    return json.dumps(to_dict(obj), indent=indent, ensure_ascii=False, allow_nan=False) + "\n"
 
 
 def save(obj: Any, path: str | Path) -> None:

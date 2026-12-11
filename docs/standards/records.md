@@ -146,7 +146,9 @@ Each model's [JSON Schema](https://json-schema.org/) (draft 2020-12) is made fro
 dataclasses that read the records, so the two cannot disagree. Nested models are `$defs`,
 unknown fields are refused, and text fields with a closed set of values (a face, a NetBox
 cable type, a polarity) are enums. The schemas ship in the package, where `schema_file` finds
-them, and are published here:
+them, and are published here. A schema describes a record as `to_dict` writes it, header
+included; a hand-written record without a header reads in the library but does not meet the
+schema until its `format` and `schema` are added.
 
 [rack](../schemas/rack-1.schema.json) ·
 [rack type](../schemas/rack-type-1.schema.json) ·

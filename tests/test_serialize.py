@@ -270,6 +270,12 @@ def test_graph_errors_name_the_node_or_edge():
         Graph.from_dict(data)
 
 
+def test_nan_is_refused_when_written():
+    rack = Rack(rack_type("generic-cabinet-42u-600x1070"), power_budget_w=float("nan"))
+    with pytest.raises(ValueError, match="JSON compliant"):
+        serialize.dumps(rack)
+
+
 def test_files(tmp_path):
     path = tmp_path / "rack.json"
     serialize.save(a_rack(), path)
