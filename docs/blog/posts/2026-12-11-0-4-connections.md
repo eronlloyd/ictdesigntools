@@ -1,0 +1,142 @@
+---
+date: 2026-12-11T18:00:00
+authors:
+  - eronlloyd
+categories:
+  - Milestones
+slug: 0-4-connections
+tags:
+  - cabling
+---
+
+# 0.4: connections, from port to port
+
+Version 0.4 is where the library stops calculating parts one at a time and starts modeling a
+design end to end. That means the cable assemblies, the channel they make from one equipment
+port to another, the racks and data halls they run through, and the copper beside them. Each
+of these can be checked, labeled, drawn and handed to NetBox. The
+[progress update](2026-12-07-0-4-progress-connections.md) showed it halfway. This post covers
+the finished release.
+
+<!-- more -->
+
+!!! note "About the examples"
+
+    Every code block in this post runs as a test each time the documentation is built, so the
+    output you see is what the library returns today. Install the release with
+    `pip install ictdesigntools==0.4.0`.
+
+## Objectives
+
+- **Model connections the way NetBox does.** Cable assemblies carry NetBox cable profiles,
+  cables join ports, and racks, devices and port templates use NetBox's field names. A design
+  moves into NetBox without translation.
+- **Check a whole channel.** From one equipment port to the other, the library checks that
+  every plug fits the next part, that polarity comes out right, and that the loss and return
+  loss budgets close.
+- **Name everything once.** TIA-606 identifiers for spaces, racks, panels, ports, cables and
+  cords, so a badge, a net flag, a schedule row and a NetBox label always agree.
+- **Draw it to a standard.** [TRACE](../../standards/trace.md), the library's standard for
+  documenting rack connections, defines a record that the drawings and schedules are made
+  from.
+
+## What's in it
+
+| Area | What it does |
+| --- | --- |
+| Assemblies and channels | [`cabling.assemblies`](../../reference/cabling/assemblies.md) from a catalog, [`cabling.channels`](../../reference/cabling/channels.md) port to port with joins from [`parts.joins`](../../reference/parts/joins.md), drawn to scale with coils |
+| Polarity | [`cabling.polarity`](../../reference/cabling/polarity.md): TIA-568.3 methods A, B and universal, keyed adapters, pins and polish, checked end to end |
+| Identifiers | [`identifiers`](../../reference/identifiers.md): ANSI/TIA-606 names that parse back to what they name |
+| TRACE | [`cabling.trace`](../../reference/cabling/trace.md): the record as TOML or JSON with a JSON Schema, its checks, the patching schedule and path traces |
+| Optical data | Fiber categories by ITU-T and IEC name in [`optical.media`](../../reference/optical/media.md), connector grades and splitter limits in [`optical.components`](../../reference/optical/components.md), and return loss for every fiber part |
+| Spaces | [`spaces.racks`](../../reference/spaces/racks.md), [`spaces.floor`](../../reference/spaces/floor.md) and [`spaces.hall`](../../reference/spaces/hall.md), with clearances and NetBox exports |
+| Copper | [`copper.media`](../../reference/copper/media.md), [`copper.transmission`](../../reference/copper/transmission.md) and [`copper.poe`](../../reference/copper/poe.md) |
+
+Several parts have posts of their own: [cable assemblies](2026-12-07-cable-assemblies.md),
+[splice diagrams](2026-12-07-splice-diagrams.md), [TRACE](2026-12-10-trace.md),
+[schematics](2026-12-08-schematics.md) and the
+[DGX H100 drawing set](2026-12-10-h100-su-drawing-set.md).
+
+## Sample code
+
+### Polarity, described and checked
+
+A channel built to a TIA-568.3 method describes itself in one line, and a mismatch is a
+problem rather than a surprise on site:
+
+```pycon
+>>> from ictdesigntools.cabling.polarity import method
+>>> ch = method("U1", polish="apc")
+>>> ch.descriptor()
+'U1 / Type-B / KU-KD / M-M / APC'
+>>> ch.problems(), ch.pairs()[:3]
+([], [(1, 1), (2, 2), (3, 3)])
+>>> [p.kind for p in method("U2", polish="apc").problems()]
+['polish', 'polish']
+```
+
+### A channel, port to port
+
+`problems()` checks that a channel goes together, and `total_loss()` budgets it to
+ANSI/TIA-568.3:
+
+```pycon
+>>> from dataclasses import replace
+>>> from ictdesigntools.cabling.assemblies import assembly
+>>> from ictdesigntools.cabling.channels import Channel, Equipment, Part
+>>> cord = assembly("lc-lc-duplex-os2-3m")
+>>> link = replace(cord, name="Permanent link, OS2, 1.2 km", length=1200)
+>>> channel = Channel(
+...     (
+...         Equipment("Switch A", "lc", ports=2),
+...         cord,
+...         Part("lc-adapter", panel="1MC.AA01-40"),
+...         link,
+...         Part("lc-adapter", panel="2TR.AB01-40"),
+...         cord,
+...         Equipment("Switch B", "lc", ports=2),
+...     )
+... )
+>>> channel.problems(), round(channel.total_loss(1310), 2)
+([], 2.71)
+```
+
+### Labels from the record
+
+A TRACE record names every port by its TIA-606 identifier, and the patching schedule is made
+from it (the record is [`row-a.trace.json`](../files/row-a.trace.json), from the
+[TRACE post](2026-12-10-trace.md)):
+
+```pycon
+>>> from ictdesigntools.cabling import trace
+>>> doc = trace.load("row-a.trace.json")
+>>> doc.problems()
+[]
+>>> for row in doc.schedule():
+...     print(row["id"], "|", row["polarity"], "|", row["length_m"], "m")
+AD02-42:MPO1 / AD03-42:MPO1 | Method B | 15 m
+LEAF-1 Eth1 \ AD02-42:01 | Type-B | 2 m
+SRV-1 P1 \ AD03-42:11 | Type-B | 2 m
+
+```
+
+## Graphical results
+
+A path trace drawn from the record, colored by plane and dashed for multimode:
+
+![A path trace from LEAF-1 Eth1 down through patch panel PP-A, the MPO trunk and patch panel PP-B to SRV-1 P1, with each connection's badge and the count of mated pairs](../images/trace-path.svg)
+
+A breakout assembly from the catalog, with its end faces enlarged:
+
+![An MPO-8 to eight LC breakout assembly, 5 m long](../images/breakout.svg)
+
+The tutorial's channel, drawn with its loss budget at 1310 nm:
+
+![Two switches joined by LC duplex cords and a 1.2 km OS2 permanent link through two patch panels, with the loss of each part](../../intro/images/channel.svg)
+
+## What's next
+
+After 0.4, the next steps are validating every value against the standard it cites, making
+the API consistent before 1.0, IFC export in [0.5](https://github.com/eronlloyd/ictdesigntools/milestone/3),
+and 3D topologies in [0.6](https://github.com/eronlloyd/ictdesigntools/milestone/2). OTDR
+trace files are coming in a later release. See the [roadmap](../../roadmap.md).

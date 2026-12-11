@@ -24,24 +24,7 @@ minor version may change the API.
 | 0.1 | 2026-12-05 | [Metric-native pathway calculations](blog/posts/2026-12-05-0-1-metric-native-pathways.md): conduit, tray, pulling, duct banks, microtrenches and subnets, typed and in metric units |
 | 0.2 | 2026-12-05 | [Cited reference data](blog/posts/2026-12-05-0-2-cited-reference-data.md) in TOML; sidewall pressure and bend radius in pulls; tray load at span; burial depth and cover requirements |
 | 0.3 | 2026-12-05 | [The drawing engine](blog/posts/2026-12-05-0-3-drawing-engine.md): SVG, PDF and DXF from one description; themeable, interactive SVG in 0.3.1 |
-
-## In progress: 0.4 Connections
-
-Modeling a design end to end: assemblies, channels from port to port, the racks and data halls
-they run through, and copper beside them. Most of it is already merged; see the
-[progress update](blog/posts/2026-12-07-0-4-progress-connections.md), and the posts on
-[cable assemblies](blog/posts/2026-12-07-cable-assemblies.md),
-[splice diagrams](blog/posts/2026-12-07-splice-diagrams.md) and
-[`ictutils`](blog/posts/2026-12-07-ictutils.md). Still open in the
-[milestone](https://github.com/eronlloyd/ictdesigntools/milestone/1):
-
-- Serialization: `to_dict`/`from_dict`, JSON schemas and NetBox payloads (#41)
-- [TRACE](standards/trace.md), the rack and interconnect drawing standard (formerly REIR):
-  rack sheets to a construction-document standard (#49, #52)
-- TIA-606 identifiers for spaces, racks, ports, cables and cords (#50)
-- A polarity descriptor, adapters and mating checks (#51)
-- Channel drawings with joins, scaled lengths and coils (#62)
-- Fiber category and passive component data (#65, #66)
+| 0.4 | 2026-12-11 | [Connections](blog/posts/2026-12-11-0-4-connections.md): assemblies and channels port to port, polarity, TIA-606 identifiers, TRACE records and rack sheets, serialization and NetBox payloads, fiber and passive component data, racks, data halls and copper |
 
 ## Proposed next steps
 
@@ -86,7 +69,7 @@ and NEC limits on top of the port and switch budgets (#74, #135).
 application codes and FEC thresholds (#69), and installed-link test limits and acceptance
 reports (#70).
 
-**Drawings and construction documents.** TRACE detail sheets and row bedsheets (#53, #54).
+**Drawings and construction documents.** TRACE 1.0 draft 2, from an outside review of the draft (#258 to #264), then TRACE detail sheets and row bedsheets (#53, #54).
 Sheets with scales, title blocks and numbering (#55) are in: [`draw.sheets`](reference/draw/sheets.md)
 puts any drawing on ISO, ANSI or ARCH sheets at standard scales, with a UDS title block,
 revisions, sheet numbers, a cover sheet and index, and print checks, shown in a
@@ -107,6 +90,8 @@ storage, management and a NetBox build to come (#190, #194).
 **Documentation.** Tutorials on MPO trunks, testing and acceptance, outside plant splicing, WDM
 channels, and pathways and conduit (#98 to #102); topic guides for each area (#118); and
 versioned documentation (#119).
+
+**0.5: IFC.** Export and import a layout as IFC through IfcOpenShell, as an optional extra, with one 3D description of a layout, stable element keys and a plan-to-3D coordinate frame, and the OCP data hall profile (#181, #184, #221 to #225, [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/3)).
 
 **0.6: 3D topologies and graphs.** TopologicPy as an optional extra, once the foundational
 models are settled (#115, [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/2)).
