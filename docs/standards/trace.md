@@ -355,9 +355,11 @@ which are planned. A rule a reviewer must judge is marked *review*.
 | ID-1, S-4, V-4, P-5 | `cabling.trace`: identifiers, `schedule` and `schedule_csv`, `path` with the connection count and `path_drawing` | Generated |
 | P-1, P-3 | `cabling.polarity`: descriptor, gender and polish | Checked |
 | S-1, S-2, S-3 | `draw.sheets`: standard scales, `SheetSet.check` for text size and numbering | Checked |
-| R-1 | Every view drawn from the record | Review, until the views are drawn from it (#52) |
-| C-1 to C-5, G-1 to G-4, E-1 to E-5, K-1 to K-6, F-1 to F-3 | The rack sheet | Planned (#52) |
-| V-2, V-3, B-3 | Detail sheets | Planned (#53) |
+| R-1 | `cabling.trace` and `cabling.racksheet`: the schedule, path trace and rack sheet are drawn from the record | Generated |
+| C-1, G-1, G-2 | `cabling.racksheet`: `RackSheet.problems` reports a line over equipment, a route over its turn budget and a stub with no free lane | Checked |
+| C-2 to C-5, G-3, G-4, E-1 to E-5, K-1 to K-6, F-1 to F-3, S-4 | `cabling.racksheet`: gutters and bus sized from their tracks, left-edge track packing, casing or broken under-lines, plane, media and strand encoding, badges, net flags and the sheet's schedule | Drawn by construction |
+| V-2 | `cabling.racksheet`: `RackSheet.details` names the devices that need a port-patch detail sheet | Checked; the detail sheet is planned (#53) |
+| V-3, B-3 | Detail sheets | Planned (#53) |
 | B-1, B-2, E-6 | The row bedsheet | Planned (#54) |
 | V-1, G-5, K-7, S-5 | Sheet layout and style | Review |
 
