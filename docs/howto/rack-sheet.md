@@ -92,11 +92,17 @@ from ictdesigntools.draw.sheets import Project, Sheet, SheetSet, View
 
 doc = trace.load("row-a.trace.json")
 sheet = rack_sheet(doc, ["AD02", "AD03"], scale="1:10")
-view = View(sheet.drawing, (60, 20, 640, 330), scale=sheet.scale,
-            title="Racks AD02 and AD03", number="1")
-rack_set = SheetSet(Project("Row A storage"), [
-    Sheet("T-201", "Rack sheet, row A", views=[view], tables=[(sheet.table(), 60, 380)]),
-], paper="ARCH D", cover=False)
+view = View(
+    sheet.drawing, (60, 20, 640, 330), scale=sheet.scale, title="Racks AD02 and AD03", number="1"
+)
+rack_set = SheetSet(
+    Project("Row A storage"),
+    [
+        Sheet("T-201", "Rack sheet, row A", views=[view], tables=[(sheet.table(), 60, 380)]),
+    ],
+    paper="ARCH D",
+    cover=False,
+)
 assert rack_set.check() == []
 Path("row-a-rack-sheet.pdf").write_bytes(rack_set.pdf())
 Path("row-a-schedule.csv").write_text(sheet.schedule_csv())
