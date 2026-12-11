@@ -8,6 +8,16 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- GPU clusters built in NetBox, down to every port (#194). `network.netbox.superpod_build`
+  puts every link of a generation's compute, converged Ethernet and out-of-band fabrics on a
+  named interface, as NVIDIA assigns them, with a transceiver of the link's optic in each
+  cabled cage; `to_netbox` exports it in bulk-import order and `counts` gives what a round
+  trip should find. Device types now carry interface templates (`InterfaceTemplate`, with
+  transceiver cages as module bays), and `data/racks.toml` gains the DGX and HGX systems,
+  the GB200, GB300 and Vera Rubin compute trays, Quantum-2 and Quantum-X800 switches, the
+  Spectrum SN5600 and SN2201, the UFM appliance, and Helios's tray and switch (provisional).
+  `scripts/netbox_roundtrip.py` loads each generation into a live NetBox and compares; a
+  nightly workflow runs it for every generation.
 - Storage, in-band and out-of-band fabrics for the DGX SuperPOD (#190). The new
   `network.frontend` builds the converged Ethernet fabric (compute, storage and management
   leaves under spines, uplinks shared by weighted ECMP) and the out-of-band network (a 1 GbE

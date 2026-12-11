@@ -38,5 +38,5 @@ Every data file the library reads, generated from the TOML each time the documen
 | [`planning.toml`](planning.md) | availability_class, system, default | 29 |  |
 | [`plugs.toml`](plugs.md) | plug | 7 | provisional |
 | [`poe.toml`](poe.md) | pse_type, power_class, gauge, nec_ampacity, bundle_capacity, installation | 50 | provisional |
-| [`racks.toml`](racks.md) | role, rack_type, device_type | 27 |  |
+| [`racks.toml`](racks.md) | role, rack_type, device_type | 43 |  |
 | [`superpods.toml`](superpods.md) | superpod | 10 |  |

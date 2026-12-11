@@ -1,0 +1,66 @@
+name: NetBox round trip
+# Loads every GPU cluster generation into a live NetBox and reads it back (#194). Nightly, on
+# demand, and on pull requests that touch the build or its data.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - src/ictdesigntools/network/netbox.py
+      - src/ictdesigntools/network/frontend.py
+      - src/ictdesigntools/network/rail.py
+      - src/ictdesigntools/data/racks.toml
+      - src/ictdesigntools/data/superpods.toml
+      - scripts/netbox_roundtrip.py
+      - .github/workflows/netbox.yml
+permissions:
+  contents: read
+concurrency:
+  group: netbox-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  roundtrip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        slug: [dgx-h100, dgx-h200, dgx-b200, dgx-b300-xdr, dgx-b300-ndr, dgx-gb200, dgx-gb300,
+               dgx-vera-rubin-nvl72, dgx-rubin-nvl8, amd-helios]
+    env:
+      NETBOX_URL: http://localhost:8000
+      NETBOX_TOKEN: 0123456789abcdef0123456789abcdef01234567  # a throwaway NetBox in this job
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked
+      - name: Start NetBox
+        run: |
+          docker network create nb
+          docker run -d --name nb-pg --network nb -e POSTGRES_USER=netbox \
+            -e POSTGRES_PASSWORD=netbox -e POSTGRES_DB=netbox postgres:17-alpine
+          docker run -d --name nb-redis --network nb redis:7-alpine
+          # Listen on IPv4: the image's launcher binds "::", which some kernels refuse.
+          docker run --rm --entrypoint cat netboxcommunity/netbox:latest \
+            /opt/netbox/launch-netbox.sh | sed 's/--host "::"/--host "0.0.0.0"/' > launch.sh
+          chmod +x launch.sh
+          docker run -d --name netbox --network nb -p 8000:8080 \
+            -v "$PWD/launch.sh:/opt/netbox/launch-netbox.sh:ro" \
+            -e DB_HOST=nb-pg -e DB_USER=netbox -e DB_PASSWORD=netbox -e DB_NAME=netbox \
+            -e REDIS_HOST=nb-redis -e REDIS_CACHE_HOST=nb-redis \
+            -e SECRET_KEY=ci-secret-key-ci-secret-key-ci-secret-key-ci-secret-key-0000 \
+            -e SUPERUSER_NAME=admin -e SUPERUSER_PASSWORD=admin \
+            netboxcommunity/netbox:latest
+          for i in $(seq 1 90); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$NETBOX_URL/api/status/" || true)
+            if [ "$code" = "200" ] || [ "$code" = "403" ]; then break; fi
+            sleep 5
+          done
+          docker exec netbox /opt/netbox/venv/bin/python /opt/netbox/netbox/manage.py shell -c "
+          from users.models import Token, User
+          Token(user=User.objects.get(username='admin'), version=1, token='$NETBOX_TOKEN').save()
+          "
+      - run: uv run python scripts/netbox_roundtrip.py ${{ matrix.slug }}
+      - if: failure()
+        run: docker logs netbox | tail -100

@@ -7,7 +7,8 @@
 # rails each node has, the leaves per rail in an SU and the planes (each GPU's ports split
 # over independent fabrics), the port speed (gbps) and switch radix (switch_ports), the
 # tiers (2: leaf and spine; 3: spine-leaf groups under core groups), the ports the UFM takes
-# (management_links, when it has one) and each link's optic, a row of optics.toml.
+# (management_links, when it has one), each link's optic, a row of optics.toml, and the
+# device types (rows of racks.toml) of its nodes and switches, for network.netbox.
 #
 # Where NVIDIA tabulates them, a row also gives the converged Ethernet (storage and in-band)
 # fabric, as network.frontend builds it: each node's ports and their speed (eth_node_ports,
@@ -35,6 +36,8 @@ switch_ports = 64
 tiers = 2
 management_links = 4
 optic = "ndr-400g-sr4"
+node_type = "nvidia-dgx-h100"
+switch_type = "nvidia-qm9700"
 source = "NVIDIA DGX SuperPOD reference architecture, DGX H100: Network Fabrics, Table 4; Quantum QM9700 switches"
 
 [[superpod]]
@@ -51,6 +54,8 @@ switch_ports = 64
 tiers = 2
 management_links = 4
 optic = "ndr-400g-sr4"
+node_type = "nvidia-dgx-h200"
+switch_type = "nvidia-qm9700"
 source = "NVIDIA DGX SuperPOD reference architecture, DGX H200: Network Fabrics, compute fabric component count table"
 
 [[superpod]]
@@ -67,6 +72,8 @@ switch_ports = 64
 tiers = 2
 management_links = 4
 optic = "ndr-400g-sr4"
+node_type = "nvidia-dgx-b200"
+switch_type = "nvidia-qm9700"
 source = "NVIDIA DGX SuperPOD reference architecture, DGX B200: Network Fabrics, Table 4; Components, Tables 7 and 8"
 
 [[superpod]]
@@ -82,6 +89,8 @@ gbps = 800
 switch_ports = 144
 tiers = 2
 optic = "xdr-800g-sr4"
+node_type = "nvidia-dgx-b300"
+switch_type = "nvidia-q3400"
 source = "NVIDIA DGX SuperPOD reference architecture, DGX B300 XDR (RA-11339-001): Table 3.1; Quantum-X800 Q3400-RA; nodes per rack assumed"
 
 [[superpod]]
@@ -97,6 +106,8 @@ gbps = 400
 switch_ports = 64
 tiers = 2
 optic = "ndr-400g-sr4"
+node_type = "nvidia-dgx-b300-ndr"
+switch_type = "nvidia-qm9700"
 source = "Provisional: NVIDIA DGX SuperPOD reference architecture, DGX B300 (NDR) gives 64 nodes per SU and 2x400G per GPU over two planes but no count table; leaves per rail inferred from 64-port switches (needs validation, #190)"
 
 [[superpod]]
@@ -112,6 +123,8 @@ gbps = 400
 switch_ports = 64
 tiers = 3
 optic = "ndr-400g-sr4"
+node_type = "nvidia-gb200-compute-tray"
+switch_type = "nvidia-qm9700"
 source = "NVIDIA DGX SuperPOD reference architecture, DGX GB200: Network Fabrics, Table 3 (4 SLGs of 8 leaves and 6 spines per SU, 6 core groups); nodes are compute trays"
 
 [[superpod]]
@@ -127,6 +140,8 @@ gbps = 800
 switch_ports = 144
 tiers = 2
 optic = "xdr-800g-sr4"
+node_type = "nvidia-gb300-compute-tray"
+switch_type = "nvidia-q3400"
 source = "NVIDIA DGX SuperPOD reference architecture, DGX GB300: Table 3 (8 leaves per SU, 2 per rail; 4 ConnectX-8 per compute tray); nodes are compute trays"
 eth_node_ports = 2
 eth_gbps = 400
@@ -157,6 +172,8 @@ gbps = 800
 switch_ports = 144
 tiers = 2
 optic = "xdr-800g-sr4"
+node_type = "nvidia-vera-rubin-compute-tray"
+switch_type = "nvidia-q3400"
 source = "NVIDIA DGX SuperPOD reference architecture, DGX Vera Rubin NVL72: Table 3 (2 planes; 2 leaves per rail, 4 rails per plane); nodes are compute trays"
 eth_node_ports = 2
 eth_gbps = 400
@@ -187,6 +204,8 @@ gbps = 800
 switch_ports = 144
 tiers = 2
 optic = "xdr-800g-sr4"
+node_type = "nvidia-dgx-rubin-nvl8"
+switch_type = "nvidia-q3400"
 source = "NVIDIA DGX SuperPOD reference architecture, DGX Rubin NVL8, network fabrics: Table 4 (compute leaves and spines by SUs); 72 nodes per SU, eight ConnectX-9 XDR ports per node, one rail per port, Quantum-X800 Q3400 switches"
 eth_node_ports = 2
 eth_gbps = 400
@@ -215,4 +234,6 @@ gbps = 800
 switch_ports = 128
 tiers = 3
 optic = "800gbase-dr8"
+node_type = "amd-helios-compute-tray"
+switch_type = "generic-switch-128x800g"
 source = "Provisional: AMD Helios (72 MI455X per rack in 18 compute trays of one EPYC and four GPUs; Supermicro AMD Helios datasheet: up to 3x800 Gb/s scale-out per GPU, 43 TB/s per rack). Assumed: Pensando Vulcano 800G NICs as rails, 128-port 800G Ethernet switches, SUs of 8 racks with 3 leaves per rail, three tiers (needs validation, #191)"

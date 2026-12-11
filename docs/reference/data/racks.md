@@ -67,25 +67,41 @@ the product you will buy.
 
 ## `[[device_type]]`
 
-15 rows.
+31 rows.
 
-| `slug` | `model` | `u_height` | `depth_mm` | `is_full_depth` | `weight_kg` | `airflow` | `exclude_from_utilization` | `role` | `front_ports` | `rear_ports` | `maximum_draw` | `allocated_draw` | Source |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| blank-1u | Blanking panel, 1U | 1 | 20 | false | 0.3 | passive | true | blank |  |  |  |  | [1] |
-| blank-2u | Blanking panel, 2U | 2 | 20 | false | 0.5 | passive | true | blank |  |  |  |  | [1] |
-| patch-panel-24-1u | Patch panel, 24-port copper, 1U | 1 | 120 | false | 1.2 | passive |  | patching | [{type = 8p8c, count = 24}] | [{type = 110-punch, count = 24}] |  |  | [2] |
-| patch-panel-48-2u | Patch panel, 48-port copper, 2U | 2 | 120 | false | 2.3 | passive |  | patching | [{type = 8p8c, count = 48}] | [{type = 110-punch, count = 48}] |  |  | [3] |
-| fiber-enclosure-1u | Fiber enclosure, 1U | 1 | 430 | false | 2.5 | passive |  | patching | [{type = lc, count = 48}] | [{type = mpo, count = 4, positions = 12, name = MPO {n}}] |  |  | [4] |
-| fiber-enclosure-4u | Fiber enclosure, 4U | 4 | 430 | false | 9 | passive |  | patching | [{type = lc, count = 144}] | [{type = mpo, count = 12, positions = 12, name = MPO {n}}] |  |  | [4] |
-| cable-manager-1u | Horizontal cable manager, 1U | 1 | 100 | false | 1 | passive | false | cable-management |  |  |  |  | [1] |
-| cable-manager-2u | Horizontal cable manager, 2U | 2 | 100 | false | 1.8 | passive |  | cable-management |  |  |  |  | [1] |
-| shelf-1u | Shelf, 1U, vented | 1 | 650 | true | 3 | passive |  | shelf |  |  |  |  | [1] |
-| switch-48-1u | Switch, 48-port, 1U | 1 | 450 | false | 6 | front-to-rear |  | network |  |  | 450 | 150 | [5] |
-| switch-48-poe-1u | Switch, 48-port PoE, 1U | 1 | 450 | false | 7.5 | front-to-rear |  | network |  |  | 1100 | 700 | [6] |
-| server-1u | Server, 1U | 1 | 750 | true | 18 | front-to-rear |  | server |  |  | 800 | 400 | [7] |
-| server-2u | Server, 2U | 2 | 750 | true | 27 | front-to-rear |  | server |  |  | 1400 | 650 | [8] |
-| ups-2u | UPS, 2U, 1500 VA | 2 | 600 | true | 28 | front-to-rear |  | power |  |  | 100 | 50 | [9] |
-| pdu-1u | PDU, horizontal, 1U | 1 | 200 | false | 2 | passive |  | power |  |  |  |  | [1] |
+| `slug` | `model` | `u_height` | `depth_mm` | `is_full_depth` | `weight_kg` | `airflow` | `exclude_from_utilization` | `role` | `front_ports` | `rear_ports` | `maximum_draw` | `allocated_draw` | `manufacturer` | `interfaces` | `part_number` | Source |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| blank-1u | Blanking panel, 1U | 1 | 20 | false | 0.3 | passive | true | blank |  |  |  |  |  |  |  | [1] |
+| blank-2u | Blanking panel, 2U | 2 | 20 | false | 0.5 | passive | true | blank |  |  |  |  |  |  |  | [1] |
+| patch-panel-24-1u | Patch panel, 24-port copper, 1U | 1 | 120 | false | 1.2 | passive |  | patching | [{type = 8p8c, count = 24}] | [{type = 110-punch, count = 24}] |  |  |  |  |  | [2] |
+| patch-panel-48-2u | Patch panel, 48-port copper, 2U | 2 | 120 | false | 2.3 | passive |  | patching | [{type = 8p8c, count = 48}] | [{type = 110-punch, count = 48}] |  |  |  |  |  | [3] |
+| fiber-enclosure-1u | Fiber enclosure, 1U | 1 | 430 | false | 2.5 | passive |  | patching | [{type = lc, count = 48}] | [{type = mpo, count = 4, positions = 12, name = MPO {n}}] |  |  |  |  |  | [4] |
+| fiber-enclosure-4u | Fiber enclosure, 4U | 4 | 430 | false | 9 | passive |  | patching | [{type = lc, count = 144}] | [{type = mpo, count = 12, positions = 12, name = MPO {n}}] |  |  |  |  |  | [4] |
+| cable-manager-1u | Horizontal cable manager, 1U | 1 | 100 | false | 1 | passive | false | cable-management |  |  |  |  |  |  |  | [1] |
+| cable-manager-2u | Horizontal cable manager, 2U | 2 | 100 | false | 1.8 | passive |  | cable-management |  |  |  |  |  |  |  | [1] |
+| shelf-1u | Shelf, 1U, vented | 1 | 650 | true | 3 | passive |  | shelf |  |  |  |  |  |  |  | [1] |
+| switch-48-1u | Switch, 48-port, 1U | 1 | 450 | false | 6 | front-to-rear |  | network |  |  | 450 | 150 |  |  |  | [5] |
+| switch-48-poe-1u | Switch, 48-port PoE, 1U | 1 | 450 | false | 7.5 | front-to-rear |  | network |  |  | 1100 | 700 |  |  |  | [6] |
+| server-1u | Server, 1U | 1 | 750 | true | 18 | front-to-rear |  | server |  |  | 800 | 400 |  |  |  | [7] |
+| server-2u | Server, 2U | 2 | 750 | true | 27 | front-to-rear |  | server |  |  | 1400 | 650 |  |  |  | [8] |
+| ups-2u | UPS, 2U, 1500 VA | 2 | 600 | true | 28 | front-to-rear |  | power |  |  | 100 | 50 |  |  |  | [9] |
+| pdu-1u | PDU, horizontal, 1U | 1 | 200 | false | 2 | passive |  | power |  |  |  |  |  |  |  | [1] |
+| nvidia-dgx-h100 | NVIDIA DGX H100 | 8 |  |  | 130.45 | front-to-rear |  | server |  |  | 10200 |  | NVIDIA | [{type = 400gbase-x-osfp, count = 8, name = ib{n}, cage = osfp{n}, per_cage =… |  | [10] |
+| nvidia-dgx-h200 | NVIDIA DGX H200 | 8 |  |  | 130.45 | front-to-rear |  | server |  |  | 10200 |  | NVIDIA | [{type = 400gbase-x-osfp, count = 8, name = ib{n}, cage = osfp{n}, per_cage =… |  | [10] |
+| nvidia-dgx-b200 | NVIDIA DGX B200 | 10 |  |  | 142 | front-to-rear |  | server |  |  | 14300 |  | NVIDIA | [{type = 400gbase-x-osfp, count = 8, name = ib{n}, cage = osfp{n}, per_cage =… |  | [11] |
+| nvidia-dgx-b300 | NVIDIA DGX B300 | 10 |  |  |  | front-to-rear |  | server |  |  |  |  | NVIDIA | [{type = 800gbase-x-osfp, count = 8, name = ib{n}, cage = osfp{n}}, {type = 4… |  | [12] |
+| nvidia-dgx-b300-ndr | NVIDIA DGX B300 (NDR) | 10 |  |  |  | front-to-rear |  | server |  |  |  |  | NVIDIA | [{type = 400gbase-x-osfp, count = 16, name = ib{n}, cage = osfp{n}, per_cage … |  | [13] |
+| nvidia-gb200-compute-tray | NVIDIA GB200 NVL72 compute tray | 1 |  |  |  |  |  | server |  |  |  |  | NVIDIA | [{type = 400gbase-x-osfp, count = 4, name = ib{n}, cage = osfp{n}}, {type = 2… |  | [14] |
+| nvidia-gb300-compute-tray | NVIDIA GB300 NVL72 compute tray | 1 |  |  |  |  |  | server |  |  |  |  | NVIDIA | [{type = 800gbase-x-osfp, count = 4, name = ib{n}, cage = osfp{n}}, {type = 4… |  | [15] |
+| nvidia-vera-rubin-compute-tray | NVIDIA Vera Rubin NVL72 compute tray | 1 |  |  |  |  |  | server |  |  |  |  | NVIDIA | [{type = 800gbase-x-osfp, count = 8, name = ib{n}, cage = osfp{n}}, {type = 4… |  | [16] |
+| nvidia-dgx-rubin-nvl8 | NVIDIA DGX Rubin NVL8 | 10 |  |  |  |  |  | server |  |  |  |  | NVIDIA | [{type = 800gbase-x-osfp, count = 8, name = ib{n}, cage = osfp{n}}, {type = 4… |  | [17] |
+| amd-helios-compute-tray | AMD Helios compute tray (provisional) | 1 |  |  |  |  |  | server |  |  |  |  | AMD | [{type = 800gbase-x-osfp, count = 12, name = ib{n}, cage = osfp{n}}, {type = … |  | [18] |
+| nvidia-qm9700 | NVIDIA Quantum-2 QM9700 | 1 |  |  |  | front-to-rear |  | network |  |  |  |  | NVIDIA | [{type = 400gbase-x-osfp, count = 64, name = p{n}, cage = osfp{n}, per_cage =… | MQM9700-NS2F | [19] |
+| nvidia-q3400 | NVIDIA Quantum-X800 Q3400-RA | 4 |  |  |  | front-to-rear |  | network |  |  |  |  | NVIDIA | [{type = 800gbase-x-osfp, count = 144, name = p{n}, cage = osfp{n}, per_cage … |  | [20] |
+| nvidia-sn5600 | NVIDIA Spectrum-4 SN5600 | 2 |  |  |  | front-to-rear |  | network |  |  |  |  | NVIDIA | [{type = 400gbase-x-osfp, count = 128, name = p{n}, cage = osfp{n}, per_cage … |  | [21] |
+| nvidia-sn2201 | NVIDIA Spectrum SN2201 | 1 |  |  |  | front-to-rear |  | network |  |  |  |  | NVIDIA | [{type = 1000base-t, count = 48, name = p{n}}, {type = 100gbase-x-qsfp28, cou… |  | [22] |
+| nvidia-ufm-appliance | NVIDIA UFM Enterprise appliance | 1 |  |  |  |  |  | server |  |  |  |  | NVIDIA | [{type = 400gbase-x-osfp, count = 4, name = ib{n}, cage = osfp{n}}, {type = 1… |  | [23] |
+| generic-switch-128x800g | Ethernet switch, 128 x 800G (provisional) | 4 |  |  |  | front-to-rear |  | network |  |  |  |  |  | [{type = 800gbase-x-osfp, count = 128, name = p{n}, cage = osfp{n}, per_cage … |  | [24] |
 
 **Sources**
 
@@ -98,3 +114,18 @@ the product you will buy.
 7. Generic: typical 1U two-socket server
 8. Generic: typical 2U two-socket server
 9. Generic: typical 1500 VA line-interactive rack UPS (own losses)
+10. NVIDIA DGX H100/H200 user guide: 8U, 10.2 kW; four twin-port OSFP cages for eight ConnectX-7 400G compute ports; two dual-port ConnectX-7 400G for storage and in-band; 1 GbE BMC
+11. NVIDIA DGX B200 user guide: 10U, 14.3 kW; four twin-port OSFP cages for eight ConnectX-7 400G compute ports; two dual-port BlueField-3 400G for storage and in-band; 1 GbE BMC
+12. NVIDIA DGX B300 user guide, introduction: 10U; eight OSFP ports on ConnectX-8 at 800G; two dual-port BlueField-3 at 400G; 1 GbE BMC. Used at XDR, one 800G port per cage
+13. NVIDIA DGX B300 user guide, introduction: 10U; eight OSFP cages, ports P1 and P2 in each, used at NDR as two 400G ports a cage; two dual-port BlueField-3 at 400G; 1 GbE BMC
+14. NVIDIA DGX SuperPOD reference architecture, DGX GB200: four ConnectX-7 400G compute ports per tray; 4x200GbE on its BlueField-3 DPUs, two for storage; 1 GbE BMC
+15. NVIDIA DGX SuperPOD reference architecture, DGX GB300: four ConnectX-8 800G compute ports per tray; one BlueField-3 with 2x400G for storage and in-band; 1 GbE BMC
+16. NVIDIA DGX SuperPOD reference architecture, DGX Vera Rubin NVL72: a compute port per GPU in each of two planes at 800G (eight a tray); one BlueField-4 with 2x400G for storage and in-band; 1 GbE BMC
+17. NVIDIA DGX SuperPOD reference architecture, DGX Rubin NVL8: eight OSFP ports on ConnectX-9 at XDR; BlueField-4 for storage and in-band, two 400G ports assumed; 1 GbE BMC. Height assumed as DGX B300's
+18. Provisional: AMD Helios, one EPYC and four MI455X a tray with up to three 800G scale-out ports per GPU; port form factor assumed (#191)
+19. NVIDIA Quantum-2 QM9700 data sheet: 1U, 32 OSFP cages for 64 NDR 400G ports; RJ45 management port
+20. NVIDIA Q32xx and Q34xx XDR switch systems user manual: Q3400-RA 4U, 72 OSFP cages for 144 800G ports; MGT ports
+21. NVIDIA Spectrum-4 SN5600 data sheet: 2U, 64 OSFP 800GbE ports, each split as two 400GbE (as the DGX SuperPOD Ethernet fabrics use them); RJ45 management port
+22. NVIDIA Spectrum SN2201 data sheet: 1U, 48 1GbE RJ45 and 4 100GbE QSFP28 ports; RJ45 management port
+23. NVIDIA DGX SuperPOD reference architectures: the UFM takes a fabric port on four rails (Table 4 cable counts); port form factor assumed
+24. Provisional: a 102.4 Tb/s Ethernet switch of 128 800G ports in 64 twin-port OSFP cages, as assumed for AMD Helios (#191)
