@@ -334,7 +334,7 @@ between, including new data and functions that keep the API compatible.
   from one pass over the shapes.
 - Drawings resolve a shape's look faster (#240): `Drawing.style` finds a shape's resolved
   style by its own values instead of building a `Style` to look it up, 5 times faster on
-  30,000 shapes. Writers draw 10 to 15% faster on the H100 set.
+  30,000 shapes. SVG output of the H100 set is about 10% faster.
 - PDF output draws the primitives of `draw.lower` (#240) instead of each kind of shape. An
   `Arc` is now a true curve (Bézier curves, a quarter turn each) instead of a 72-step
   polyline, and rectangles, circles and lines stay reportlab's own, so files draw as before
