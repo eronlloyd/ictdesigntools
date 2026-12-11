@@ -886,7 +886,7 @@ between, including new data and functions that keep the API compatible.
 - The empty `locations` and `projects` packages: `projects.management.Site` declared no field
   (`name = str`). Project planning returns as a designed module.
 
-## 0.3.2 (unreleased)
+## 0.3.2 (2026-12-06)
 
 ### Added
 - `spaces.racks`: racks and cabinets and the equipment in them, modeled on NetBox DCIM
