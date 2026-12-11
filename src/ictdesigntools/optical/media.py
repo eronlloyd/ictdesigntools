@@ -14,6 +14,15 @@ value), so a design that meets it meets the category; a product's datasheet is u
 2.0
 >>> fiber("g657b3").min_bend_radius_mm
 5
+
+Each category also carries its name in the IEC sectional specifications (IEC 60793-2-50 for
+single-mode, IEC 60793-2-10 for multimode), and ``fiber()`` finds it by either name or by
+the one the IEC used before:
+
+>>> f.iec, f.iec_former
+('B-652.D', 'B1.3')
+>>> fiber("B6_a2").name, fiber("A1-OM4").name
+('ITU-T G.657.A2', 'OM4')
 >>> [round(d, 2) for d in fiber("g656").dispersion_ps_per_nm_km(1550)]
 [3.6, 9.28]
 
@@ -91,6 +100,9 @@ class Fiber:
     obw_1300_mhz_km: float = 0.0
     emb_850_mhz_km: float = 0.0
     emb_953_mhz_km: float = 0.0
+    iec: str = ""  # IEC 60793-2-50 / 60793-2-10 name: B-652.D, A1-OM4
+    iec_former: str = ""  # its name before the current edition: B1.3, A1a.3
+    iec_source: str = ""
 
     @property
     def single_mode(self) -> bool:
@@ -203,6 +215,9 @@ def _index() -> dict[str, str]:
     for f in _all().values():
         found[_key(f.slug)] = f.slug
         found[_key(f.name)] = f.slug
+        for alias in (f.iec, f.iec_former):
+            if alias:
+                found[_key(alias)] = f.slug
     return found
 
 
@@ -213,7 +228,8 @@ def fibers(mode: str = "") -> tuple[Fiber, ...]:
 
 def fiber(name: str) -> Fiber:
     """A category by slug or name, written any common way: ``g652d``, ``G.652.D``,
-    ``ITU-T G.652.D``, ``OM4``."""
+    ``ITU-T G.652.D``, ``OM4``, or by its IEC name, current or former: ``B-652.D``, ``B1.3``,
+    ``A1-OM4``."""
     slug = _index().get(_key(name))
     if slug is None:
         known = ", ".join(f.name for f in _all().values())
