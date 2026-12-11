@@ -314,3 +314,47 @@ def test_arcs_as_bezier_curves_stay_on_the_circle(start, sweep):
             x, y = (u**3 * p0[i] + 3 * u * u * t * c1[i] + 3 * u * t * t * c2[i] + t**3 * p1[i]
                     for i in (0, 1))  # fmt: skip
             assert math.hypot(x - 3, y - 4) == pytest.approx(2, rel=3e-4)
+
+
+def test_a_shape_in_a_group_on_another_layer_is_lowered_on_its_own_layer():
+    inner = Group((Rect(0, 0, 1, 1, layer="b"), Rect(2, 0, 1, 1, layer="a")), layer="a")
+    d = Drawing(layers={"a": Layer(), "b": Layer()}).add(inner, Rect(5, 0, 1, 1, layer="b"))
+    a, b = lower(d)
+    assert (a.node.name, b.node.name) == ("a", "b")
+    (group_a,) = a.items
+    (group_b, plain) = b.items
+    assert [op.layer for op in group_a.items] == ["a"] and group_a.layer == "a"
+    assert [op.layer for op in group_b.items] == ["b"] and plain.layer == "b"
+
+
+def test_a_layer_tree_given_to_lower_is_used_as_it_is():
+    d = Drawing(layers={"a": Layer()}).add(Rect(0, 0, 1, 1, layer="a"))
+    assert lower(d, tree=d.layer_tree()) == lower(d)
+    assert lower(d, layers=False, tree=())[0].layer == "a"  # layers off: the shape's own
+
+
+@pytest.mark.parametrize("theme", [None, {"wall": Style(fill="#111")}])
+def test_the_cached_look_of_a_shape_matches_working_it_out_each_time(theme):
+    from ictdesigntools.draw.drawing import _resolve
+    from ictdesigntools.draw.shapes import own_style
+
+    d = Drawing(styles={"wall": Style(fill="#d9d6cf", stroke="#000", width=0.5, dash=True)})
+    shapes = (Rect(0, 0, 1, 1, style="wall"), Circle(0, 0, 1, fill="#fff", stroke="#000"),
+              Polygon(((0, 0), (1, 0), (1, 1)), style="wall", dash=False),
+              Polyline(((0, 0), (1, 1))), Arc(0, 0, 1, 0, 90, stroke="#f00", width=2.0),
+              Line(0, 0, 1, 1, color="#0f0", dash=True, style="wall"),
+              Text(0, 0, "x", 1, color="#00f", style="wall"), Rect(0, 0, 1, 1))  # fmt: skip
+    for it in shapes:
+        named = d.styles.get(it.style) if it.style else None
+        themed = theme.get(it.style) if theme and it.style else None
+        line = isinstance(it, (Line, Polyline, Arc))
+        assert d.style(it, theme) == _resolve(own_style(it), named, themed, line)
+
+
+def test_changing_a_named_style_changes_the_look_of_its_shapes():
+    d = Drawing(styles={"wall": Style(fill="#111")})
+    it = Rect(0, 0, 1, 1, style="wall")
+    assert d.style(it).fill == "#111"
+    d.styles["wall"] = Style(fill="#222")
+    assert d.style(it).fill == "#222"
+    assert d.style(it, {"wall": Style(fill="#333")}).fill == "#333"

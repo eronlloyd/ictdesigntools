@@ -15,38 +15,17 @@ nested inside their parent. Other SVG viewers draw the groups as usual.
 import re
 from xml.sax.saxutils import escape, quoteattr
 
-from .drawing import (
-    MUTED,
-    SEP,
-    SOIL,
-    Drawing,
-    LayerNode,
-    arc_points,
-    arrowheads,
-    dash_pattern,
-    dim_geometry,
-    earth_strokes,
-    hatch_look,
-    hatch_outline,
-    hatch_segments,
+from .drawing import SEP, Drawing
+from .lower import (
+    NO_META,
+    GroupOp,
+    PathOp,
+    TextOp,
+    flatten,
+    lower,
+    lower_items,
 )
-from .shapes import (
-    Arc,
-    Circle,
-    Component,
-    Dim,
-    Earth,
-    Group,
-    Line,
-    Meta,
-    Polygon,
-    Polyline,
-    Rect,
-    Ring,
-    Style,
-    Text,
-    Use,
-)
+from .shapes import Component, Meta, Style
 from .text import FONT_NAME, LINE_SPACING, baselines
 from .transform import _f
 
@@ -86,14 +65,10 @@ def to_svg(drawing: Drawing, css_class: str = "", standalone: bool = False,
         out.append("<defs>")
         for c in components:
             out.append(f'<g id="{r.component_id(c)}">')
-            r.items(c.items, out)
+            r.ops(lower_items(drawing, c.items, theme), out)
             out.append("</g>")
         out.append("</defs>")
-    if tree:
-        for node in tree:
-            r.layer(node, out)
-    else:
-        r.items(drawing.items, out)
+    r.ops(lower(drawing, theme, layers, tree), out)
     out.append("</svg>")
     return "".join(out)
 
@@ -135,11 +110,10 @@ class _Renderer:
     def __init__(self, drawing: Drawing, theme, prefix: str, class_prefix: str | None):
         self.d, self.theme, self.prefix = drawing, theme, prefix
         self.class_prefix = class_prefix
-        self.sw = drawing.stroke
 
-    def cls(self, it) -> str:
+    def cls(self, source) -> str:
         """The class attribute for a shape's named style, when classes are on."""
-        name = getattr(it, "style", "")
+        name = getattr(source, "style", "")
         if self.class_prefix is None or not name:
             return ""
         return f' class="{self.class_prefix}{_KEY.sub("-", name.lower()).strip("-")}"'
@@ -147,38 +121,40 @@ class _Renderer:
     def component_id(self, c: Component) -> str:
         return f"{self.prefix}c-" + _KEY.sub("-", c.name.lower()).strip("-")
 
-    def stroke(self, s: Style) -> str:
-        if not s.stroke:
-            return ""
-        width = s.width if s.width is not None else self.sw
-        pattern = dash_pattern(s, width, self.sw)
-        dash = f' stroke-dasharray="{" ".join(_f(v) for v in pattern)}"' if pattern else ""
-        return f' stroke="{s.stroke}" stroke-width="{_f(width)}"{dash}'
-
-    @staticmethod
-    def fill(s: Style, closed: bool = True) -> str:
-        if not (closed and s.fill):
-            return ' fill="none"'
-        alpha = f' fill-opacity="{_f(s.opacity)}"' if s.opacity is not None else ""
-        return f' fill="{s.fill}"{alpha}'
-
-    def hatch(self, it, s: Style, out: list[str]) -> None:
-        """A closed shape's hatch pattern, as one path of strokes over its fill."""
-        if s.hatch is None:
-            return
-        segs = hatch_segments(hatch_outline(it), s.hatch, self.d.units, self.sw * 0.5)
-        if segs:
-            color, width = hatch_look(self.d, s)
-            d = "".join(f"M{_f(a)} {_f(b)}L{_f(c)} {_f(e)}" for a, b, c, e in segs)
-            out.append(f'<path d="{d}" stroke="{color}" stroke-width="{_f(width)}" fill="none"'
-                       ' data-hatch="' + escape(s.hatch.pattern.upper()) + '"/>')  # fmt: skip
-
     def layer_id(self, name: str) -> str:
         return f"{self.prefix}layer-" + _KEY.sub("-", name.replace(SEP, "--").lower()).strip("-")
 
-    def layer(self, node: LayerNode, out: list[str]) -> None:
+    def ops(self, ops, out: list[str]) -> None:
+        for op in ops:
+            if isinstance(op, PathOp):
+                out.append(self.path(op))
+            elif isinstance(op, TextOp):
+                attrs = self.cls(op.source) + meta_attrs(getattr(op.source, "meta", NO_META))
+                out.append(_text(op, attrs))
+            elif isinstance(op, GroupOp):
+                self.group(op, out)
+            else:  # a ClipOp: not written as a clip yet
+                self.ops(op.items, out)
+
+    def group(self, op: GroupOp, out: list[str]) -> None:
+        tr = "" if op.transform.is_identity else f' transform="{op.transform.svg()}"'
+        if op.kind == "layer":
+            self.layer(op, out)
+        elif op.kind == "use":
+            href = self.prefix + "c-" + _KEY.sub("-", op.component.lower()).strip("-")
+            out.append(f'<use href="#{href}"{tr}{meta_attrs(op.meta)}' + _close("use", op.title))
+        else:  # a group, or a shape drawn in parts
+            cls = self.cls(op.source) if op.kind == "shape" else ""
+            out.append(f"<g{tr}{cls}{meta_attrs(op.meta)}>")
+            if op.title:
+                out.append(f"<title>{escape(op.title)}</title>")
+            self.ops(op.items, out)
+            out.append("</g>")
+
+    def layer(self, op: GroupOp, out: list[str]) -> None:
         """An Inkscape layer: hidden ones get ``display="none"`` (an attribute, not a style, for
         a strict Content-Security-Policy) and locked ones ``sodipodi:insensitive``."""
+        node = op.node
         out.append(
             f'<g id="{self.layer_id(node.name)}" inkscape:groupmode="layer"'
             f" inkscape:label={quoteattr(node.label)} data-layer={quoteattr(node.name)}"
@@ -186,100 +162,84 @@ class _Renderer:
             + (' sodipodi:insensitive="true"' if node.layer.locked else "")
             + ">"
         )  # fmt: skip
-        self.items(node.items, out)
-        for sub in node.sublayers:
-            self.layer(sub, out)
+        self.ops(op.items, out)
         out.append("</g>")
 
-    def items(self, items, out: list[str]) -> None:
-        for it in items:
-            self.item(it, out)
-
-    def item(self, it, out: list[str]) -> None:
-        sw = self.sw
-        if isinstance(it, Group):
-            tr = "" if it.transform.is_identity else f' transform="{it.transform.svg()}"'
-            out.append(f"<g{tr}{meta_attrs(it.meta)}>")
-            if it.title:
-                out.append(f"<title>{escape(it.title)}</title>")
-            self.items(it.items, out)
-            out.append("</g>")
-        elif isinstance(it, Use):
-            tr = "" if it.transform.is_identity else f' transform="{it.transform.svg()}"'
-            href = self.component_id(it.component)
-            title = it.title or it.component.title
-            out.append(f'<use href="#{href}"{tr}{meta_attrs(it.meta)}' + _close("use", title))
-        elif isinstance(it, Earth):
-            d = "".join(f"M{_f(a)} {_f(b)}L{_f(c)} {_f(e)}" for a, b, c, e in earth_strokes(it))
-            out.append(f'<path d="{d}" stroke="{SOIL}" stroke-width="{_f(sw * 0.5)}"'
-                       ' fill="none"/>')  # fmt: skip
-        elif isinstance(it, Rect):
-            s = self.d.style(it, self.theme)
-            out.append(
-                f'<rect x="{_f(it.x)}" y="{_f(it.y)}" width="{_f(it.w)}" height="{_f(it.h)}"'
-                + (f' rx="{_f(it.rx)}"' if it.rx else "")
-                + self.fill(s) + self.stroke(s) + self.cls(it)
-                + meta_attrs(it.meta) + _close("rect", it.title)
-            )  # fmt: skip
-            self.hatch(it, s, out)
-        elif isinstance(it, Circle):
-            s = self.d.style(it, self.theme)
-            out.append(
-                f'<circle cx="{_f(it.cx)}" cy="{_f(it.cy)}" r="{_f(it.r)}"'
-                + self.fill(s) + self.stroke(s) + self.cls(it)
-                + meta_attrs(it.meta) + _close("circle", it.title)
-            )  # fmt: skip
-            self.hatch(it, s, out)
-        elif isinstance(it, Ring):
-            mid, width = (it.r_outer + it.r_inner) / 2, it.r_outer - it.r_inner
-            c = f'cx="{_f(it.cx)}" cy="{_f(it.cy)}"'
-            out.append(
-                f"<g{self.cls(it)}{meta_attrs(it.meta)}>"
-                + (f"<title>{escape(it.title)}</title>" if it.title else "")
-                + f'<circle {c} r="{_f(it.r_inner)}" fill="{it.bore}"/>'
-                + f'<circle {c} r="{_f(mid)}" fill="none" stroke="{it.color}"'
-                f' stroke-width="{_f(width)}"/>'
-                + "".join(f'<circle {c} r="{_f(r)}" fill="none" stroke="{it.edge}"'
-                          f' stroke-width="{_f(sw * 0.6)}"/>'
-                          for r in (it.r_outer, it.r_inner) if it.edge)
-                + "</g>"
-            )  # fmt: skip
-        elif isinstance(it, (Polygon, Polyline)):
-            s = self.d.style(it, self.theme)
-            closed = isinstance(it, Polygon)
-            d = "M" + "L".join(f"{_f(x)} {_f(y)}" for x, y in it.points) + ("Z" if closed else "")
-            out.append(f'<path d="{d}"' + self.fill(s, closed) + self.stroke(s) + self.cls(it)
-                       + meta_attrs(it.meta) + _close("path", it.title))  # fmt: skip
-            if closed:
-                self.hatch(it, s, out)
-        elif isinstance(it, Arc):
-            s = self.d.style(it, self.theme)
-            pts = arc_points(it)
-            d = "M" + "L".join(f"{_f(x)} {_f(y)}" for x, y in pts)
-            out.append(f'<path d="{d}" fill="none"' + self.stroke(s) + self.cls(it)
-                       + meta_attrs(it.meta) + "/>")  # fmt: skip
-        elif isinstance(it, Line):
-            s = self.d.style(it, self.theme)
-            out.append(
-                f'<line x1="{_f(it.x1)}" y1="{_f(it.y1)}" x2="{_f(it.x2)}" y2="{_f(it.y2)}"'
-                + self.stroke(s) + self.cls(it) + meta_attrs(it.meta) + "/>"
-            )  # fmt: skip
-            width = s.width if s.width is not None else sw
-            for head in arrowheads(it, max(width * 6, self.d.font * 0.6)):
-                d = "M" + "L".join(f"{_f(x)} {_f(y)}" for x, y in head) + "Z"
-                out.append(f'<path d="{d}" fill="{s.stroke}"/>')
-        elif isinstance(it, Text):
-            s = self.d.style(it, self.theme)
-            out.append(svg_text(it.x, it.y, it.text, it.size, s.color, it.anchor, it.rotate,
-                                self.cls(it) + meta_attrs(it.meta), it.valign,
-                                it.line_spacing))  # fmt: skip
-        elif isinstance(it, Dim):
-            line, ext, ticks, (tx, ty, rot) = dim_geometry(it, self.d.font)
-            d = "".join(f"M{_f(a)} {_f(b)}L{_f(c)} {_f(e)}" for a, b, c, e in [line, *ext, *ticks])
-            out.append(f'<path d="{d}" stroke="{MUTED}" stroke-width="{_f(sw)}" fill="none"/>')
-            out.append(svg_text(tx, ty, it.text, self.d.font, MUTED, "middle", rot))
+    def path(self, op: PathOp) -> str:
+        """A path as SVG's own rect, circle or line for a shape that is one, else a path."""
+        tag = op.element[0] if op.element else "path"
+        if tag == "rect":
+            _, x, y, w, h, r = op.element
+            geometry = (f'<rect x="{_f(x)}" y="{_f(y)}" width="{_f(w)}" height="{_f(h)}"'
+                        + (f' rx="{_f(r)}"' if r else ""))  # fmt: skip
+        elif tag == "circle":
+            _, cx, cy, r = op.element
+            geometry = f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(r)}"'
+        elif tag == "line":
+            _, x1, y1, x2, y2 = op.element
+            geometry = f'<line x1="{_f(x1)}" y1="{_f(y1)}" x2="{_f(x2)}" y2="{_f(y2)}"'
         else:
-            raise TypeError(f"Cannot draw {type(it).__name__}.")
+            geometry = f'<path d="{_d(op.segments)}"'
+        if tag == "line":
+            attrs = self.stroke(op)
+        elif op.role == "hatch" or (not op.role and not hasattr(op.source, "style")):
+            attrs = self.stroke(op) + self.fill(op)  # strokes with no look of their own, as before
+        else:
+            attrs = self.fill(op) + self.stroke(op)
+        if op.hatch:
+            return f'{geometry}{attrs} data-hatch="{escape(op.hatch)}"/>'
+        if op.role:
+            return f"{geometry}{attrs}/>"
+        it = op.source
+        attrs += self.cls(it) + meta_attrs(getattr(it, "meta", NO_META))
+        return geometry + attrs + _close(tag, getattr(it, "title", ""))
+
+    @staticmethod
+    def stroke(op: PathOp) -> str:
+        if not op.stroke:
+            return ""
+        dash = f' stroke-dasharray="{" ".join(_f(v) for v in op.dash)}"' if op.dash else ""
+        return f' stroke="{op.stroke}" stroke-width="{_f(op.width)}"{dash}'
+
+    @staticmethod
+    def fill(op: PathOp) -> str:
+        if not (op.closed and op.fill):
+            return ' fill="none"'
+        alpha = f' fill-opacity="{_f(op.opacity)}"' if op.opacity is not None else ""
+        return f' fill="{op.fill}"{alpha}'
+
+
+def _d(segments) -> str:
+    """A path's ``d``; arcs are drawn as the points of ``flatten``."""
+    out = []
+    pen = None
+    for seg in segments:
+        kind = seg[0]
+        if kind in ("M", "L"):
+            out.append(f"{kind}{_f(seg[1])} {_f(seg[2])}")
+            pen = (seg[1], seg[2])
+        elif kind == "A":
+            pts = flatten(((("M", *pen),) if pen else ()) + (seg,))[0][0]
+            if pen is None:
+                out.append(f"M{_f(pts[0][0])} {_f(pts[0][1])}")
+            out += [f"L{_f(x)} {_f(y)}" for x, y in pts[1:]]
+            pen = pts[-1]
+        else:
+            out.append("Z")
+    return "".join(out)
+
+
+def _text(op: TextOp, attrs: str) -> str:
+    """A ``<text>`` element on the baselines ``lower`` set it on."""
+    x, y, rows = op.x, op.y, op.rows
+    transform = f' transform="rotate({_f(-op.rotate)} {_f(x)} {_f(y)})"' if op.rotate else ""
+    head = f'<text x="{_f(x)}" y="{_f(y + rows[0][1])}" font-size="{_f(op.size)}"'
+    head += f' fill="{op.color}" text-anchor="{op.anchor}"{transform}{attrs}>'
+    if len(rows) == 1:
+        return head + f"{escape(op.text)}</text>"
+    spans = "".join(f'<tspan x="{_f(x)}" y="{_f(y + below)}">{escape(row)}</tspan>'
+                    for row, below in rows)  # fmt: skip
+    return head + spans + "</text>"
 
 
 def svg_text(x, y, text, size, color, anchor, rotate, attrs: str = "", valign: str = "middle",

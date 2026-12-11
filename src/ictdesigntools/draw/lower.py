@@ -63,6 +63,7 @@ from .transform import IDENTITY, Transform
 # with a line to the arc's first point if the pen is elsewhere, and ("Z",) closes the subpath.
 Segment = tuple
 NO_META = Meta()
+CLOSE = ("Z",)
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,7 +72,9 @@ class PathOp:
     its dashes and gaps (``draw.drawing.dash_pattern``), both before the enclosing transform.
     ``role`` says what part of its ``source`` shape it draws: ``""`` for the shape itself,
     else ``"hatch"``, ``"arrow"``, ``"bore"``, ``"band"`` or ``"edge"``; ``hatch`` names the
-    pattern a hatch draws."""
+    pattern a hatch draws; ``element`` gives a ``Rect``, ``Circle`` or ``Line`` as it was made
+    (``("rect", x, y, w, h, rx)``, ``("circle", cx, cy, r)``, ``("line", x1, y1, x2, y2)``),
+    for an output that has its own element for it."""
 
     segments: tuple[Segment, ...]
     layer: str = "0"
@@ -83,6 +86,7 @@ class PathOp:
     source: object = None
     role: str = ""
     hatch: str = ""
+    element: tuple = ()  # the shape as an SVG element: see above
 
     @property
     def closed(self) -> bool:
@@ -144,16 +148,18 @@ class GroupOp:
     source: object = None
 
 
-def lower(drawing: Drawing, theme: dict[str, Style] | None = None,
-          layers: bool = True) -> tuple:  # fmt: skip
+def lower(drawing: Drawing, theme: dict[str, Style] | None = None, layers: bool = True,
+          tree: tuple[LayerNode, ...] | None = None) -> tuple:  # fmt: skip
     """The drawing as primitives, in drawing order: a ``GroupOp`` for each layer, bottom to
     top (``Drawing.layer_tree``), or the content itself when ``layers`` is False or everything
     is on layer "0". Components are drawn where they are placed, in a ``GroupOp`` of kind
-    ``"use"``. ``theme`` overrides named styles, as for ``to_svg``."""
+    ``"use"``. ``theme`` overrides named styles, as for ``to_svg``. ``tree`` is the drawing's
+    ``layer_tree()`` when the caller has it already."""
     lowering = _Lowering(drawing, theme)
-    tree = drawing.layer_tree() if layers else ()
+    if tree is None:
+        tree = drawing.layer_tree() if layers else ()
     if not tree:
-        return lowering.items(drawing.items, "0")
+        return lowering.items(drawing.items, "0", known=layers and not tree)
     return tuple(lowering.layer(node) for node in tree)
 
 
@@ -294,13 +300,13 @@ def polyline(points, closed: bool = False) -> tuple[Segment, ...]:
     if not pts:
         return ()
     segs = [("M", *pts[0]), *(("L", x, y) for x, y in pts[1:])]
-    return (*segs, ("Z",)) if closed else tuple(segs)
+    return (*segs, CLOSE) if closed else tuple(segs)
 
 
 def circle(cx: float, cy: float, r: float) -> tuple[Segment, ...]:
     """A full circle from its rightmost point, clockwise as seen on the page (y down, as
     ``hatch_outline`` goes round it)."""
-    return (("M", cx + r, cy), ("A", cx, cy, r, 0.0, -360.0), ("Z",))
+    return (("M", cx + r, cy), ("A", cx, cy, r, 0.0, -360.0), CLOSE)
 
 
 def rect(x: float, y: float, w: float, h: float, rx: float = 0.0) -> tuple[Segment, ...]:
@@ -331,23 +337,28 @@ class _Lowering:
 
     def layer(self, node: LayerNode) -> GroupOp:
         bare = LayerNode(node.name, node.layer, node.items)
-        items = (*self.items(node.items, node.name), *(self.layer(s) for s in node.sublayers))
+        items = (*self.items(node.items, node.name, known=True),
+                 *(self.layer(s) for s in node.sublayers))  # fmt: skip
         return GroupOp("layer", items, layer=node.name, node=bare)
 
-    def items(self, items, inherited: str) -> tuple:
+    def items(self, items, inherited: str, known: bool = False) -> tuple:
+        """``items`` on layer ``inherited`` unless they name another. ``known`` says that they
+        are the content a layer node holds, which is all on that layer already, so a shape
+        needn't be asked which layer it is on."""
         out: list = []
+        draw = _DRAW
         for it in items:
-            self.item(it, inherited, out)
+            kind = type(it)
+            fn = draw.get(kind)
+            if fn is None:
+                fn = next((f for k, f in draw.items() if isinstance(it, k)), None)
+                if fn is None:
+                    raise TypeError(f"Cannot draw {kind.__name__}.")
+            if known and kind is not Group and kind is not Use:
+                fn(self, it, inherited, out)
+            else:
+                fn(self, it, self.d.layer_of(it, inherited), out)
         return tuple(out)
-
-    def item(self, it, inherited: str, out: list) -> None:
-        kind = type(it)
-        draw = _DRAW.get(kind)
-        if draw is None:
-            draw = next((f for k, f in _DRAW.items() if isinstance(it, k)), None)
-            if draw is None:
-                raise TypeError(f"Cannot draw {kind.__name__}.")
-        draw(self, it, self.d.layer_of(it, inherited), out)
 
     def group(self, it: Group, layer: str, out: list) -> None:
         out.append(GroupOp("group", self.items(it.items, layer), it.transform, it.meta, it.title,
@@ -366,10 +377,11 @@ class _Lowering:
         out.append(PathOp(segs, layer, stroke=SOIL, width=self.sw * 0.5, source=it))
 
     def rect(self, it: Rect, layer: str, out: list) -> None:
-        self.closed(it, rect(it.x, it.y, it.w, it.h, it.rx), layer, out)
+        self.closed(it, rect(it.x, it.y, it.w, it.h, it.rx), layer, out,
+                    ("rect", it.x, it.y, it.w, it.h, it.rx))  # fmt: skip
 
     def circle(self, it: Circle, layer: str, out: list) -> None:
-        self.closed(it, circle(it.cx, it.cy, it.r), layer, out)
+        self.closed(it, circle(it.cx, it.cy, it.r), layer, out, ("circle", it.cx, it.cy, it.r))
 
     def polygon(self, it: Polygon, layer: str, out: list) -> None:
         self.closed(it, polyline(it.points, closed=True), layer, out)
@@ -386,7 +398,7 @@ class _Lowering:
     def line(self, it: Line, layer: str, out: list) -> None:
         s = self.d.style(it, self.theme)
         segs = (("M", float(it.x1), float(it.y1)), ("L", float(it.x2), float(it.y2)))
-        out.append(self.path(it, segs, layer, s))
+        out.append(self.path(it, segs, layer, s, element=("line", it.x1, it.y1, it.x2, it.y2)))
         if it.arrow:
             width = s.width if s.width is not None else self.sw
             for head in arrowheads(it, max(width * 6, self.d.font * 0.6)):
@@ -395,14 +407,17 @@ class _Lowering:
 
     def ring(self, it: Ring, layer: str, out: list) -> None:
         mid, band = (it.r_outer + it.r_inner) / 2, it.r_outer - it.r_inner
-        parts = [
-            PathOp(circle(it.cx, it.cy, it.r_inner), layer, fill=it.bore, source=it, role="bore"),
-            PathOp(circle(it.cx, it.cy, mid), layer, stroke=it.color, width=band, source=it,
-                   role="band"),
-        ]  # fmt: skip
+        cx, cy = it.cx, it.cy
+
+        def part(r: float, role: str, **look) -> PathOp:
+            return PathOp(circle(cx, cy, r), layer, source=it, role=role,
+                          element=("circle", cx, cy, r), **look)  # fmt: skip
+
+        parts = [part(it.r_inner, "bore", fill=it.bore),
+                 part(mid, "band", stroke=it.color, width=band)]  # fmt: skip
         if it.edge:
-            parts += [PathOp(circle(it.cx, it.cy, r), layer, stroke=it.edge, width=self.sw * 0.6,
-                             source=it, role="edge") for r in (it.r_outer, it.r_inner)]  # fmt: skip
+            parts += [part(r, "edge", stroke=it.edge, width=self.sw * 0.6)
+                      for r in (it.r_outer, it.r_inner)]  # fmt: skip
         out.append(GroupOp("shape", tuple(parts), meta=it.meta, title=it.title, layer=layer,
                            source=it))  # fmt: skip
 
@@ -421,24 +436,26 @@ class _Lowering:
 
     def look(self, s: Style) -> tuple:
         """A style as a path draws it: fill, opacity, stroke, width and dash pattern; drawings
-        hold many shapes in few styles, so each is worked out once."""
-        found = self.looks.get(s)
+        hold many shapes in few styles, so each is worked out once (by identity: styles come
+        from ``Drawing.style``'s cache, and the one kept here can't be freed and its id reused)."""
+        found = self.looks.get(id(s))
         if found is None:
             width = s.width if s.width is not None else self.sw
             dash = dash_pattern(s, width, self.sw) if s.stroke else ()
-            found = self.looks[s] = (s.fill, s.opacity, s.stroke, width, dash)
+            found = self.looks[id(s)] = (s.fill, s.opacity, s.stroke, width, dash, s)
         return found
 
-    def path(self, it, segments, layer: str, s: Style, closed: bool = False) -> PathOp:
-        fill, opacity, stroke, width, dash = self.look(s)
+    def path(self, it, segments, layer: str, s: Style, closed: bool = False,
+             element: tuple = ()) -> PathOp:  # fmt: skip
+        fill, opacity, stroke, width, dash, _ = self.looks.get(id(s)) or self.look(s)
         if not closed:
             fill = opacity = None
-        return PathOp(segments, layer, fill, opacity, stroke, width, dash, it)
+        return PathOp(segments, layer, fill, opacity, stroke, width, dash, it, "", "", element)
 
-    def closed(self, it, segments, layer: str, out: list) -> None:
+    def closed(self, it, segments, layer: str, out: list, element: tuple = ()) -> None:
         """A closed shape and, after it, its hatch's strokes."""
         s = self.d.style(it, self.theme)
-        out.append(self.path(it, segments, layer, s, closed=True))
+        out.append(self.path(it, segments, layer, s, closed=True, element=element))
         if s.hatch is None:
             return
         segs = hatch_segments(hatch_outline(it), s.hatch, self.d.units, self.sw * 0.5)

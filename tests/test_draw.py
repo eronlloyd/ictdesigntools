@@ -716,3 +716,27 @@ def test_pdf_arcs_are_curves_and_rectangles_and_circles_stay_reportlabs_own():
     assert isinstance(rect, rl.Rect) and (rect.rx, rect.width) == (1, 10)
     assert isinstance(circle, rl.Circle) and isinstance(line, rl.Line)
     assert isinstance(arc, rl.Path) and arc.operators == [0, 2, 2]  # move, then two curves
+
+
+class TestSvgElements:
+    def test_the_svg_writer_draws_primitives_and_knows_no_kind_of_shape(self):
+        import ictdesigntools.draw.svg as module
+        from ictdesigntools.draw import shapes
+
+        assert not {c.__name__ for c in shapes.SHAPES} & set(vars(module))
+
+    def test_a_rectangle_circle_and_line_are_their_own_elements_but_a_polygon_is_a_path(self):
+        d = Drawing().add(Rect(0, 0, 4, 2), Circle(9, 1, 1), Line(0, 5, 4, 5),
+                          Polygon(((0, 0), (4, 0), (4, 2), (0, 2))))  # fmt: skip
+        svg = to_svg(d)
+        assert [svg.count(f"<{tag} ") for tag in ("rect", "circle", "line", "path")] == [1, 1, 1, 1]
+
+    def test_arcs_are_still_written_as_polylines(self):
+        svg = to_svg(Drawing().add(Arc(5, 5, 3, 0, 90, stroke="#000")))
+        d = svg[svg.index(' d="') + 4 :].split('"')[0]
+        assert d.count("L") == 18 and "A" not in d  # 72 steps a turn, a quarter turn
+
+    def test_a_hatch_is_a_path_of_strokes_after_its_shape(self):
+        d = Drawing(styles={"h": Style(fill="#fff", stroke="#000", hatch=Hatch("ANSI31"))})
+        svg = to_svg(d.add(Rect(0, 0, 10, 10, style="h")))
+        assert svg.index("<rect") < svg.index('data-hatch="ANSI31"')
