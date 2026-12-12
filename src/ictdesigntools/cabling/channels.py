@@ -70,6 +70,7 @@ Connections, 2 × 0.32 dB: 0.63 dB
 """
 
 from dataclasses import dataclass, replace
+from typing import Literal
 
 from ..copper import media as copper_media
 from ..copper import transmission as tx
@@ -163,7 +164,8 @@ Item = Equipment | Assembly | Bulk | Part
 
 @dataclass(frozen=True, slots=True)
 class Problem:
-    kind: str  # "mating", "connector", "count", "polish", "splice", "media" or "copper"
+    kind: Literal["mating", "connector", "count", "polish", "splice", "media", "copper", "polarity",
+                  "gender"]  # fmt: skip
     message: str
     items: tuple[int, ...] = ()
 
@@ -187,7 +189,7 @@ class Reflection:
 
 @dataclass(frozen=True, slots=True)
 class _Side:
-    role: str  # "plug", "socket" or "bare" (fiber or wire, connector says which)
+    role: Literal["plug", "socket", "bare"]  # bare: fiber or wire, as connector says
     connector: str
     count: int
     polish: str = ""

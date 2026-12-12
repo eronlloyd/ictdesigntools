@@ -41,6 +41,7 @@ import re
 from dataclasses import dataclass
 from functools import cache
 from itertools import pairwise
+from typing import Literal
 
 from ..data import rows
 from ..units import ft_to_m
@@ -226,7 +227,7 @@ class Coax:
     conductor: str
     shield: str
     od_in: float
-    attenuation_basis: str  # "maximum" or "nominal"
+    attenuation_basis: Literal["maximum", "nominal"]
     attenuation: tuple[tuple[float, float], ...]
     source: str
     conductor_awg: int = 0

@@ -19,6 +19,7 @@ True
 import math
 from dataclasses import dataclass
 from functools import cache
+from typing import Literal
 
 from ..data import rows
 from ..draw import (
@@ -46,7 +47,7 @@ class Connector:
     slug: str
     name: str
     netbox_type: str
-    shape: str  # "rect" or "round"
+    shape: Literal["rect", "round"]
     width_mm: float  # the cutout of one adapter (or jack), across the panel
     height_mm: float
     positions: int = 1  # fibers or circuits behind one port, typically

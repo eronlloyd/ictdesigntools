@@ -9,6 +9,7 @@ converted exactly when this module loads.
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from typing import Literal
 
 from .. import data
 from ..units import in_to_mm, lb_per_ft_to_kg_per_m, lbf_to_n
@@ -172,7 +173,7 @@ class Compartment:
     container_area_mm2: float
     limit_pct: float
     target_pct: float | None = None
-    kind: str = ""  # "lane", "solid" or "mesh"
+    kind: Literal["", "lane", "solid", "mesh"] = ""
     inner_mm: float = 0.0  # lane width, or subduct inside diameter
     outer_mm: float = 0.0  # subduct outside diameter
     remaining_width: bool = False  # a lane that takes the width the others leave

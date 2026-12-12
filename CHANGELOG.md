@@ -8,6 +8,15 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
+- Closed sets of values as `Literal` types (#283), so type checkers, editors, agents and the
+  JSON Schemas see the values a field takes: `spaces.racks` `Face`, `Airflow`, `FormFactor`,
+  `RailWidthIn`; `cabling.assemblies` `Polish`, `Pins`, `Polarity`; `cabling.connections`
+  `Side`, `CableStatus`; `cabling.splices` `SpliceKind`; `draw.shapes` `ArrowEnds`;
+  `pathways.conduit` `SubductKind`; `optical.testing` `EventKind`; and each `Problem`'s
+  `kind`. The tuples of values (`FACES`, `POLISHES`, …) are made from the types and stay.
+  `serialize` reads a `Literal` field's values as its schema enum and checks them when
+  reading, naming the field: `devices[0].face: expected one of 'front', 'rear', got 'top'.`
+  The shipped schemas are unchanged. A splice's `kind` read from a record is now checked too.
 - Type checking in CI (#282). mypy runs on every pull request through
   `scripts/typecheck.py`, against `scripts/mypy_baseline.txt`: the 706 errors in code written
   before the check, counted file by file. A new error fails CI, and so does a fixed one until

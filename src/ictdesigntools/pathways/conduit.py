@@ -8,6 +8,7 @@ by metric designator (see ``sizes``).
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Literal
 
 from ..cabling.cables import CableLine, Compartment, FillError, merge_lines
 from ..units import in2_to_mm2, in_to_mm
@@ -58,7 +59,9 @@ CONDUIT_TYPES = {
 DEFAULT_SUBDUCT_LIMIT = 40.0  # percent; configurable per subduct
 MAX_SUBDUCTS = 12
 MIN_SUBDUCT_ID_MM, MAX_SUBDUCT_OD_MM = in_to_mm(0.25), in_to_mm(6.0)
-SOLID, MESH = "solid", "mesh"
+SubductKind = Literal["solid", "mesh"]
+SOLID: SubductKind = "solid"
+MESH: SubductKind = "mesh"
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,7 +97,7 @@ class SubductSpec:
     """
 
     type_slug: str  # a key of HDPE_SUBDUCTS, or "solid" or "mesh"
-    kind: str  # "solid" or "mesh"
+    kind: SubductKind
     label: str
     inner_mm: float
     outer_mm: float
@@ -131,7 +134,7 @@ class SubductSpec:
         return cls(slug, SOLID, sub.label, sub.inner_mm, sub.outer_mm, limit_pct, name)
 
     @classmethod
-    def custom(cls, kind: str, inner_mm: float, outer_mm: float | None = None,
+    def custom(cls, kind: SubductKind, inner_mm: float, outer_mm: float | None = None,
                limit_pct: float = DEFAULT_SUBDUCT_LIMIT,
                name: str = "") -> SubductSpec:  # fmt: skip
         if kind not in CUSTOM_SUBDUCTS:

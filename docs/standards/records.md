@@ -117,7 +117,7 @@ devices[0].device_type.u_height: expected a number, got '2U'.
 ...     Rack.from_dict({**data, "devices": [{**data["devices"][0], "face": "top"}]})
 ... except SerializationError as exc:
 ...     print(exc)
-devices[0]: Face must be front or rear, not “top”.
+devices[0].face: expected one of 'front', 'rear', got 'top'.
 
 ```
 

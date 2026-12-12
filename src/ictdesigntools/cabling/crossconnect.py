@@ -10,6 +10,7 @@ their NetBox ``color`` (else by cable type), and say what they are in their titl
 
 import math
 from dataclasses import dataclass
+from typing import cast
 
 from ..draw import (
     INK,
@@ -26,7 +27,7 @@ from ..draw import (
 )
 from ..draw.route import nudge, orthogonal, simplify
 from ..spaces.racks import RACK_WIDTH_MM, Rack, elevation
-from .connections import Plant, Termination
+from .connections import Plant, Side, Termination
 
 GAP_MM = 160.0  # between racks: the channel cables run in
 TITLE_MM = 40.0  # above each elevation: the rack's name and the run over the top
@@ -103,7 +104,7 @@ def cross_connect(plant: Plant, racks: list[Rack], face: str = "front",
         for it in e.items:
             if isinstance(it, Use) and it.meta.kind == "port":
                 data = dict(it.meta.data)
-                t = Termination(data["device"], data["side"], data["port"])
+                t = Termination(data["device"], cast(Side, data["side"]), data["port"])
                 spots[t] = PortSpot(it.transform.e + dx, it.transform.f, n)
 
     # Racks are obstacles from their name down; the channels and the run over the top are free.

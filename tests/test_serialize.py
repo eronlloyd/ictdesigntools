@@ -214,9 +214,9 @@ def test_header_can_be_left_out_when_the_model_is_named():
         (lambda d: d["devices"][0].pop("position"),
          r"^devices\[0\]\.position: missing; a Device needs it\.$"),
         (lambda d: d["devices"][0].update(face="top"),
-         r"^devices\[0\]: Face must be front or rear"),
+         r"^devices\[0\]\.face: expected one of 'front', 'rear', got 'top'"),
         (lambda d: d["rack_type"].update(width=20),
-         r"^rack_type: Cabinet.*rail width must be one of"),
+         r"^rack_type\.width: expected one of 10, 19, 21, 23, got 20"),
         (lambda d: d["devices"][1]["device_type"]["front_ports"][0].update(count=True),
          r"^devices\[1\]\.device_type\.front_ports\[0\]\.count: expected a whole number"),
         (lambda d: d.update(devices={"PP-A": {}}), r"^devices: expected a list, got an object"),
@@ -370,3 +370,21 @@ def test_profiles_netbox_does_not_have_are_not_sent():
     for slug in NETBOX_CABLE_PROFILES:
         if "shuffle" not in slug:
             assert Profile.parse(slug).slug == slug
+
+
+def test_literal_fields_take_only_their_values():
+    """A field typed with a Literal takes one of its values, of the same type: 19 but not 19.0
+    or True for a rail width, and its schema lists them as an enum."""
+    from ictdesigntools.serialize import json_schema
+    from ictdesigntools.spaces.racks import FACES, RackType
+
+    data = to_dict(a_rack())
+    for bad in (19.0, True, "19"):
+        with pytest.raises(SerializationError, match=r"^rack_type\.width: expected one of"):
+            from_dict({**data, "rack_type": {**data["rack_type"], "width": bad}})
+    assert from_dict(data).rack_type.width == 19
+    assert FACES == ("front", "rear") and isinstance(a_rack().rack_type, RackType)
+    face = json_schema("rack")["$defs"]["Device"]["properties"]["face"]
+    assert face == {"type": "string", "enum": ["front", "rear"]}
+    splice = json_schema("splice-plan")["$defs"]["Splice"]["properties"]["kind"]
+    assert splice == {"type": "string", "enum": ["fusion", "mechanical"]}
