@@ -33,5 +33,5 @@ python -m pip install "ictdesigntools[pdf,dxf,png]"
 ```pycon
 >>> import ictdesigntools
 >>> ictdesigntools.__version__  # doctest: +SKIP
-'0.4.0'
+'0.4.1'
 ```
