@@ -31,13 +31,14 @@ minor version may change the API.
 These are the areas after 0.4. Their order isn't set yet: comment on
 [the roadmap issue](https://github.com/eronlloyd/ictdesigntools/issues/149) to weigh in.
 
-**0.4 patch releases: an API for people and agents.** The 0.4 series ends with an MCP
-server, so the API comes first: 0.4.1 (one error base class, `Literal` types for fixed
-choices, type checking in CI, public plan geometry; [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/4)),
-0.4.2 (one `Problem` type, errors that name the field and the values allowed, keyword-only
-quantities and the stateless `ictdesigntools.api`; [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/5)),
-0.4.3 (the `ictdesigntools[mcp]` server, #58; [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/6))
-and 0.4.4 (a split `spaces.floor` and docs in step with the code; [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/7)).
+**0.4 patch releases: a few key features each.** 0.4.1 makes the API ready for agents as
+well as people: one error base class, `Literal` types for fixed choices, type checking in CI
+and public plan geometry ([milestone](https://github.com/eronlloyd/ictdesigntools/milestone/4)).
+0.4.2 adds one `Problem` type, errors that name the field and the values allowed and
+keyword-only quantities, then the MCP server for agent-driven design (#58;
+[milestone](https://github.com/eronlloyd/ictdesigntools/milestone/5)). 0.4.3 is the OTDR package:
+SR-4731 files read and written, traces compared with the design and links accepted from
+their traces (#152 to #155; [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/6)).
 Progress is tracked in #289.
 
 **Validation against the published standards.** Check every provisional value against the
@@ -69,7 +70,7 @@ itself, and stress tests on synthetic layouts from one hall to many.
 
 **NetBox and integrations.** NetBox exports that load into NetBox 4.7 as they are (#122, #123,
 #132), and `ictutils` for data pipelines (#105, #125). The MCP server for agent-driven design
-(#58) ships in 0.4.3.
+(#58) ships in 0.4.2.
 
 **Copper and Power over Ethernet.** Coaxial and twisted-pair channels, and PoE bundle heating
 and NEC limits on top of the port and switch budgets (#74, #135).
@@ -100,7 +101,7 @@ storage, management and a NetBox build to come (#190, #194).
 channels, and pathways and conduit (#98 to #102); topic guides for each area (#118); and
 versioned documentation (#119).
 
-**0.5: IFC.** Export and import a layout as IFC through IfcOpenShell, as an optional extra, with one 3D description of a layout, stable element keys and a plan-to-3D coordinate frame, and the OCP data hall profile (#181, #184, #221 to #225, [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/3)).
+**0.5: IFC.** Export and import a layout as IFC through IfcOpenShell, as an optional extra, with the enhancements that enable BIM-style tools: one 3D description of a layout, stable element keys and a plan-to-3D coordinate frame, and the OCP data hall profile (#181, #184, #221 to #225, [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/3)).
 
 **0.6: 3D topologies and graphs.** TopologicPy as an optional extra, once the foundational
 models are settled (#115, [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/2)).
