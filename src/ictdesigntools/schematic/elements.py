@@ -27,7 +27,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, replace
 
 from ..draw.drawing import annotation, shape_bounds, walk
-from ..draw.shapes import Circle, Group, Meta, Rect, Text
+from ..draw.shapes import ArrowEnds, Circle, Group, Meta, Rect, Text
 from ..draw.shapes import Line as LineShape
 from ..draw.text import text_width
 from ..draw.transform import IDENTITY, Transform
@@ -460,7 +460,7 @@ class Element2Term(Element):
     default_layer = "cabling"
     symbol_mm = 0.0
     drawn = True  # False: an empty stretch (``Gap``)
-    arrow = ""  # "", "start", "end" or "both"
+    arrow: ArrowEnds = ""
 
     def symbol(self, ctx: Context) -> list:
         """The symbol's shapes, centered on (0, 0), running along the x axis."""

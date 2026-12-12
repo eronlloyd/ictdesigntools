@@ -22,6 +22,7 @@ optics (vendor datasheets); check each against the module actually used.
 
 import math
 from dataclasses import dataclass
+from typing import Literal
 
 from ..errors import ICTDesignError
 from .components import PLANNING_CONNECTION_DB, PLANNING_SPLICE_DB
@@ -119,7 +120,7 @@ class LossInput:
 
 @dataclass(frozen=True, slots=True)
 class LossItem:
-    key: str  # "fiber", "connectors", "splices", "splitter", "other"
+    key: Literal["fiber", "connectors", "splices", "splitter", "other"]
     label: str
     quantity: str
     unit: str

@@ -24,7 +24,7 @@ Generic racks and equipment come from ``data/racks.toml`` (``rack_types()``, ``d
 
 from dataclasses import dataclass, field, replace
 from functools import cache
-from typing import Any
+from typing import Any, Literal, get_args
 
 from ..data import LENGTH_MM, rows, value
 from ..draw import (
@@ -47,15 +47,24 @@ from ..draw import (
 from ..serialize import from_dict as _from_dict
 from ..serialize import to_dict as _to_dict
 
-FORM_FACTORS = ("2-post-frame", "4-post-frame", "4-post-cabinet", "wall-frame", "wall-cabinet")
-WIDTHS_IN = (10, 19, 21, 23)
-FACES = ("front", "rear")
-AIRFLOWS = (
+# The closed sets of values a field takes, as types (for type checkers, editors, agents and the
+# JSON Schemas) and as tuples of their values (for checks at run time).
+FormFactor = Literal["2-post-frame", "4-post-frame", "4-post-cabinet", "wall-frame",
+                     "wall-cabinet"]  # fmt: skip
+RailWidthIn = Literal[10, 19, 21, 23]
+Face = Literal["front", "rear"]
+Airflow = Literal[
     "front-to-rear", "rear-to-front", "left-to-right", "right-to-left", "side-to-rear",
     "rear-to-side", "bottom-to-top", "top-to-bottom", "passive", "mixed",
-)  # fmt: skip
+]  # fmt: skip
+RackProblemKind = Literal["range", "overlap", "depth", "weight", "power", "airflow"]
+FORM_FACTORS: tuple[FormFactor, ...] = get_args(FormFactor)
+WIDTHS_IN: tuple[RailWidthIn, ...] = get_args(RailWidthIn)
+FACES: tuple[Face, ...] = get_args(Face)
+AIRFLOWS: tuple[Airflow, ...] = get_args(Airflow)
 WEIGHT_KG = {"kg": 1.0, "lb": 0.45359237}
-_OPPOSITE = {"front-to-rear": "rear-to-front", "rear-to-front": "front-to-rear"}
+_OPPOSITE: dict[Airflow | None, Airflow] = {"front-to-rear": "rear-to-front",
+                                            "rear-to-front": "front-to-rear"}  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,8 +83,8 @@ class RackType:
 
     model: str
     u_height: int
-    form_factor: str = "4-post-cabinet"
-    width: int = 19  # inches, rail-to-rail standard
+    form_factor: FormFactor = "4-post-cabinet"
+    width: RailWidthIn = 19  # inches, rail-to-rail standard
     starting_unit: int = 1
     desc_units: bool = False  # units numbered from the top down
     outer_width_mm: float | None = None
@@ -233,7 +242,7 @@ class DeviceType:
     model: str
     u_height: float = 1.0
     is_full_depth: bool = True
-    airflow: str | None = None
+    airflow: Airflow | None = None
     depth_mm: float | None = None  # body depth behind the mounting rail; None: a typical one
     weight_kg: float | None = None
     maximum_draw: float | None = None  # watts
@@ -344,7 +353,7 @@ class Device:
 
     device_type: DeviceType
     position: float | None
-    face: str = "front"
+    face: Face = "front"
     name: str = ""
 
     def __post_init__(self):
@@ -363,11 +372,11 @@ class Device:
         return (self.position or 0) + self.device_type.u_height
 
     @property
-    def faces(self) -> tuple[str, ...]:
+    def faces(self) -> tuple[Face, ...]:
         return FACES if self.device_type.is_full_depth else (self.face,)
 
     @property
-    def rack_airflow(self) -> str | None:
+    def rack_airflow(self) -> Airflow | None:
         """The device's airflow as seen from the rack's front."""
         flow = self.device_type.airflow
         return _OPPOSITE.get(flow, flow) if self.face == "rear" else flow
@@ -405,7 +414,7 @@ class Rack:
 class Problem:
     """Something wrong in a rack: its ``kind``, a ``message`` and the devices concerned."""
 
-    kind: str  # "range", "overlap", "depth", "weight", "power" or "airflow"
+    kind: RackProblemKind
     message: str
     devices: tuple[int, ...] = ()  # indexes into rack.devices
 
@@ -443,7 +452,7 @@ def check(rack: Rack) -> RackReport:
     """Space, weight, power and airflow of a rack and its devices."""
     rt = rack.rack_type
     n_slots = rt.u_height * 2
-    owner = {face: [None] * n_slots for face in FACES}
+    owner: dict[str, list[int | None]] = {face: [None] * n_slots for face in FACES}
     used = [False] * n_slots
     problems: list[Problem] = []
     flows: dict[str, list[int]] = {}
@@ -743,7 +752,8 @@ def elevation(rack: Rack, faces: tuple[str, ...] = FACES, report: RackReport | N
 
 
 __all__ = [
-    "AIRFLOWS", "FACES", "FORM_FACTORS", "Device", "DeviceType", "InterfaceTemplate",
+    "AIRFLOWS", "FACES", "FORM_FACTORS", "WIDTHS_IN", "Airflow", "Face", "FormFactor",
+    "RackProblemKind", "RailWidthIn", "Device", "DeviceType", "InterfaceTemplate",
     "PortMapping", "PortTemplate",
     "Problem",
     "Rack", "RackReport",

@@ -32,6 +32,7 @@ False
 
 from dataclasses import dataclass
 from functools import cache
+from typing import Literal
 
 from ..cabling import channels as chn
 from ..data import rows
@@ -40,6 +41,9 @@ from . import components
 
 # How many end connections to the test cords each reference method leaves in the reading.
 REFERENCE_METHODS = {"one-cord": 2, "two-cord": 1, "three-cord": 0}
+
+
+EventKind = Literal["connection", "splice", "splitter"]
 
 
 class AcceptanceError(ICTDesignError):
@@ -86,7 +90,7 @@ def loss_limit(ch: chn.Channel, wavelength_nm: int, method: str = "one-cord",
 class Event:
     position_m: float  # along the fiber from the channel's A end
     item: int  # index of the part in the channel
-    kind: str  # "connection", "splice" or "splitter"
+    kind: EventKind
     name: str
     loss_db: float  # the most this event should lose
     reflectance_db: float | None = None  # the most it may reflect (None: no grade given)
@@ -107,8 +111,8 @@ def otdr_events(ch: chn.Channel, wavelength_nm: int, grade: str = "",
             splice_db = components.TIA_568_3_MAX_SPLICE_DB
             loss = j.connections * conn_db + j.splices * splice_db + j.loss_db
             if loss or j.connections:
-                kind = ("splitter" if j.kind == "splitter"
-                        else "connection" if j.connections else "splice")  # fmt: skip
+                kind: EventKind = ("splitter" if j.kind == "splitter"
+                                   else "connection" if j.connections else "splice")  # fmt: skip
                 out.append(Event(pos, i, kind, j.name, loss,
                                  reflect if j.connections else None))  # fmt: skip
         else:

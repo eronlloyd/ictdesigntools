@@ -24,6 +24,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 from functools import cache
+from typing import Literal, get_args
 
 from ..data import rows
 from ..draw import (
@@ -65,9 +66,12 @@ NETBOX_CABLE_PROFILES = (
     "breakout-2c4p-8c1p-shuffle",
 )  # fmt: skip
 LENGTH_UNITS = {"km": 1000.0, "m": 1.0, "cm": 0.01, "mi": 1609.344, "ft": 0.3048, "in": 0.0254}
-POLARITIES = ("A", "B", "C")  # TIA-568 connectivity: straight, reversed, pairs flipped
-POLISHES = ("", "pc", "upc", "apc")
-PINS = ("", "pinned", "unpinned")
+Polarity = Literal["A", "B", "C"]  # TIA-568 connectivity: straight, reversed, pairs flipped
+Polish = Literal["", "pc", "upc", "apc"]  # "" for copper and coax
+Pins = Literal["", "pinned", "unpinned"]  # MPO and MMC: pinned (male) or unpinned (female)
+POLARITIES: tuple[Polarity, ...] = get_args(Polarity)
+POLISHES: tuple[Polish, ...] = get_args(Polish)
+PINS: tuple[Pins, ...] = get_args(Pins)
 
 _PROFILE = re.compile(r"^(single|trunk|breakout)-(\d+)c(\d+)p(?:-(\d+)c(\d+)p)?(-shuffle)?$")
 
@@ -146,8 +150,8 @@ class Lane:
 @dataclass(frozen=True, slots=True)
 class End:
     connector: str  # a slug of data/connectors.toml
-    polish: str = ""  # pc, upc, apc ("" for copper and coax)
-    pins: str = ""  # MPO and MMC: pinned (male) or unpinned (female)
+    polish: Polish = ""  # pc, upc, apc ("" for copper and coax)
+    pins: Pins = ""  # MPO and MMC: pinned (male) or unpinned (female)
 
     def __post_init__(self):
         connector(self.connector)  # known
@@ -192,7 +196,7 @@ class Assembly:
     b: End
     length: float
     length_unit: str = "m"
-    polarity: str = "A"
+    polarity: Polarity = "A"
     legs: Legs | None = None  # breakouts: on end B
     label: str = ""
     color: str = ""  # hex, as NetBox stores it, without the #
@@ -490,6 +494,7 @@ def assembly_drawing(asm: Assembly, detail: str = "detailed") -> Drawing:
 
 
 __all__ = [
-    "BOM_HEADER", "LENGTH_UNITS", "NETBOX_CABLE_TYPES", "POLARITIES", "Assembly", "End", "Lane",
-    "Legs", "Profile", "assemblies", "assembly", "assembly_drawing", "bom", "spec",
+    "BOM_HEADER", "LENGTH_UNITS", "NETBOX_CABLE_TYPES", "PINS", "POLARITIES", "POLISHES",
+    "Assembly", "End", "Lane", "Legs", "Pins", "Polarity", "Polish", "Profile", "assemblies",
+    "assembly", "assembly_drawing", "bom", "spec",
 ]  # fmt: skip

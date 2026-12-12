@@ -66,6 +66,8 @@ from .assemblies import (
     Assembly,
     End,
     Legs,
+    Pins,
+    Polish,
     Profile,
     assemblies,
     assembly_drawing,
@@ -80,8 +82,8 @@ from .splices import jacket
 CODES = {"8p8c": "RJ45", "mpo": "MPO", "mmc": "MMC", "lc": "LC", "sc": "SC", "sn": "SN",
          "f": "F"}  # fmt: skip
 _SLUGS = {v: k for k, v in CODES.items()}
-_POLISH = {"upc": "U", "apc": "A", "pc": "P", "": ""}
-_PINS = {"pinned": "M", "unpinned": "F", "": ""}
+_POLISH: dict[Polish, str] = {"upc": "U", "apc": "A", "pc": "P", "": ""}
+_PINS: dict[Pins, str] = {"pinned": "M", "unpinned": "F", "": ""}
 _END = re.compile(r"^(\d+)?(RJ45|MPO|MMC|LC|SC|SN|F)(\d+)?([UAP])?([MF])?$")
 _LENGTH = re.compile(r"^(\d+(?:\.\d+)?)(KM|CM|MI|FT|IN|M)$")
 _LEGS = re.compile(r"^L(\d+(?:\.\d+)?)(?:S(\d+(?:\.\d+)?))?$")
@@ -604,8 +606,9 @@ INDEX_HEADER = ("Part number", "Description", "Cable type", "Profile", "End A", 
 
 def index(cat: Catalog) -> list[tuple]:
     """A row per assembly and kit (see ``INDEX_HEADER``)."""
-    out = [(a.part_number, a.name, a.type, a.profile.slug, a.end_label("A"), a.end_label("B"),
-            f"{_num(a.length)} {a.length_unit}", a.polarity) for a in cat.assemblies]  # fmt: skip
+    out: list[tuple] = [(a.part_number, a.name, a.type, a.profile.slug, a.end_label("A"),
+                         a.end_label("B"), f"{_num(a.length)} {a.length_unit}", a.polarity)
+                        for a in cat.assemblies]  # fmt: skip
     out += [(k.part_number, k.name, "kit", "", "", "", f"{k.channel.length_m:g} m", "")
             for k in cat.kits]  # fmt: skip
     return out

@@ -48,6 +48,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import cast
 
 from .. import identifiers as ids
 from ..draw import INK, MUTED, Drawing, Line, Meta, Rect, Text, standard_layers
@@ -55,6 +56,7 @@ from ..spaces.racks import (
     FACES,
     Device,
     DeviceType,
+    Face,
     PortTemplate,
     Rack,
     check,
@@ -63,7 +65,7 @@ from ..spaces.racks import (
     roles,
 )
 from .assemblies import NETBOX_CABLE_TYPES, Assembly, assemblies
-from .connections import CABLE_STATUSES, Cable, Plant, Termination
+from .connections import CABLE_STATUSES, Cable, CableStatus, Plant, Side, Termination
 
 VERSION = "1.0"
 GUTTER_RULES = ("destination", "plane")
@@ -94,7 +96,7 @@ class Placement:
     name: str
     device_type: str
     position: float | None = None
-    face: str = "front"
+    face: Face = "front"
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,7 +120,7 @@ class Connection:
     type: str = ""  # a NetBox cable type, for a connection without an assembly
     plane: str = ""
     polarity: str = ""
-    status: str = "connected"
+    status: CableStatus = "connected"
     length_m: float | None = None
     label: str = ""
 
@@ -516,7 +518,7 @@ def port(text: str) -> Termination:
     m = _PORT.match(text)
     if not m:
         raise ValueError(f"“{text}” is not a port: write “device front|rear port”.")
-    return Termination(m[1], m[2], m[3])
+    return Termination(m[1], cast(Side, m[2]), m[3])  # the pattern takes front or rear only
 
 
 def loads(text: str) -> Trace:

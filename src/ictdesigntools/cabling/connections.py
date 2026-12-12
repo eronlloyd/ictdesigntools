@@ -31,6 +31,7 @@ says whether they cross, as a TIA-568 duplex channel must (transmit meets receiv
 """
 
 from dataclasses import dataclass, field
+from typing import Literal, get_args
 
 from ..serialize import from_dict as _from_dict
 from ..serialize import to_dict as _to_dict
@@ -38,8 +39,12 @@ from ..spaces.racks import DeviceType, PortTemplate, Rack
 from .assemblies import LENGTH_UNITS, NETBOX_CABLE_TYPES, Assembly
 from .connectors import connector
 
-CABLE_STATUSES = ("connected", "planned", "decommissioning")  # NetBox LinkStatusChoices
-SIDES = ("front", "rear")
+CableStatus = Literal["connected", "planned", "decommissioning"]  # NetBox LinkStatusChoices
+Side = Literal["front", "rear"]
+ConnectionProblemKind = Literal["unknown", "double", "connector", "positions", "count",
+                                "polarity"]  # fmt: skip
+CABLE_STATUSES: tuple[CableStatus, ...] = get_args(CableStatus)
+SIDES: tuple[Side, ...] = get_args(Side)
 OBJECT_TYPES = {"front": "dcim.frontport", "rear": "dcim.rearport"}
 
 
@@ -49,7 +54,7 @@ class Termination:
     ``object_type`` gives NetBox's termination type."""
 
     device: str
-    side: str
+    side: Side
     port: str
 
     def __post_init__(self):
@@ -86,7 +91,7 @@ class Cable:
     b_terminations: tuple[Termination, ...]
     assembly: Assembly | None = None
     type: str = ""  # a NetBox cable type; the assembly's when it has one
-    status: str = "connected"
+    status: CableStatus = "connected"
     label: str = ""
     color: str = ""
     length: float | None = None
@@ -170,7 +175,7 @@ class Cable:
 
 @dataclass(frozen=True, slots=True)
 class Problem:
-    kind: str  # "unknown", "double", "connector", "positions", "count" or "polarity"
+    kind: ConnectionProblemKind
     message: str
     cables: tuple[int, ...] = ()  # indexes into plant.cables
 
@@ -194,7 +199,7 @@ class Plant:
                 devices[dev.label] = dev.device_type
         return cls(devices)
 
-    def connect(self, a: list[tuple[str, str, str]], b: list[tuple[str, str, str]],
+    def connect(self, a: list[tuple[str, Side, str]], b: list[tuple[str, Side, str]],
                 assembly: Assembly | None = None, **fields) -> Cable:  # fmt: skip
         """Add a cable from (device, side, port) triples on each end; returns it."""
         cable = Cable(tuple(Termination(*t) for t in a), tuple(Termination(*t) for t in b),
@@ -398,5 +403,6 @@ def _fits(tpl: PortTemplate, netbox_type: str, slug: str, polish: str) -> bool:
 
 
 __all__ = [
-    "CABLE_STATUSES", "Cable", "Plant", "Problem", "Step", "Termination",
+    "CABLE_STATUSES", "SIDES", "Cable", "CableStatus", "ConnectionProblemKind", "Plant", "Problem",
+    "Side", "Step", "Termination",
 ]  # fmt: skip

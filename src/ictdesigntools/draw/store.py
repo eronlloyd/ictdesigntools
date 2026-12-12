@@ -36,6 +36,7 @@ import json
 import re
 from dataclasses import MISSING, dataclass, fields, is_dataclass
 from pathlib import Path
+from typing import Any
 
 from ..errors import ICTDesignError
 from .drawing import Drawing, Layer
@@ -232,7 +233,7 @@ def _build(data: dict, components: dict[str, Component] | None = None):
     if cls is None:
         raise StoreError(f"Unknown type {kind!r} in a stored drawing; it may have been written by "
                          "a newer version of ictdesigntools.")  # fmt: skip
-    kw = {}
+    kw: dict[str, Any] = {}
     for f in fields(cls):
         if f.name not in data:
             continue

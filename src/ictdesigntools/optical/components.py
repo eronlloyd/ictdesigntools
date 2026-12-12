@@ -26,6 +26,7 @@
 import math
 from dataclasses import dataclass
 from functools import cache
+from typing import Literal
 
 from ..data import rows
 from ..errors import ICTDesignError
@@ -42,7 +43,7 @@ class ComponentError(ICTDesignError):
 @dataclass(frozen=True, slots=True)
 class AttenuationGrade:
     grade: str
-    mode: str  # "single" or "multi"
+    mode: Literal["single", "multi"]
     mean_db: float  # the most the mean may be
     max_db: float  # the most at least 97 % of connections may lose
     source: str

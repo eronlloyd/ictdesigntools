@@ -55,7 +55,7 @@ def slugify(text: str) -> str:
 
 
 def _rack_type(rt: RackType) -> dict[str, Any]:
-    out = {"model": rt.model, "slug": rt.slug or slugify(rt.model),
+    out: dict[str, Any] = {"model": rt.model, "slug": rt.slug or slugify(rt.model),
            "manufacturer": "generic", "form_factor": rt.form_factor, "width": rt.width,
            "u_height": rt.u_height, "starting_unit": rt.starting_unit,
            "desc_units": rt.desc_units}  # fmt: skip

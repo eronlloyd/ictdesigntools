@@ -9,8 +9,11 @@ import functools
 import math
 import warnings
 from dataclasses import dataclass
+from typing import Literal
 
 from .transform import IDENTITY, Transform
+
+ArrowEnds = Literal["", "start", "end", "both"]  # which ends of a line take an arrowhead
 
 
 def _renamed(**old_to_new: str):
@@ -246,7 +249,7 @@ class Line:
     width: float | None = None
     dash: bool | None = None
     layer: str = "0"
-    arrow: str = ""  # "", "start", "end" or "both"
+    arrow: ArrowEnds = ""
     style: str = ""
     meta: Meta = Meta()
     title: str = ""

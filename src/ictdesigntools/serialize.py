@@ -224,6 +224,12 @@ def _decode(data: Any, hint: Any, path: str) -> Any:
         return None
     if is_dataclass(hint):
         return _object(data, hint, path)
+    if origin is typing.Literal:
+        # bool is an int, so 1 must not pass for True nor True for 1: compare types too.
+        if not any(type(data) is type(a) and data == a for a in args):
+            raise SerializationError(path, f"expected one of {', '.join(map(repr, args))}, "
+                                           f"got {_kind(data)}.")  # fmt: skip
+        return data
     if origin in (tuple, list) or hint in (tuple, list):
         if not isinstance(data, list):
             raise SerializationError(path, f"expected a list, got {_kind(data)}.")
@@ -374,29 +380,21 @@ def load(path: str | Path, model: str | type | None = None) -> Any:
 # --- JSON Schema ---------------------------------------------------------------------------------
 
 
+_JSON_TYPES = {bool: "boolean", int: "integer", float: "number", str: "string"}
+
+
 @cache
 def _choices() -> dict[tuple[str, str], tuple]:
-    """The closed sets of values a text field takes, by (class, field): JSON Schema enums."""
+    """Closed sets of values that come from data rather than a ``Literal`` type, by (class,
+    field): JSON Schema enums. A field typed with a ``Literal`` gets its enum from the type."""
     from .cabling import assemblies as asm
-    from .cabling import connections as conn
-    from .spaces import racks
 
     cable_types = asm.NETBOX_CABLE_TYPES
     return {
-        ("RackType", "form_factor"): racks.FORM_FACTORS,
-        ("RackType", "width"): racks.WIDTHS_IN,
-        ("DeviceType", "airflow"): racks.AIRFLOWS,
-        ("Device", "face"): racks.FACES,
         ("Assembly", "type"): cable_types,
         ("Assembly", "length_unit"): tuple(asm.LENGTH_UNITS),
-        ("Assembly", "polarity"): asm.POLARITIES,
-        ("End", "polish"): asm.POLISHES,
-        ("End", "pins"): asm.PINS,
         ("Cable", "type"): ("", *cable_types),
-        ("Cable", "status"): conn.CABLE_STATUSES,
         ("Cable", "length_unit"): tuple(asm.LENGTH_UNITS),
-        ("Termination", "side"): conn.SIDES,
-        ("Splice", "kind"): ("fusion", "mechanical"),
     }
 
 
@@ -412,6 +410,9 @@ def _schema_of(hint: Any, defs: dict, owner: tuple[str, str] | None = None) -> d
     if is_dataclass(hint):
         _define(hint, defs)
         return {"$ref": f"#/$defs/{hint.__name__}"}
+    if origin is typing.Literal:
+        kinds = {_JSON_TYPES[type(a)] for a in args}
+        return {"type": kinds.pop() if len(kinds) == 1 else sorted(kinds), "enum": list(args)}
     if origin in (tuple, list) or hint in (tuple, list):
         if origin is tuple and args and args[-1] is not Ellipsis:
             return {"type": "array", "prefixItems": [_schema_of(a, defs) for a in args],
@@ -424,7 +425,7 @@ def _schema_of(hint: Any, defs: dict, owner: tuple[str, str] | None = None) -> d
         }
     if hint is Any:
         return {}
-    kind = {bool: "boolean", int: "integer", float: "number", str: "string"}[hint]
+    kind = _JSON_TYPES[hint]
     out: dict[str, Any] = {"type": kind}
     if choices:
         out["enum"] = list(choices)

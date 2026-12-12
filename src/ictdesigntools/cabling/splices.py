@@ -25,6 +25,7 @@ import io
 import math
 from dataclasses import dataclass, field
 from functools import cache
+from typing import Literal, get_args
 
 from ..data import rows
 from ..draw import (
@@ -91,6 +92,10 @@ def jacket(cable_type: str) -> tuple[str, str] | None:
     (('Yellow', '#f2c500'), 'Lime green', None)
     """
     return _jackets().get(cable_type)
+
+
+SpliceKind = Literal["fusion", "mechanical"]
+SPLICE_KINDS: tuple[SpliceKind, ...] = get_args(SpliceKind)
 
 
 @dataclass(frozen=True, slots=True)
@@ -203,7 +208,7 @@ class Splice:
     b_fiber: int
     tray: int
     slot: int
-    kind: str = "fusion"  # or "mechanical"
+    kind: SpliceKind = "fusion"
 
 
 @dataclass
@@ -234,8 +239,8 @@ class SplicePlan:
                 tray += 1
         return tray, used.get(tray, 0) + 1
 
-    def join(self, a: Item | str, a_fiber: int, b: Item | str, b_fiber: int,
-             count: int = 1, tray: int | None = None, kind: str = "fusion") -> None:  # fmt: skip
+    def join(self, a: Item | str, a_fiber: int, b: Item | str, b_fiber: int, count: int = 1,
+             tray: int | None = None, kind: SpliceKind = "fusion") -> None:  # fmt: skip
         """Splice ``count`` fibers in order, from ``a_fiber`` of ``a`` to ``b_fiber`` of ``b``,
         into the next free slots (filling each tray before the next unless ``tray`` is given)."""
         a_name = a if isinstance(a, str) else a.name
@@ -519,7 +524,8 @@ def _order(s: Splice) -> tuple[int, int]:
 
 
 __all__ = [
-    "PAGES", "SCHEDULE_HEADER", "FiberCable", "Splice", "SplicePlan", "Splitter", "Strand",
+    "PAGES", "SCHEDULE_HEADER", "SPLICE_KINDS", "FiberCable", "Splice", "SpliceKind", "SplicePlan",
+    "Splitter", "Strand",
     "bedsheet", "check", "color_of", "colors", "jacket", "schedule", "schedule_csv",
     "splice_diagram", "strand",
 ]  # fmt: skip

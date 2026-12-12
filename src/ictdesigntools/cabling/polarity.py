@@ -41,8 +41,9 @@ each method end to end.
 """
 
 from dataclasses import dataclass, field
+from typing import Literal
 
-from .assemblies import Assembly, End
+from .assemblies import Assembly, End, Polish
 
 ARRAY_TYPES = ("A", "B", "C")
 KEYINGS = {"KU-KD": "Type-A", "KU-KU": "Type-B"}
@@ -165,7 +166,7 @@ Part = Trunk | Adapter | Transition | Cord
 
 @dataclass(frozen=True, slots=True)
 class Problem:
-    kind: str  # "polarity", "gender" or "polish"
+    kind: Literal["polarity", "gender", "polish"]
     message: str
     parts: tuple[int, ...] = ()  # indexes into the channel's parts
 
@@ -256,7 +257,7 @@ class Channel:
         return " / ".join(out)
 
 
-def method(name: str, n: int = 12, polish: str = "upc") -> Channel:
+def method(name: str, n: int = 12, polish: Polish = "upc") -> Channel:
     """A duplex channel built by a TIA-568.3-E method, with a pinned trunk and unpinned
     transitions (as recommended for array cabling) of one ``polish``."""
     if name not in METHODS:
