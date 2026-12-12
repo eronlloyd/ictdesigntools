@@ -46,6 +46,7 @@ from dataclasses import dataclass, field
 from functools import cache
 
 from ..data import rows
+from ..errors import ICTDesignError
 from .media import CableError, TwistedPair, cable
 from .transmission import LINKS, LinkLimits, TransmissionError, limits
 
@@ -68,7 +69,7 @@ PARAMETERS = {
 }
 
 
-class CertificationError(ValueError):
+class CertificationError(ICTDesignError):
     """An unknown parameter, accuracy level or wire map."""
 
 

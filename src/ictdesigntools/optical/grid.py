@@ -31,6 +31,8 @@ import math
 from dataclasses import dataclass
 from itertools import combinations
 
+from ..errors import ICTDesignError
+
 LIGHT = 299_792_458.0  # m/s
 ANCHOR_THZ = 193.1
 FIXED_SPACINGS_GHZ = (12.5, 25.0, 50.0, 100.0)
@@ -53,7 +55,7 @@ BANDS: dict[str, tuple[float, float]] = {
 _TOL = 1e-6  # THz: half a megahertz, well below any grid step
 
 
-class GridError(ValueError):
+class GridError(ICTDesignError):
     """A frequency, wavelength or slot that is not on its grid."""
 
 
