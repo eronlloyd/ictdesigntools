@@ -8,21 +8,6 @@ between, including new data and functions that keep the API compatible.
 ## Unreleased
 
 ### Added
-- `geometry.plan` (#288): `Box`, `Point`, `bounding_box`, `boxes_overlap` and `grow_box`, the
-  plan geometry that `spaces.floor`, `spaces.hall` and `spaces.routes` lay out with, public
-  instead of private to `spaces.floor`. `draw.route.crosses` (was `_crosses`) tells whether a
-  run passes through a box, for `cabling.racksheet`. A test now fails when a module imports a
-  private name from another package.
-
-### Fixed
-- Type errors in `pathways`, `copper` and `network` (#282): a data row without the
-  quantity a calculation needs now raises `DataError` naming the row (new `data.required`)
-  instead of failing later on `None`, and the mypy baseline drops from 628 to 605.
-- `serialize` refuses `NaN`, `Infinity` and `-Infinity` when reading (#287), as it already did
-  when writing: `loads` names the token, and `from_dict` names the field that holds one
-  (`power_budget_w: expected a finite number, got nan.`).
-
-### Added
 - Closed sets of values as `Literal` types (#283), so type checkers, editors, agents and the
   JSON Schemas see the values a field takes: `spaces.racks` `Face`, `Airflow`, `FormFactor`,
   `RailWidthIn`; `cabling.assemblies` `Polish`, `Pins`, `Polarity`; `cabling.connections`
@@ -36,6 +21,21 @@ between, including new data and functions that keep the API compatible.
   `scripts/typecheck.py`, against `scripts/mypy_baseline.txt`: the 706 errors in code written
   before the check, counted file by file. A new error fails CI, and so does a fixed one until
   the baseline is lowered, so the count only shrinks. The coding standard says how.
+- `geometry.plan` (#288): `Box`, `Point`, `bounding_box`, `boxes_overlap` and `grow_box`, the
+  plan geometry that `spaces.floor`, `spaces.hall` and `spaces.routes` lay out with, public
+  instead of private to `spaces.floor`. `draw.route.crosses` (was `_crosses`) tells whether a
+  run passes through a box, for `cabling.racksheet`. A test now fails when a module imports a
+  private name from another package.
+
+### Fixed
+- Type errors in `pathways`, `copper` and `network` (#282): a data row without the
+  quantity a calculation needs now raises `DataError` naming the row (new `data.required`)
+  instead of failing later on `None`, and the mypy baseline drops from 628 to 605.
+- `serialize` refuses `NaN`, `Infinity` and `-Infinity` when reading (#287), as it already did
+  when writing: `loads` names the token, and `from_dict` names the field that holds one
+  (`power_budget_w: expected a finite number, got nan.`).
+- `to_svg` quotes the `class` and `data-hatch` attributes with `quoteattr`, so a value with a
+  double quote can no longer end the attribute early (#286).
 
 ## 0.4.0 (2026-12-11)
 
