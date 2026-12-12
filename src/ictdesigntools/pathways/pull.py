@@ -366,11 +366,11 @@ def pull(label: str, lines: Sequence[CableLine], inner_mm: float | None,
     weighted = all(line.weight_kg_per_m is not None for line in lines)
     weight = sum(line.weight_total_kg_per_m for line in lines) if weighted else None  # type: ignore[misc]
     w, jam = (1.0, None) if inner_mm is None else correction_factor(lines, inner_mm)
-    limited = all(line.max_tension_n is not None for line in lines)
-    allowable = None
+    limits = [line.max_tension_n for line in lines]
+    allowable: float | None = None
     derated = count > 3
-    if limited and lines:
-        allowable = sum(line.max_tension_n * line.count for line in lines)  # type: ignore[operator]
+    if lines and all(t is not None for t in limits):
+        allowable = sum(t * line.count for t, line in zip(limits, lines, strict=True) if t)
         if derated:
             allowable *= GROUP_DERATING
     forward = backward = []

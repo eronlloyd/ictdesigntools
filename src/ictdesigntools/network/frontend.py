@@ -98,8 +98,8 @@ def ethernet_fabric(nodes: int, *, nodes_per_su: int, node_ports: int = 2, gbps:
     t.devices += [Device(n, "spine", location="ETH") for n in names]
     for leaf, ups in ([(n, leaf_uplinks) for n in leaves] + [(n, storage_links) for n in storage]
                       + [(n, mgmt) for n in management]):  # fmt: skip
-        su = leaf.split("-")[1].upper() if leaf.startswith("eth-su") else ""
-        t.devices.append(Device(leaf, "leaf", location=f"{su}-NET" if su else "ETH"))
+        unit = leaf.split("-")[1].upper() if leaf.startswith("eth-su") else ""
+        t.devices.append(Device(leaf, "leaf", location=f"{unit}-NET" if unit else "ETH"))
         t.links += [link(leaf, sp, c) for sp, c in zip(names, spread(ups, s), strict=True) if c]
     if storage:
         t.devices.append(Device("storage", "server"))  # the appliances, the customer's

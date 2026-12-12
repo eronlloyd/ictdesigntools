@@ -60,7 +60,7 @@ def gpon(splits: Sequence[int], feeder_m: float, distribution_m: Sequence[float]
     level = [(olt, 1)]  # (node, outputs)
     for stage, ratio in enumerate(splits):
         length = feeder_m if stage == 0 else gaps[stage - 1]
-        nxt = []
+        nxt: list[tuple[Hashable, int]] = []
         for parent, outputs in level:
             for _ in range(outputs):
                 name = f"s{stage + 1}-{len(nxt) + 1}"
@@ -114,7 +114,7 @@ def ont_losses(g: Graph, root: Hashable = "olt", pon_class: str = "gpon-b-plus",
     length = {}
     for e in g.edges:
         length[e.u, e.v] = length[e.v, e.u] = float(e.attrs.get("length_m", 0.0))
-    parent = {root: None}
+    parent: dict[Hashable, Hashable | None] = {root: None}
     order = [root]
     for n in order:
         for m in sorted(nbrs[n], key=str):

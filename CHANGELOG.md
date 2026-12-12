@@ -15,6 +15,9 @@ between, including new data and functions that keep the API compatible.
   private name from another package.
 
 ### Fixed
+- Type errors in `pathways`, `copper` and `network` (#282): a data row without the
+  quantity a calculation needs now raises `DataError` naming the row (new `data.required`)
+  instead of failing later on `None`, and the mypy baseline drops from 628 to 605.
 - `serialize` refuses `NaN`, `Infinity` and `-Infinity` when reading (#287), as it already did
   when writing: `loads` names the token, and `from_dict` names the field that holds one
   (`power_budget_w: expected a finite number, got nan.`).

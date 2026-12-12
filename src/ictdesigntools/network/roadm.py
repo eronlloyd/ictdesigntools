@@ -343,10 +343,10 @@ def path_drawing(p: PathResult, width_mm: float = 240.0, title: str = "") -> Dra
         d.add(Rect(x - _NODE_W / 2, y - _NODE_H / 2, _NODE_W, _NODE_H, style="node",
                    title=f"ROADM {name}"))  # fmt: skip
         d.add(Text(x, y, str(name), 2.6, style="label"))
-        events = {lv.event for lv in p.levels if lv.km == km}
-        if f"{name} pre-amplifier" in events:
+        here = {lv.event for lv in p.levels if lv.km == km}
+        if f"{name} pre-amplifier" in here:
             d.add(_amp_shape(x - _NODE_W / 2 - _AMP / 2 - 0.5, y + 5.5, f"{name} pre-amplifier"))
-        if f"{name} booster" in events:
+        if f"{name} booster" in here:
             d.add(_amp_shape(x + _NODE_W / 2 + _AMP / 2 + 0.5, y + 5.5, f"{name} booster"))
 
     # The power-level chart.

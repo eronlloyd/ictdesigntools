@@ -256,8 +256,8 @@ def check(topology: Topology) -> TopologyReport:
             raise ValueError(f"{k.name} needs at least one link of some speed.")
     problems: list[Problem] = []
     top = min((tier_rank(d.tier) for d in t.devices), default=0)
-    ups = {d.name: [] for d in t.devices}
-    downs = {d.name: [] for d in t.devices}
+    ups: dict[str, list] = {d.name: [] for d in t.devices}
+    downs: dict[str, list] = {d.name: [] for d in t.devices}
     for k in t.links:
         low, is_up = t._up(k)
         if is_up:
@@ -323,7 +323,7 @@ def from_graph(g: Graph, name: str = "Fabric", *, media: str = "") -> Topology:
         role = attrs.get("role", "")
         if role in tiers and role != "server":  # leaves' downlinks already count servers
             ports, gbps = int(attrs.get("downlinks", 0)), float(attrs.get("downlink_gbps", 1.0))
-            t.devices.append(Device(n, role, access_ports=ports, access_gbps=gbps))
+            t.devices.append(Device(str(n), role, access_ports=ports, access_gbps=gbps))
     kept = {d.name for d in t.devices}
     bundles: dict[tuple[str, str], NetLink] = {}
     for e in g.edges:

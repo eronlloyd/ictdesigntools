@@ -240,7 +240,7 @@ class CoverRequirement:
 
 COVER_REQUIREMENTS = {
     row["slug"]: CoverRequirement(
-        row["label"], data.value(row, "min_cover", data.LENGTH_MM), row["source"]
+        row["label"], data.required(row, "min_cover", data.LENGTH_MM), row["source"]
     )  # fmt: skip
     for row in data.rows("microtrench_cover", "cover")
 }
@@ -265,9 +265,9 @@ MICRO_CABLES = {
     row["slug"]: MicroCableType(
         row["label"],
         int(row["fibers"]),
-        data.value(row, "od", data.LENGTH_MM),
-        data.value(row, "weight", data.WEIGHT_KG_PER_M),
-        data.value(row, "max_tension", data.FORCE_N),
+        data.required(row, "od", data.LENGTH_MM),
+        data.required(row, "weight", data.WEIGHT_KG_PER_M),
+        data.required(row, "max_tension", data.FORCE_N),
         row["source"],
     )
     for row in data.rows("micro_cables", "micro_cable")

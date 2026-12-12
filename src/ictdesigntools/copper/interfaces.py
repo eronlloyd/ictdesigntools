@@ -154,7 +154,13 @@ def sdi_reach_m(iface: str | Interface, coax: str) -> float:
         per_100m = c.attenuation_db_per_100m(i.half_clock_mhz)
     except CableError as e:
         raise InterfaceError(str(e)) from None
-    return round(i.max_db_at_half_clock / per_100m * 100, 1)
+    return round(_sdi_max_db(i) / per_100m * 100, 1)
+
+
+def _sdi_max_db(i: Interface) -> float:
+    if i.max_db_at_half_clock is None:
+        raise InterfaceError(f"{i.name} gives no loss at half the clock frequency.")
+    return i.max_db_at_half_clock
 
 
 def _reach(i: Interface, category) -> float | None:
@@ -194,12 +200,12 @@ def assess(iface: str | Interface, spans=(), connections: int | None = None,
     if i.family == "sdi":
         if not coax:
             raise InterfaceError(f"{i.name} is assessed over a length of coax.")
-        c = _coax(coax)
+        run = _coax(coax)
         try:
-            loss = c.insertion_loss_db(i.half_clock_mhz, length_m)
+            loss = run.insertion_loss_db(i.half_clock_mhz, length_m)
         except CableError as e:
             raise InterfaceError(str(e)) from None
-        res = Result(f"loss at {i.half_clock_mhz:g} MHz", loss, i.max_db_at_half_clock, "dB",
-                     loss <= i.max_db_at_half_clock)  # fmt: skip
+        most = _sdi_max_db(i)
+        res = Result(f"loss at {i.half_clock_mhz:g} MHz", loss, most, "dB", loss <= most)
         return Assessment(i, (res,), (), sdi_reach_m(i, coax))
     raise InterfaceError(f"{i.name}: use copper.budget for DOCSIS levels.")

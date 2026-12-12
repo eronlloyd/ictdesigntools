@@ -200,7 +200,7 @@ def _oob(b: Build, ports: int = 48, spines: int = 2) -> None:
     for n in names:
         b.devices[n] = spine
         b.racks[n] = "OOB"
-    used = Counter()
+    used: Counter[str] = Counter()
     access = mgmt.interfaces[0].names()
     uplinks = mgmt.interfaces[1].names()
     for rack in sorted(by_rack):

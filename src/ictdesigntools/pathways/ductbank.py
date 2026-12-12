@@ -96,7 +96,7 @@ class DepthRequirement:
 # Least burial depths, from data/depth.toml (grade to the top of the envelope; see the file).
 DEPTH_REQUIREMENTS = {
     row["slug"]: DepthRequirement(
-        row["label"], data.value(row, "min_depth", data.LENGTH_MM), row["source"]
+        row["label"], data.required(row, "min_depth", data.LENGTH_MM), row["source"]
     )  # fmt: skip
     for row in data.rows("depth", "requirement")
 }

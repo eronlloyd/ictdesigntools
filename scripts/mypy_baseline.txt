@@ -1,5 +1,5 @@
 # mypy errors per file, written by scripts/typecheck.py --update. Only shrinks.
-# Total: 628
+# Total: 605
 3 src/ictdesigntools/cabling/cables.py
 1 src/ictdesigntools/cabling/catalog.py
 22 src/ictdesigntools/cabling/channels.py
@@ -10,10 +10,7 @@
 5 src/ictdesigntools/cabling/trace.py
 3 src/ictdesigntools/cli.py
 3 src/ictdesigntools/copper/budget.py
-4 src/ictdesigntools/copper/interfaces.py
 2 src/ictdesigntools/copper/media.py
-1 src/ictdesigntools/copper/poe.py
-1 src/ictdesigntools/copper/transmission.py
 13 src/ictdesigntools/draw/chart.py
 35 src/ictdesigntools/draw/diff.py
 2 src/ictdesigntools/draw/drawing.py
@@ -26,21 +23,16 @@
 2 src/ictdesigntools/draw/store.py
 5 src/ictdesigntools/draw/svg.py
 1 src/ictdesigntools/draw/text.py
-2 src/ictdesigntools/network/frontend.py
-4 src/ictdesigntools/network/netbox.py
-3 src/ictdesigntools/network/pon.py
-4 src/ictdesigntools/network/roadm.py
+3 src/ictdesigntools/network/netbox.py
+2 src/ictdesigntools/network/pon.py
 2 src/ictdesigntools/network/subnet.py
-3 src/ictdesigntools/network/topology.py
 3 src/ictdesigntools/optical/budget.py
 4 src/ictdesigntools/optical/media.py
 7 src/ictdesigntools/optical/otdr/_decode.py
 5 src/ictdesigntools/optical/otdr/_model.py
 14 src/ictdesigntools/optical/otdr/draw.py
 5 src/ictdesigntools/optical/testing.py
-1 src/ictdesigntools/pathways/ductbank.py
-4 src/ictdesigntools/pathways/microtrench.py
-2 src/ictdesigntools/pathways/pull.py
+1 src/ictdesigntools/pathways/pull.py
 11 src/ictdesigntools/planning/case.py
 51 src/ictdesigntools/planning/fit.py
 11 src/ictdesigntools/planning/graphs.py
