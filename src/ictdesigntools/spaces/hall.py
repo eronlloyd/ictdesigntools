@@ -53,7 +53,8 @@ from ..draw import (
     standard_layers,
     translate,
 )
-from .floor import Box, Keepout, Layout, Pathway, PlacedRack, Point, Space, _bbox, _overlap
+from ..geometry.plan import bounding_box, boxes_overlap
+from .floor import Box, Keepout, Layout, Pathway, PlacedRack, Point, Space
 from .rack_views import STYLES as VIEW_STYLES
 from .rack_views import _face_items, _side_items, frame
 
@@ -118,14 +119,14 @@ class CoordinationZone:
         """The zone's outline now: its own, or its parent's grown by ``offset_mm``."""
         if self.parent is None:
             return self.outline
-        x0, y0, x1, y1 = _bbox(self.parent.outline)
+        x0, y0, x1, y1 = bounding_box(self.parent.outline)
         d = self.offset_mm
         x0, y0, x1, y1 = x0 - d, y0 - d, x1 + d, y1 + d
         return ((x0, y0), (x1, y0), (x1, y1), (x0, y1))
 
     @property
     def box(self) -> Box:
-        return _bbox(self.shape)
+        return bounding_box(self.shape)
 
 
 @dataclass(frozen=True, slots=True)
@@ -233,7 +234,7 @@ def _run_boxes(w: Pathway) -> list[Box]:
 
 
 def _plan_hits(w: Pathway, b: Box) -> bool:
-    return any(_overlap(pb, b) for pb in w.boxes())
+    return any(boxes_overlap(pb, b) for pb in w.boxes())
 
 
 def _keep_top(k: Keepout, ceiling: float) -> float:
@@ -246,7 +247,7 @@ def _stacked(a: Pathway, b: Pathway) -> bool:
     for (p0, p1), ba in zip(zip(a.points, a.points[1:], strict=False), a.boxes(), strict=False):
         for (q0, q1), bb in zip(zip(b.points, b.points[1:], strict=False), b.boxes(),
                                 strict=False):  # fmt: skip
-            if (p0[0] == p1[0]) != (q0[0] == q1[0]) or not _overlap(ba, bb):
+            if (p0[0] == p1[0]) != (q0[0] == q1[0]) or not boxes_overlap(ba, bb):
                 continue
             along = 1 if p0[0] == p1[0] else 0  # the axis they run on
             run = min(ba[2 + along], bb[2 + along]) - max(ba[along], bb[along])
@@ -307,7 +308,9 @@ def check_heights(layout: Layout, names: list[str] | None = None) -> list:
             out.append(Problem("height", f"{w.name} leaves {fl.ceiling_mm - lid:g} mm to the "
                                f"ceiling; keep {h.above_pathway_mm:g} mm above it."))  # fmt: skip
         for k in fl.keepouts:
-            if k.on_floor or not any(_overlap(pb, _bbox(k.outline)) for pb in w.boxes()):
+            if k.on_floor or not any(
+                boxes_overlap(pb, bounding_box(k.outline)) for pb in w.boxes()
+            ):
                 continue
             gaps = {"sprinkler": h.below_sprinkler_mm, "lighting": h.from_light_mm}
             need = gaps.get(k.kind, 0.0)
@@ -363,14 +366,14 @@ def _check_zones(layout: Layout) -> list:
                 out.append(Problem("zone", f"{w.name} ({w.service}) is in {z.name}, "
                                    f"kept for {zk.label}s."))  # fmt: skip
         for k in fl.keepouts:
-            if k.on_floor or not _overlap(_bbox(k.outline), b):
+            if k.on_floor or not boxes_overlap(bounding_box(k.outline), b):
                 continue
             if _z_overlap(k.z_min_mm, _keep_top(k, fl.ceiling_mm), z.z_min_mm, z.z_max_mm) and (
                 k.kind not in zk.allows
             ):
                 out.append(Problem("zone", f"{k.name} ({k.kind}) intrudes into {z.name}."))
         for i, p in enumerate(layout.racks):
-            if _overlap(p.box, b) and _z_overlap(0.0, top(p), z.z_min_mm, z.z_max_mm):
+            if boxes_overlap(p.box, b) and _z_overlap(0.0, top(p), z.z_min_mm, z.z_max_mm):
                 out.append(Problem("zone", f"{layout.label(p)} reaches into {z.name}.", (i,)))
         if z.z_max_mm > fl.ceiling_mm:
             out.append(Problem("zone", f"{z.name} runs above the {fl.ceiling_mm:g} mm ceiling."))
@@ -378,7 +381,7 @@ def _check_zones(layout: Layout) -> list:
         for b in zones[i + 1 :]:
             if (
                 a.kind != b.kind
-                and _overlap(a.box, b.box)
+                and boxes_overlap(a.box, b.box)
                 and _z_overlap(a.z_min_mm, a.z_max_mm, b.z_min_mm, b.z_max_mm)
             ):
                 out.append(Problem("zone", f"{a.name} and {b.name} overlap."))
@@ -519,7 +522,7 @@ def _context(d: Drawing, layout: Layout, v: _View, lo: float, hi: float, cut: Bo
         for px, py in layout.perforated:
             tw, th = (g.pitch, g.py) if g else (pitch, pitch)
             tb = (px - tw / 2, py - th / 2, px + tw / 2, py + th / 2)
-            if g and _overlap(tb, cut):
+            if g and boxes_overlap(tb, cut):
                 u0, u1 = v.span(tb)
                 d.add(Rect(u0, -10, u1 - u0, 40, style="perforated-tile", title="Perforated tile"))
         d.add(Line(lo, 0, hi, 0, style="tile-line"))
@@ -527,7 +530,7 @@ def _context(d: Drawing, layout: Layout, v: _View, lo: float, hi: float, cut: Bo
     d.add(Line(lo, -fl.ceiling_mm, hi, -fl.ceiling_mm, style="ceiling"))
     along = 0  # pathways labeled along the view so far
     for z in layout.zones:
-        if _overlap(z.box, cut):
+        if boxes_overlap(z.box, cut):
             color = ZONE_KINDS[z.kind].color
             d.styles[f"zone-{z.kind}"] = Style(fill=color, opacity=0.14, stroke=color, width=8.0,
                                                dash=True, layer="spaces/zones")  # fmt: skip
@@ -539,14 +542,14 @@ def _context(d: Drawing, layout: Layout, v: _View, lo: float, hi: float, cut: Bo
             else:  # across it: over the zone
                 d.add(Text(r.x + r.w / 2, r.y - 90, text, 80, style="zone-label"))
     for k in fl.keepouts:
-        if k.on_floor or not _overlap(_bbox(k.outline), cut):
+        if k.on_floor or not boxes_overlap(bounding_box(k.outline), cut):
             continue
         kt = _keep_top(k, fl.ceiling_mm)
-        r = _band(v, _bbox(k.outline), k.z_min_mm, kt, "keepout-high", k.name)
+        r = _band(v, bounding_box(k.outline), k.z_min_mm, kt, "keepout-high", k.name)
         d.add(r)
         d.add(Text(r.x + r.w / 2, r.y + r.h + 90, k.name, 90, style="keepout-label"))
     for w in layout.pathways:
-        boxes = [pb for pb in w.boxes() if _overlap(pb, cut)]
+        boxes = [pb for pb in w.boxes() if boxes_overlap(pb, cut)]
         if not boxes:
             continue
         style = "tray-power" if w.service == "power" else "tray"
@@ -737,7 +740,7 @@ def section(layout: Layout, line: SectionLine, problems: bool = True,
     lx, ly = line.look
     ux, uy = line.direction
     for i, p in enumerate(layout.racks):
-        if not _overlap(p.box, cut):
+        if not boxes_overlap(p.box, cut):
             continue
         f = frame(p.rack.rack_type)
         u0, u1 = v.span(p.box)
@@ -755,7 +758,7 @@ def section(layout: Layout, line: SectionLine, problems: bool = True,
         d.add(Text((u0 + u1) / 2, -f.height - 120, label, 100, style="rack-label"))
         levels.append((f.height, f"Rack top +{f.height:g}"))
     for a, b, kind, width, box in layout.aisles():
-        if not _overlap(box, cut):
+        if not boxes_overlap(box, cut):
             continue
         u0, u1 = v.span(box)
         y = -150

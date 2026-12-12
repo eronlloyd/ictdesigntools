@@ -26,8 +26,9 @@ def _inside(x: float, y: float, b: Box) -> bool:
     return bx + _EPS < x < bx + bw - _EPS and by + _EPS < y < by + bh - _EPS
 
 
-def _crosses(p: Point, q: Point, b: Box) -> bool:
-    """Does the axis-parallel run p-q pass through the inside of box b?"""
+def crosses(p: Point, q: Point, b: Box) -> bool:
+    """Whether the level or upright run from ``p`` to ``q`` passes through the inside of box
+    ``b`` (x, y, width, height); a run along its edge doesn't."""
     bx, by, bw, bh = b
     (x1, y1), (x2, y2) = p, q
     if y1 == y2:
@@ -83,7 +84,7 @@ def orthogonal(start: Point, end: Point, boxes: list[Box], margin: float = 4.0,
         if not 0 <= k < len(coords):
             return None
         q = (coords[k], p[1]) if axis == 0 else (p[0], coords[k])
-        if not free(*q) or any(_crosses(p, q, b) for b in boxes):
+        if not free(*q) or any(crosses(p, q, b) for b in boxes):
             return None
         return q
 
@@ -189,4 +190,4 @@ def s_curve(start: Point, end: Point, steps: int = 24) -> list[Point]:
     return out
 
 
-__all__ = ["Box", "Point", "nudge", "orthogonal", "s_curve", "simplify"]
+__all__ = ["Box", "Point", "crosses", "nudge", "orthogonal", "s_curve", "simplify"]

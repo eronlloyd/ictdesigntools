@@ -48,12 +48,10 @@ from ..draw import (
     standard_layers,
     text_width,
 )
+from ..geometry.plan import Box, Point, bounding_box, boxes_overlap, grow_box
 from .clearances import Clearance, zones
 from .rack_views import frame
 from .racks import Rack, check
-
-Point = tuple[float, float]
-Box = tuple[float, float, float, float]  # x0, y0, x1, y1
 
 FACINGS = {"north": (0.0, -1.0), "south": (0.0, 1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 STATUSES = ("planned", "reserved", "available", "active", "deprecated")  # NetBox rack status
@@ -89,15 +87,6 @@ def _inside(p: Point, poly) -> bool:
         if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
             hit = not hit
     return hit
-
-
-def _bbox(points) -> Box:
-    xs, ys = [p[0] for p in points], [p[1] for p in points]
-    return min(xs), min(ys), max(xs), max(ys)
-
-
-def _overlap(a: Box, b: Box, tol: float = 1e-6) -> bool:
-    return a[0] < b[2] - tol and b[0] < a[2] - tol and a[1] < b[3] - tol and b[1] < a[3] - tol
 
 
 def _box_in(b: Box, poly) -> bool:
@@ -268,7 +257,7 @@ class Floor:
 
     @property
     def bounds(self) -> Box:
-        return _bbox(self.outline)
+        return bounding_box(self.outline)
 
     @property
     def tiles(self) -> Grid | None:
@@ -277,7 +266,7 @@ class Floor:
     def free(self, b: Box) -> bool:
         """``b`` is on the floor and clear of every keepout."""
         return _box_in(b, self.outline) and not any(
-            _overlap(b, _bbox(k.outline)) for k in self.keepouts if k.on_floor
+            boxes_overlap(b, bounding_box(k.outline)) for k in self.keepouts if k.on_floor
         )
 
 
@@ -623,16 +612,16 @@ class Layout:
             if not _box_in(b, fl.outline):
                 out.append(Problem("floor", f"{names[i]} is not wholly on the floor.", (i,)))
             for k in fl.keepouts:
-                if k.on_floor and _overlap(b, _bbox(k.outline)):
+                if k.on_floor and boxes_overlap(b, bounding_box(k.outline)):
                     out.append(Problem("keepout", f"{names[i]} stands on {k.name}.", (i,)))
             for j in range(i + 1, len(self.racks)):
-                if _overlap(b, self.racks[j].box):
+                if boxes_overlap(b, self.racks[j].box):
                     out.append(Problem("overlap", f"{names[i]} overlaps {names[j]}.", (i, j)))
             for side, z in p.zones():
                 hits = [names[j] for j, q in enumerate(self.racks) if j != i
-                        and _overlap(z, q.box)]  # fmt: skip
+                        and boxes_overlap(z, q.box)]  # fmt: skip
                 hits += [k.name for k in fl.keepouts
-                         if k.on_floor and _overlap(z, _bbox(k.outline))]  # fmt: skip
+                         if k.on_floor and boxes_overlap(z, bounding_box(k.outline))]  # fmt: skip
                 if hits:
                     out.append(Problem("clearance", f"{names[i]}: {side} clearance is blocked "
                                        f"by {', '.join(hits)}.", (i,)))  # fmt: skip
@@ -654,7 +643,7 @@ class Layout:
                                    f"{fl.structure.distributed_kn_m2:g} kN/m².", (i,)))  # fmt: skip
             telecom = [w for w in self.pathways if w.service != "power"]
             if self.pathways and not any(
-                _overlap(_grow(b, 50), pb) for w in telecom for pb in w.boxes()
+                boxes_overlap(grow_box(b, 50), pb) for w in telecom for pb in w.boxes()
             ):
                 out.append(Problem("pathway", f"{names[i]} has no pathway over or under it.",
                                    (i,)))  # fmt: skip
@@ -710,7 +699,7 @@ class Layout:
             for sb in self.spaces[a + 1 :]:
                 if sa.within(sb) or sb.within(sa):
                     continue
-                if _overlap(_bbox(sa.outline), _bbox(sb.outline)):
+                if boxes_overlap(bounding_box(sa.outline), bounding_box(sb.outline)):
                     out.append(Problem("space", f"{sa.name} and {sb.name} overlap."))
             if sa.min_area_m2 and sa.area_m2 < sa.min_area_m2:
                 out.append(Problem("space", f"{sa.name} is {sa.area_m2:g} m², less than the "
@@ -785,7 +774,7 @@ def _aisles(layout: Layout) -> list[tuple[str, str, str, float, Box]]:
             x1 = min(max(p.box[2] for p in ra), max(p.box[2] for p in rb))
             if yb <= ya or x1 <= x0:
                 continue
-            if not any(_overlap(p.box, (x0, ya, x1, yb)) for p in layout.racks):
+            if not any(boxes_overlap(p.box, (x0, ya, x1, yb)) for p in layout.racks):
                 out.append((a, b, kind, yb - ya, (x0, ya, x1, yb)))
     return out
 
@@ -814,10 +803,6 @@ def _perforations(layout: Layout, per_rack: int) -> list[Point]:
                         found.append(pt)
                 x += g.pitch
     return found
-
-
-def _grow(b: Box, d: float) -> Box:
-    return b[0] - d, b[1] - d, b[2] + d, b[3] + d
 
 
 def _box_gap(a: Box, b: Box) -> float:
@@ -896,7 +881,7 @@ def _runs(
         cell = (x, band[0], x + step, band[1])
         rack_cell = (x, foot[0], x + step, foot[1])
         # the footprint and its clearances clear of the floor's edge, keepouts and racks
-        ok = (fl.free(cell) and not any(_overlap(cell, t) for t in taken)
+        ok = (fl.free(cell) and not any(boxes_overlap(cell, t) for t in taken)
               and (space is None or space.holds(rack_cell)))  # fmt: skip
         cells.append((x, ok))
         x += step
@@ -1148,7 +1133,7 @@ def _coordination(d: Drawing, layout: Layout, sections, elevations=()) -> None:
                                            dash=True, layer="spaces/zones")  # fmt: skip
         band = f"{z.z_min_mm:g}–{z.z_max_mm:g} AFF"
         d.add(Polygon(z.shape, style=f"zone-{z.kind}", title=f"{z.name} · {band}"))
-        bx = _bbox(z.shape)
+        bx = bounding_box(z.shape)
         d.add(Text(bx[0] + 80, bx[1] + 110, f"{z.name} · {band}", 110, anchor="start",
                    style="zone-label"))  # fmt: skip
     for c in layout.containment:
@@ -1260,7 +1245,7 @@ def floor_plan(
             for j, y in ys[:-1]:
                 d.add(Text(x0 - 250, y + g.py / 2, g.y_label(j), 140, style="tile-label"))
     for s in layout.spaces:
-        bx = _bbox(s.outline)
+        bx = bounding_box(s.outline)
         d.add(Text(bx[0] + 150, bx[1] + 220, f"{s.abbreviation} · {s.name}", 200, anchor="start",
                    style="space-label"))  # fmt: skip
         d.add(Text(bx[0] + 150, bx[1] + 470, f"{s.area_m2:g} m²", 160, anchor="start",
@@ -1291,7 +1276,7 @@ def floor_plan(
         d.add(Polygon(k.outline, style=style, title=k.name))
         if not k.on_floor:
             continue
-        bx = _bbox(k.outline)
+        bx = bounding_box(k.outline)
         w, h = bx[2] - bx[0], bx[3] - bx[1]
         size = fit_size(k.name, 150, max(w, h) * 0.9, smallest=70)
         if size and min(w, h) > size * 1.4:
@@ -1395,7 +1380,7 @@ def floor_plan(
         for sp in layout.spaces:
             if sp.served_by is None:
                 continue
-            a, b = _bbox(sp.outline), _bbox(sp.served_by.outline)
+            a, b = bounding_box(sp.outline), bounding_box(sp.served_by.outline)
             text = f"{sp.served_by.abbreviation} → {sp.abbreviation}"
             ox = min(a[2], b[2]) - max(a[0], b[0])  # overlap along x and along y
             oy = min(a[3], b[3]) - max(a[1], b[1])

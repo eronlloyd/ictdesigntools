@@ -14,9 +14,9 @@ def orthogonal_only(route):
 
 
 def clear(route, boxes):
-    from ictdesigntools.draw.route import _crosses
+    from ictdesigntools.draw.route import crosses
 
-    return not any(_crosses(p, q, b) for p, q in itertools.pairwise(route)
+    return not any(crosses(p, q, b) for p, q in itertools.pairwise(route)
                    for b in boxes)  # fmt: skip
 
 

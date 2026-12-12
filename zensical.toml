@@ -177,6 +177,7 @@ nav = [
     { "Geometry" = [
       "reference/geometry/index.md",
       { "geometry.packing" = "reference/geometry/packing.md" },
+      { "geometry.plan" = "reference/geometry/plan.md" },
     ] },
     { "cli" = "reference/cli.md" },
     { "identifiers" = "reference/identifiers.md" },

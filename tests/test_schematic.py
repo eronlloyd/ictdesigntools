@@ -643,7 +643,7 @@ def test_ground_hangs_below_whatever_the_direction():
 
 
 def test_a_route_goes_around_blocks_and_leaves_square_to_their_sides():
-    from ictdesigntools.draw.route import _crosses
+    from ictdesigntools.draw.route import crosses
 
     d = Schematic()
     a = d.add(Box("A").right())
@@ -654,7 +654,7 @@ def test_a_route_goes_around_blocks_and_leaves_square_to_their_sides():
     assert pts[0] == a.south and pts[-1] == b.north
     assert pts[1][0] == a.south[0] and pts[-2][0] == b.north[0]  # straight out and in
     box = (wall.nw[0], wall.nw[1], wall.se[0] - wall.nw[0], wall.se[1] - wall.nw[1])
-    assert not any(_crosses(p, q, box) for p, q in itertools.pairwise(pts))
+    assert not any(crosses(p, q, box) for p, q in itertools.pairwise(pts))
     assert d.here == b.north and [t.text for t in r.placed.labels] == ["OS2"]
     assert r.placed.group.items[0].style == "jacket"
 
