@@ -21,6 +21,7 @@ you push:
 ```sh
 uv run ruff check .
 uv run ruff format .
+uv run python scripts/typecheck.py
 uv run pytest -q
 ```
 
@@ -43,6 +44,20 @@ uv run pytest -q
 
 The rules left out, and why, are commented in `pyproject.toml`. Lines are 100 characters.
 Code blocks in Markdown are formatted too, so keep `pycon` examples formatter-clean.
+
+### Type checking
+
+The package ships `py.typed`, so its annotations are a promise to anyone who type-checks
+against it. CI runs mypy, configured in `pyproject.toml`, through `scripts/typecheck.py`, which
+compares each file's errors with `scripts/mypy_baseline.txt`. The baseline counts the errors
+in code written before the check, and it may only shrink:
+
+- A new type error fails CI. Fix it; don't add it to the baseline.
+- A fixed one fails too, until you lower the baseline in the same pull request with
+  `uv run python scripts/typecheck.py --update`.
+
+`uv run mypy` lists the errors themselves. Annotate every public function's parameters and
+return value.
 
 ### Suppressing a finding
 

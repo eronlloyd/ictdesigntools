@@ -7,6 +7,12 @@ between, including new data and functions that keep the API compatible.
 
 ## Unreleased
 
+### Added
+- Type checking in CI (#282). mypy runs on every pull request through
+  `scripts/typecheck.py`, against `scripts/mypy_baseline.txt`: the 706 errors in code written
+  before the check, counted file by file. A new error fails CI, and so does a fixed one until
+  the baseline is lowered, so the count only shrinks. The coding standard says how.
+
 ## 0.4.0 (2026-12-11)
 
 The *Connections* milestone: see the [release post](https://docs.ictdesign.tools/blog/2026/12/11/0-4-connections/).

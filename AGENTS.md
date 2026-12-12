@@ -8,6 +8,7 @@ Before you commit:
 ```sh
 uv run ruff check --fix .
 uv run ruff format .
+uv run python scripts/typecheck.py
 uv run pytest -q
 ```
 
