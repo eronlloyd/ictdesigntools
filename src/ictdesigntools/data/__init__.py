@@ -71,6 +71,15 @@ def rows(name: str, table: str) -> list[dict[str, Any]]:
     return found
 
 
+def required(row: dict[str, Any], quantity: str, units: dict[str, float]) -> float:
+    """A quantity a row must give, in any one of ``units`` (see ``value``); raises ``DataError``
+    naming the row and the quantity when it gives none."""
+    found = value(row, quantity, units)
+    if found is None:
+        raise DataError(f"{row.get('slug', row)}: give {quantity} (in {', '.join(units)}).")
+    return found
+
+
 def value(row: dict[str, Any], quantity: str, units: dict[str, float]) -> float | None:
     """A quantity given in any one of ``units`` (key suffix -> factor to the metric unit), e.g.
     ``value(row, "od", {"mm": 1, "in": 25.4})``; None when the row has none of them."""

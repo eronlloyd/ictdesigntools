@@ -218,6 +218,8 @@ class Port:
     def power_class(self) -> PowerClass:
         if self.pd_class is not None:
             return power_class(self.pd_class)
+        if self.draw_w is None:
+            raise PoEError(f"{self.name}: give a power class or a draw.")
         return class_for(self.draw_w)
 
     @property

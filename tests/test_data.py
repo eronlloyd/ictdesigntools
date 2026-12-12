@@ -4,7 +4,7 @@ from importlib import resources
 import pytest
 
 from ictdesigntools import data
-from ictdesigntools.data import DataError, rows, value
+from ictdesigntools.data import DataError, required, rows, value
 
 FILES = ["cables", "nema_ve1", "depth", "duraline", "microtrench_cover", "micro_cables",
          "fiber_colors", "connectors", "assemblies", "plugs", "joins", "fibers",
@@ -78,3 +78,12 @@ def test_a_row_without_a_source_is_refused(monkeypatch):
     monkeypatch.setattr(data, "load", lambda name: {"x": [{"slug": "a"}]})
     with pytest.raises(DataError, match="no source"):
         rows("anything", "x")
+
+
+def test_required_gives_the_quantity_in_its_metric_unit():
+    assert required({"slug": "duct", "od_in": 2.0}, "od", {"mm": 1, "in": 25.4}) == 50.8
+
+
+def test_required_names_the_row_and_quantity_when_missing():
+    with pytest.raises(DataError, match=r"duct: give od \(in mm, in\)\."):
+        required({"slug": "duct"}, "od", {"mm": 1, "in": 25.4})

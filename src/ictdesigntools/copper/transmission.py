@@ -159,6 +159,8 @@ def _all() -> dict[tuple[str, str], LinkLimits]:
         mhz = tuple(float(f) for f in r.pop("mhz"))
         values = {k: tuple(float(v) for v in r.pop(k)) for k in _LIMITS if k in r}
         cat = cable(r.pop("category"))
+        if not isinstance(cat, TwistedPair):
+            raise TransmissionError(f"{r['slug']}: {cat.name} is not twisted pair.")
         out[(cat.slug, r["link"])] = LinkLimits(category=cat, mhz=mhz, values=values, **r)
     return out
 
