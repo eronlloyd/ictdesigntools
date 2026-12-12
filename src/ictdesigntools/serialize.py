@@ -50,6 +50,7 @@ devices[0].device_type.u_height: expected a number, got 'two'.
 
 import importlib
 import json
+import math
 import types
 import typing
 from dataclasses import MISSING, fields, is_dataclass
@@ -257,6 +258,8 @@ def _decode(data: Any, hint: Any, path: str) -> Any:
     if hint is float:
         if isinstance(data, bool) or not isinstance(data, (int, float)):
             raise SerializationError(path, f"expected a number, got {_kind(data)}.")
+        if not math.isfinite(data):
+            raise SerializationError(path, f"expected a finite number, got {_kind(data)}.")
         return data
     if hint is str:
         if not isinstance(data, str):
@@ -365,9 +368,14 @@ def from_dict(data: dict, model: str | type | None = None) -> Any:
     return _object(data, cls, "")
 
 
+def _not_json(token: str) -> Any:
+    raise SerializationError("", f"{token} is not a JSON number; write a finite number.")
+
+
 def loads(text: str, model: str | type | None = None) -> Any:
-    """A model from JSON text (see ``from_dict``)."""
-    return from_dict(json.loads(text), model)
+    """A model from JSON text (see ``from_dict``). ``NaN``, ``Infinity`` and ``-Infinity``,
+    which Python's ``json`` reads but JSON does not allow, are refused."""
+    return from_dict(json.loads(text, parse_constant=_not_json), model)
 
 
 def load(path: str | Path, model: str | type | None = None) -> Any:

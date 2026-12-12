@@ -276,6 +276,19 @@ def test_nan_is_refused_when_written():
         serialize.dumps(rack)
 
 
+@pytest.mark.parametrize("token", ["NaN", "Infinity", "-Infinity"])
+def test_non_finite_numbers_are_refused_when_read(token):
+    """Python's json reads NaN and Infinity, which JSON does not allow: from text they are
+    refused before the model is built, and from data at the field that holds them."""
+    text = serialize.dumps(a_rack()).replace('"name": "AD02"', f'"power_budget_w": {token}')
+    with pytest.raises(serialize.SerializationError, match=f"^{token} is not a JSON number"):
+        serialize.loads(text)
+    data = {**to_dict(a_rack()), "power_budget_w": float(token)}
+    with pytest.raises(serialize.SerializationError,
+                       match=r"^power_budget_w: expected a finite number"):  # fmt: skip
+        from_dict(data)
+
+
 def test_files(tmp_path):
     path = tmp_path / "rack.json"
     serialize.save(a_rack(), path)

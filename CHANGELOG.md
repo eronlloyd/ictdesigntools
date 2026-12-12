@@ -7,6 +7,11 @@ between, including new data and functions that keep the API compatible.
 
 ## Unreleased
 
+### Fixed
+- `serialize` refuses `NaN`, `Infinity` and `-Infinity` when reading (#287), as it already did
+  when writing: `loads` names the token, and `from_dict` names the field that holds one
+  (`power_budget_w: expected a finite number, got nan.`).
+
 ### Added
 - Closed sets of values as `Literal` types (#283), so type checkers, editors, agents and the
   JSON Schemas see the values a field takes: `spaces.racks` `Face`, `Airflow`, `FormFactor`,
