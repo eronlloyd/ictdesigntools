@@ -7,6 +7,13 @@ between, including new data and functions that keep the API compatible.
 
 ## Unreleased
 
+### Added
+- `geometry.plan` (#288): `Box`, `Point`, `bounding_box`, `boxes_overlap` and `grow_box`, the
+  plan geometry that `spaces.floor`, `spaces.hall` and `spaces.routes` lay out with, public
+  instead of private to `spaces.floor`. `draw.route.crosses` (was `_crosses`) tells whether a
+  run passes through a box, for `cabling.racksheet`. A test now fails when a module imports a
+  private name from another package.
+
 ### Fixed
 - `serialize` refuses `NaN`, `Infinity` and `-Infinity` when reading (#287), as it already did
   when writing: `loads` names the token, and `from_dict` names the field that holds one

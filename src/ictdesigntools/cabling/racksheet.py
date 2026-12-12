@@ -80,7 +80,7 @@ from ..draw import (
     Text,
     standard_layers,
 )
-from ..draw.route import _crosses, simplify
+from ..draw.route import crosses, simplify
 from ..draw.sheets import Column, Scale, Table, scale_bar
 from ..draw.sheets import scale as standard_scale
 from ..draw.text import text_width
@@ -170,7 +170,7 @@ def over_equipment(points, boxes) -> list[int]:
     """The indexes of the ``boxes`` (x, y, width, height) whose inside a route's runs cross."""
     out = []
     for k, b in enumerate(boxes):
-        if any(_crosses(p, q, b) for p, q in pairwise(points)):
+        if any(crosses(p, q, b) for p, q in pairwise(points)):
             out.append(k)
     return out
 

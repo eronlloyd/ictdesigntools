@@ -29,7 +29,8 @@ import heapq
 import itertools
 from dataclasses import dataclass
 
-from .floor import Layout, Pathway, PlacedRack, Point, _grow, _overlap
+from ..geometry.plan import boxes_overlap, grow_box
+from .floor import Layout, Pathway, PlacedRack, Point
 from .rack_views import frame
 
 _EPS = 1e-6
@@ -106,7 +107,7 @@ def drops(layout: Layout) -> list[Drop]:
             if w.service == "power":
                 continue
             for (a, b), box in zip(_segments(w), w.boxes(), strict=True):
-                if not _overlap(_grow(p.box, 50), box):
+                if not boxes_overlap(grow_box(p.box, 50), box):
                     continue
                 q = _project(c, a, b)
                 vertical = (w.elevation_mm - _height(p) if w.kind == "overhead"

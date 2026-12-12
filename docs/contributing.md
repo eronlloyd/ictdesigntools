@@ -59,6 +59,13 @@ in code written before the check, and it may only shrink:
 `uv run mypy` lists the errors themselves. Annotate every public function's parameters and
 return value.
 
+### Private names
+
+A name that starts with `_` is private to its package (`spaces`, `draw`, `cabling`, …). Modules
+of the same package may share it; another package may not import it, and
+`tests/test_imports.py` fails if one does. When another package needs a helper, make it public,
+with a docstring, where it belongs: plan geometry is in `geometry.plan`, for example.
+
 ### Suppressing a finding
 
 Prefer fixing the code. When a finding is wrong for one line, add `# noqa: CODE` with the
