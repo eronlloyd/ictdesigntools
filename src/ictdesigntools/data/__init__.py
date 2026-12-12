@@ -40,6 +40,7 @@ from functools import cache
 from importlib import resources
 from typing import Any
 
+from ..errors import ICTDesignError
 from ..units import ft_to_m, in_to_mm, lb_per_ft_to_kg_per_m, lbf_to_n
 
 # Key suffix -> factor to the metric unit, for value().
@@ -49,7 +50,7 @@ FORCE_N = {"n": 1.0, "lbf": lbf_to_n(1.0), "lb": lbf_to_n(1.0)}
 PRESSURE_N_PER_M = {"n_per_m": 1.0, "lbf_per_ft": lbf_to_n(1.0) / ft_to_m(1.0)}
 
 
-class DataError(ValueError):
+class DataError(ICTDesignError):
     """A data file is missing a field or has a value of the wrong kind."""
 
 

@@ -12,6 +12,7 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 from .. import data
+from ..errors import ICTDesignError
 from ..units import in_to_mm, lb_per_ft_to_kg_per_m, lbf_to_n
 
 MAX_COUNT = 1000
@@ -22,7 +23,7 @@ MAX_SWBP_N_PER_M = 50_000.0  # sidewall bearing pressure limit, N per meter of b
 MAX_BEND_RADIUS_MM = 2000.0  # least bend radius while pulling
 
 
-class FillError(ValueError):
+class FillError(ICTDesignError):
     """Raised when a pathway, its size or its cables are not valid."""
 
 

@@ -29,13 +29,14 @@ from dataclasses import dataclass
 from functools import cache
 
 from ..data import rows
+from ..errors import ICTDesignError
 from .media import CableError, Coax, cable
 from .transmission import Span, TransmissionError, check, weakest
 
 FAMILIES = ("base-t", "docsis", "sdi")
 
 
-class InterfaceError(ValueError):
+class InterfaceError(ICTDesignError):
     """An unknown interface, or a link it cannot be assessed over."""
 
 

@@ -12,6 +12,8 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from ...errors import ICTDesignError
+
 # The version of the shape to_dict() gives; it changes when a key is renamed or removed.
 SCHEMA = "ictdesigntools.optical.otdr.Trace/1"
 
@@ -48,7 +50,7 @@ class FrozenMap[V](Mapping[str, V]):
     __hash__ = None  # type: ignore[assignment]
 
 
-class OtdrError(ValueError):
+class OtdrError(ICTDesignError):
     """A trace file that can't be read: damaged, truncated, of an unknown version, or one the
     field table can't describe.
 

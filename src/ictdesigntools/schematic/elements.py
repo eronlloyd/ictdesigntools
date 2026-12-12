@@ -31,6 +31,7 @@ from ..draw.shapes import ArrowEnds, Circle, Group, Meta, Rect, Text
 from ..draw.shapes import Line as LineShape
 from ..draw.text import text_width
 from ..draw.transform import IDENTITY, Transform
+from ..errors import ICTDesignError
 
 Point = tuple[float, float]
 
@@ -42,7 +43,7 @@ _BLOCK_ENDS = {0: ("west", "east"), 1: ("south", "north"), 2: ("east", "west"),
                3: ("north", "south")}  # fmt: skip
 
 
-class SchematicError(ValueError):
+class SchematicError(ICTDesignError):
     """An element placed or read in a way the schematic cannot draw."""
 
 
