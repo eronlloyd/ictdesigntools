@@ -27,10 +27,11 @@ True
 import math
 from dataclasses import dataclass
 
+from ..errors import ICTDesignError
 from .media import Fiber, FiberError, fiber
 
 
-class DispersionError(ValueError):
+class DispersionError(ICTDesignError):
     """A span or tolerance that cannot be worked out."""
 
 

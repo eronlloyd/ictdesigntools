@@ -44,6 +44,7 @@ from itertools import pairwise
 from typing import Literal
 
 from ..data import rows
+from ..errors import ICTDesignError
 from ..units import ft_to_m
 
 KINDS = ("twisted-pair", "coax")
@@ -51,7 +52,7 @@ COPPER_ALPHA_PER_C = 0.00393  # resistance temperature coefficient of annealed c
 _FT_PER_100M = 100 / ft_to_m(100)  # 100 m in units of 100 ft
 
 
-class CableError(ValueError):
+class CableError(ICTDesignError):
     """An unknown cable, or a frequency, length or limit the cable does not cover."""
 
 

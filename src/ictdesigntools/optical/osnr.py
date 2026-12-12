@@ -25,6 +25,7 @@ amplifier's gain makes up that loss, so the channel power returns to the launch 
 import math
 from dataclasses import dataclass
 
+from ..errors import ICTDesignError
 from .interfaces import Interface, interface
 
 PLANCK = 6.62607015e-34  # J·s
@@ -32,7 +33,7 @@ LIGHT = 299_792_458.0  # m/s
 REFERENCE_BANDWIDTH_GHZ = 12.5  # 0.1 nm at 1550 nm, the usual OSNR reference
 
 
-class OsnrError(ValueError):
+class OsnrError(ICTDesignError):
     """A stage or chain that cannot be worked out."""
 
 
