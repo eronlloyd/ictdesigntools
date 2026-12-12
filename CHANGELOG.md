@@ -7,6 +7,11 @@ between, including new data and functions that keep the API compatible.
 
 ## Unreleased
 
+## 0.4.1 (2026-12-12)
+
+The first API maintenance release after *Connections*, toward an API that agents can use
+as well as people (#289).
+
 ### Added
 - Closed sets of values as `Literal` types (#283), so type checkers, editors, agents and the
   JSON Schemas see the values a field takes: `spaces.racks` `Face`, `Airflow`, `FormFactor`,

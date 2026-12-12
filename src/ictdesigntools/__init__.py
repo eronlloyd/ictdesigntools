@@ -24,5 +24,5 @@ Every error the library raises for a value it rejects is an ``ICTDesignError`` (
 
 from .errors import ICTDesignError
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 __all__ = ["ICTDesignError", "__version__"]

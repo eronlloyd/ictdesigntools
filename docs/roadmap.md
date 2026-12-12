@@ -31,6 +31,15 @@ minor version may change the API.
 These are the areas after 0.4. Their order isn't set yet: comment on
 [the roadmap issue](https://github.com/eronlloyd/ictdesigntools/issues/149) to weigh in.
 
+**0.4 patch releases: an API for people and agents.** The 0.4 series ends with an MCP
+server, so the API comes first: 0.4.1 (one error base class, `Literal` types for fixed
+choices, type checking in CI, public plan geometry; [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/4)),
+0.4.2 (one `Problem` type, errors that name the field and the values allowed, keyword-only
+quantities and the stateless `ictdesigntools.api`; [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/5)),
+0.4.3 (the `ictdesigntools[mcp]` server, #58; [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/6))
+and 0.4.4 (a split `spaces.floor` and docs in step with the code; [milestone](https://github.com/eronlloyd/ictdesigntools/milestone/7)).
+Progress is tracked in #289.
+
 **Validation against the published standards.** Check every provisional value against the
 standard it cites: ANSI/TIA-568.3, multimode fiber categories, IEC connector grades, TIA-606,
 TIA-598, IEEE 802.3, the NEC, TIA-569 and its peers, OIF 400ZR, the floor and hall checks and
@@ -59,8 +68,8 @@ the [post](blog/posts/2026-12-09-planning.md). Next: the classes checked against
 itself, and stress tests on synthetic layouts from one hall to many.
 
 **NetBox and integrations.** NetBox exports that load into NetBox 4.7 as they are (#122, #123,
-#132), `ictutils` for data pipelines (#105, #125), and an MCP server for agent-driven design
-(#58).
+#132), and `ictutils` for data pipelines (#105, #125). The MCP server for agent-driven design
+(#58) ships in 0.4.3.
 
 **Copper and Power over Ethernet.** Coaxial and twisted-pair channels, and PoE bundle heating
 and NEC limits on top of the port and switch budgets (#74, #135).
