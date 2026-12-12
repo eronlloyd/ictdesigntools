@@ -17,6 +17,12 @@ Subpackages:
 The package has no runtime dependencies. ``draw`` writes SVG with the standard library; its PDF
 and DXF outputs need the optional extras ``ictdesigntools[pdf]`` (reportlab) and
 ``ictdesigntools[dxf]`` (ezdxf).
+
+Every error the library raises for a value it rejects is an ``ICTDesignError`` (a
+``ValueError``), from ``ictdesigntools.errors``; each module raises its own subclass of it.
 """
 
+from .errors import ICTDesignError
+
 __version__ = "0.4.0"
+__all__ = ["ICTDesignError", "__version__"]

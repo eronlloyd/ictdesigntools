@@ -30,6 +30,7 @@ from statistics import median
 from typing import TYPE_CHECKING
 
 from ...draw import INK, MUTED, Circle, Drawing, Line, Meta, Polygon, Polyline, Rect, Style, Text
+from ...errors import ICTDesignError
 from ._model import Event, Trace
 
 if TYPE_CHECKING:
@@ -45,7 +46,7 @@ _ROW = 4.2  # event table row, mm
 _DASH = "–"  # shown for a value the trace does not give
 
 
-class OtdrDrawError(ValueError):
+class OtdrDrawError(ICTDesignError):
     """A trace or a set of limits that can't be drawn or checked as given."""
 
 

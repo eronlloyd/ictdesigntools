@@ -30,10 +30,11 @@ from dataclasses import dataclass
 from functools import cache
 
 from ..data import rows
+from ..errors import ICTDesignError
 from .media import CableError, TwistedPair, cable
 
 
-class ComponentError(ValueError):
+class ComponentError(ICTDesignError):
     """An unknown category or splitter, or a frequency a component isn't specified at."""
 
 

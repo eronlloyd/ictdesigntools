@@ -23,11 +23,12 @@ optics (vendor datasheets); check each against the module actually used.
 import math
 from dataclasses import dataclass
 
+from ..errors import ICTDesignError
 from .components import PLANNING_CONNECTION_DB, PLANNING_SPLICE_DB
 from .media import FiberError, fiber
 
 
-class OpticalError(ValueError):
+class OpticalError(ICTDesignError):
     """Raised when optical budget inputs are out of range or inconsistent."""
 
 

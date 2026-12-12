@@ -31,12 +31,14 @@ flatter with steeper edges. This is a planning approximation, not a measured sha
 import math
 from dataclasses import dataclass
 
+from ..errors import ICTDesignError
+
 FILTER_REFLECTANCE_DB = -40.0  # G.671 clause 6.10: maximum, for an optical filter
 KINDS = ("mux", "demux", "oadm", "wss", "filter")
 _DB_AT_EDGE = 10 * math.log10(2)  # the loss, 3.01 dB, at the edge of a 3 dB passband
 
 
-class FilterError(ValueError):
+class FilterError(ICTDesignError):
     """A filter, or a chain of them, that cannot be worked out."""
 
 

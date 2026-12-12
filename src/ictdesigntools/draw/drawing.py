@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
 from operator import attrgetter
 
+from ..errors import ICTDesignError
 from .shapes import (
     Arc,
     Circle,
@@ -38,7 +39,7 @@ def hex6(color: str) -> str:
     return "#" + c[:6].lower()
 
 
-class LayerError(ValueError):
+class LayerError(ICTDesignError):
     """A layer name that the outputs cannot write."""
 
 

@@ -28,13 +28,14 @@ from dataclasses import dataclass
 from functools import cache
 
 from ..data import rows
+from ..errors import ICTDesignError
 
 SPLITTER_REFLECTANCE_DB = -40.0  # G.671 clause 6.5: maximum, for every split
 SPLITTER_DIRECTIVITY_DB = 50.0  # minimum
 SPLITTER_UNIFORMITY_DB_PER_LOG2 = 1.0  # maximum uniformity is this × log2(outputs)
 
 
-class ComponentError(ValueError):
+class ComponentError(ICTDesignError):
     """An unknown grade or split."""
 
 
