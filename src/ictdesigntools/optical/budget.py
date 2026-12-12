@@ -24,11 +24,12 @@ import math
 from dataclasses import dataclass
 from typing import Literal
 
+from ..errors import ICTDesignError
 from .components import PLANNING_CONNECTION_DB, PLANNING_SPLICE_DB
 from .media import FiberError, fiber
 
 
-class OpticalError(ValueError):
+class OpticalError(ICTDesignError):
     """Raised when optical budget inputs are out of range or inconsistent."""
 
 

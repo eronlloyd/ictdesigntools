@@ -59,6 +59,8 @@ from importlib import resources
 from pathlib import Path
 from typing import Any
 
+from .errors import ICTDesignError
+
 __all__ = ["MODELS", "SerializationError", "model_name", "to_dict", "from_dict", "dumps",
            "loads", "save", "load", "json_schema", "schema_file"]  # fmt: skip
 
@@ -82,7 +84,7 @@ MODELS: dict[str, tuple[str, int]] = {
 MIGRATIONS: dict[tuple[str, int], Any] = {}
 
 
-class SerializationError(ValueError):
+class SerializationError(ICTDesignError):
     """Data that does not make the model: the message starts with the field's path."""
 
     def __init__(self, path: str, message: str):

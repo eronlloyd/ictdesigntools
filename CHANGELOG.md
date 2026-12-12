@@ -26,6 +26,11 @@ between, including new data and functions that keep the API compatible.
   instead of private to `spaces.floor`. `draw.route.crosses` (was `_crosses`) tells whether a
   run passes through a box, for `cabling.racksheet`. A test now fails when a module imports a
   private name from another package.
+- One base class for the library's errors (#284): `ictdesigntools.errors.ICTDesignError`, a
+  `ValueError`, also importable as `ictdesigntools.ICTDesignError`. All 31 error classes
+  (`FillError`, `FiberError`, `OtdrError`, `SerializationError` and the rest) now derive from
+  it, so `except ICTDesignError` catches everything the library rejects, and `except
+  ValueError` and each module's own error work as before.
 
 ### Fixed
 - Type errors in `pathways`, `copper` and `network` (#282): a data row without the

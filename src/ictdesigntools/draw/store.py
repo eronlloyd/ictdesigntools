@@ -38,6 +38,7 @@ from dataclasses import MISSING, dataclass, fields, is_dataclass
 from pathlib import Path
 from typing import Any
 
+from ..errors import ICTDesignError
 from .drawing import Drawing, Layer
 from .shapes import (
     Arc,
@@ -71,7 +72,7 @@ TYPES = {cls.__name__: cls for cls in (
 )}  # fmt: skip
 
 
-class StoreError(ValueError):
+class StoreError(ICTDesignError):
     """A stored drawing that can't be read: not one, damaged, or of a newer schema."""
 
 

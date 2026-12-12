@@ -79,6 +79,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from ..data import rows
+from ..errors import ICTDesignError
 from ..units import ft_to_m
 from .media import COPPER_ALPHA_PER_C
 
@@ -88,7 +89,7 @@ DEFAULT_PSU_EFFICIENCY = 0.9  # a planning value: take the switch's own figure w
 DEFAULT_POWER_FACTOR = 0.95
 
 
-class PoEError(ValueError):
+class PoEError(ICTDesignError):
     """An unknown type or class, or a port the inputs cannot describe."""
 
 

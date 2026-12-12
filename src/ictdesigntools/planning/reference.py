@@ -14,6 +14,7 @@ availability classes, the compute systems a rack holds, and planning defaults.
 from dataclasses import dataclass
 
 from ..data import rows
+from ..errors import ICTDesignError
 
 __all__ = ["CLASSES", "PlanningError", "AvailabilityClass", "System", "Default",
            "availability_class", "availability_classes", "system", "systems", "default",
@@ -22,7 +23,7 @@ __all__ = ["CLASSES", "PlanningError", "AvailabilityClass", "System", "Default",
 CLASSES = ("F0", "F1", "F2", "F3", "F4")
 
 
-class PlanningError(ValueError):
+class PlanningError(ICTDesignError):
     """A requirement or module that cannot be planned: an unknown class or system, or a
     requirement that does not say how much compute it needs."""
 
