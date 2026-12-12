@@ -29,6 +29,7 @@ from dataclasses import dataclass, field
 from functools import cache
 
 from ..data import rows
+from ..errors import ICTDesignError
 from .components import PLANNING_CONNECTION_DB, PLANNING_SPLICE_DB
 from .dispersion import DispersionError, Span, chromatic_dispersion, pmd_ps
 from .media import FiberError
@@ -42,7 +43,7 @@ SPLICE_LOSS_DB = PLANNING_SPLICE_DB
 OUTAGE_PROBABILITY = 4.2e-5
 
 
-class InterfaceError(ValueError):
+class InterfaceError(ICTDesignError):
     """An unknown interface, or a link it cannot be assessed over."""
 
 

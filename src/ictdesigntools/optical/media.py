@@ -46,11 +46,12 @@ from functools import cache
 from itertools import pairwise
 
 from ..data import rows
+from ..errors import ICTDesignError
 
 MODES = ("single", "multi")
 
 
-class FiberError(ValueError):
+class FiberError(ICTDesignError):
     """An unknown fiber category, or a wavelength the category does not cover."""
 
 

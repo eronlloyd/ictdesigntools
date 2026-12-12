@@ -53,6 +53,7 @@ from dataclasses import dataclass, field
 
 from ..draw import INK, MUTED, Drawing, Line, Polygon, Polyline, Rect, Style, Text
 from ..draw.graph import Graph
+from ..errors import ICTDesignError
 from ..optical.filters import Filter, cascade_loss_db, cascade_passband_ghz
 from ..optical.media import fiber
 from ..optical.osnr import Amplifier, OsnrResult, Stage, link_osnr
@@ -61,7 +62,7 @@ LIGHT_KM_PER_US = 0.299_792_458  # c, km per µs
 GROUP_INDEX = 1.4682  # G.652 at 1550 nm, typical (Corning SMF-28 Ultra data sheet)
 
 
-class RoadmError(ValueError):
+class RoadmError(ICTDesignError):
     """A node, link or path that cannot be worked out."""
 
 

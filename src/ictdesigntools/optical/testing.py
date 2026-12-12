@@ -35,13 +35,14 @@ from functools import cache
 
 from ..cabling import channels as chn
 from ..data import rows
+from ..errors import ICTDesignError
 from . import components
 
 # How many end connections to the test cords each reference method leaves in the reading.
 REFERENCE_METHODS = {"one-cord": 2, "two-cord": 1, "three-cord": 0}
 
 
-class AcceptanceError(ValueError):
+class AcceptanceError(ICTDesignError):
     """An unknown method, criteria table or zone."""
 
 

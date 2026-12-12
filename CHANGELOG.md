@@ -7,6 +7,13 @@ between, including new data and functions that keep the API compatible.
 
 ## Unreleased
 
+### Added
+- One base class for the library's errors (#284): `ictdesigntools.errors.ICTDesignError`, a
+  `ValueError`, also importable as `ictdesigntools.ICTDesignError`. All 31 error classes
+  (`FillError`, `FiberError`, `OtdrError`, `SerializationError` and the rest) now derive from
+  it, so `except ICTDesignError` catches everything the library rejects, and `except
+  ValueError` and each module's own error work as before.
+
 ## 0.4.0 (2026-12-11)
 
 The *Connections* milestone: see the [release post](https://docs.ictdesign.tools/blog/2026/12/11/0-4-connections/).

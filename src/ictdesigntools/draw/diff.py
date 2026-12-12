@@ -48,6 +48,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, fields, replace
 from pathlib import PurePath
 
+from ..errors import ICTDesignError
 from .drawing import (
     SEP,
     Drawing,
@@ -86,7 +87,7 @@ _COLORS = {"added": NEW, "removed": OLD, "changed": CHANGED, "moved": MOVED}
 Box = tuple[float, float, float, float]
 
 
-class DiffError(ValueError):
+class DiffError(ICTDesignError):
     """Two drawings that can't be compared."""
 
 
