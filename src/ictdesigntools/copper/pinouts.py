@@ -22,11 +22,12 @@ from dataclasses import dataclass
 from functools import cache
 
 from ..data import rows
+from ..errors import ICTDesignError
 
 PINS = 8
 
 
-class PinoutError(ValueError):
+class PinoutError(ICTDesignError):
     """An unknown scheme, signal or PoE alternative."""
 
 

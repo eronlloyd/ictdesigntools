@@ -34,6 +34,7 @@ import math
 import re
 from dataclasses import KW_ONLY, dataclass, field
 
+from ..errors import ICTDesignError
 from .drawing import INK, MUTED, PAPER, STANDARD_LAYERS, Drawing, Layer, annotation
 from .shapes import Circle, Group, Line, Meta, Polyline, Rect, Text
 from .text import text_width, truncate, wrap
@@ -50,7 +51,7 @@ __all__ = [
 ]  # fmt: skip
 
 
-class ChartError(ValueError):
+class ChartError(ICTDesignError):
     """A chart that cannot be drawn as described."""
 
 

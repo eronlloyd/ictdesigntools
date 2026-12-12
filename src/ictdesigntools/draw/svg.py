@@ -51,7 +51,7 @@ def to_svg(drawing: Drawing, css_class: str = "", standalone: bool = False,
     locked = any(n.layer.locked for top in tree for n in top.walk())
     out = [
         f'<svg viewBox="{_f(x)} {_f(y)} {_f(w)} {_f(h)}" role="img"',
-        f' class="{escape(css_class)}"' if css_class else "",
+        f" class={quoteattr(css_class)}" if css_class else "",
         " data-draw-interactive" if interactive else "",
         ' xmlns="http://www.w3.org/2000/svg"' if standalone else "",
         f' xmlns:inkscape="{INKSCAPE}"' if tree else "",
@@ -202,7 +202,7 @@ class _Renderer:
         else:
             attrs = self.fill(op) + self.stroke(op)
         if op.hatch:
-            return f'{geometry}{attrs} data-hatch="{escape(op.hatch)}"/>'
+            return f"{geometry}{attrs} data-hatch={quoteattr(op.hatch)}/>"
         if op.role:
             return f"{geometry}{attrs}/>"
         it = op.source
