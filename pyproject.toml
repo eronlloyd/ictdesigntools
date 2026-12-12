@@ -54,6 +54,7 @@ dev = [
     "networkx>=3.5",
     "matplotlib>=3.11",
     "pillow>=11",
+    "mypy>=2.4.1",
 ]
 docs = [
     "mkdocstrings-python>=2.0.11",
@@ -111,3 +112,17 @@ extend-ignore-names = ["?"]
 banned-module-level-imports = [
     "PIL", "ezdxf", "matplotlib", "networkx", "numpy", "reportlab", "sympy",
 ]
+
+[tool.mypy]
+# CI compares the errors with scripts/mypy_baseline.txt, which may only shrink: see
+# scripts/typecheck.py and the coding standard.
+python_version = "3.14"
+files = ["src/ictdesigntools"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+# Optional dependencies without type information.
+module = ["ezdxf.*", "networkx.*", "reportlab.*", "sympy.*", "topologicpy.*"]
+ignore_missing_imports = true
