@@ -158,6 +158,13 @@ class TestSvg:
         svg = to_svg(panel())
         assert "Panel &lt;A&amp;B&gt;" in svg and "style=" not in svg
 
+    def test_attribute_values_are_quoted_whatever_they_hold(self):
+        from xml.etree import ElementTree
+
+        svg = to_svg(panel(), standalone=True, css_class='a" onload="alert(1)')
+        root = ElementTree.fromstring(svg)
+        assert root.get("class") == 'a" onload="alert(1)' and root.get("onload") is None
+
     def test_named_style_and_theme(self):
         svg = to_svg(panel(), theme={"face": Style(fill="#202020")})
         assert 'fill="#202020" stroke="#52514e"' in svg
