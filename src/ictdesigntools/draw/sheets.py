@@ -52,6 +52,7 @@ import math
 import re
 from dataclasses import dataclass, field, replace
 
+from ..errors import ICTDesignError
 from .drawing import (
     INK,
     MUTED,
@@ -89,7 +90,7 @@ from .transform import Transform
 Box = tuple[float, float, float, float]  # x, y, width, height on the sheet, mm
 
 
-class SheetError(ValueError):
+class SheetError(ICTDesignError):
     """A sheet that can't be drawn as asked: an unknown paper or scale, a view too big."""
 
 

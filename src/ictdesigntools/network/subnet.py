@@ -3,10 +3,12 @@
 import ipaddress
 from dataclasses import dataclass
 
+from ..errors import ICTDesignError
+
 type Interface = ipaddress.IPv4Interface | ipaddress.IPv6Interface
 
 
-class SubnetError(ValueError):
+class SubnetError(ICTDesignError):
     """Raised when the input cannot be parsed as an address or network."""
 
 

@@ -180,6 +180,7 @@ nav = [
       { "geometry.plan" = "reference/geometry/plan.md" },
     ] },
     { "cli" = "reference/cli.md" },
+    { "errors" = "reference/errors.md" },
     { "identifiers" = "reference/identifiers.md" },
     { "serialize" = "reference/serialize.md" },
     { "units" = "reference/units.md" },

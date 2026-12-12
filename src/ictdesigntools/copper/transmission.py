@@ -46,6 +46,7 @@ from dataclasses import dataclass, field
 from functools import cache
 
 from ..data import rows
+from ..errors import ICTDesignError
 from .media import CableError, TwistedPair, cable
 
 LINKS = ("channel", "permanent-link")
@@ -56,7 +57,7 @@ CONNECTION_SKEW_NS = 1.25
 TIA_CORDS_M = 7.0  # cords in the telecommunications room, in the MUTOA length formula
 
 
-class TransmissionError(ValueError):
+class TransmissionError(ICTDesignError):
     """A link, span or category that cannot be worked out."""
 
 

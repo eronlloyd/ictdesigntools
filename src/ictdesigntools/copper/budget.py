@@ -33,12 +33,13 @@ through the same chain backwards:
 
 from dataclasses import dataclass
 
+from ..errors import ICTDesignError
 from .components import ComponentError, splitter
 from .interfaces import Interface, InterfaceError, interface
 from .media import CableError, Coax, cable
 
 
-class BudgetError(ValueError):
+class BudgetError(ICTDesignError):
     """A part or level the budget cannot work out."""
 
 

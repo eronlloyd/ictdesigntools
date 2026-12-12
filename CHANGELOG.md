@@ -33,6 +33,15 @@ between, including new data and functions that keep the API compatible.
   `scripts/typecheck.py`, against `scripts/mypy_baseline.txt`: the 706 errors in code written
   before the check, counted file by file. A new error fails CI, and so does a fixed one until
   the baseline is lowered, so the count only shrinks. The coding standard says how.
+- One base class for the library's errors (#284): `ictdesigntools.errors.ICTDesignError`, a
+  `ValueError`, also importable as `ictdesigntools.ICTDesignError`. All 31 error classes
+  (`FillError`, `FiberError`, `OtdrError`, `SerializationError` and the rest) now derive from
+  it, so `except ICTDesignError` catches everything the library rejects, and `except
+  ValueError` and each module's own error work as before.
+
+### Fixed
+- `to_svg` quotes the `class` and `data-hatch` attributes with `quoteattr`, so a value with a
+  double quote can no longer end the attribute early (#286).
 
 ## 0.4.0 (2026-12-11)
 
