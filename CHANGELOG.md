@@ -14,6 +14,10 @@ between, including new data and functions that keep the API compatible.
   it, so `except ICTDesignError` catches everything the library rejects, and `except
   ValueError` and each module's own error work as before.
 
+### Fixed
+- `to_svg` quotes the `class` and `data-hatch` attributes with `quoteattr`, so a value with a
+  double quote can no longer end the attribute early (#286).
+
 ## 0.4.0 (2026-12-11)
 
 The *Connections* milestone: see the [release post](https://docs.ictdesign.tools/blog/2026/12/11/0-4-connections/).
